@@ -113,8 +113,16 @@ as_rtf_pageby <- function(tbl) {
 
   # Move to next page for footnote and data source
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
+  last_page <- tail(page_dict$page, 1)
+  if (sum(page_dict$nrow[page_dict$page == last_page]) > total_all) {
+    last_idx <- which(page_dict$page == last_page)
+    move <- tail(last_idx, 3)
+    first <- min(move)
+    while (first > min(last_idx) && page_dict$pageby[first - 1]) {
+      first <- first - 1
+    }
+    move <- first:max(last_idx)
+    page_dict$page[move] <- page_dict$page[move] + 1
   }
 
   page_dict_db <- subset(page_dict, !pageby)
@@ -225,7 +233,7 @@ as_rtf_pageby <- function(tbl) {
     pageby_header <- lapply(
       split(page_dict, page_dict$page),
       function(x) {
-        if (nrow(x) < 2) stop("The page contain now table. Try to increase nrow in rtf_page")
+        if (nrow(x) < 2) stop("The page contains no table. Try to increase nrow in rtf_page")
         if (!x[2, "pageby"]) {
           return(x[1, ])
         }
