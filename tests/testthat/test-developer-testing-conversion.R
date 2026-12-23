@@ -59,3 +59,16 @@ test_that("escaped backslash before underscore or caret keeps its meaning", {
   expect_equal(convert(x, load_stringi = TRUE), expected)
   expect_equal(convert(x, load_stringi = FALSE), expected)
 })
+
+test_that("escaped underscore and caret work with other conversions", {
+  x <- c("\\_\\_", "\\^\\^", "\\_\\^", "\\pagenumber_hardcoding", "\\pagenumber\\_hardcoding")
+  expected <- c("__", "^^", "_^", "\\pgnhardcoding", "\\chpgn _hardcoding")
+  expect_equal(convert(x, load_stringi = TRUE), expected)
+  expect_equal(convert(x, load_stringi = FALSE), expected)
+
+  # Non-ASCII characters
+  expect_equal(convert(c("caf\u00e9\\_1", "caf\u00e9\\^1"), use_i18n = TRUE), c("caf\\uc1\\u233?_1", "caf\\uc1\\u233?^1"))
+
+  # Text is not changed if text_convert = FALSE
+  expect_match(rtf_text("a\\_b\\^c", text_convert = FALSE), "a\\_b\\^c", fixed = TRUE)
+})
