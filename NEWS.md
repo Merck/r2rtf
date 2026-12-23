@@ -1,3 +1,11 @@
+# r2rtf (development version)
+
+## New features
+
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+
 # r2rtf 1.3.1
 
 ## What's Changed

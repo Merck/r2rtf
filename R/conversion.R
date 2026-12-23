@@ -62,6 +62,7 @@ cell_size <- function(col_rel_width, col_total_width) {
 #' \if{latex}{
 #'  \itemize{
 #'    \item Define commonly used symbols in RTF syntax (superscript, subscript, greater than or equal to, less than or equal to, line break).
+#'    \item Preserve escaped underscores (\code{\\_}) and carets (\code{\\^}) as literal characters.
 #'    \item Define Pattern for latex code.
 #'    \item Declare fixed string in the pattern (no regular expression).
 #'  }
@@ -77,6 +78,10 @@ convert <- function(text,
 
   # Process special characters if they exist
   if (any(index)) {
+    # Escaped characters `\_` and `\^` print as a literal underscore and caret
+    text[index] <- gsub("\\_", "\001", text[index], fixed = TRUE)
+    text[index] <- gsub("\\^", "\002", text[index], fixed = TRUE)
+
     char_rtf <- c(
       "^" = "\\super ",
       "_" = "\\sub ",
@@ -108,6 +113,9 @@ convert <- function(text,
         text[index] <- gsub(names(char_latex[i]), char_latex[i], text[index], fixed = TRUE)
       }
     }
+
+    text[index] <- gsub("\001", "_", text[index], fixed = TRUE)
+    text[index] <- gsub("\002", "^", text[index], fixed = TRUE)
   }
 
   # Apply UTF-8 to RTF conversion for non-ASCII characters when use_i18n is TRUE

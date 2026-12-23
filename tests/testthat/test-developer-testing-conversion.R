@@ -21,3 +21,32 @@ test_that("multiplication works", {
   expect_equal(convert(x, load_stringi = TRUE), x_utf8)
   expect_equal(convert(x, load_stringi = FALSE), x_utf8)
 })
+
+test_that("escaped underscore and caret are printed literally", {
+  x <- c(
+    "SITE\\_0011",
+    "x\\^2",
+    "SITE\\_0011{^a}, >= 1",
+    "HAMD_{17}",
+    "a\\_b_c"
+  )
+
+  expected <- c(
+    "SITE_0011",
+    "x^2",
+    "SITE_0011{\\super a}, \\uc1\\u8805*  1",
+    "HAMD\\sub {17}",
+    "a_b\\sub c"
+  )
+
+  expect_equal(convert(x), expected)
+  expect_equal(convert(x, load_stringi = TRUE), expected)
+  expect_equal(convert(x, load_stringi = FALSE), expected)
+
+  encoded <- data.frame(x = "SITE\\_0011") |>
+    rtf_body() |>
+    rtf_encode()
+  body_text <- paste(encoded$body, collapse = "\n")
+  expect_match(body_text, "SITE_0011", fixed = TRUE)
+  expect_no_match(body_text, "\\sub", fixed = TRUE)
+})
