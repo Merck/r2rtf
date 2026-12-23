@@ -78,9 +78,10 @@ convert <- function(text,
 
   # Process special characters if they exist
   if (any(index)) {
-    # Escaped characters `\_` and `\^` print as a literal underscore and caret
-    text[index] <- gsub("\\_", "\001", text[index], fixed = TRUE)
-    text[index] <- gsub("\\^", "\002", text[index], fixed = TRUE)
+    # Escaped characters `\_` and `\^` print as a literal underscore and caret.
+    # Skip pairs of backslashes, because `\\` is a literal backslash in RTF.
+    text[index] <- gsub("(?<!\\\\)((?:\\\\{2})*)\\\\_", "\\1\001", text[index], perl = TRUE)
+    text[index] <- gsub("(?<!\\\\)((?:\\\\{2})*)\\\\\\^", "\\1\002", text[index], perl = TRUE)
 
     char_rtf <- c(
       "^" = "\\super ",

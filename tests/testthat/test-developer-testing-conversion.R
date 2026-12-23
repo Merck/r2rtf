@@ -50,3 +50,12 @@ test_that("escaped underscore and caret are printed literally", {
   expect_match(body_text, "SITE_0011", fixed = TRUE)
   expect_no_match(body_text, "\\sub", fixed = TRUE)
 })
+
+test_that("escaped backslash before underscore or caret keeps its meaning", {
+  # `\\` is a literal backslash in RTF, so the `_` or `^` after it still converts
+  x <- c("a\\\\_b", "a\\\\^b", "a\\\\\\_b", "a\\\\\\^b")
+  expected <- c("a\\\\\\sub b", "a\\\\\\super b", "a\\\\_b", "a\\\\^b")
+
+  expect_equal(convert(x, load_stringi = TRUE), expected)
+  expect_equal(convert(x, load_stringi = FALSE), expected)
+})
