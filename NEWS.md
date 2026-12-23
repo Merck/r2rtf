@@ -8,6 +8,9 @@
 
 ## Bug fixes
 
+- The `page_by` header repeated in the next page is now from the correct section
+  when `subline_by` is used and sublines have the same `page_by` values.
+  Previously, the header of another section could be displayed.
 - `page_by` section rows are now always on the same page as their first data
   row. Making room for footnotes and data source on the last page no longer
   separates them, moves rows from earlier pages, or stops with the error

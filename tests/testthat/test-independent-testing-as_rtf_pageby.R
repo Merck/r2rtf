@@ -275,3 +275,27 @@ test_that("Test outer page_by header is repeated in the next page if pageby_row 
   subline <- data.frame(site = tbl$arm, arm = "A", tbl[-1])
   expect_equal(page_id(first_row(subline, subline_by = "site", page_by = c("arm", "visit"))), expected)
 })
+
+test_that("Test repeated page_by header is from the correct section if subline_by is used", {
+  tbl <- data.frame(
+    site = rep(c("Site 1", "Site 2"), each = 12),
+    arm = rep(rep(c("Placebo", "Drug"), each = 6), 2),
+    id = sprintf("r%02d", 1:24)
+  )
+
+  # First page_by header and first data row in each page
+  first <- function(body, pattern) unname(vapply(regmatches(body, regexpr(pattern, body)), identity, character(1)))
+  check_header <- function(tbl, ...) {
+    body <- rtf_encode(rtf_body(rtf_page(tbl, nrow = 6), subline_by = "site", ...), verbose = TRUE)$body
+    row <- match(first(body, "r[0-9]{2}"), tbl$id)
+    expect_equal(first(body, "Placebo|Drug"), tbl$arm[row])
+    expect_gt(length(body), 4)
+  }
+
+  check_header(tbl, page_by = "arm")
+  check_header(tbl, page_by = "arm", new_page = TRUE)
+
+  # Two page_by variables
+  tbl2 <- data.frame(tbl[1:2], visit = rep(c("v1", "v2"), each = 3, times = 4), tbl["id"])
+  check_header(tbl2, page_by = c("arm", "visit"))
+})
