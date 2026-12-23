@@ -245,3 +245,33 @@ test_that("Test error message if a page has no data row", {
 
   expect_error(as_rtf_pageby(x), "The page contains no table. Try to increase nrow in rtf_page", fixed = TRUE)
 })
+
+test_that("Test outer page_by header is repeated in the next page if pageby_row = 'first_row'", {
+  # Row id of all rows displayed in each page
+  page_id <- function(tbl) {
+    body <- rtf_encode(tbl, verbose = TRUE)$body
+    expect_false(any(grepl("(^|\n)NA(\n|$)", body)))
+    unname(vapply(regmatches(body, gregexpr("r[0-9]{2}", body)), paste, character(1), collapse = " "))
+  }
+
+  # The second level has the same values in each section of the first level
+  tbl <- data.frame(
+    arm = rep(c("A", "B"), each = 8),
+    visit = rep(c("v1", "v2", "v1", "v2"), each = 4),
+    id = sprintf("r%02d", 1:16)
+  )
+  first_row <- function(tbl, ...) {
+    rtf_body(rtf_page(tbl, nrow = 8), pageby_row = "first_row", ...)
+  }
+
+  # Page 2 and 4 start with the first row of the arm, followed by the first row of the visit
+  expected <- c("r01 r01 r02 r03 r04", "r01 r05 r06 r07 r08", "r09 r09 r10 r11 r12", "r09 r13 r14 r15 r16")
+  expect_equal(page_id(first_row(tbl, page_by = c("arm", "visit"))), expected)
+
+  # A column named x is not used to define the header
+  expect_equal(page_id(first_row(setNames(tbl, c("arm", "visit", "x")), page_by = c("arm", "visit"))), expected)
+
+  # The same arm in two sublines
+  subline <- data.frame(site = tbl$arm, arm = "A", tbl[-1])
+  expect_equal(page_id(first_row(subline, subline_by = "site", page_by = c("arm", "visit"))), expected)
+})

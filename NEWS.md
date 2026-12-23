@@ -12,6 +12,8 @@
   row. Making room for footnotes and data source on the last page no longer
   separates them, moves rows from earlier pages, or stops with the error
   "The page contain now table" (#298).
+- The outer `page_by` header is now repeated in the next page when
+  `pageby_row = "first_row"` is used with multiple `page_by` variables.
 
 # r2rtf 1.3.1
 
