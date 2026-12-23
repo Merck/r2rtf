@@ -458,11 +458,14 @@ test_that("rows_per_page works with page_by, subline_by and group_by", {
 
   # The first row of a section is displayed as the section row
   first_row <- rtf_body(rows_data[-1], page_by = "trt", pageby_row = "first_row", rows_per_page = c(5, 6))
-  expect_equal(rows_layout(first_row), c("SddSd", "SddSddd"))
+  expect_equal(rows_layout(first_row), c("SddSddd", "Sddd"))
 
   # A page also ends at the end of a section
   new_page <- rtf_body(rows_data[-1], page_by = "trt", new_page = TRUE, rows_per_page = c(5, 2))
   expect_equal(rows_layout(new_page), c("Sddd", "Sdd", "Sdd", "Sdd", "Sdd"))
+
+  subline <- rtf_body(rows_data[-2], subline_by = "site", rows_per_page = c(5, 6))
+  expect_equal(rows_layout(subline), c("ddddd", "dd", "dddd"))
 
   subline <- rtf_body(rows_data, subline_by = "site", page_by = "trt", rows_per_page = c(5, 6))
   expect_equal(rows_layout(subline), c("SdddSdd", "Sdd", "Sdddd"))
@@ -506,4 +509,86 @@ test_that("rows_per_page input is checked", {
     rtf_encode(list(tbl, rtf_body(rows_data["x"], rows_per_page = 5))),
     "rows_per_page in rtf_body is not supported in list"
   )
+})
+
+test_that("rows_per_page does not count section rows with pageby_row = 'first_row'", {
+  # The table body has 2, 3 and 3 rows after the first row of each section is moved to a section row
+  first_row <- function(rows_per_page, ...) {
+    rtf_body(rows_data[-1], page_by = "trt", pageby_row = "first_row", rows_per_page = rows_per_page, ...)
+  }
+
+  expect_equal(rows_layout(first_row(c(1, 5))), c("Sd", "SdSdddSd", "Sdd"))
+  expect_equal(rows_layout(first_row(c(3, 1, 7))), c("SddSd", "Sd", "SdSddd"))
+  expect_equal(rows_layout(first_row(c(4, 7))), c("SddSdd", "SdSddd"))
+  expect_equal(rows_layout(first_row(1)), rep("Sd", 8))
+  expect_equal(rows_layout(first_row(2, new_page = TRUE)), c("Sdd", "Sdd", "Sd", "Sdd", "Sd"))
+
+  # Page numbers are contiguous
+  for (x in list(1, c(1, 5), c(3, 1, 7), c(4, 7))) {
+    page <- unique(rtf_encode(first_row(x), verbose = TRUE)$info$page)
+    expect_equal(page, seq_along(page))
+  }
+})
+
+test_that("rows_per_page does not stop if nrow is small", {
+  layout <- function(...) {
+    rows_data[-1] |>
+      rtf_page(nrow = 5) |>
+      rtf_body(rows_per_page = c(5, 6), ...) |>
+      rtf_footnote(paste("Footnote", 1:4)) |>
+      rows_layout()
+  }
+
+  expect_warning(page <- layout(), "Page 1, 2 defined by rows_per_page")
+  expect_equal(page, c("ddddd", "dddddd"))
+  expect_warning(page <- layout(page_by = "trt"), "Page 1, 2 defined by rows_per_page")
+  expect_equal(page, c("SdddSdd", "SddSdddd"))
+})
+
+test_that("rows_per_page warning uses the lines displayed in each page", {
+  # Check there is no warning if nrow is the number of lines in the longest page, and there is
+  # a warning for that page if nrow is one line less
+  expect_line <- function(data, line, page, ..., encode = list(), add = identity) {
+    encode_nrow <- function(nrow) {
+      tbl <- add(rtf_body(rtf_page(data, nrow = nrow), ...))
+      do.call(rtf_encode, c(list(tbl), encode))
+    }
+    expect_no_warning(encode_nrow(line))
+    expect_warning(encode_nrow(line - 1), paste0("^Page ", page, " defined by rows_per_page"))
+  }
+
+  # Lines in each page with 1 column header: 8, 9
+  expect_line(rows_data[-1], 9, "2", page_by = "trt", rows_per_page = c(5, 6))
+
+  # Page by header is not repeated: 9, 7
+  expect_line(rows_data[-1], 9, "1", page_by = "trt", rows_per_page = c(6, 5), pageby_header = FALSE)
+
+  # Each page starts with a section: 5, 6, 6
+  expect_line(rows_data[-1], 6, "2, 3", page_by = "trt", new_page = TRUE, rows_per_page = 5)
+
+  # Two page_by variables: 9, 11 and 6, 13
+  expect_line(rows_data, 11, "2", page_by = c("site", "trt"), rows_per_page = c(5, 6))
+  expect_line(rows_data, 13, "2", page_by = c("site", "trt"), rows_per_page = c(3, 8))
+
+  # Three page_by variables, with two nested headers in page 2: 6, 16
+  three <- data.frame(study = "x", rows_data)
+  expect_line(three, 16, "2", page_by = c("study", "site", "trt"), rows_per_page = c(2, 9))
+
+  # The section row "-----" is not displayed: 7, 9
+  hidden <- rows_data[-1]
+  hidden$trt[1:3] <- "-----"
+  expect_line(hidden, 9, "2", page_by = "trt", rows_per_page = c(5, 6))
+
+  # Title and footnote: 6 + 3 + 3, 7
+  add <- function(tbl) rtf_footnote(rtf_title(tbl, paste("Title", 1:3)), paste("Footnote", 1:3))
+  first <- list(page_title = "first", page_footnote = "first")
+  expect_line(rows_data["x"], 12, "1", rows_per_page = c(5, 6), encode = first, add = add)
+
+  # Title and footnote: 6 + 3, 7 + 3 + 3
+  expect_line(rows_data["x"], 13, "2", rows_per_page = c(5, 6), add = add)
+})
+
+test_that("rows_per_page is removed if rtf_body is used again", {
+  tbl <- rtf_body(rows_data["x"], rows_per_page = 2)
+  expect_equal(rows_layout(rtf_body(tbl)), "ddddddddddd")
 })

@@ -41,6 +41,7 @@ as_rtf_pageby <- function(tbl) {
   group_by <- attr(tbl, "rtf_groupby")
   col_width <- attr(tbl, "page")$col_width
   rtf_nrow <- attr(tbl, "rtf_nrow_meta")
+  row_page <- attr(tbl, "rtf_row_page")
 
   # Get number of row for each entry
   row <- lapply(pageby_row, function(x) attr(x, "row"))
@@ -68,7 +69,7 @@ as_rtf_pageby <- function(tbl) {
   }
 
   # Page Dictionary
-  if (rtf_nrow$page - sum(rtf_nrow[-1]) < 1) {
+  if (is.null(row_page) && rtf_nrow$page - sum(rtf_nrow[-1]) < 1) {
     print(rtf_nrow)
     stop("Increase nrow in rtf_page, can not display table body")
   }
@@ -98,7 +99,10 @@ as_rtf_pageby <- function(tbl) {
 
   ## Adjust page number if pageby$new_page is true
   new_page <- pageby$new_page | attr(tbl, "rtf_by_subline")$new_page
-  if (new_page) {
+  if (!is.null(row_page)) {
+    # Use rows_per_page in rtf_body(). A page by row has the index of the first data row below it
+    page_dict$page <- row_page[index]
+  } else if (new_page) {
     if (pageby$new_page) page_id <- page_dict$page_id
     if (attr(tbl, "rtf_by_subline")$new_page) page_id <- page_dict$subline
     if (pageby$new_page & attr(tbl, "rtf_by_subline")$new_page) page_id <- page_dict$id
@@ -114,11 +118,7 @@ as_rtf_pageby <- function(tbl) {
   # Move to next page for footnote and data source
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
   last_page <- page_dict$page == tail(page_dict$page, 1)
-  if (!is.null(attr(tbl, "rtf_row_page"))) {
-    # Use rows_per_page in rtf_body(). A page by row has the index of the first data row below it
-    page_dict$page <- attr(tbl, "rtf_row_page")[index]
-    check_page_line(page_dict, total_all)
-  } else if (sum(page_dict$nrow[last_page]) > total_all) {
+  if (is.null(row_page) && sum(page_dict$nrow[last_page]) > total_all) {
     page_dict$page[last_page] <- page_dict$page[last_page] + pageby_dict_move(
       page_dict[last_page, ],
       total = total_all + rtf_nrow$pageby,
@@ -259,6 +259,9 @@ as_rtf_pageby <- function(tbl) {
       pageby_header_nested <- merge(pageby_header, by_var_dict, all.x = TRUE)
       pageby_header_nested$index <- pageby_header_nested$index - 0.1
 
+      # Number of lines is only used by rows_per_page in rtf_body()
+      if (!is.null(row_page)) pageby_header_nested$nrow <- rtf_nrow$pageby - 1
+
       # RTF encode for nested header
       rtf_header_nested <- rep("", nrow(pageby_header))
 
@@ -287,6 +290,9 @@ as_rtf_pageby <- function(tbl) {
   rtf <- rtf[rtf_index]
   page_dict <- page_dict[rtf_index, ]
   page_dict$index <- seq_len(nrow(page_dict))
+
+  # Check number of lines after all page by rows are added or removed
+  if (!is.null(row_page)) check_page_line(page_dict, rtf_nrow, page)
 
   attr(rtf, "info") <- page_dict
   rtf

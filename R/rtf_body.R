@@ -35,12 +35,13 @@
 #' @param subline_by Column names in a character vector to subline by table in sections.
 #' @param last_row A boolean value to indicate whether the table contains the last row of the
 #'                 final table.
-#' @param rows_per_page A numeric vector of the number of rows of `tbl` in each page. For example,
+#' @param rows_per_page A numeric vector of the number of table body rows in each page. For example,
 #' `c(5, 6)` displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
 #' for all remaining pages. A page also ends at the end of a section if `new_page = TRUE` or `subline_by`
-#' is used. Section rows added by `page_by` are not counted. Default is NULL to define pages by `nrow` in
-#' `rtf_page()`. If the value is not NULL, `nrow` does not split pages, and there is a warning for pages
-#' with more lines than `nrow`. It is not supported in a list of tables.
+#' is used. Section rows of `page_by` are not counted, including the first row of each section if
+#' `pageby_row = "first_row"`. Default is NULL to define pages by `nrow` in `rtf_page()`. If the value is
+#' not NULL, `nrow` does not split pages, and there is a warning for pages with more lines than `nrow`.
+#' It is not supported in a list of tables.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'
@@ -310,15 +311,6 @@ rtf_body <- function(tbl,
 
   attr(tbl, "last_row") <- last_row
 
-  # Page number of each row
-  if (!is.null(rows_per_page)) {
-    page_var <- c(subline_by, if (new_page) page_by)
-    attr(tbl, "rtf_row_page") <- row_page(
-      rows_per_page,
-      section = do.call(paste, c(list(rep("", nrow(tbl))), unname(as.list(tbl)[page_var]), sep = "-"))
-    )
-  }
-
   # Sublineby Attributes
   tbl <- rtf_by_subline(tbl, subline_by = subline_by)
 
@@ -329,6 +321,22 @@ rtf_body <- function(tbl,
     pageby_header = pageby_header,
     pageby_row = pageby_row
   )
+
+  # Page number of each row in the table body
+  attr(tbl, "rtf_row_page") <- NULL
+  if (!is.null(rows_per_page)) {
+    section_id <- function(by) {
+      do.call(paste, c(list(rep("", nrow(tbl))), unname(as.list(tbl)[by]), sep = "-"))
+    }
+    section <- section_id(c(subline_by, if (new_page) page_by))
+
+    # The first row of each section is a section row, not a row in the table body
+    if (!is.null(page_by) && pageby_row == "first_row") {
+      section <- section[duplicated(section_id(c(subline_by, page_by)))]
+    }
+
+    attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)
+  }
 
   tbl
 }
