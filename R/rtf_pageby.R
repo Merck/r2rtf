@@ -112,6 +112,7 @@ rtf_pageby <- function(tbl,
 
       db_table <- rtf_subset(tbl, row = -first_row_index, col = -index_var)
       id <- id[-first_row_index]
+      attr(tbl, "rtf_row_page") <- attr(tbl, "rtf_row_page")[-first_row_index]
     }
 
     if (pageby_row == "column") {

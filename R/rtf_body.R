@@ -35,6 +35,12 @@
 #' @param subline_by Column names in a character vector to subline by table in sections.
 #' @param last_row A boolean value to indicate whether the table contains the last row of the
 #'                 final table.
+#' @param rows_per_page A numeric vector of the number of rows of `tbl` in each page. For example,
+#' `c(5, 6)` displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
+#' for all remaining pages. A page also ends at the end of a section if `new_page = TRUE` or `subline_by`
+#' is used. Section rows added by `page_by` are not counted. Default is NULL to define pages by `nrow` in
+#' `rtf_page()`. If the value is not NULL, `nrow` does not split pages, and there is a warning for pages
+#' with more lines than `nrow`. It is not supported in a list of tables.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'
@@ -86,6 +92,12 @@
 #'     last_row = FALSE
 #'   ) %>%
 #'   attributes()
+#'
+#' # Display the first 2 rows in page 1 and the next 4 rows in page 2
+#' r2rtf_tbl1[1:6, ] %>%
+#'   rtf_body(rows_per_page = c(2, 4)) %>%
+#'   rtf_encode() %>%
+#'   write_rtf(file.path(tempdir(), "rows_per_page.rtf"))
 #' @export
 rtf_body <- function(tbl,
                      col_rel_width = rep(1, ncol(tbl)),
@@ -126,7 +138,8 @@ rtf_body <- function(tbl,
                      pageby_header = TRUE,
                      pageby_row = "column",
                      subline_by = NULL,
-                     last_row = TRUE) {
+                     last_row = TRUE,
+                     rows_per_page = NULL) {
   # Check argument type
   check_args(tbl, type = c("data.frame"))
 
@@ -141,11 +154,17 @@ rtf_body <- function(tbl,
   check_args(pageby_row, type = c("character"))
 
   check_args(last_row, type = c("logical"))
+  check_args(rows_per_page, type = c("integer", "numeric"))
 
   # Check valid value
   match_arg(group_by, names(tbl), several.ok = TRUE)
   match_arg(page_by, names(tbl), several.ok = TRUE)
   match_arg(pageby_row, c("first_row", "column"))
+  if (!is.null(rows_per_page)) {
+    if (length(rows_per_page) == 0 || !all(is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0)) {
+      stop("rows_per_page must be positive whole numbers")
+    }
+  }
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -291,6 +310,15 @@ rtf_body <- function(tbl,
 
   attr(tbl, "last_row") <- last_row
 
+  # Page number of each row
+  if (!is.null(rows_per_page)) {
+    page_var <- c(subline_by, if (new_page) page_by)
+    attr(tbl, "rtf_row_page") <- row_page(
+      rows_per_page,
+      section = do.call(paste, c(list(rep("", nrow(tbl))), unname(as.list(tbl)[page_var]), sep = "-"))
+    )
+  }
+
   # Sublineby Attributes
   tbl <- rtf_by_subline(tbl, subline_by = subline_by)
 
@@ -303,4 +331,26 @@ rtf_body <- function(tbl,
   )
 
   tbl
+}
+
+#' Define Page Number for Each Row Based on Number of Rows in Each Page
+#'
+#' @param rows_per_page A numeric vector of number of rows in each page. The last value is
+#' used for all remaining pages.
+#' @param section A vector with the section of each row. A new section starts a new page.
+#'
+#' @return a vector of page number for each row
+#'
+#' @noRd
+row_page <- function(rows_per_page, section) {
+  page <- rep(1, length(section))
+  n <- 1
+  for (i in seq_along(section)[-1]) {
+    full <- n == rows_per_page[min(page[i - 1], length(rows_per_page))]
+    new_page <- full || section[i] != section[i - 1]
+    page[i] <- page[i - 1] + new_page
+    n <- ifelse(new_page, 1, n + 1)
+  }
+
+  page
 }

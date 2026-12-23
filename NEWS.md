@@ -5,6 +5,9 @@
 - Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
   underscore or caret when `text_convert = TRUE`, while other conversions
   in the same text still apply (#299).
+- Add `rows_per_page` in `rtf_body()` to define the number of table rows in
+  each page. For example, `rows_per_page = c(5, 6)` displays the first 5 rows
+  in page 1 and the next 6 rows in page 2 (#290).
 
 ## Bug fixes
 

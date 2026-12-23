@@ -44,7 +44,8 @@ rtf_body(
   pageby_header = TRUE,
   pageby_row = "column",
   subline_by = NULL,
-  last_row = TRUE
+  last_row = TRUE,
+  rows_per_page = NULL
 )
 }
 \arguments{
@@ -183,6 +184,13 @@ or 'first_row'.}
 
 \item{last_row}{A boolean value to indicate whether the table contains the last row of the
 final table.}
+
+\item{rows_per_page}{A numeric vector of the number of rows of \code{tbl} in each page. For example,
+\code{c(5, 6)} displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
+for all remaining pages. A page also ends at the end of a section if \code{new_page = TRUE} or \code{subline_by}
+is used. Section rows added by \code{page_by} are not counted. Default is NULL to define pages by \code{nrow} in
+\code{rtf_page()}. If the value is not NULL, \code{nrow} does not split pages, and there is a warning for pages
+with more lines than \code{nrow}. It is not supported in a list of tables.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body
@@ -238,4 +246,10 @@ r2rtf_tbl1 \%>\%
     last_row = FALSE
   ) \%>\%
   attributes()
+
+# Display the first 2 rows in page 1 and the next 4 rows in page 2
+r2rtf_tbl1[1:6, ] \%>\%
+  rtf_body(rows_per_page = c(2, 4)) \%>\%
+  rtf_encode() \%>\%
+  write_rtf(file.path(tempdir(), "rows_per_page.rtf"))
 }

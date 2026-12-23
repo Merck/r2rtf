@@ -114,7 +114,11 @@ as_rtf_pageby <- function(tbl) {
   # Move to next page for footnote and data source
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
   last_page <- page_dict$page == tail(page_dict$page, 1)
-  if (sum(page_dict$nrow[last_page]) > total_all) {
+  if (!is.null(attr(tbl, "rtf_row_page"))) {
+    # Use rows_per_page in rtf_body(). A page by row has the index of the first data row below it
+    page_dict$page <- attr(tbl, "rtf_row_page")[index]
+    check_page_line(page_dict, total_all)
+  } else if (sum(page_dict$nrow[last_page]) > total_all) {
     page_dict$page[last_page] <- page_dict$page[last_page] + pageby_dict_move(
       page_dict[last_page, ],
       total = total_all + rtf_nrow$pageby,

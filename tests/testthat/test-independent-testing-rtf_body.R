@@ -413,3 +413,97 @@ test_that("Case for using subline_by and page_by with pageby_row = 'first_row'",
     matrix("", nrow = 2, ncol = 1)
   )
 })
+
+# Rows in each page: "S" is a page_by (section) row and "d" is a data row
+rows_layout <- function(tbl) {
+  info <- rtf_encode(tbl, verbose = TRUE)$info
+  pageby <- if (is.null(info$pageby)) rep(FALSE, nrow(info)) else info$pageby
+  as.vector(tapply(ifelse(pageby, "S", "d"), info$page, paste, collapse = ""))
+}
+
+rows_data <- data.frame(
+  site = rep(c("s1", "s2"), c(7, 4)),
+  trt = rep(c("a", "b", "c"), c(3, 4, 4)),
+  x = 1:11
+)
+
+test_that("rows_per_page defines number of rows in each page", {
+  layout <- function(...) rows_layout(rtf_body(rows_data["x"], ...))
+
+  expect_equal(layout(rows_per_page = c(5, 6)), c("ddddd", "dddddd"))
+
+  # The last value is used for all remaining pages
+  expect_equal(layout(rows_per_page = 4), c("dddd", "dddd", "ddd"))
+  expect_equal(layout(rows_per_page = c(2, 4)), c("dd", "dddd", "dddd", "d"))
+
+  # More rows than the table
+  expect_equal(layout(rows_per_page = c(5, 20)), c("ddddd", "dddddd"))
+  expect_equal(layout(rows_per_page = 100), "ddddddddddd")
+
+  # Each row is in the expected page
+  rtf <- rtf_encode(rtf_body(rows_data["x"], rows_per_page = c(5, 6)), verbose = TRUE)
+  expect_length(rtf$body, 2)
+  expect_match(rtf$body[[1]], "{\\f0 5}", fixed = TRUE)
+  expect_no_match(rtf$body[[1]], "{\\f0 6}", fixed = TRUE)
+  expect_match(rtf$body[[2]], "{\\f0 6}", fixed = TRUE)
+})
+
+test_that("rows_per_page works with page_by, subline_by and group_by", {
+  # Section rows are not counted, and are repeated in the next page
+  one <- rtf_body(rows_data[-1], page_by = "trt", rows_per_page = c(5, 6))
+  expect_equal(rows_layout(one), c("SdddSdd", "SddSdddd"))
+
+  two <- rtf_body(rows_data, page_by = c("site", "trt"), rows_per_page = c(5, 6))
+  expect_equal(rows_layout(two), c("SSdddSdd", "SSddSSdddd"))
+
+  # The first row of a section is displayed as the section row
+  first_row <- rtf_body(rows_data[-1], page_by = "trt", pageby_row = "first_row", rows_per_page = c(5, 6))
+  expect_equal(rows_layout(first_row), c("SddSd", "SddSddd"))
+
+  # A page also ends at the end of a section
+  new_page <- rtf_body(rows_data[-1], page_by = "trt", new_page = TRUE, rows_per_page = c(5, 2))
+  expect_equal(rows_layout(new_page), c("Sddd", "Sdd", "Sdd", "Sdd", "Sdd"))
+
+  subline <- rtf_body(rows_data, subline_by = "site", page_by = "trt", rows_per_page = c(5, 6))
+  expect_equal(rows_layout(subline), c("SdddSdd", "Sdd", "Sdddd"))
+
+  # Repeated records are displayed again in the first row of each page
+  group <- rtf_encode(rtf_body(rows_data[-1], group_by = "trt", rows_per_page = c(5, 6)), verbose = TRUE)
+  expect_equal(lengths(regmatches(group$body, gregexpr("{\\f0 b}", group$body, fixed = TRUE))), c(1, 1), ignore_attr = TRUE)
+})
+
+test_that("rows_per_page is not changed by nrow and footnotes", {
+  layout <- function(nrow, footnote, ...) {
+    rows_data[-1] |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(rows_per_page = c(9, 2), ...) |>
+      rtf_footnote(paste("Footnote", seq_len(footnote))) |>
+      rows_layout()
+  }
+
+  # Page 1 has 1 column header and 9 rows. Page 2 has 1 column header, 2 rows and 3 footnotes
+  expect_no_warning(page <- layout(nrow = 10, footnote = 3))
+  expect_equal(page, c("ddddddddd", "dd"))
+
+  expect_warning(page <- layout(nrow = 9, footnote = 3), "Page 1 defined by rows_per_page has more lines than nrow")
+  expect_equal(page, c("ddddddddd", "dd"))
+
+  expect_warning(page <- layout(nrow = 10, footnote = 8), "Page 2 defined by rows_per_page")
+  expect_equal(page, c("ddddddddd", "dd"))
+
+  expect_warning(page <- layout(nrow = 6, footnote = 3, page_by = "trt"), "Page 1, 2 defined by rows_per_page")
+  expect_equal(page, c("SdddSddddSdd", "Sdd"))
+})
+
+test_that("rows_per_page input is checked", {
+  for (x in list(0, -1, 1.5, NA_real_, Inf, numeric(0))) {
+    expect_error(rtf_body(rows_data, rows_per_page = x), "rows_per_page must be positive whole numbers")
+  }
+  expect_error(rtf_body(rows_data, rows_per_page = "5"))
+
+  tbl <- rtf_body(rows_data["x"])
+  expect_error(
+    rtf_encode(list(tbl, rtf_body(rows_data["x"], rows_per_page = 5))),
+    "rows_per_page in rtf_body is not supported in list"
+  )
+})

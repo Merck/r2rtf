@@ -77,6 +77,7 @@ as_rtf_table <- function(tbl) {
     stringsAsFactors = FALSE
   )
 
+  row_page <- attr(tbl, "rtf_row_page")
   if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
     page_dict$id <- attr(tbl, "rtf_by_subline")$id
     page_dict$subline <- attr(tbl, "rtf_by_subline")$id
@@ -88,7 +89,11 @@ as_rtf_table <- function(tbl) {
 
   # Move to next page for footnote and data source
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
+  if (!is.null(row_page)) {
+    # Use rows_per_page in rtf_body()
+    page_dict$page <- row_page
+    check_page_line(page_dict, total_all)
+  } else if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
     page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
   }
 
@@ -136,4 +141,21 @@ as_rtf_table <- function(tbl) {
 page_dict_page <- function(page_dict) {
   # Page Number
   with(page_dict, (cumsum(nrow) - 1) %/% total) + 1
+}
+
+# Warning if a page defined by rows_per_page in rtf_body() has more lines than nrow in rtf_page()
+check_page_line <- function(page_dict, total_all) {
+  line <- tapply(page_dict$nrow, page_dict$page, sum)
+
+  # Footnote and data source are in the last page
+  total <- rep(page_dict$total[1], length(line))
+  total[length(total)] <- total_all
+
+  page <- which(line > total)
+  if (length(page) > 0) {
+    warning(
+      "Page ", paste(page, collapse = ", "), " defined by rows_per_page has more lines than nrow in rtf_page",
+      call. = FALSE
+    )
+  }
 }
