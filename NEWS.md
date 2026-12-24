@@ -24,11 +24,13 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#258).
 - `rtf_footnote("")` and `rtf_source("")` do not add an empty row to the table, or an empty
   paragraph (pharmaverse/rtflite#272).
-- Missing values in a `page_by` or `subline_by` column are an error. Before, the rows were
-  displayed in the group above them (pharmaverse/rtflite#267).
+- Missing values in a `page_by` or `subline_by` column are an error that names the
+  argument. Before, rows with a missing value at the end of `page_by` were displayed in the group
+  above them, and the messages of the other cases were not clear (pharmaverse/rtflite#267).
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
   between the title, column header, footnote, and source. The message has the number of lines
-  that are required (pharmaverse/rtflite#266).
+  that are required. Before, the message was not clear, or the page had more lines than `nrow`
+  (pharmaverse/rtflite#266).
 - An argument with a wrong number of values is an error that names the argument. Before, the
   values were repeated or dropped, so the format of a column could change from row to row
   (pharmaverse/rtflite#298).
@@ -51,9 +53,9 @@ The differences between both packages that remain are listed in
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
-- `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` stop if the text does not
-  start with `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the
-  values of the table as text (pharmaverse/rtflite#304).
+- `write_rtf()`, `write_docx()`, and `write_html()` stop if the text does not start with
+  `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the values of the
+  table as text (pharmaverse/rtflite#304).
 - `rtf_rich_text()` stops if there is no space after a tag, as in `{.emph}` and
   `{.strong, a}`, or if a text with a tag has a brace without a pair. It also stops if
   `text` is not text, or if a name or value of `theme` is not valid. The values of a style
@@ -72,9 +74,10 @@ The differences between both packages that remain are listed in
   an argument, such as `text_format = c("b", "i")`. Before, all lines had the first value of
   each argument except `text_convert` (pharmaverse/rtflite#299).
 - Each line of a title, subline, footnote, or source is a paragraph if the lines have different
-  values of an indentation or space, or of `text_hyphenation`. Before, only
-  `text_justification` could be different, and the first value of the others was used
-  (pharmaverse/rtflite#299).
+  values of an indentation or space, or of `text_hyphenation`. Before, the first indentation was
+  used for all lines, and the text was repeated for each value of a space or of
+  `text_hyphenation`. For a title or subline, the table was repeated as well
+  (pharmaverse/rtflite#272, pharmaverse/rtflite#299).
 - `text_space_before`, `text_space_after`, `border_width`, and `cell_vertical_justification`
   with one value for each column are used for the columns. Before, the values were used in the
   wrong cells if the table had more than one row (pharmaverse/rtflite#298).
@@ -101,7 +104,7 @@ The differences between both packages that remain are listed in
   - LaTeX commands, such as `\alpha`, have the width of their character if `text_convert` is
     `TRUE`. Before, their name was measured (pharmaverse/rtflite#291).
 - In `pageby_row = "first_row"` with several `page_by` variables, each record is displayed
-  once and has the columns of the table. Before, the first record of a section had an
+  once in a page and has the columns of the table. Before, the first record of a section had an
   additional cell with the value of the other `page_by` variable, and was displayed for each
   variable (pharmaverse/rtflite#295).
 - A `page_by` group with the label `"-----"` does not use a line of the page
@@ -114,9 +117,6 @@ The differences between both packages that remain are listed in
 - `border_first` of `rtf_page()` is displayed above the first record of the table if
   `pageby_row = "first_row"` and there is no column header.
 - Empty lines of titles and of other text are lines of the page.
-- `rtf_encode()` stops if a table with one row does not fit in one page with its title in the
-  first page and its footnote or source in the last page. Before, the page had more lines than
-  `nrow` of `rtf_page()`.
 - A figure is written inside its centered paragraph. Before, it was in front of it, and
   LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
@@ -154,8 +154,9 @@ The differences between both packages that remain are listed in
   color, and the text was black. The number is the position in `grDevices::colors()`, so
   `\cf1` is white, and `\cf26` is blue (pharmaverse/rtflite#291).
 - `rtf_rich_text()` only replaces the tags, and the component that displays the text converts
-  LaTeX commands and shortcuts, if `text_convert` is `TRUE`. Before, text was converted
-  twice, so the underscore of `{.emph SITE\_01}` was a subscript (pharmaverse/rtflite#291).
+  LaTeX commands and shortcuts, if `text_convert` is `TRUE`. Before, `rtf_rich_text()` converted
+  the text itself, also with `text_convert = FALSE`, and `{.emph SITE\_01}` was displayed as
+  `SITE\sub 01` (pharmaverse/rtflite#291).
 - `rtf_rich_text()` writes attributes in the same order as rtflite: font, font size, formats,
   text color, and background color. A style without attributes writes `{\uc1 text}`
   (pharmaverse/rtflite#313).
@@ -231,8 +232,8 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#297).
 - Text of a file without a declared encoding, for example from `read.csv()`, is displayed
   correctly in every locale: as UTF-8 if it is valid, and in the encoding of the session or
-  as Windows-1252 otherwise. Before, `<c3><a9>` was displayed instead of `é` in the C locale,
-  and column headers with such text were an error or lost (pharmaverse/rtflite#289).
+  as Windows-1252 otherwise. Before, `Ã©` was displayed instead of `é`, and column headers with
+  such text were an error or lost (pharmaverse/rtflite#289).
 - Colors and the font SimSun of a `rtf_rich_text()` theme are displayed if no component has a
   color or font argument. Before, the document had no color table
   (pharmaverse/rtflite#291).
@@ -277,15 +278,13 @@ The differences between both packages that remain are listed in
 - Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
   used the operator `%||%` without defining it, which stopped with
   `could not find function "%||%"` (pharmaverse/rtflite#257).
-- Error messages for invalid arguments show the name of the argument and the value
+- Error messages for invalid arguments show the name of the argument, and the value if possible
   (pharmaverse/rtflite#272).
 - `text_space`, `text_indent_first`, `text_indent_left`, `text_indent_right`, and `use_color` are
   checked when a function is called. Before, some invalid values were an error of
   `rtf_encode()` that did not name the argument (pharmaverse/rtflite#296).
 - The error message for a table without `rtf_body()`, or for a figure without `rtf_figure()`,
   names the function that is missing (pharmaverse/rtflite#296, pharmaverse/rtflite#303).
-- Titles are not repeated if `text_space_before` or `text_space_after` has several
-  values (pharmaverse/rtflite#272).
 - Values in twips, such as `text_space_before = 100.5`, are rounded. Before, `.5` was
   displayed in the document (pharmaverse/rtflite#272).
 - The font SimSun (`text_font = 11`) is defined in the font table if it is used
@@ -318,8 +317,8 @@ The differences between both packages that remain are listed in
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
-- `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
-  that did not exist (pharmaverse/rtflite#301).
+- `write_html()` writes figures into the HTML file. Before, each picture was another file
+  next to it, and a figure without a title was missing (pharmaverse/rtflite#301).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
