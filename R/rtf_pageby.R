@@ -60,8 +60,12 @@ rtf_pageby <- function(tbl,
         "first_row" = rtf_subset(tbl, row = row$row_start, col = -index_var)
       )
 
-      # The number of lines is defined for the records, and not for the labels
-      if (pageby_row == "column") attr(db[[i]], "cell_nrow") <- NULL
+      if (pageby_row == "column") {
+        # The number of lines is defined for the records, and not for the labels
+        attr(db[[i]], "cell_nrow") <- NULL
+        # The name of a single label column is always "x"
+        names(db[[i]]) <- "x"
+      }
 
       attr(db[[i]], "record") <- row$row_start
       attr(db[[i]], "row") <- row

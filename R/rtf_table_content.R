@@ -183,7 +183,8 @@ rtf_table_content <- function(tbl,
     color = text_color,
     background_color = text_background_color,
     text_convert = text_convert,
-    use_i18n = use_i18n
+    use_i18n = use_i18n,
+    is_encoded = isTRUE(attr(tbl, "is_encoded"))
   )
 
   cell_rtf <- rtf_paragraph(text_rtf,

@@ -338,12 +338,7 @@ rtf_body <- function(tbl,
       displayed <- !names(tbl) %in% c(subline_by, page_by)
       col_name <- names(tbl)[displayed]
       if (any(col_name != "")) {
-        tbl <- rtf_colheader(tbl,
-          colheader = structure(paste(col_name, collapse = " | "), cells = col_name),
-          col_rel_width = col_rel_width[displayed]
-        )
-        # rtf_colheader() can also be called later, and replaces this header
-        attr(attr(tbl, "rtf_colheader")[[1]], "automatic") <- TRUE
+        tbl <- automatic_colheader(tbl, col_name, displayed, col_rel_width[displayed])
       }
     }
   } else {
