@@ -181,7 +181,7 @@ encode_text_value <- function(text, convert = TRUE) {
       brace <- c(brace, i)
       group <- c(group, follows_markup)
       output[i] <- "\\{"
-      text <- substring(text, 2)
+      text <- substring_from(text, 2)
       next
     }
 
@@ -198,7 +198,7 @@ encode_text_value <- function(text, convert = TRUE) {
         brace <- brace[-n]
         group <- group[-n]
       }
-      text <- substring(text, 2)
+      text <- substring_from(text, 2)
       next
     }
 
@@ -217,17 +217,29 @@ encode_text_value <- function(text, convert = TRUE) {
       token <- list(rtf = "\\\\", length = 1)
     } else {
       # Text until the next character that can start markup
-      end <- regexpr("[\\\\{}^_<>\\n]", substring(text, 2), perl = TRUE)
+      end <- regexpr("[\\\\{}^_<>\\n]", substring_from(text, 2), perl = TRUE)
       end <- if (end < 0) nchar(text) else as.integer(end)
       token <- list(rtf = escape_unicode(substr(text, 1, end)), length = end)
     }
 
     if (is_markup && starts_group && n > 0) group[n] <- TRUE
     output[i] <- token$rtf
-    text <- substring(text, token$length + 1)
+    text <- substring_from(text, token$length + 1)
   }
 
   paste(output, collapse = "")
+}
+
+#' The Rest of a Text
+#'
+#' `substring()` stops after 1,000,000 characters if `last` is not set.
+#'
+#' @param x A character string.
+#' @param first The position of the first character.
+#'
+#' @noRd
+substring_from <- function(x, first) {
+  substring(x, first, .Machine$integer.max)
 }
 
 #' Find Markup at the Start of a Text
