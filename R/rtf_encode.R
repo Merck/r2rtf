@@ -107,6 +107,14 @@ rtf_encode <- function(tbl,
   match_arg(page_footnote, c("all", "first", "last"))
   match_arg(page_source, c("all", "first", "last"))
 
+  # match_arg() accepts NULL, and other values without the length 1
+  for (arg in c("doc_type", "page_title", "page_footnote", "page_source")) {
+    value <- get(arg, inherits = FALSE)
+    check_not_null(value, name = arg)
+    check_args(value, type = NULL, length = 1, name = arg)
+  }
+  check_value(verbose)
+
   if (doc_type == "table") {
     if (!is.null(attr(tbl, "fig_format"))) {
       stop("`tbl` is a figure; use `doc_type = \"figure\"`", call. = FALSE)

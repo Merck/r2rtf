@@ -347,6 +347,8 @@ The differences between both packages that remain are listed in
 - Error messages for invalid arguments show the name of the argument, and the value if possible, for
   example "`text_font_size` must be a positive number; got 0" (pharmaverse/rtflite#272,
   pharmaverse/rtflite#346).
+- `NULL` for `doc_type`, `page_title`, `page_footnote`, `page_source`, and `verbose` of
+  `rtf_encode()` is an error that names the argument (pharmaverse/rtflite#407).
 - `text_space`, `text_indent_first`, `text_indent_left`, `text_indent_right`, and `use_color` are
   checked when a function is called. Before, some invalid values were an error of
   `rtf_encode()` that did not name the argument (pharmaverse/rtflite#296).
