@@ -113,3 +113,17 @@ test_that("the last row of the table has the border border_last", {
     }
   }
 })
+
+test_that("the warning of rows_per_page uses all lines of a page", {
+  message <- "Page 1 defined by rows_per_page has more lines than nrow"
+
+  # A page_by row with more than one line
+  tbl <- rtf_page(data.frame(g = paste(rep("section", 100), collapse = " "), x = 1:2), nrow = 4)
+  expect_warning(rtf_encode(rtf_body(tbl, page_by = "g", rows_per_page = 2)), message)
+
+  # The paragraph of subline_by
+  tbl <- data.frame(site = "A", x = 1:3)
+  subline <- function(nrow) rtf_encode(rtf_body(rtf_page(tbl, nrow = nrow), subline_by = "site", rows_per_page = 3))
+  expect_warning(subline(4), message)
+  expect_silent(subline(5))
+})

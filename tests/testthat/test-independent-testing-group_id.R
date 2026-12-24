@@ -78,4 +78,11 @@ test_that("the header of three page_by variables is repeated", {
   body <- rtf_encode(rtf_body(rtf_page(x, nrow = 7), page_by = c("a", "b", "c")), verbose = TRUE)$body
   expect_gt(length(body), 3)
   for (label in c("A", "B", "C[12]")) expect_match(body, paste0("f0 ", label, "}"))
+
+  # The second page starts with rows of the second and third variable
+  x <- data.frame(a = "A", b = c("B1", "B1", "B2", "B2"), c = c("C1", "C1", "C2", "C2"), id = 1:4)
+  expect_equal(
+    cells(rtf_body(x, page_by = c("a", "b", "c"), rows_per_page = 2)),
+    c("id", "A", "B1", "C1", "1", "2", "id", "A", "B2", "C2", "3", "4")
+  )
 })

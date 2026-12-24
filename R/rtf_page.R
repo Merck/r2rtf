@@ -25,6 +25,7 @@
 #'               margin in order. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
 #' @param nrow   Number of rows in each page, including title, column header, footnote and source.
 #'               Use `rows_per_page` in `rtf_body()` to define the number of table body rows in each page.
+#'               Then `nrow` does not define page breaks, and a warning is given if a page has more lines than `nrow`.
 #' @param border_first First top border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_last  Last bottom border type of the whole table.

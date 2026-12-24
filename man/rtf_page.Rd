@@ -33,7 +33,8 @@ rtf_page(
 margin in order. Default value depends on the page orientation and set by \code{r2rtf:::set_margin("wma", orientation)}}
 
 \item{nrow}{Number of rows in each page, including title, column header, footnote and source.
-Use \code{rows_per_page} in \code{rtf_body()} to define the number of table body rows in each page.}
+Use \code{rows_per_page} in \code{rtf_body()} to define the number of table body rows in each page.
+Then \code{nrow} does not define page breaks, and a warning is given if a page has more lines than \code{nrow}.}
 
 \item{border_first}{First top border type of the whole table.
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
