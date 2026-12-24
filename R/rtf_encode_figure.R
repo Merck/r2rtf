@@ -70,9 +70,10 @@ rtf_encode_figure <- function(tbl) {
     round(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
   )
 
-  # The picture is part of a centered paragraph. LibreOffice does not align a picture
+  # The picture is part of an aligned paragraph. LibreOffice does not align a picture
   # before the paragraph
-  rtf_fig <- paste0(sub("\\par}", "", rtf_paragraph(""), fixed = TRUE), rtf_fig, "\\par}")
+  align <- substr(attr(tbl, "fig_align") %||% "center", 1, 1)
+  rtf_fig <- paste0(sub("\\par}", "", rtf_paragraph("", justification = align), fixed = TRUE), rtf_fig, "\\par}")
 
   start_rtf <- paste(
     as_rtf_init(),

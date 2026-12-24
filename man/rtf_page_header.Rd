@@ -19,7 +19,9 @@ rtf_page_header(
   text_space = 1,
   text_space_before = 15,
   text_space_after = 15,
-  text_convert = TRUE
+  text_convert = TRUE,
+  text_indent_reference = "page_margin",
+  text_hyphenation = NULL
 )
 }
 \arguments{
@@ -48,12 +50,12 @@ e.g. c(9,20,40).}
 \item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
 use character vector with length of vector equal to number of columns or lines
 e.g. c("white","red","blue"). All possible input can be found
-in \code{grDevices::colors()}.}
+in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
 text color by column or by line of text, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column or by line of text, use character vector with
@@ -83,6 +85,11 @@ are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
 \code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
 word, as in \code{"C:\\\\\\\\in"}, and \code{"\\\\_"} or \code{"\\\\^"} (for example, \code{"SITE\\\\_0011"})
 for a literal underscore or caret.}
+
+\item{text_indent_reference}{The reference start point of text indent. Accept \code{table} or \code{page_margin}}
+
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. Default is NULL
+for the setting of the program that displays the document.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for page header

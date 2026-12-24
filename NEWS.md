@@ -156,6 +156,15 @@
 
 ## New features
 
+- More options have the same names as in rtflite (pharmaverse/rtflite#305):
+  - Borders can be `"thick"`, `"triple"`, `"wavy"`, `"double-wavy"`, `"striped"`, `"embossed"`,
+    `"engraved"`, and `"frame"`.
+  - `fig_align` of `rtf_figure()` defines the alignment of the figures.
+  - `text_hyphenation` is available in `rtf_body()`, `rtf_footnote()`, `rtf_source()`,
+    `rtf_page_header()`, and `rtf_page_footer()`.
+  - `text_indent_reference` is available in `rtf_page_header()` and `rtf_page_footer()`.
+  - Colors can be `""` for no color, for example `text_color = c("red", "")` for two columns.
+  - The output with default values does not change.
 - `rtf_body()` accepts a table without rows. The document has one page with the column header,
   title, footnote, and source. In a list of tables, a table without rows and column header is not
   displayed.

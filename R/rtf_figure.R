@@ -33,6 +33,7 @@
 #' @param fig_width the width of figures in inch, one value or one value for each figure
 #' @param fig_height the height of figures in inch, one value or one value for each figure
 #' @param fig_format the figure format defined in `r2rtf:::fig_format()`
+#' @param fig_align the alignment of all figures, `"left"`, `"center"`, or `"right"`
 #'
 #' @return the same data frame \code{tbl} with additional attributes for figure body
 #'
@@ -54,7 +55,8 @@
 rtf_figure <- function(tbl,
                        fig_width = 5,
                        fig_height = 5,
-                       fig_format = NULL) {
+                       fig_format = NULL,
+                       fig_align = "center") {
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
@@ -75,6 +77,10 @@ rtf_figure <- function(tbl,
     check_size(x, tbl, unit = "figure", name = name)
     matrix(x, nrow = length(tbl), ncol = 1)
   }
+
+  check_args(fig_align, type = "character", length = 1)
+  match_arg(fig_align, c("left", "center", "right"))
+  attr(tbl, "fig_align") <- fig_align
 
   attr(tbl, "fig_width") <- foo(fig_width)
   attr(tbl, "fig_height") <- foo(fig_height)

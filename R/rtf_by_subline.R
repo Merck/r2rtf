@@ -40,6 +40,8 @@ rtf_by_subline <- function(tbl,
     db <- rtf_subset(tbl, row$row_start, index_var)
 
     attr(db, "row") <- row
+    # A subline is a paragraph
+    attr(db, "text_hyphenation") <- TRUE
     attr(tbl, "rtf_by_subline_row") <- db
     attr(tbl, "rtf_by_subline") <- list(
       new_page = TRUE,

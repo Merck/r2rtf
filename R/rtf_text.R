@@ -49,16 +49,17 @@ rtf_text <- function(text,
                      background_color = NULL,
                      text_convert = TRUE,
                      use_i18n = FALSE) {
-  ## Set default value
-  if ((!is.null(background_color)) & is.null(color)) {
-    color <- "black"
+  ## Text with a background color is black by default
+  if (!is.null(background_color)) {
+    color <- color %||% ""
+    color <- ifelse(color == "" & background_color != "", "black", color)
   }
 
   ## Define dictionary
   font_type <- font_type()
   font_format <- font_format()
-  col_tb <- color_table()
-
+  # An empty string is no color
+  col_tb <- rbind(color_table()[c("color", "type")], data.frame(color = "", type = NA))
 
   if (!is.null(format)) {
     format_check <- unlist(strsplit(format, ""))
@@ -98,12 +99,13 @@ rtf_text <- function(text,
   text_color <- NULL
   if (!is.null(color)) {
     fg_color <- factor(color, levels = col_tb$color, labels = col_tb$type)
-    text_color <- paste0("\\cf", fg_color)
+    text_color <- ifelse(color == "", "", paste0("\\cf", fg_color))
   }
 
   if (!is.null(background_color)) {
     bg_color <- factor(background_color, levels = col_tb$color, labels = col_tb$type)
-    text_color <- paste0(text_color, "\\chshdng0", "\\chcbpat", bg_color, "\\cb", bg_color)
+    bg_code <- paste0("\\chshdng0", "\\chcbpat", bg_color, "\\cb", bg_color)
+    text_color <- paste0(text_color, ifelse(background_color == "", "", bg_code))
   }
 
   ### Convert Latex Character, and escape special characters

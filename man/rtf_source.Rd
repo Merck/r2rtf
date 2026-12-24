@@ -34,7 +34,8 @@ rtf_source(
   text_space_before = 15,
   text_space_after = 15,
   text_convert = TRUE,
-  as_table = FALSE
+  as_table = FALSE,
+  text_hyphenation = !as_table
 )
 }
 \arguments{
@@ -67,22 +68,22 @@ All possible input can be found in \code{r2rtf:::border_type()$name}.}
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_right}{Right border color type. Default is NULL for black. To vary right
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_top}{Top border color type. Default is NULL for black. To vary top
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_bottom}{Bottom border color type. Default is NULL for black. To vary bottom
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
@@ -120,12 +121,12 @@ e.g. c(9,20,40).}
 \item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
 use character vector with length of vector equal to number of columns or lines
 e.g. c("white","red","blue"). All possible input can be found
-in \code{grDevices::colors()}.}
+in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
 text color by column or by line of text, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column or by line of text, use character vector with
@@ -159,6 +160,9 @@ word, as in \code{"C:\\\\\\\\in"}, and \code{"\\\\_"} or \code{"\\\\^"} (for exa
 for a literal underscore or caret.}
 
 \item{as_table}{A logical value to display it as a table.}
+
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. For a footnote or
+source, the default is FALSE in a table, and TRUE in a paragraph.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for data source of a table

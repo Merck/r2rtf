@@ -4,26 +4,57 @@
 Both packages should write the same RTF for the same table. This file lists the
 differences that are intended. Any other difference is a bug in one of the packages.
 
-The list compares r2rtf 1.3.1 with the development version of rtflite after 2.6.0.
+The list compares the development versions of both packages: r2rtf after 1.3.1, and
+rtflite after 2.6.0.
 
-## Arguments
+rtflite has the same information for its users in the article
+[Coming from r2rtf](https://github.com/pharmaverse/rtflite/blob/main/docs/articles/r2rtf.md).
+Its tests compare the RTF of both packages, and read the differences in the output from
+[`known_differences.py`](https://github.com/pharmaverse/rtflite/blob/main/tests/known_differences.py).
+
+## Functions and arguments
 
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
+| Names of the functions | `rtf_title()`, `rtf_body()`, and others | `RTFTitle`, `RTFBody`, and others. The article has a table of all names | A document is an object in rtflite |
+| Names of the first arguments | `title`, `colheader`, `footnote`, `source`, `file`, `input`, `output` | `text`, `file_path`, `input_files`, `output_file` | Each rtflite component has the same names |
 | Location of titles, footnotes, and sources | `page_title`, `page_footnote`, and `page_source` of `rtf_encode()` | the same names in `RTFPage` | A document is an object in rtflite |
-| Hyphenation of table cells | not available for `rtf_body()` | `text_hyphenation` of `RTFBody` | Each rtflite component has the same text attributes |
-| Number of values for a table with `page_by` or `subline_by` | one value for each column of the data. Only `col_rel_width` can leave out the columns that are not displayed | also one value for each displayed column | Vectors in r2rtf are matched to the columns of the data frame ([#298](https://github.com/pharmaverse/rtflite/issues/298)) |
-| Unknown arguments | an error of R | an error of the component | Design of the languages |
+| `doc_type` and `verbose` of `rtf_encode()`, `fig_format` of `rtf_figure()`, `use_i18n` of `rtf_page()` | available | not needed | rtflite knows the type of the document and the files, and writes the font SimSun if it is used |
+| `landscape` of `assemble_rtf()`, `last_row` of `rtf_body()` | deprecated, without effect | `last_row` without effect | Each file keeps its page direction |
+| Title in several arguments | `title` and `subtitle` | one list of lines | The text of each rtflite component is one list |
+| Path of LibreOffice | `options(r2rtf.libreoffice = )` | the argument `converter` | Usual way in each language |
+| `concatenate_docx()` | not available | available | It joins DOCX files without Word fields |
 
-## Option values
+## Values of arguments
 
-| Topic | r2rtf | rtflite |
-| --- | --- | --- |
-| Names of borders | `dot`, `dash`, `small dash`, `dot dash`, `dot dot` | also accepts `dotted`, `dashed`, `small-dash`, `dash-dotted`, `dash-dot-dotted` |
-| Vertical justification | `middle` | also accepts `center` |
-| Other borders | not available | `thick`, `triple`, `wavy`, `double-wavy`, `striped`, `embossed`, `engraved`, `frame` |
+| Topic | r2rtf | rtflite | Reason |
+| --- | --- | --- | --- |
+| Values for each column of a table with `page_by` or `subline_by` | one value for each column of the data. Only `col_rel_width` can leave out the columns that are not displayed | also one value for each displayed column | Vectors in r2rtf are matched to the columns of the data frame ([#298](https://github.com/pharmaverse/rtflite/issues/298)) |
+| `text_space` of a table | one value | also one value for each column | All cells of a row have the same height |
+| Spaces, indentations, and `border_width` with a fraction, such as 100.5 | accepted and rounded | an error | The type of a number in R |
+| `""` for `text_justification`, `cell_justification`, and `cell_vertical_justification` | an error | accepted, for no RTF code | rtflite can write a paragraph or cell without this control word |
+| `text_indent_reference = "page"` | an error | the same as `"page_margin"` | Earlier name in rtflite |
+
+## Text
+
+| Topic | r2rtf | rtflite | Reason |
+| --- | --- | --- | --- |
+| Logical values | `TRUE`, `FALSE` | `True`, `False` | Text of the language |
+| Large numbers | `1e+05` | `100000` | Text of the language. Format numbers before `rtf_body()` |
+
+## Output
+
+| Topic | r2rtf | rtflite | Reason |
+| --- | --- | --- | --- |
+| Color table | all colors of `grDevices::colors()`, if the document has a color. The number in `\cf` is the position of the color | the colors of the document. All colors with `RTFPage(use_color=True)` | Size of the file |
+| Page header and page footer | for each page. `\pagenumber_hardcoding` is the number of the page | once for the document. `\pagenumber_hardcoding` is a field with the page number | A header that is written once needs a field for the number of the page |
+| List of tables | the page setup is written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
+| `rtf_colheader("")` | the default header with the names of the columns | `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
+| Table without rows that does not fit in one page with its title, header, footnote, and source | an error, as for a table with rows | a page with more lines than `nrow` | |
+| Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
 
 ## How to change this list
 
 Add a row, with a link to an issue, in the pull request that creates the difference.
-Remove the row if the packages behave the same again.
+Remove the row if the packages behave the same again. The template of pull requests
+has a line for this file.

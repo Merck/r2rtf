@@ -58,6 +58,8 @@
 #' `pageby_row = "first_row"`. Default is NULL to define pages by `nrow` in `rtf_page()`. If the value is
 #' not NULL, `nrow` does not split pages, and there is a warning for pages with more lines than `nrow`.
 #' It is not supported in a list of tables.
+#' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is
+#' FALSE. To vary it by column, use a logical vector with one value for each column.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'
@@ -162,7 +164,8 @@ rtf_body <- function(tbl,
                      pageby_row = "column",
                      subline_by = NULL,
                      last_row = TRUE,
-                     rows_per_page = NULL) {
+                     rows_per_page = NULL,
+                     text_hyphenation = FALSE) {
   # Check argument type
   check_args(tbl, type = c("data.frame"))
 
@@ -330,7 +333,7 @@ rtf_body <- function(tbl,
     text_space_before,
     text_space_after,
     text_new_page = FALSE,
-    text_hyphenation = TRUE,
+    text_hyphenation = text_hyphenation,
     text_convert = text_convert
   )
   if (attr(tbl, "use_color")) attr(tbl, "page")$use_color <- TRUE

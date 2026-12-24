@@ -38,7 +38,7 @@
 #'
 #' @noRd
 resolve_attributes <- function(tbl) {
-  for (name in c("rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
+  for (name in c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
     if (!is.null(attr(attr(tbl, name), "text_indent_reference"))) {
       attr(tbl, name) <- update_indent_space(attr(tbl, name), tbl)
     }

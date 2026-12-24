@@ -146,6 +146,8 @@ rtf_page <- function(tbl,
 #' Add RTF Page Header Information
 #'
 #' @param text A character vector. Each value is a separate paragraph.
+#' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
+#'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote
 #'
 #' @details
@@ -169,7 +171,11 @@ rtf_page_header <- function(tbl,
                             text_space = 1,
                             text_space_before = 15,
                             text_space_after = 15,
-                            text_convert = TRUE) {
+                            text_convert = TRUE,
+                            text_indent_reference = "page_margin",
+                            text_hyphenation = NULL) {
+  check_indent_reference(text_indent_reference)
+
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
@@ -195,12 +201,12 @@ rtf_page_header <- function(tbl,
     text_space_before,
     text_space_after,
     text_new_page = NULL,
-    text_hyphenation = NULL,
+    text_hyphenation = text_hyphenation,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
 
-  attr(tbl, "rtf_page_header") <- text
+  attr(tbl, "rtf_page_header") <- set_indent_reference(text, tbl, text_indent_reference)
 
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -211,6 +217,8 @@ rtf_page_header <- function(tbl,
 #' Add RTF Page Footer Information
 #'
 #' @param text A character vector. Each value is a separate paragraph.
+#' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
+#'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote
 #'
 #' @details
@@ -234,7 +242,11 @@ rtf_page_footer <- function(tbl,
                             text_space = 1,
                             text_space_before = 15,
                             text_space_after = 15,
-                            text_convert = TRUE) {
+                            text_convert = TRUE,
+                            text_indent_reference = "page_margin",
+                            text_hyphenation = NULL) {
+  check_indent_reference(text_indent_reference)
+
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
@@ -260,12 +272,12 @@ rtf_page_footer <- function(tbl,
     text_space_before,
     text_space_after,
     text_new_page = NULL,
-    text_hyphenation = NULL,
+    text_hyphenation = text_hyphenation,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
 
-  attr(tbl, "rtf_page_footer") <- text
+  attr(tbl, "rtf_page_footer") <- set_indent_reference(text, tbl, text_indent_reference)
 
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE

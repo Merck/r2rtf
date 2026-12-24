@@ -70,7 +70,8 @@ rtf_subset <- function(tbl,
 
   # collect attributes with one value, or one for each cell
   attr_cell <- attributes(tbl)[c(
-    "border_width", "cell_vertical_justification", "text_space_before", "text_space_after"
+    "border_width", "cell_vertical_justification", "text_space_before", "text_space_after",
+    "text_hyphenation"
   )]
   attr_cell <- lapply(attr_cell, function(x) {
     if (length(x) > 1) as_cell_matrix(x, nrow(tbl), ncol(tbl))[row, col, drop = FALSE] else x

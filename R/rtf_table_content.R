@@ -41,8 +41,7 @@
 #' @noRd
 rtf_table_content <- function(tbl,
                               col_total_width = attr(tbl, "page")$col_width,
-                              use_border_bottom = FALSE,
-                              hyphenation = FALSE) {
+                              use_border_bottom = FALSE) {
   border_left <- attr(tbl, "border_left")
   border_right <- attr(tbl, "border_right")
   border_top <- attr(tbl, "border_top")
@@ -149,6 +148,7 @@ rtf_table_content <- function(tbl,
     text_background_color_rtf <- factor(text_background_color, levels = col_tb$color)
     levels(text_background_color_rtf) <- col_tb$type
     text_background_color_rtf <- paste0("\\clcbpat", text_background_color_rtf)
+    text_background_color_rtf[as.vector(text_background_color) == ""] <- ""
   } else {
     text_background_color_rtf <- NULL
   }
@@ -195,7 +195,7 @@ rtf_table_content <- function(tbl,
     space_before = text_space_before,
     space_after = text_space_after,
     new_page = FALSE,
-    hyphenation = hyphenation,
+    hyphenation = as_cell_matrix(attr(tbl, "text_hyphenation") %||% FALSE, n_row, n_col),
     cell = TRUE
   )
 
