@@ -27,6 +27,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
+#'    \item Update the attributes that depend on the values of the table, if values were changed after \code{rtf_body()}.
 #'    \item Update the space beside the table in the indentation of page headers, page footers, titles, sublines, footnotes, and sources.
 #'    \item Remove the automatic column header if there is a header from `rtf_colheader()`.
 #'    \item Use the column widths of the body for column headers without widths.
@@ -38,6 +39,8 @@
 #'
 #' @noRd
 resolve_attributes <- function(tbl) {
+  tbl <- update_changed_value(tbl)
+
   for (name in c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
     if (!is.null(attr(attr(tbl, name), "text_indent_reference"))) {
       attr(tbl, name) <- update_indent_space(attr(tbl, name), tbl)
@@ -71,6 +74,44 @@ resolve_attributes <- function(tbl) {
   }
 
   tbl
+}
+
+#' Update a Table with Values that Were Changed after `rtf_body()`
+#'
+#' `rtf_body()` measures the text, and copies the values for `page_by` and `subline_by`. If values
+#' were changed after it, for example with `tbl$n[1] <- "11 (*)"`, these attributes are created again,
+#' so the output is that of a table that has the values from the start. All other tables stay as they are.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+update_changed_value <- function(tbl) {
+  original <- attr(tbl, "rtf_body_value")
+  # Figures, tables of an earlier version of r2rtf, and tables without rows have nothing to update
+  if (is.null(original) || nrow(tbl) == 0 || identical(body_value(tbl), original$value)) {
+    return(tbl)
+  }
+
+  pageby <- attr(tbl, "rtf_pageby")
+  subline_by <- attr(tbl, "rtf_by_subline")$by_var
+  pageby_row <- pageby$pageby_row %||% "column"
+
+  check_column_type(tbl)
+  tbl <- as_utf8(tbl)
+  check_by_value(tbl,
+    subline_by = subline_by, page_by = pageby$by_var, group_by = attr(tbl, "rtf_groupby"), pageby_row = pageby_row
+  )
+  for (i in seq_len(ncol(tbl))) tbl[[i]] <- as.character(tbl[[i]])
+
+  attr(tbl, "strwidth") <- rtf_strwidth(tbl)
+  add_by_attributes(tbl,
+    subline_by = subline_by,
+    page_by = pageby$by_var,
+    new_page = pageby$new_page,
+    pageby_header = pageby$pageby_header,
+    pageby_row = pageby_row,
+    rows_per_page = original$rows_per_page
+  )
 }
 
 #' Record the Reference of the Indentation

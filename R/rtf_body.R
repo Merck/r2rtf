@@ -20,6 +20,9 @@
 #' @details
 #' A table without rows has one page with the column header, title, footnote, and source.
 #'
+#' Values that are changed after `rtf_body()`, for example with `tbl$n[1] <- "11 (*)"`, are displayed.
+#' Add or remove rows and columns before `rtf_body()`.
+#'
 #' @param tbl A data frame. The columns are displayed as text. A column that is a list, a data frame,
 #'            or a matrix with several columns is an error. Convert it to text first.
 #' @param text_justification Justification type for text. Default is NULL for center
@@ -233,9 +236,6 @@ rtf_body <- function(tbl,
   subline_by <- as_utf8(subline_by)
 
   # Check valid value
-  check_columns(group_by, tbl)
-  check_columns(page_by, tbl)
-  check_columns(subline_by, tbl)
   match_arg(pageby_row, c("first_row", "column"))
   if (!is.null(rows_per_page)) {
     if (length(rows_per_page) == 0 || !all(is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0)) {
@@ -243,37 +243,7 @@ rtf_body <- function(tbl,
     }
   }
 
-  # Sort data in proper order if subline_by, page_by or group_by is used.
-  by_var <- c(subline_by, page_by, group_by)
-
-  # A missing value can not be the label of a group
-  for (by in c("subline_by", "page_by")) {
-    name <- list(subline_by = subline_by, page_by = page_by)[[by]]
-    name <- name[vapply(tbl[name], anyNA, logical(1))]
-    if (length(name) > 0) {
-      stop("`", by, "` column ", paste0("'", name, "'", collapse = ", "), " has missing values, ",
-        "which can not be the label of a group. Please replace them",
-        if (by == "page_by") ", for example with \"-----\" for rows without a label",
-        call. = FALSE
-      )
-    }
-  }
-
-  if (pageby_row == "first_row" && !is.null(page_by)) {
-    # Check that each group has a row below its first row
-    pageby_data_row(tbl[c(subline_by, page_by)], page_by = page_by)
-  }
-
-  if (!is.null(by_var)) {
-    if (length(by_var) != length(unique(by_var))) stop("Variables in subline_by, page_by and group_by can not be overlapped")
-
-    for (i in seq_along(by_var)) {
-      # Rows of a group are next to each other
-      if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]], page_by = page_by)))) {
-        stop("Data is not sorted by ", paste(by_var, collapse = ", "))
-      }
-    }
-  }
+  check_by_value(tbl, subline_by = subline_by, page_by = page_by, group_by = group_by, pageby_row = pageby_row)
 
   # The width of columns that are only displayed as labels is not required
   if (is.null(col_rel_width)) col_rel_width <- rep(1, ncol(tbl))
@@ -406,8 +376,70 @@ rtf_body <- function(tbl,
 
   attr(tbl, "last_row") <- last_row
 
-  # Remove page numbers of an earlier call before the attributes are copied
+  add_by_attributes(tbl,
+    subline_by = subline_by,
+    page_by = page_by,
+    new_page = new_page,
+    pageby_header = pageby_header,
+    pageby_row = pageby_row,
+    rows_per_page = rows_per_page
+  )
+}
+
+#' Check the Values of the Grouping Variables
+#'
+#' @inheritParams rtf_body
+#'
+#' @noRd
+check_by_value <- function(tbl, subline_by, page_by, group_by, pageby_row) {
+  check_columns(group_by, tbl)
+  check_columns(page_by, tbl)
+  check_columns(subline_by, tbl)
+
+  # Sort data in proper order if subline_by, page_by or group_by is used.
+  by_var <- c(subline_by, page_by, group_by)
+
+  # A missing value can not be the label of a group
+  for (by in c("subline_by", "page_by")) {
+    name <- list(subline_by = subline_by, page_by = page_by)[[by]]
+    name <- name[vapply(tbl[name], anyNA, logical(1))]
+    if (length(name) > 0) {
+      stop("`", by, "` column ", paste0("'", name, "'", collapse = ", "), " has missing values, ",
+        "which can not be the label of a group. Please replace them",
+        if (by == "page_by") ", for example with \"-----\" for rows without a label",
+        call. = FALSE
+      )
+    }
+  }
+
+  if (pageby_row == "first_row" && !is.null(page_by)) {
+    # Check that each group has a row below its first row
+    pageby_data_row(tbl[c(subline_by, page_by)], page_by = page_by)
+  }
+
+  if (!is.null(by_var)) {
+    if (length(by_var) != length(unique(by_var))) stop("Variables in subline_by, page_by and group_by can not be overlapped")
+
+    for (i in seq_along(by_var)) {
+      # Rows of a group are next to each other
+      if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]], page_by = page_by)))) {
+        stop("Data is not sorted by ", paste(by_var, collapse = ", "))
+      }
+    }
+  }
+}
+
+#' Add the Attributes with Copies of the Values
+#'
+#' The values can be changed after `rtf_body()`. See `update_changed_value()`.
+#'
+#' @inheritParams rtf_body
+#'
+#' @noRd
+add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header, pageby_row, rows_per_page) {
+  # Remove the values and page numbers of an earlier call before the attributes are copied
   attr(tbl, "rtf_row_page") <- NULL
+  attr(tbl, "rtf_body_value") <- NULL
 
   # Sublineby Attributes
   tbl <- rtf_by_subline(tbl, subline_by = subline_by)
@@ -433,8 +465,12 @@ rtf_body <- function(tbl,
     attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)
   }
 
+  attr(tbl, "rtf_body_value") <- list(value = body_value(tbl), rows_per_page = rows_per_page)
   tbl
 }
+
+# Values of a table without names and attributes
+body_value <- function(tbl) unname(lapply(tbl, as.character))
 
 #' Define Page Number for Each Row Based on Number of Rows in Each Page
 #'

@@ -173,6 +173,8 @@ rtf_encode <- function(tbl,
 
 #' Check that a table has the attributes of rtf_body()
 #'
+#' The attributes have a value for each cell. A table that has lost all rows is displayed without rows.
+#'
 #' @param tbl A data frame.
 #' @param name The name of the table that is displayed in the error message.
 #'
@@ -180,6 +182,17 @@ rtf_encode <- function(tbl,
 check_table_body <- function(tbl, name) {
   if (is.null(attr(tbl, "col_rel_width"))) {
     stop("`", name, "` has no table body; call `rtf_body()` before `rtf_encode()`", call. = FALSE)
+  }
+
+  n <- c(rows = nrow(tbl), columns = ncol(tbl))
+  n_body <- dim(attr(tbl, "text_font"))
+  changed <- which(n != n_body & c(n[["rows"]] > 0, TRUE))
+  if (length(changed) > 0) {
+    i <- changed[1]
+    stop("The number of ", names(n)[i], " of `", name, "` was ", n_body[i], " in `rtf_body()`, and is ", n[i], " now. ",
+      "Add or remove rows and columns before `rtf_body()`",
+      call. = FALSE
+    )
   }
 }
 

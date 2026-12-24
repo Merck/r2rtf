@@ -317,6 +317,10 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#266).
 - `border_last` of `rtf_page()` is displayed below the last row of the table if the footnote
   or source is only in the first page (pharmaverse/rtflite#266).
+- Values that are changed after `rtf_body()`, for example with `tbl$n[1] <- "11 (*)"`, are displayed
+  in a table with `page_by`, and in the lines of `subline_by`. Before, the old value was displayed
+  without a message. In all tables, the width of the new value is used for page breaks, and the message
+  is clear if rows or columns are added or removed after `rtf_body()` (pharmaverse/rtflite#401).
 - `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
   such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).

@@ -238,6 +238,9 @@ Add Table Body Attributes to the Table
 \details{
 A table without rows has one page with the column header, title, footnote, and source.
 
+Values that are changed after \code{rtf_body()}, for example with \code{tbl$n[1] <- "11 (*)"}, are displayed.
+Add or remove rows and columns before \code{rtf_body()}.
+
 All arguments for text and borders of cells have one value, one value for each column of \code{tbl},
 or one value for each cell. The values for each cell are a matrix with the dimension of \code{tbl},
 or a vector in the order of the rows. The columns in \code{page_by}, \code{subline_by}, and \code{group_by} also
