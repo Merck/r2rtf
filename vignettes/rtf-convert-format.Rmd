@@ -24,14 +24,26 @@ r2rtf:::rtf_convert_format(
 
 `r2rtf` provides multiple ways to convert RTF format to other formats including PDF, DOCX, and HTML:
 
-1. **User-facing functions**: `write_docx()` and `write_html()` - Exported functions for converting RTF encoding to DOCX or HTML
+1. **User-facing functions**: `write_pdf()`, `write_docx()`, and `write_html()` - Exported functions for converting RTF encoding to PDF, DOCX, or HTML
 2. **Internal function**: `r2rtf:::rtf_convert_format()` - Lower-level function for batch conversion of RTF files
 
 All conversion features require LibreOffice >= 7.1 and currently support Unix/Linux/macOS systems only.
 
-## Using write_docx() and write_html()
+## Using write_pdf(), write_docx(), and write_html()
 
-The `write_docx()` and `write_html()` functions provide a simple interface to convert RTF encoding directly to DOCX or HTML formats.
+The `write_pdf()`, `write_docx()`, and `write_html()` functions provide a simple interface to convert RTF encoding directly to PDF, DOCX, or HTML formats.
+
+### Write PDF
+
+```{r, eval = FALSE}
+# Create RTF encoding
+rtf <- head(iris) |>
+  rtf_body() |>
+  rtf_encode()
+
+# Convert to PDF
+write_pdf(rtf, "output/table.pdf")
+```
 
 ### Write DOCX
 
