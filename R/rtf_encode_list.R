@@ -122,95 +122,96 @@ rtf_encode_list <- function(tbl) {
   attr(tbl[[1]], "rtf_footnote") <- NULL
   attr(tbl[[1]], "rtf_source") <- NULL
 
-  # Split page if necessary
-  item <- 0
-  iter <- 0
-  item_next <- tbl[[1]]
-  while (nrow(item_next) > 0) {
-    if (item == 0) {
-      # Render first time
-      encode <- lapply(tbl, rtf_encode_table, verbose = TRUE)
-    } else {
-      index <- item_next$index[item_next$page1 == item_next$page1[1]]
+  # Encode the tables one after the other. A table starts below the table before it, if there
+  # is space for its column header and first row
+  pages <- character()
+  used_line <- 0
+  title <- NULL
+  for (x in tbl) {
+    # Each section of subline_by and new_page starts a new page
+    new_page <- attr(x, "rtf_pageby")$new_page || attr(x, "rtf_by_subline")$new_page
+    x <- encode_list_item(x, used_line = if (new_page) 0 else used_line, title = title)
 
-      tbl0 <- list()
-      tbl0[[1]] <- rtf_subset(tbl[[item - iter]], row = index)
-      tbl0[[2]] <- rtf_subset(tbl[[item - iter]], row = -index)
-
-      # Update border
-      attr(tbl0[[1]], "page")$border_last <- NULL
-      attr(tbl0[[1]], "page")$border_color_last <- NULL
-      attr(tbl0[[1]], "rtf_title") <- NULL
-      attr(tbl0[[1]], "rtf_footnote") <- NULL
-      attr(tbl0[[1]], "rtf_source") <- NULL
-      encode0 <- c(encode[1:(item - 1)], lapply(tbl0, rtf_encode_table, verbose = TRUE))
-
-      if (item < length(encode)) {
-        encode0 <- c(encode0, encode[(item + 1):n])
-      }
-
-      encode <- encode0
-
-      iter <- iter + 1
+    if (x$shared) {
+      last <- length(pages)
+      pages[last] <- paste(pages[last], "", x$pages[1], sep = "\n")
+      x$pages <- x$pages[-1]
     }
-
-    # Split page
-    info <- list()
-    for (i in 1:length(encode)) {
-      info[[i]] <- data.frame(item = i, encode[[i]]$info, stringsAsFactors = FALSE)
-    }
-    info <- do.call(rbind, info)
-
-    info$total <- min(info$total)
-
-    info$page1 <- (cumsum(info$nrow) - 1) %/% info$total + 1
-
-    page1 <- info[info$page == 1, ]
-    page1 <- split(page1, page1$item)
-    item1 <- which(unlist(lapply(page1, function(x) length(unique(x$page1)))) > 1)[1]
-    if (is.na(item1)) {
-      item1 <- 0
-    }
-    item_next <- info[info$item == item1 & info$page == 1, ]
-    item <- item1
+    # The font and color tables are those of the first table
+    if (length(pages) == 0) start <- x$start
+    pages <- c(pages, x$pages)
+    used_line <- x$used_line
+    title <- x$title
   }
 
-
-  start <- encode[[1]]$start
-  new_page_rtftext <- as_rtf_new_page()
-
-
-  body <- lapply(encode, function(x) {
-    n_page <- length(x$body)
-    paste(
-      x$page,
-      x$margin,
-      x$header,
-      x$subline,
-      x$sublineby,
-      x$colheader,
-      x$body,
-      x$footnote,
-      x$source,
-      c(rep(new_page_rtftext, n_page - 1), ""),
-      sep = "\n"
-    )
-  })
-
-  # add page break
-  break_index <- lapply(split(info, info$page1), function(x) {
-    unique(x$item)[-length(unique(x$item))]
-  })
-  break_index <- sort(unique(unlist(break_index)))
-
-  page_break <- rep(new_page_rtftext, length(body))
-  page_break[c(break_index, length(body))] <- ""
-
-  for (i in 1:length(body)) {
-    body[[i]] <- c(body[[i]], page_break[i])
+  # Page numbers
+  for (i in seq_along(pages)) {
+    pages[i] <- gsub("\\pgnhardcoding", i, pages[i], fixed = TRUE)
+    pages[i] <- gsub("\\totalpage", length(pages), pages[i], fixed = TRUE)
   }
-  body <- paste(unlist(body), collapse = "\n")
-  rtf <- list(start = start, body = body, end = as_rtf_end())
 
-  rtf
+  body <- paste0(paste(pages, collapse = paste0("\n", as_rtf_new_page(), "\n")), "\n")
+
+  list(start = start, body = body, end = as_rtf_end())
+}
+
+#' Encode One Table of a List
+#'
+#' @param tbl A data frame.
+#' @param used_line The lines that the tables before it use on their last page. If the value
+#' is 0, the table starts a new page.
+#' @param title The RTF code of the title that is displayed on this page.
+#'
+#' @return A list with the RTF code of the header (`start`) and of each page (`pages`), whether the first page is the last
+#' page of the table before it (`shared`), and `used_line` and `title` for the next table.
+#'
+#' @noRd
+encode_list_item <- function(tbl, used_line, title) {
+  line <- attr(rtf_nrow(tbl), "rtf_nrow_meta")
+
+  encode <- function(used_line) {
+    attr(tbl, "rtf_used_line") <- used_line
+    x <- rtf_encode_table(tbl, verbose = TRUE)
+    # paginate() starts with page 2 if the first row does not fit below the other tables
+    x$shared <- used_line != 0 && x$info$page[1] == 1
+    x
+  }
+
+  x <- encode(used_line)
+  # If the table continues in the next page, the same title is not repeated in this page
+  hide_title <- x$shared && length(x$body) > 1 && identical(x$header, title)
+  if (hide_title) {
+    used_line <- used_line - line$title
+    x <- encode(used_line)
+  }
+
+  n_page <- length(x$body)
+  header <- rep(x$header %||% "", n_page)
+  if (hide_title && x$shared) header[1] <- ""
+
+  pages <- paste(
+    x$page,
+    x$margin,
+    header,
+    x$subline,
+    x$sublineby,
+    x$colheader,
+    x$body,
+    x$footnote,
+    x$source,
+    sep = "\n"
+  )
+
+  # An empty line after each table
+  pages[n_page] <- paste0(pages[n_page], "\n")
+
+  # Lines on the last page
+  used <- sum(x$info$nrow[x$info$page == x$info$page[nrow(x$info)]]) +
+    line$col_header + line$title + line$subline + nrow_subline_by(tbl)
+  if (x$shared && n_page == 1) {
+    used <- used + used_line
+    x$header <- title
+  }
+
+  list(start = x$start, pages = pages, shared = x$shared, used_line = used, title = x$header)
 }

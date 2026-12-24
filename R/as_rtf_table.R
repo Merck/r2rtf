@@ -86,7 +86,9 @@ as_rtf_table <- function(tbl) {
     page_dict$page <- row_page
     check_page_line(page_dict, rtf_nrow, page)
   } else {
-    page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page, section = subline_id)
+    page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
+      section = subline_id, used_line = attr(tbl, "rtf_used_line") %||% 0
+    )
   }
 
   # Remove repeated records if group_by is not null
