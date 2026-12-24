@@ -72,3 +72,132 @@ test_that("rows with Courier New are planned with the correct number of lines", 
     rtf_encode(verbose = TRUE)
   expect_equal(unique(x$info$nrow), 2)
 })
+
+test_that("the width of text does not depend on the characters of the graphics device", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth")) * 72 / 9
+
+  # Letters that are not in Latin-1 are as wide as "n", Chinese characters as the font size
+  expect_equal(width("\u03b1\u03b2 \u2265"), width("nn n"))
+  expect_equal(width("\u4e2d\u6587"), 2)
+  expect_equal(width("a\u4e2d\n\u6587"), width("a") + 1)
+  expect_equal(width("\uff76\uff80"), 1)
+  expect_equal(width("\U0001f600"), 1)
+  # Combining marks, and characters that are not displayed
+  expect_equal(width("e\u0301\u200b\u2060\ufeff"), width("e"))
+  expect_equal(width("caf\u00e9", text_font = 9), 4 * 0.6)
+  expect_equal(width("\u4e2d", text_font = 9), 1)
+  expect_equal(width("\u2014"), 1)
+
+  expect_equal(width("\u2014", text_font = 9), 0.6)
+  expect_equal(width(c("", NA, "\t", "a")), c(0, 0, 0, width("a")))
+})
+
+test_that("the width of text is the sum of the widths of its characters", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth")) * 72 / 9
+
+  # The widths of Times New Roman and Arial, for example 0.333 for a hyphen
+  expect_equal(width("2020-01-31"), 8 * 0.5 + 2 * 0.333)
+  expect_equal(width("2020-01-31", text_font = 4), 8 * 0.556 + 2 * 0.333)
+  # There is no kerning
+  expect_equal(width("AVAT"), sum(width(c("A", "V", "A", "T"))))
+
+  # Font sizes are not rounded
+  strwidth <- function(size) as.vector(attr(obj_rtf_text("abc", text_font_size = size), "strwidth"))
+  expect_equal(strwidth(7.5), strwidth(15) / 2)
+})
+
+test_that("the width of text with line breaks is the width of the widest line", {
+  width <- function(text, font = 1) as.vector(attr(obj_rtf_text(text, text_font = font), "strwidth"))
+
+  cell <- "aaa bbb ccc\naaa bbb ccc\naaa bbb"
+  for (font in c(1, 4, 9)) {
+    expect_equal(width(cell, font), width("aaa bbb ccc", font))
+    expect_equal(width("aaa bbb ccc\\line aaa", font), width("aaa bbb ccc", font))
+  }
+  expect_equal(width(cell, 9), 0.825)
+  expect_equal(as.vector(rtf_strwidth(obj_rtf_text("aa\nbb", text_convert = FALSE))), width("aa bb"))
+})
+
+test_that("control words of formats have no width", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth"))
+
+  theme <- list(.alert = list(color = "red", format = "b"), .hl = list(background_color = "yellow"))
+  text <- rtf_rich_text("{.hl ALT} {.alert 3.2 {.hl x} ULN}", theme = theme)
+  expect_equal(width(text), width("ALT ") + width("3.2 x ULN", text_format = "b"))
+
+  expect_equal(strip_format("a{\\super 1} {\\b b^{2} \\{c\\}}"), "a1 b^{2} \\{c\\}")
+  expect_equal(strip_format(c(x = "{\\i a}", y = "b")), c(x = "a", y = "b"))
+  expect_equal(strip_format(factor(c("{\\i a}", "b"))), c("a", "b"))
+  # A group can end directly after a line break
+  expect_equal(strip_format("{\\b a\\line}b"), "a\nb")
+  expect_equal(width("{\\b aaa\\line}b"), width("aaa", text_format = "b"))
+  expect_equal(strip_format("{\\b a\\\\line}b"), "a\\\\lineb")
+  # Other groups and control words are not removed
+  text <- c("{\\alpha} {\\bfoo a}", "{\\b a", "\\{\\b a\\}", NA)
+  expect_equal(strip_format(text), text)
+})
+
+test_that("control words for characters are measured as the character", {
+  width <- function(text) as.vector(attr(obj_rtf_text(text), "strwidth"))
+
+  text <- "a \u2265 \u4e2d\u6587 \U0001f600 \u00e9"
+  expect_equal(decode_unicode(encode_text(text)), text)
+  expect_equal(width(rtf_rich_text("{.strong \u4e2d\u6587}")), width("\u4e2d\u6587"))
+  expect_equal(as.character(decode_unicode(factor(c("\\uc1\\u233?", "b")))), c("\u00e9", "b"))
+
+  text <- c("\\uc1 a", "\\u8805", NA)
+  expect_equal(decode_unicode(text), text)
+})
+
+test_that("text in a group is measured with the formats of the group", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth"))
+  theme <- list(
+    .strong = list(format = "b"), .big = list(font_size = 12), .code = list(font = 9),
+    .all = list(format = "bi", font = 4, font_size = 6)
+  )
+  rich <- function(text, ...) width(rtf_rich_text(text, theme = theme), ...)
+
+  text <- "assessment"
+  expect_gt(width(text, text_format = "b"), width(text))
+  expect_equal(rich("{.strong assessment}"), width(text, text_format = "b"))
+  expect_equal(rich("{.big assessment}"), width(text, text_font_size = 12))
+  expect_equal(rich("{.code assessment}"), width(text, text_font = 9))
+  expect_equal(rich("{.all assessment}"), width(text, text_format = "bi", text_font = 4, text_font_size = 6))
+
+  # A font number that r2rtf does not have
+  expect_equal(width("{\\f11 assessment}", text_font = 9), width(text, text_font = 9))
+
+  # Groups add their formats to those of the cell and of the group around them
+  expect_equal(rich("{.big assessment}", text_format = "i"), width(text, text_format = "i", text_font_size = 12))
+  expect_equal(
+    rich("a {.strong b {.code c} d} e"),
+    width("a ") + width("b ", text_format = "b") + width("c", text_font = 9) + width(" d", text_format = "b") + width(" e")
+  )
+
+  # The width of the widest line, for cells with different fonts
+  x <- "{\\b one\nassessment} two"
+  expect_equal(width(x), width(text, text_format = "b") + width(" two"))
+  cells <- c("plain", x, "{\\b one}", x)
+  size <- c(9, 9, 10, 12)
+  expect_equal(width(cells, text_font_size = size), mapply(width, cells, text_font_size = size, USE.NAMES = FALSE))
+
+  # The number of lines of a cell
+  line <- function(...) rtf_encode(rtf_body(rtf_page(data.frame(x = rich_text), col_width = 2), ...), verbose = TRUE)$info$nrow
+  rich_text <- rtf_rich_text("{.strong Yes drug study baseline Type grade}", theme = theme)
+  expect_equal(line(), 2)
+  rich_text <- "Yes drug study baseline Type grade"
+  expect_equal(line(text_format = "b"), 2)
+  expect_equal(line(), 1)
+})
+
+test_that("bytes that are not UTF-8, and Unicode control words without a character are accepted", {
+  line <- function(text, ...) rtf_encode(rtf_body(data.frame(x = text, stringsAsFactors = FALSE), ...), verbose = TRUE)$info$nrow
+
+  expect_equal(line("caf\xe9\nb\nc"), 3)
+  expect_equal(line("caf\xe9\nb\nc", text_convert = FALSE), 1)
+  expect_equal(line(paste(rep("caf\xe9", 40), collapse = " ")), line(paste(rep("caf\u00e9", 40), collapse = " ")))
+  expect_equal(line("{\\b caf\xe9} b"), 1)
+
+  expect_equal(decode_unicode("a \\uc1\\u0* b"), "a  b")
+  expect_silent(decode_unicode("\\uc1\\u99999999999*"))
+})

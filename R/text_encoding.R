@@ -101,6 +101,20 @@ encode_text <- function(text, text_convert = TRUE) {
   text
 }
 
+# Convert text to UTF-8. A reader displays bytes that are not UTF-8 in the code page of the
+# document
+as_utf8 <- function(text) {
+  # enc2utf8() replaces bytes such as "\xe9" by "<e9>" in the locale "C", and in R 3.5
+  if (l10n_info()[["UTF-8"]] || Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")) {
+    index <- which(Encoding(text) == "unknown")
+    if (length(index) > 0) Encoding(text[index]) <- "UTF-8"
+  }
+  text <- enc2utf8(text)
+  invalid <- !validUTF8(text)
+  text[invalid] <- iconv(text[invalid], "CP1252", "UTF-8", sub = "byte")
+  text
+}
+
 #' Encode One Text Value
 #'
 #' @param text A character string.
@@ -108,9 +122,7 @@ encode_text <- function(text, text_convert = TRUE) {
 #'
 #' @noRd
 encode_text_value <- function(text, convert = TRUE) {
-  text <- enc2utf8(text)
-  # A reader displays bytes that are not UTF-8 in the code page of the document
-  if (!validUTF8(text)) text <- iconv(text, "CP1252", "UTF-8", sub = "byte")
+  text <- as_utf8(text)
 
   output <- character()
   brace <- integer() # Index of the open braces in the output

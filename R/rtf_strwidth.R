@@ -51,92 +51,48 @@ rtf_strwidth <- function(tbl) {
   } else {
     text <- as.character(tbl)
   }
+  text <- as.vector(converted_text(tbl, text))
 
-  # Font size
-  text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
-
-  # Font format
-  # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
-  if (!is.null(attr(tbl, "text_format"))) {
-    text_format <- unlist(lapply(strsplit(attr(tbl, "text_format"), ""), function(x) {
-      type_check <- c("b", "i") %in% x
-      sum(type_check * 1:2) + 1
-    }))
-  } else {
-    text_format <- 1
-  }
-
-  # Font type
-  font_type_df <- font_type()
-
-  # Font family
-  font_num <- as.numeric(attr(tbl, "text_font"))
-
-  # Group font with same style
-  font_num <- factor(font_num, levels = seq_along(font_type_df$type), labels = font_type_df$width_group)
-  font_num <- as.numeric(as.character(font_num))
-
-  text_family <- font_type()[font_num, "family"]
-
-  text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
-
+  # Text format
+  text_format <- attr(tbl, "text_format") %||% ""
 
   db <- data.frame(
-    cex = as.numeric(text_cex),
-    font = as.numeric(text_format),
-    family = as.character(text_family),
+    size = as.numeric(attr(tbl, "text_font_size")),
+    is_bold = grepl("b", text_format, fixed = TRUE),
+    is_italic = grepl("i", text_format, fixed = TRUE),
+    font = as.numeric(attr(tbl, "text_font")),
+    text = strip_format(text),
     stringsAsFactors = FALSE
   )
+  text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
-  db$text <- as.character(text)
-  db$id <- 1:nrow(db)
+  width <- font_width(db)
 
-  db_dict <- unique(db[, c("cex", "font", "family")])
-  db_dict$index <- 1:nrow(db_dict)
-  db <- merge(db, db_dict, all = TRUE)
+  # The parts of a text with formats, such as "{\\b text}", have their own font
+  is_format <- which(text != db$text)
+  if (length(is_format) > 0) {
+    value <- unique(text[is_format])
+    part <- format_part(value)
+    part <- part[!part$text %in% c("", "\n"), ]
 
+    # Repeat the parts for all cells with the same text
+    row <- split(seq_len(nrow(part)), factor(part$id, levels = seq_along(value)))
+    row <- row[match(text[is_format], value)]
+    cell <- rep(is_format, lengths(row))
+    part <- part[unlist(row), ]
 
-  db_list <- split(db, db$index)
-  db_list <- lapply(db_list, function(x) {
-    # Mapping Windows Font
-    if (.Platform$OS.type == "windows") {
-      grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
-      grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
-      grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
-      grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
-      grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
-      grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
-    }
+    part$size <- ifelse(is.na(part$size), db$size[cell], part$size)
+    part$font <- ifelse(is.na(part$font), db$font[cell], part$font)
+    part$is_bold <- part$is_bold | db$is_bold[cell]
+    part$is_italic <- part$is_italic | db$is_italic[cell]
 
-    strwidth <- function(text) {
-      suppressWarnings(with_graphics_device(graphics::strwidth(
-        text,
-        units = "inches",
-        cex = x$cex[1],
-        font = x$font[1],
-        family = as.character(x$family[1])
-      )))
-    }
-
-    # The PDF device does not have all characters, for example Chinese ones. R 4.3
-    # uses dots for them, but this is an error in R 4.5 and later. Replace the
-    # characters here to get the same width.
-    x$width <- tryCatch(
-      strwidth(x$text),
-      error = function(e) {
-        text <- iconv(enc2utf8(x$text), "UTF-8", "latin1", sub = ".")
-        strwidth(iconv(text, "latin1", "UTF-8"))
-      }
-    )
-    x
-  })
-  db <- do.call(rbind, db_list)
-  width <- db$width[order(db$id)]
-
-  # All characters of Courier New have a width of 0.6 of the font size
-  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.6 / 72, width)
+    # The width of a cell is the width of its widest line
+    line <- paste(cell, part$line)
+    line_width <- as.vector(rowsum(font_width(part), line, reorder = FALSE))
+    cell_width <- tapply(line_width, cell[!duplicated(line)], max)
+    width[is_format] <- 0
+    width[as.integer(names(cell_width))] <- cell_width
+  }
 
   # Add indent space
   width <- width + text_indent
@@ -147,4 +103,154 @@ rtf_strwidth <- function(tbl) {
   }
 
   width
+}
+
+# Width in inches of the texts in a data frame with the columns `text`, `font` (the number in
+# `font_type()`), `size`, `is_bold`, and `is_italic`
+font_width <- function(db) {
+  # Fonts with the same style are measured with the same font
+  font_type <- font_type()
+  family <- font_type$family[font_type$width_group[db$font]]
+  # 1 (normal), 2 (bold), 3 (italic), 4 (bold and italic)
+  face <- 1 + db$is_bold + 2 * db$is_italic
+
+  width <- numeric(nrow(db))
+  for (i in split(seq_len(nrow(db)), list(family, face), drop = TRUE)) {
+    width[i] <- text_width(db$text[i], character_width(family[i[1]], face[i[1]])) * db$size[i] / 72
+  }
+  width
+}
+
+#' Width of the Characters of a Font
+#'
+#' @param family,font The font family and font face of a graphics device.
+#'
+#' @return A vector with the width of each character of Latin-1 as a multiple of the font
+#' size, in the order of the code points.
+#'
+#' @noRd
+character_width <- function(family, font) {
+  # All characters of Courier New have the same width
+  if (family == "Courier") {
+    return(rep(0.6, 0xFF))
+  }
+
+  code <- c(0x20:0x7E, 0xA0:0xFF)
+  text <- intToUtf8(code, multiple = TRUE)
+  # The graphics device displays a hyphen as a minus sign, which is wider. A parenthesis has
+  # the width of a hyphen in all fonts
+  text[text == "-"] <- "("
+  # The currency sign has the width of "n". Not all devices have it
+  text[code == 0xA4] <- "n"
+
+  width <- numeric(0xFF)
+  # The width in inches is a multiple of the font size if the font size is one inch
+  width[code] <- suppressWarnings(with_graphics_device(graphics::strwidth(
+    text,
+    units = "inches",
+    cex = 72 / graphics::par("ps"),
+    font = font,
+    family = family
+  )))
+  width
+}
+
+#' Width of Texts as a Multiple of the Font Size
+#'
+#' This is the sum of the widths of the characters, because Word does not use kerning.
+#' The result does not depend on the R version and the locale.
+#'
+#' @param text A character vector.
+#' @param width The width of the characters of Latin-1, see `character_width()`.
+#'
+#' @return The width of the widest line of each text.
+#'
+#' @noRd
+text_width <- function(text, width) {
+  # Many cells have the same text
+  value <- unique(text)
+  index <- match(text, value)
+  value <- as_utf8(value)
+  value[is.na(value)] <- ""
+
+  # Lines of the texts
+  part <- as.list(value)
+  has_break <- has_line_break(value)
+  part[has_break] <- lapply(value[has_break], split_line_break)
+  id <- rep(seq_along(value), lengths(part))
+  line <- unlist(part)
+
+  # Characters of all lines
+  code <- utf8ToInt(paste(line, collapse = "\n"))
+  is_break <- code == 10
+  code_id <- cumsum(is_break) + 1
+
+  # Letters that are not in Latin-1 are about as wide as "n"
+  code_width <- rep(width[utf8ToInt("n")], length(code))
+  is_latin1 <- code <= 0xFF
+  code_width[is_latin1] <- width[code[is_latin1]]
+  if (!all(is_latin1)) {
+    # Em dash and ellipsis
+    code_width[code %in% c(0x2014, 0x2026)] <- if (all(width == 0.6)) 0.6 else 1
+    code_width[is_wide(code)] <- 1
+    code_width[is_halfwidth(code)] <- 0.5
+    code_width[is_invisible(code)] <- 0
+  }
+  code_width[is_break] <- 0
+
+  line_width <- numeric(length(line))
+  total <- rowsum(code_width, code_id)
+  line_width[as.integer(rownames(total))] <- total
+
+  as.vector(tapply(line_width, id, max))[index]
+}
+
+# Characters with the East Asian width "wide" or "fullwidth" in Unicode 15.1, for example
+# Chinese, Japanese, and Korean characters. Their width is the font size
+wide_character <- strsplit(paste(
+  "1100-115F 231A-231B 2329-232A 23E9-23EC 23F0 23F3 25FD-25FE 2614-2615 2648-2653 267F",
+  "2693 26A1 26AA-26AB 26BD-26BE 26C4-26C5 26CE 26D4 26EA 26F2-26F3 26F5 26FA 26FD 2705",
+  "270A-270B 2728 274C 274E 2753-2755 2757 2795-2797 27B0 27BF 2B1B-2B1C 2B50 2B55",
+  "2E80-303E 3041-3247 3250-4DBF 4E00-A4C6 A960-A97C AC00-D7A3 F900-FAFF FE10-FE19",
+  "FE30-FE6B FF01-FF60 FFE0-FFE6 16FE0-1B2FB 1F004 1F0CF 1F18E 1F191-1F19A 1F200-1F320",
+  "1F32D-1F335 1F337-1F37C 1F37E-1F393 1F3A0-1F3CA 1F3CF-1F3D3 1F3E0-1F3F0 1F3F4",
+  "1F3F8-1F43E 1F440 1F442-1F4FC 1F4FF-1F53D 1F54B-1F54E 1F550-1F567 1F57A 1F595-1F596",
+  "1F5A4 1F5FB-1F64F 1F680-1F6C5 1F6CC 1F6D0-1F6D2 1F6D5-1F6DF 1F6EB-1F6EC 1F6F4-1F6FC",
+  "1F7E0-1F7F0 1F90C-1F93A 1F93C-1F945 1F947-1F9FF 1FA70-1FAF8 20000-3FFFD"
+), " ")[[1]]
+wide_character <- list(
+  start = strtoi(sub("-.*", "", wide_character), 16),
+  end = strtoi(sub(".*-", "", wide_character), 16)
+)
+
+is_wide <- function(code) {
+  i <- findInterval(code, wide_character$start)
+  i > 0 & code <= wide_character$end[pmax(i, 1)]
+}
+
+# Characters with the East Asian width "halfwidth", for example half-width Katakana
+is_halfwidth <- function(code) {
+  (code >= 0xFF61 & code <= 0xFFDC) | (code >= 0xFFE8 & code <= 0xFFEE)
+}
+
+# Characters above U+00FF that are displayed on another character, or not at all
+is_invisible <- function(code) {
+  result <- code > 0xFF
+  text <- intToUtf8(code[result], multiple = TRUE)
+  result[result] <- grepl("[\\p{Mn}\\p{Me}\\p{Cf}]", text, perl = TRUE)
+  result
+}
+
+# Number of wide characters in each text
+count_wide <- function(text) {
+  count_character(text, is_wide)
+}
+
+count_character <- function(text, is_type) {
+  n <- numeric(length(text))
+  for (i in grep("[^ -~]", text, useBytes = TRUE)) {
+    code <- utf8ToInt(enc2utf8(text[i]))
+    if (!anyNA(code)) n[i] <- sum(is_type(code))
+  }
+  n
 }

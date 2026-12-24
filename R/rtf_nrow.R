@@ -46,41 +46,43 @@
 #'
 #' @noRd
 rtf_nline_vector <- function(text, strwidth, size) {
-  index <- strwidth / size > 1
-  n_row <- rep(1, length(text))
   l <- length(text)
+  text <- as.character(text)
+  strwidth <- rep_len(strwidth, l)
+  size <- rep_len(size, l)
 
-  if (length(strwidth) < l) strwidth <- rep(strwidth, length.out = l)
-  if (length(size) < l) size <- rep(size, length.out = l)
+  # Many cells have the same text
+  value <- paste(text, strwidth, size, sep = "\r")
+  first <- which(!duplicated(value))
+  index <- match(value, value[first])
+  text <- text[first]
+  strwidth <- strwidth[first]
+  size <- size[first]
 
-  if (any(stats::na.omit(index))) {
-    text0 <- text[index]
-    strwidth0 <- strwidth[index]
-    size0 <- size[index]
-    n <- nchar(as.character(text0))
-    width0 <- floor(n / strwidth0 * size0)
-    n_row[index] <- unlist(lapply(Map(strwrap, x = text0, width = width0), length))
-  }
+  n_row <- rep(1, length(text))
+  wrap <- which(strwidth / size > 1)
+  n_row[wrap] <- count_line(text[wrap], strwidth[wrap], size[wrap])
 
   # Each part of a text with line breaks starts a new line
   for (i in which(has_line_break(text))) {
     part <- split_line_break(text[i])
     n_row[i] <- length(part)
     if (isTRUE(strwidth[i] > size[i])) {
-      width <- floor(nchar_measured(text[i]) / strwidth[i] * size[i])
-      n_row[i] <- sum(pmax(1, lengths(lapply(part, strwrap, width = width))))
+      n_row[i] <- sum(count_line(part, part_width(part, strwidth[i]), size[i]))
     }
   }
 
-  n_row
+  n_row[index]
 }
 
 # Line breaks in a text are "\n" or the RTF control word "\\line"
 line_break <- "\n|\\\\line(?![a-zA-Z]) ?"
 
 has_line_break <- function(text) {
-  text <- mask_backslash(text)
-  !is.na(text) & grepl(line_break, text, perl = TRUE)
+  result <- grepl("\n", text, fixed = TRUE)
+  index <- which(!result & grepl("\\line", text, fixed = TRUE))
+  result[index] <- grepl(line_break, mask_backslash(text[index]), perl = TRUE)
+  result
 }
 
 # Two backslashes are displayed as one, so the second one is not part of a control word.
@@ -89,28 +91,230 @@ mask_backslash <- function(text) {
   gsub("\\\\\\\\", "xx", as.character(text))
 }
 
+# Lines of one text
 split_line_break <- function(text) {
-  # strsplit() removes an empty text at the end
-  strsplit(paste0(mask_backslash(text), "\n"), line_break, perl = TRUE)[[1]]
+  text <- as.character(text)
+  if (is.na(text)) {
+    return(text)
+  }
+  regmatches(text, find_line_break(text), invert = TRUE)[[1]]
 }
 
-# Number of characters in the widest part of a text. Only "\n" starts a new line
-# when the width of a text is measured
-nchar_measured <- function(text) {
-  max(1, nchar(strsplit(as.character(text), "\n", fixed = TRUE)[[1]]))
+find_line_break <- function(text) {
+  gregexpr(line_break, mask_backslash(text), perl = TRUE)
 }
 
-# Text with line breaks that are displayed. "\n" is a space if the text is not converted
+# Width of each line of a text, if the widest line has the width `strwidth`. Chinese,
+# Japanese, and Korean characters are about two times as wide as other characters
+part_width <- function(part, strwidth) {
+  n <- nchar(part) + count_wide(part)
+  n / max(1, n) * strwidth
+}
+
+# Number of lines of each text. The average width of the characters gives the number of
+# characters in a line, and the text is divided like in strwrap()
+count_line <- function(text, strwidth, size) {
+  # Ignore rounding errors if a text exactly fills a line
+  index <- which(strwidth / size - 1e-6 > 1)
+  line <- rep(1, length(text))
+
+  width <- floor((nchar(text) + count_wide(text)) / strwidth * size + 1e-6)
+  is_divided <- count_character(text, function(x) is_wide(x) | is_halfwidth(x)) > 0
+  line[index] <- as.numeric(unlist(Map(function(x, width, is_divided) {
+    if (is_divided) count_line_wide(x, width) else max(1, length(strwrap(x, width = width)))
+  }, text[index], width[index], is_divided[index])))
+  line
+}
+
+# Like strwrap(), but a line can also end before and after each wide or half-width
+# character. Wide characters count as two characters
+count_line_wide <- function(text, width) {
+  word <- strsplit(sub("[ \t]$", "", enc2utf8(text)), "[ \t]")[[1]]
+  # strwrap() keeps an additional space at the end of a sentence
+  is_end <- grepl("[.?!][)\"']?$", word)
+  word <- word[nzchar(word) | c(FALSE, is_end[-length(word)])]
+
+  # Parts of each word, with the space after them. A line of strwrap() has fewer characters
+  # than its width, but a line can be filled with single characters
+  part <- lapply(word, function(x) {
+    code <- utf8ToInt(x)
+    if (length(code) == 0) {
+      return(cbind(length = 0, space = 1, limit = 1))
+    }
+    single <- is_wide(code) | is_halfwidth(code)
+    id <- cumsum(single | c(FALSE, single[-length(code)]))
+    length <- as.vector(tapply(1 + is_wide(code), id, sum))
+    is_single <- single[!duplicated(id)]
+    cbind(length = length, space = c(rep(0, length(length) - 1), 1), limit = 1 - is_single)
+  })
+  part <- do.call(rbind, part)
+
+  line <- 0
+  used <- 0
+  for (i in seq_len(nrow(part))) {
+    if (used > 0 && used + part[i, "length"] + part[i, "limit"] > width) {
+      used <- 0
+      if (part[i, "length"] == 0) next
+    }
+    if (used == 0) line <- line + 1
+    used <- used + part[i, "length"] + part[i, "space"]
+  }
+  max(1, line)
+}
+
+# Text that is displayed, without the groups of `rtf_rich_text()` and `rtf_text()`, and
+# with the characters of Unicode control words
 displayed_text <- function(tbl) {
+  text <- converted_text(tbl)
+  if (is.data.frame(text)) {
+    text[] <- lapply(text, strip_format)
+    text
+  } else {
+    strip_format(text)
+  }
+}
+
+# Text with the characters of Unicode control words. "\n" is a space if the text is not
+# converted
+converted_text <- function(tbl, text = tbl) {
   convert <- attr(tbl, "text_convert")
-  if (is.null(convert) || all(convert)) {
-    return(tbl)
+  if (!is.null(convert) && !all(convert)) {
+    if (is.data.frame(text)) text <- as.matrix(text)
+    index <- !rep_len(as.vector(convert), length(text))
+    text[index] <- gsub("\n", " ", as_utf8(text[index]), fixed = TRUE)
   }
 
-  text <- if (is.data.frame(tbl)) as.matrix(tbl) else tbl
-  index <- !rep_len(as.vector(convert), length(text))
-  text[index] <- gsub("\n", " ", text[index], fixed = TRUE)
+  if (is.data.frame(text)) {
+    text[] <- lapply(text, decode_unicode)
+    text
+  } else {
+    decode_unicode(text)
+  }
+}
+
+# Replace control words such as "\\uc1\\u8805*" by the character, and convert to UTF-8
+decode_unicode <- function(text) {
+  if (is.factor(text)) {
+    levels(text) <- decode_unicode(levels(text))
+    return(text)
+  }
+  if (!is.character(text)) {
+    return(text)
+  }
+
+  # Characters that are not ASCII, and control words
+  index <- grep("[^\x01-\x7F]|\\\\uc1\\\\u", text, perl = TRUE, useBytes = TRUE)
+  value <- unique(text[index])
+  decoded <- as_utf8(value)
+
+  # A character after U+FFFF has two control words
+  pattern <- "(?:\\\\uc1\\\\u-?[0-9]+[*?])+"
+  for (i in grep("\\uc1\\u", decoded, fixed = TRUE)) {
+    position <- gregexpr(pattern, decoded[i], perl = TRUE)
+    replacement <- vapply(regmatches(decoded[i], position)[[1]], function(x) {
+      unit <- regmatches(x, gregexpr("-?[0-9]+(?=[*?])", x, perl = TRUE))[[1]]
+      unit <- as.numeric(unit) %% 0x10000
+      unit <- unit[unit != 0]
+      iconv(list(as.raw(rbind(unit %% 0x100, unit %/% 0x100))), "UTF-16LE", "UTF-8", sub = "n")
+    }, character(1))
+    regmatches(decoded[i], position) <- list(replacement)
+  }
+
+  text[index] <- decoded[match(text[index], value)]
   text
+}
+
+# Remove RTF groups with formats, but not the text in them
+strip_format <- function(text) {
+  if (is.factor(text)) {
+    if (!any(grepl("{\\", levels(text), fixed = TRUE))) {
+      return(text)
+    }
+    text <- as.character(text)
+  }
+
+  index <- grep("{\\", text, fixed = TRUE)
+  if (length(index) > 0) {
+    value <- unique(text[index])
+    part <- format_part(value)
+    value <- vapply(split(part$text, part$id), paste, character(1), collapse = "")
+    text[index] <- value[match(text[index], unique(text[index]))]
+  }
+  text
+}
+
+#' Parts of Texts With Formats
+#'
+#' @param text A character vector with RTF groups, such as `"a {\\b b {\\fs24 c}}"`.
+#'
+#' @return A data frame with one row for each part: `text`, the `id` of the text, the number of
+#' its `line`, and the formats of its groups. A line break is a part of the line before it.
+#' `font` and `size` are missing if no group defines them. Braces that do not have a format,
+#' or that are not balanced, are part of the text.
+#'
+#' @noRd
+format_part <- function(text) {
+  # The end of a group can also be the end of the control word for a line break
+  position <- find_line_break(text)
+  regmatches(text, position) <- lapply(position, function(x) rep("\n", sum(x > 0)))
+
+  # Escaped characters, the start of a group with its formats, braces, line breaks, and text
+  format <- "\\\\(?:b|i|ul|strike|sub|super|fs?[0-9]+|(?:cf|cb|chcbpat|chshdng|highlight)[0-9]+)(?![a-zA-Z0-9]) ?"
+  pattern <- paste0("\\\\[\\\\{}]|\\{(?:", format, ")+|[{}\n]|[^\\\\{}\n]+|\\\\")
+  token <- regmatches(text, gregexpr(pattern, text, perl = TRUE))
+  id <- rep(seq_along(token), lengths(token))
+  token <- unlist(token)
+
+  # Index of the token that closes each group
+  is_open <- startsWith(token, "{")
+  close <- numeric(length(token))
+  open <- integer()
+  current <- 0
+  for (i in which(is_open | token == "}")) {
+    if (id[i] != current) open <- integer()
+    current <- id[i]
+    if (is_open[i]) {
+      open <- c(open, i)
+    } else if (length(open) > 0) {
+      close[open[length(open)]] <- i
+      open <- open[-length(open)]
+    }
+  }
+  group <- which(is_open & nchar(token) > 1 & close > 0)
+
+  # The last value of a control word with a number in each group
+  number <- function(control) {
+    pattern <- paste0(".*\\\\", control, "([0-9]+).*")
+    value <- rep(NA_real_, length(group))
+    index <- grep(pattern, token[group])
+    value[index] <- as.numeric(sub(pattern, "\\1", token[group][index]))
+    value
+  }
+  bold <- grepl("\\\\b(?![a-z])", token[group], perl = TRUE)
+  italic <- grepl("\\i", token[group], fixed = TRUE)
+  group_font <- number("f") + 1
+  # The width of a font that is not in font_type() is not known
+  group_font[!group_font %in% font_type()$type] <- NA
+  group_size <- number("fs") / 2
+
+  # Inner groups are after the outer groups
+  is_bold <- is_italic <- rep(FALSE, length(token))
+  font <- size <- rep(NA_real_, length(token))
+  for (i in seq_along(group)) {
+    row <- group[i]:close[group[i]]
+    if (bold[i]) is_bold[row] <- TRUE
+    if (italic[i]) is_italic[row] <- TRUE
+    if (!is.na(group_font[i])) font[row] <- group_font[i]
+    if (!is.na(group_size[i])) size[row] <- group_size[i]
+  }
+
+  token[c(group, close[group])] <- ""
+  is_break <- token == "\n"
+  data.frame(
+    id = id, line = cumsum(is_break) - is_break + 1, text = token,
+    is_bold = is_bold, is_italic = is_italic, font = font, size = size,
+    stringsAsFactors = FALSE
+  )
 }
 
 
@@ -196,7 +400,7 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
   text <- displayed_text(tbl)
   size <- rep_len(size, length(text))
   for (i in which(has_line_break(text))) {
-    part <- nchar(split_line_break(text[i])) / nchar_measured(text[i]) * strwidth[i]
+    part <- part_width(split_line_break(text[i]), strwidth[i])
     line[i] <- sum(pmax(1, ceiling(part / size[i])))
   }
 

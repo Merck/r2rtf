@@ -170,3 +170,41 @@ test_that("test for rtf-nrow() if 'rtf-nrow' attributes are added correctly for 
 test_that("test for rtf-nrow() if 'rtf-nrow' attributes are added correctly for pageby_row table", {
   expect_equal(irspagebyrows[1], 1)
 })
+
+test_that("lines of cells with line breaks, wide characters, and formats", {
+  plan <- function(text, width = 2.5, ...) {
+    tbl <- data.frame(x = text, stringsAsFactors = FALSE) |>
+      rtf_page(col_width = width) |>
+      rtf_body(text_justification = "l", ...)
+    rtf_encode(tbl, verbose = TRUE)$info$nrow
+  }
+
+  # Three lines in each font
+  cell <- "aaa bbb ccc\naaa bbb ccc\naaa bbb ccc"
+  for (font in c(1, 4, 9)) expect_equal(plan(cell, 1.5, text_font = font), 3)
+
+  greek <- paste(rep("\u03b1\u03b2\u03b3\u03b4\u03b5", 12), collapse = " ")
+  expect_equal(plan(greek), 2)
+
+  # 36 Chinese characters are 4.5 inches wide. A line can end after each of them
+  chinese <- strrep("\u4e2d\u6587", 18)
+  expect_equal(plan(chinese), 2)
+  expect_equal(plan(chinese, 1.7), 3)
+  expect_equal(plan(paste0(chinese, "\n\u4e2d\nabc")), 4)
+
+  expect_equal(vapply(c(13, 14, 26, 27), function(n) plan(strrep("\u4e2d", n), 1.9), 1), c(1, 2, 2, 3))
+
+  # The won sign is part of a number
+  text <- paste("Reimbursement of hospitalization expenses", c("\u20a9", "$"), "100000")
+  expect_equal(plan(text, 1.9), c(3, 3))
+
+  # Words between Chinese characters are not divided
+  expect_equal(plan("abcd abcd abcd abcd abcd \u4e2d", 0.8, text_font = 9), 5)
+  expect_equal(plan("\u4e2d\u6587abcd\u4e2d abcd", 0.8, text_font = 9), 3)
+
+  text <- rtf_rich_text("{.strong ALT} {.emph 3.2 x ULN}")
+  expect_equal(plan(text, 1.1), 1)
+
+  # Each value is measured once, in the order of the rows
+  expect_equal(plan(c("a", cell, NA, "a", cell), 1.5), c(1, 3, 1, 1, 3))
+})
