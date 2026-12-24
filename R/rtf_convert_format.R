@@ -129,8 +129,20 @@ rtf_convert_format <- function(input,
   invisible(output_path)
 }
 
-# The bytes of a file. The end of a PDF file has the time of the conversion, and is left out
+# The bytes of a file without the time of the conversion. A PDF file has it at the end, and a
+# DOCX file has it for each file in it
 file_content <- function(path, format) {
+  if (format == "docx") {
+    directory <- tempfile("docx")
+    on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+    # An invalid file does not have any content
+    suppressWarnings(utils::unzip(path, exdir = directory))
+    file <- list.files(directory, recursive = TRUE, all.files = TRUE)
+    content <- lapply(file.path(directory, file), file_content, format = "")
+    names(content) <- file
+    return(content)
+  }
+
   content <- readBin(path, "raw", file.size(path))
   if (format == "pdf") {
     end <- grepRaw("<</Creator", content, fixed = TRUE, all = TRUE)

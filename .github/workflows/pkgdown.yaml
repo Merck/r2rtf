@@ -48,11 +48,16 @@ jobs:
           branch: gh-pages
           folder: docs
 
-      # The build of the site writes the RTF files again. The code of a picture depends on the
-      # versions of the packages
+      # The build of the site writes the RTF files again. The code of a picture is not compared,
+      # because it depends on the versions of the packages
       - name: Check that the output of the articles is up to date
         run: |
-          if ! git diff --exit-code -I'\\pict' -- vignettes/rtf; then
-            echo "::error::Run 'Rscript vignettes/update-output.R', and commit the changed files"
-            exit 1
-          fi
+          code() { sed -E 's/[0-9a-f]{64,}//g'; }
+          status=0
+          for file in $( (git ls-files vignettes/rtf; ls vignettes/rtf/*) | sort -u); do
+            if ! diff <(git show "HEAD:$file" | code) <(code < "$file"); then
+              echo "::error file=$file::Run 'Rscript vignettes/update-output.R', and commit the changed files"
+              status=1
+            fi
+          done
+          exit $status
