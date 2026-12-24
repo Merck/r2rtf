@@ -35,7 +35,10 @@ rtf_title(
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
 columns displayed e.g. c(1,2,3).All possible input can be found
-in \code{r2rtf:::font_type()$type}.}
+in \code{r2rtf:::font_type()$type}.
+The width of text, which is used for page breaks, is measured with Times New
+Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
+and Cambria.}
 
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
@@ -60,7 +63,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
@@ -78,7 +83,11 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table title

@@ -1,5 +1,131 @@
 # r2rtf (development version)
 
+## Breaking changes
+
+- Abbreviated option values, such as `page_footnote = "l"`, are an error. Before,
+  they were accepted but not recognized, which removed footnotes or wrote `NA` in the
+  RTF (pharmaverse/rtflite#258).
+- `border_first`, `border_last`, `border_color_first`, and `border_color_last` are
+  checked, and `cell_justification` only accepts `"l"`, `"c"`, and `"r"`
+  (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
+- `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
+  (pharmaverse/rtflite#258).
+- `rtf_footnote("")` does not add an empty row to the table
+  (pharmaverse/rtflite#272).
+
+## Changes in output
+
+- Backslashes and braces in text are displayed, unless they are part of a LaTeX
+  command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
+  such as `BMI }25` removed the rest of the table, and the text after a backslash was
+  hidden. Use `\\\\` in an R string for a backslash before a name that is a command
+  (pharmaverse/rtflite#262).
+- Characters that are not ASCII, such as `°`, `é`, and `≥`, are displayed correctly
+  in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
+  (pharmaverse/rtflite#261).
+- `>=` and `<=` do not add a space after the symbol (pharmaverse/rtflite#263).
+- The default column header, which has the names of the columns, uses the
+  `col_rel_width` of `rtf_body()`. Before, all of its cells had the same width
+  (pharmaverse/rtflite#271).
+- Column positions are rounded in a different way, so the last column always ends at the
+  width of the table. Positions can change by a few twips (pharmaverse/rtflite#271).
+- `rtf_rich_text()` only writes the attributes of the theme. Font and font size are
+  those of the text around it. Before, text in a table was always displayed in
+  12 point (pharmaverse/rtflite#270).
+- `assemble_rtf()` writes each file as a section with its own page size, orientation,
+  margins, page header, and page footer. Before, all pages had the orientation of the
+  last file and the page header of the first file (pharmaverse/rtflite#265).
+- The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
+  close to the real width. Before, Courier New was measured 13% too narrow. This changes
+  page breaks of tables with these fonts (pharmaverse/rtflite#269).
+
+## New features
+
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+- Add `rows_per_page` in `rtf_body()` to define the number of table body rows
+  in each page. For example, `rows_per_page = c(5, 6)` displays the first 5 rows
+  in page 1 and the next 6 rows in page 2 (#290).
+- Border types and vertical justification accept the names of the Python package
+  rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
+- `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
+  `text_justification` for each line (pharmaverse/rtflite#272).
+- Convert `\times` and `\div`. (pharmaverse/rtflite#263).
+- `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
+  `rtf_colheader()` have an effect. Before, they were ignored. The default value of
+  `text_hyphenation` is now `FALSE`, so the output with default values does not change
+  (pharmaverse/rtflite#268).
+- `rtf_rich_text()` accepts a character vector, text without tags, and nested tags
+  (pharmaverse/rtflite#270).
+- `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
+  case. Other formats are an error (pharmaverse/rtflite#259).
+- Find LibreOffice with the name `soffice` or any version number. The option
+  `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
+- `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
+
+## Deprecated
+
+- `last_row` of `rtf_body()` has never had an effect, and gives a warning if it is
+  `FALSE` (pharmaverse/rtflite#268).
+- `landscape` of `assemble_rtf()` has never had an effect, and gives a warning if it is
+  `TRUE` (pharmaverse/rtflite#265).
+
+## Bug fixes
+
+- `page_by` section rows are now always on the same page as their first data
+  row. Making room for footnotes and data source on the last page no longer
+  separates them, moves rows from earlier pages, or stops with the error
+  "The page contain now table" (#298).
+- The `page_by` header repeated in the next page is now from the correct section
+  when `subline_by` is used and sublines have the same `page_by` values.
+  Previously, the header of another section could be displayed.
+- The outer `page_by` header is now repeated in the next page when
+  `pageby_row = "first_row"` is used with multiple `page_by` variables.
+- Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
+  used the operator `%||%` without defining it, which stopped with
+  `could not find function "%||%"` (pharmaverse/rtflite#257).
+- Error messages for invalid arguments show the name of the argument and the value
+  (pharmaverse/rtflite#272).
+- Titles are not repeated if `text_space_before` or `text_space_after` has several
+  values. The first value is used (pharmaverse/rtflite#272).
+- Values in twips, such as `text_space_before = 100.5`, are rounded. Before, `.5` was
+  displayed in the document (pharmaverse/rtflite#272).
+- The font SimSun (`text_font = 11`) is defined in the font table if it is used
+  without `use_i18n = TRUE` (pharmaverse/rtflite#272).
+- `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
+- LaTeX commands that start with the name of another command, such as `\langle` and
+  `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
+  are not changed (pharmaverse/rtflite#263).
+- Text with characters such as Chinese ones does not stop with "conversion failure" in
+  recent R versions (pharmaverse/rtflite#261).
+- `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
+  such as emoji (pharmaverse/rtflite#261).
+- Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
+- The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
+  `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
+  were lost and text had another indentation if `rtf_page()` was called last
+  (pharmaverse/rtflite#264). The exception is `rtf_colheader()` after `rtf_body()`,
+  which adds a row to the default column header.
+- `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid
+  code `\brdrcfNA`, and do not remove border colors of `rtf_body()`
+  (pharmaverse/rtflite#264).
+- `rtf_footnote(as_table = FALSE)` and left-aligned sources can be added before the
+  page attributes exist (pharmaverse/rtflite#264).
+- A list of tables that all have colors has a color table (pharmaverse/rtflite#264).
+- `write_docx()` and `write_html()` work with spaces, parentheses, and other special
+  characters in the file name, and if LibreOffice is open. They stop if the file is not
+  created
+  (pharmaverse/rtflite#260).
+- `assemble_rtf()` does not lose tables if a file was created with
+  `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `assemble_docx()` uses the correct `landscape` value if an input file is missing
+  (pharmaverse/rtflite#265).
+- `col_rel_width` with a wrong number of values, or with values that are not positive,
+  is an error (pharmaverse/rtflite#271).
+- `|` in the name of a column does not split the cell of the default column header
+  (pharmaverse/rtflite#271).
+
 ## Documentation
 
 - Correct default values and units in the help pages, and describe the return value of

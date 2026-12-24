@@ -23,6 +23,7 @@ using LibreOffice.
 This function requires LibreOffice to be installed on the system.
 The function uses the internal \code{rtf_convert_format()} function
 to perform the conversion from RTF to HTML format.
+If LibreOffice is not found, set its path with \code{options(r2rtf.libreoffice = )}.
 
 Currently only Unix/Linux/macOS systems are supported.
 }

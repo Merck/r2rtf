@@ -77,9 +77,17 @@ as_rtf_table <- function(tbl) {
     stringsAsFactors = FALSE
   )
 
+  row_page <- attr(tbl, "rtf_row_page")
   if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
     page_dict$id <- attr(tbl, "rtf_by_subline")$id
     page_dict$subline <- attr(tbl, "rtf_by_subline")$id
+  }
+
+  if (!is.null(row_page)) {
+    # Use rows_per_page in rtf_body()
+    page_dict$page <- row_page
+    check_page_line(page_dict, rtf_nrow, page)
+  } else if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
     page_dict$page <- unlist(lapply(split(page_dict, page_dict$id), page_dict_page))
     page_dict$page <- as.numeric(page_dict$id) * 1e6 + page_dict$page
   } else {
@@ -88,7 +96,7 @@ as_rtf_table <- function(tbl) {
 
   # Move to next page for footnote and data source
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
+  if (is.null(row_page) && sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
     page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
   }
 
@@ -136,4 +144,32 @@ as_rtf_table <- function(tbl) {
 page_dict_page <- function(page_dict) {
   # Page Number
   with(page_dict, (cumsum(nrow) - 1) %/% total) + 1
+}
+
+# Warning if a page defined by rows_per_page in rtf_body() has more lines than nrow in rtf_page()
+check_page_line <- function(page_dict, rtf_nrow, page) {
+  line <- as.vector(tapply(page_dict$nrow, page_dict$page, sum)) + rtf_nrow$col_header
+  n_page <- length(line)
+
+  # Add lines to the pages where a component is displayed
+  add_line <- function(line, nrow, location) {
+    index <- switch(location,
+      first = 1,
+      last = n_page,
+      all = seq_len(n_page)
+    )
+    line[index] <- line[index] + nrow
+    line
+  }
+  line <- add_line(line, rtf_nrow$title + rtf_nrow$subline, page$page_title)
+  line <- add_line(line, rtf_nrow$footnote, page$page_footnote)
+  line <- add_line(line, rtf_nrow$source, page$page_source)
+
+  index <- which(line > rtf_nrow$page)
+  if (length(index) > 0) {
+    warning(
+      "Page ", paste(index, collapse = ", "), " defined by rows_per_page has more lines than nrow in rtf_page",
+      call. = FALSE
+    )
+  }
 }

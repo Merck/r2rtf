@@ -50,5 +50,25 @@ test_that("test if width are calculated correctly for case when font format is i
 
 
 test_that("test if width are calculated correctly for case when 'Courier New' is used", {
-  expect_equal(strw[1, 2], round(5 * 8 * 0.52 / 72, 5))
+  expect_equal(strw[1, 2], round(5 * 8 * 0.6 / 72, 5))
+})
+
+test_that("the width of each font is close to its real width", {
+  text <- strrep("abcdefgh ", 10)
+  width <- function(font) attr(obj_rtf_text(text, text_font = font), "strwidth")
+
+  # Every character of Courier New has a width of 0.6 of the font size
+  expect_equal(width(9), 90 * 0.6 * 9 / 72)
+
+  # Georgia and Symbol are proportional fonts
+  expect_equal(width(7), width(4))
+  expect_equal(width(10), width(1))
+  expect_lt(width(7), width(9))
+})
+
+test_that("rows with Courier New are planned with the correct number of lines", {
+  x <- data.frame(x = rep(strrep("abcdefgh ", 10), 60)) |>
+    rtf_body(text_font = 9, text_justification = "l") |>
+    rtf_encode(verbose = TRUE)
+  expect_equal(unique(x$info$nrow), 2)
 })

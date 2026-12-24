@@ -21,6 +21,7 @@
 #' @param type A character vector of candidate argument type.
 #' @param length A numeric value of argument length or NULL
 #' @param dim A numeric vector of argument dimension or NULL.
+#' @param name The name of the argument that is displayed in the error message.
 #'
 #' @details if `type`, `length` or `dim` is NULL, the corresponding check will not be executed.
 #'
@@ -44,7 +45,11 @@
 #' try(check_args(arg = vec, type = c("character"), length = c(2, 4)))
 #'
 #' @noRd
-check_args <- function(arg, type, length = NULL, dim = NULL) {
+check_args <- function(arg, type, length = NULL, dim = NULL,
+                       name = paste(deparse(substitute(arg)), collapse = " ")) {
+  force(arg)
+  force(name)
+
   if (is.null(arg)) {
     return(NULL)
   }
@@ -56,12 +61,15 @@ check_args <- function(arg, type, length = NULL, dim = NULL) {
 
   if (!is.null(type)) {
     check[["type"]] <- any(class(arg) %in% type) & (!is.null(class(arg)))
-    message[["type"]] <- paste("The argument type did not match:", paste(type, collapse = "/"))
+    message[["type"]] <- paste0("The argument type did not match: ", paste(type, collapse = "/"), "; got ", class(arg)[1])
+    if (is.atomic(arg)) {
+      message[["type"]] <- paste(message[["type"]], show_values(arg))
+    }
   }
 
   if (!is.null(length)) {
     check[["length"]] <- all(length(arg) %in% length) & (!is.null(length(arg)))
-    message[["length"]] <- paste("The argument length is not", paste(length, collapse = ", "))
+    message[["length"]] <- paste0("The argument length is not ", paste(length, collapse = ", "), "; got ", length(arg))
   }
 
   if (!is.null(dim)) {
@@ -73,8 +81,23 @@ check_args <- function(arg, type, length = NULL, dim = NULL) {
   message <- unlist(message)
 
   if (!all(unlist(check))) {
-    stop(paste(message[!check], collapse = "\n"))
+    stop(paste0("`", name, "`: ", message[!check], collapse = "\n"), call. = FALSE)
   } else {
     return(NULL)
+  }
+}
+
+#' Check the Line Space of a Table
+#'
+#' @param text_space The line space.
+#'
+#' @noRd
+check_text_space <- function(text_space) {
+  valid <- spacing()$type
+  if (!is.numeric(text_space) || length(text_space) != 1 || !text_space %in% valid) {
+    stop("`text_space` must be one of ", paste(valid, collapse = ", "),
+      "; got ", paste(text_space, collapse = ", "),
+      call. = FALSE
+    )
   }
 }

@@ -29,17 +29,34 @@
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
 #' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
-#' @param file A character string naming a file to save rtf file.
+#' @param file A character string naming a file to save rtf file. The directory is
+#'   created if it does not exist.
 #'
 #' @return The path of the file, invisibly.
 #'
 #' @export
 write_rtf <- function(rtf, file) {
+  create_output_dir(file)
   write(paste(unlist(rtf), collapse = "\n"), file)
 
   invisible(file)
 }
 
+
+#' Create the Directory of an Output File
+#'
+#' @param file The path of a file.
+#'
+#' @return The path of the directory.
+#'
+#' @noRd
+create_output_dir <- function(file) {
+  output_dir <- dirname(file)
+  if (!dir.exists(output_dir)) {
+    dir.create(output_dir, recursive = TRUE)
+  }
+  output_dir
+}
 
 #' Write a Paragraph to an RTF File
 #'
@@ -98,6 +115,7 @@ write_rtf_para <- function(rtf, file) {
 #' This function requires LibreOffice to be installed on the system.
 #' The function uses the internal \code{rtf_convert_format()} function
 #' to perform the conversion from RTF to DOCX format.
+#' If LibreOffice is not found, set its path with `options(r2rtf.libreoffice = )`.
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
 #'
@@ -109,10 +127,7 @@ write_docx <- function(rtf, file) {
   file <- normalizePath(file, mustWork = FALSE)
 
   # Create output directory if it doesn't exist
-  output_dir <- dirname(file)
-  if (!dir.exists(output_dir)) {
-    dir.create(output_dir, recursive = TRUE)
-  }
+  output_dir <- create_output_dir(file)
 
   # Create a temporary RTF file
   tmpdir <- tempfile(pattern = "r2rtf_")
@@ -158,6 +173,7 @@ write_docx <- function(rtf, file) {
 #' This function requires LibreOffice to be installed on the system.
 #' The function uses the internal \code{rtf_convert_format()} function
 #' to perform the conversion from RTF to HTML format.
+#' If LibreOffice is not found, set its path with `options(r2rtf.libreoffice = )`.
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
 #'
@@ -169,10 +185,7 @@ write_html <- function(rtf, file) {
   file <- normalizePath(file, mustWork = FALSE)
 
   # Create output directory if it doesn't exist
-  output_dir <- dirname(file)
-  if (!dir.exists(output_dir)) {
-    dir.create(output_dir, recursive = TRUE)
-  }
+  output_dir <- create_output_dir(file)
 
   # Create a temporary RTF file
   tmpdir <- tempfile(pattern = "r2rtf_")

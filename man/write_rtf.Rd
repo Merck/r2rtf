@@ -9,7 +9,8 @@ write_rtf(rtf, file)
 \arguments{
 \item{rtf}{A character rtf encoding string rendered by \code{rtf_encode()}.}
 
-\item{file}{A character string naming a file to save rtf file.}
+\item{file}{A character string naming a file to save rtf file. The directory is
+created if it does not exist.}
 }
 \value{
 The path of the file, invisibly.

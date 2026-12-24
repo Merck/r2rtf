@@ -29,7 +29,7 @@
 #'    \item Define cell border type using `border_type()` and cell border width in RTF syntax.
 #'    \item Define cell border color using `color_table()` in RTF syntax.
 #'    \item Define cell background color using input variable text_background_color in RTF syntax.
-#'    \item Define cell size using `cell_size()` in RTF syntax.
+#'    \item Define cell size in RTF syntax.
 #'    \item Combine cell component attributes into a single code string.
 #'    \item Define cell content in encoded RTF syntax.
 #'    \item Check if cell content format is a valid value.
@@ -41,7 +41,8 @@
 #' @noRd
 rtf_table_content <- function(tbl,
                               col_total_width = attr(tbl, "page")$col_width,
-                              use_border_bottom = FALSE) {
+                              use_border_bottom = FALSE,
+                              hyphenation = FALSE) {
   border_left <- attr(tbl, "border_left")
   border_right <- attr(tbl, "border_right")
   border_top <- attr(tbl, "border_top")
@@ -109,7 +110,7 @@ rtf_table_content <- function(tbl,
   # Encoding RTF Cell Border type and width
   border_lrtb <- c("\\clbrdrl", "\\clbrdrr", "\\clbrdrt", "\\clbrdrb")
   names(border_lrtb) <- c("left", "right", "top", "bottom")
-  border_wid <- paste0("\\brdrw", border_width)
+  border_wid <- paste0("\\brdrw", round(border_width))
 
   ## cell border type
   border_type <- border_type()
@@ -125,29 +126,28 @@ rtf_table_content <- function(tbl,
 
   ## Encoding RTF Cell Border color
   col_tb <- color_table()
+  border_color_code <- function(color) {
+    code <- col_tb$type[match(color, col_tb$color)]
+    ifelse(color == "", "", paste0("\\brdrcf", code))
+  }
 
   if (!is.null(border_color_left)) {
-    border_color_left_rtf <- factor(border_color_left, levels = col_tb$color, labels = col_tb$type)
-    border_color_left_rtf <- paste0("\\brdrcf", border_color_left_rtf)
+    border_color_left_rtf <- border_color_code(border_color_left)
     border_left_rtf <- paste0(border_left_rtf, border_color_left_rtf)
   }
 
   if (!is.null(border_color_right)) {
-    border_color_right_rtf <- factor(border_color_right, levels = col_tb$color, labels = col_tb$type)
-    border_color_right_rtf <- paste0("\\brdrcf", border_color_right_rtf)
+    border_color_right_rtf <- border_color_code(border_color_right)
     border_right_rtf <- paste0(border_right_rtf, border_color_right_rtf)
   }
 
   if (!is.null(border_color_top)) {
-    border_color_top_rtf <- factor(border_color_top, levels = col_tb$color, labels = col_tb$type)
-    border_color_top_rtf <- paste0("\\brdrcf", border_color_top_rtf)
+    border_color_top_rtf <- border_color_code(border_color_top)
     border_top_rtf <- paste0(border_top_rtf, border_color_top_rtf)
   }
 
   if (!is.null(border_color_bottom)) {
-    border_color_bottom_rtf <- factor(border_color_bottom, levels = col_tb$color)
-    levels(border_color_bottom_rtf) <- col_tb$type
-    border_color_bottom_rtf <- paste0("\\brdrcf", border_color_bottom_rtf)
+    border_color_bottom_rtf <- border_color_code(border_color_bottom)
     border_bottom_rtf <- paste0(border_bottom_rtf, border_color_bottom_rtf)
   }
 
@@ -161,8 +161,8 @@ rtf_table_content <- function(tbl,
   }
 
   # Cell Size
-  cell_width <- cell_size(col_rel_width, col_total_width)
-  cell_size <- cumsum(cell_width)
+  # Round the positions instead of the widths, so the last one is the table width
+  cell_size <- round(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
   cell_size <- foo(cell_size)
 
   # Combine Cell Attributes of cell justification, cell border type, cell border width, cell border color, cell background color and cell size.
@@ -202,7 +202,7 @@ rtf_table_content <- function(tbl,
     space_before = text_space_before,
     space_after = text_space_after,
     new_page = FALSE,
-    hyphenation = FALSE,
+    hyphenation = hyphenation,
     cell = TRUE
   )
 

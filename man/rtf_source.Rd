@@ -45,7 +45,8 @@ rtf_source(
 \item{border_left}{Left border type. To vary left border by column, use
 character vector with length of vector equal to number of columns displayed
 e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
 \item{border_right}{Right border type. To vary right border by column, use
 character vector with length of vector equal to number of columns displayed
@@ -88,17 +89,21 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
 
 \item{cell_justification}{Justification type for cell.
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input are "l", "c", and "r".}
 
 \item{cell_vertical_justification}{Vertical justification type for cell.
-All possible input can be found in \code{r2rtf:::vertical_justification()$type}.}
+All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
+The name "center" is the same as "middle".}
 
 \item{cell_nrow}{Number of rows required in each cell.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
 columns displayed e.g. c(1,2,3).All possible input can be found
-in \code{r2rtf:::font_type()$type}.}
+in \code{r2rtf:::font_type()$type}.
+The width of text, which is used for page breaks, is measured with Times New
+Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
+and Cambria.}
 
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
@@ -123,7 +128,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
@@ -139,7 +146,11 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 
 \item{as_table}{A logical value to display it as a table.}
 }

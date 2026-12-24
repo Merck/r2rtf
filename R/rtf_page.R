@@ -23,7 +23,8 @@
 #' @param height A numeric value of page height in inches.
 #' @param margin A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
 #'               margin in order. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
-#' @param nrow   Number of rows in each page.
+#' @param nrow   Number of rows in each page, including title, column header, footnote and source.
+#'               Use `rows_per_page` in `rtf_body()` to define the number of table body rows in each page.
 #' @param border_first First top border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_last  Last bottom border type of the whole table.
@@ -71,9 +72,11 @@ rtf_page <- function(tbl,
                      use_color = FALSE,
                      use_i18n = FALSE) {
   # Check argument type
+  # Other default values depend on the orientation, so check it first
+  check_args(orientation, type = c("character"), length = 1)
+  match_arg(orientation, c("portrait", "landscape"))
   check_args(width, type = c("integer", "numeric"), length = 1)
   check_args(height, type = c("integer", "numeric"), length = 1)
-  check_args(orientation, type = c("character"), length = 1)
   check_args(margin, type = c("integer", "numeric"), length = 6)
   check_args(nrow, type = c("integer", "numeric"), length = 1)
   check_args(col_width, type = c("integer", "numeric"), length = 1)
@@ -82,11 +85,22 @@ rtf_page <- function(tbl,
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
+  # Use the names of r2rtf for the names that rtflite uses
+  border_first <- replace_alias(border_first, border_alias())
+  border_last <- replace_alias(border_last, border_alias())
+
   # Check argument values
   stopifnot(width > 0)
   stopifnot(height > 0)
   stopifnot(all(margin > 0))
-  match.arg(orientation, c("portrait", "landscape"))
+  check_args(border_first, type = "character")
+  check_args(border_last, type = "character")
+  check_args(border_color_first, type = "character")
+  check_args(border_color_last, type = "character")
+  match_arg(border_first, border_type()$name, several.ok = TRUE)
+  match_arg(border_last, border_type()$name, several.ok = TRUE)
+  match_color(border_color_first)
+  match_color(border_color_last)
   stopifnot(nrow > 0)
   stopifnot(col_width > 0)
 
