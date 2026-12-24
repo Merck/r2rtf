@@ -73,12 +73,16 @@ paginate <- function(nrow,
   total <- page_total(rtf_nrow, page)
   first <- page_total(rtf_nrow, page, first = TRUE)
   last <- page_total(rtf_nrow, page, last = TRUE)
-  if (min(total, first, last) < 1) stop_page_total(rtf_nrow, min(total, first, last))
+  one_page <- page_total(rtf_nrow, page, first = TRUE, last = TRUE)
   reserved <- sum(rtf_nrow$pageby)
 
   # Section rows have the number of the first data row below them
   id <- cumsum(!header) + header
   n <- sum(!header)
+
+  # A table with one row has only one page, which has all components
+  minimum <- min(total, first, last, if (n == 1 && used_line == 0) one_page)
+  if (minimum < 1) stop_page_total(rtf_nrow, minimum)
   line <- as.vector(tapply(nrow, id, sum))
   line_header <- as.vector(tapply(nrow * header, id, sum))
   new_section <- if (is.null(section)) rep(FALSE, n) else c(FALSE, diff(as.integer(section[!header])) != 0)
@@ -130,10 +134,12 @@ paginate <- function(nrow,
   if (!only) used_line <- 0
   start <- id[last_page][1]
   used <- sum(nrow[last_page]) + max(0, repeated[start] - reserved)
-  if (used + used_line > page_total(rtf_nrow, page, first = only, last = TRUE)) {
+  if (used + used_line > if (only) one_page else last) {
     number[last_page] <- number[last_page] + pageby_dict_move(
       data.frame(pageby = header, nrow = nrow)[last_page, ],
       total = last + reserved,
+      # If all rows of the first page are moved, the new page is the first page
+      total_all = (if (only && used_line == 0) one_page else last) + reserved,
       header = (repeated + line_header)[unique(id[last_page])]
     )
   }
@@ -142,7 +148,7 @@ paginate <- function(nrow,
 }
 
 # Identify rows of the last page to move to a new page for footnote and data source
-pageby_dict_move <- function(last_page, total, header) {
+pageby_dict_move <- function(last_page, total, header, total_all = total) {
   # Work from the bottom of the page
   x <- last_page[rev(seq_len(nrow(last_page))), ]
 
@@ -155,7 +161,8 @@ pageby_dict_move <- function(last_page, total, header) {
 
   # Move the last three rows with their page by rows, or fewer if there is not enough space
   n <- id[min(3, nrow(x))]
-  n <- max(1, which(line[seq_len(n)] <= total))
+  total <- c(rep(total, length(line) - 1), total_all)
+  n <- max(1, which((line <= total)[seq_len(n)]))
 
   rev(id <= n)
 }

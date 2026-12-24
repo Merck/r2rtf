@@ -32,7 +32,17 @@
 #'
 #' @noRd
 rtf_encode_list <- function(tbl) {
+  # A table without title and subline has those of the table before it
+  for (i in seq_along(tbl)[-1]) {
+    if (is.null(attr(tbl[[i]], "rtf_title")) && is.null(attr(tbl[[i]], "rtf_subline"))) {
+      attr(tbl[[i]], "rtf_title") <- attr(tbl[[i - 1]], "rtf_title")
+      attr(tbl[[i]], "rtf_subline") <- attr(tbl[[i - 1]], "rtf_subline")
+    }
+  }
+
   tbl <- lapply(tbl, resolve_attributes)
+  title <- lapply(tbl, function(x) list(as_rtf_title(x), as_rtf_subline(x)))
+  same_title <- c(FALSE, vapply(seq_along(tbl)[-1], function(i) identical(title[[i]], title[[i - 1]]), logical(1)))
 
   # Page Input checking
   page <- lapply(tbl, function(x) attr(x, "page"))
@@ -80,9 +90,6 @@ rtf_encode_list <- function(tbl) {
 
   # Number of tbls
   n <- length(tbl)
-  if (n < 2) {
-    stop("The length of input list must >= 2")
-  }
 
   if (any(vapply(tbl, function(x) !is.null(attr(x, "rtf_row_page")), logical(1)))) {
     stop("rows_per_page in rtf_body is not supported in list")
@@ -126,11 +133,11 @@ rtf_encode_list <- function(tbl) {
   # is space for its column header and first row
   pages <- character()
   used_line <- 0
-  title <- NULL
-  for (x in tbl) {
+  for (i in seq_along(tbl)) {
+    x <- tbl[[i]]
     # Each section of subline_by and new_page starts a new page
     new_page <- attr(x, "rtf_pageby")$new_page || attr(x, "rtf_by_subline")$new_page
-    x <- encode_list_item(x, used_line = if (new_page) 0 else used_line, title = title)
+    x <- encode_list_item(x, used_line = if (new_page) 0 else used_line, same_title = same_title[i])
 
     if (x$shared) {
       last <- length(pages)
@@ -141,7 +148,6 @@ rtf_encode_list <- function(tbl) {
     if (length(pages) == 0) start <- x$start
     pages <- c(pages, x$pages)
     used_line <- x$used_line
-    title <- x$title
   }
 
   # Page numbers
@@ -160,44 +166,32 @@ rtf_encode_list <- function(tbl) {
 #' @param tbl A data frame.
 #' @param used_line The lines that the tables before it use on their last page. If the value
 #' is 0, the table starts a new page.
-#' @param title The RTF code of the title that is displayed on this page.
+#' @param same_title Are the title and subline the same as those of the table before it?
 #'
 #' @return A list with the RTF code of the header (`start`) and of each page (`pages`), whether the first page is the last
-#' page of the table before it (`shared`), and `used_line` and `title` for the next table.
+#' page of the table before it (`shared`), and `used_line` for the next table.
 #'
 #' @noRd
-encode_list_item <- function(tbl, used_line, title) {
+encode_list_item <- function(tbl, used_line, same_title) {
   line <- attr(rtf_nrow(tbl), "rtf_nrow_meta")
+  # The same title is not repeated in a page
+  if (used_line != 0 && same_title) used_line <- used_line - line$title - line$subline
 
-  encode <- function(used_line) {
-    attr(tbl, "rtf_used_line") <- used_line
-    x <- rtf_encode_table(tbl, verbose = TRUE)
-    # paginate() starts with page 2 if the first row does not fit below the other tables
-    x$shared <- used_line != 0 && x$info$page[1] == 1
-    x
-  }
-
-  x <- encode(used_line)
-  hide_title <- FALSE
-  # If this page has no space for the table with its title, the same title is not repeated
-  if (used_line != 0 && !(x$shared && length(x$body) == 1) && identical(x$header, title)) {
-    y <- encode(used_line - line$title)
-    if (y$shared) {
-      x <- y
-      used_line <- used_line - line$title
-      hide_title <- TRUE
-    }
-  }
+  attr(tbl, "rtf_used_line") <- used_line
+  x <- rtf_encode_table(tbl, verbose = TRUE)
+  # paginate() starts with page 2 if the first row does not fit below the other tables
+  shared <- used_line != 0 && x$info$page[1] == 1
 
   n_page <- length(x$body)
   header <- rep(x$header %||% "", n_page)
-  if (hide_title) header[1] <- ""
+  subline <- rep(x$subline %||% "", n_page)
+  if (shared && same_title) header[1] <- subline[1] <- ""
 
   pages <- paste(
     x$page,
     x$margin,
     header,
-    x$subline,
+    subline,
     x$sublineby,
     x$colheader,
     x$body,
@@ -213,11 +207,7 @@ encode_list_item <- function(tbl, used_line, title) {
   used <- sum(x$info$nrow[x$info$page == x$info$page[nrow(x$info)]]) +
     line$col_header + line$title + line$subline + nrow_subline_by(tbl) +
     line$footnote + line$source
-  if (x$shared && n_page == 1) {
-    used <- used + used_line
-    # A table without title is part of the title above it
-    x$header <- x$header %||% title
-  }
+  if (shared && n_page == 1) used <- used + used_line
 
-  list(start = x$start, pages = pages, shared = x$shared, used_line = used, title = x$header)
+  list(start = x$start, pages = pages, shared = shared, used_line = used)
 }

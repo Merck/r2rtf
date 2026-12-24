@@ -61,9 +61,12 @@ test_that("'-----' does not display a page_by row in any level", {
   x$b[1:4] <- "-----"
   expect_equal(cells(rtf_body(x, page_by = c("b", "a"))), label[-2])
 
-  # The header repeated in the next page
+  # The header repeated in the next page. The line of "-----" is not used
   x <- data.frame(a = "A1", b = "-----", id = 1:4)
-  expect_equal(cells(rtf_body(rtf_page(x, nrow = 5), page_by = c("a", "b"))), c("id", "A1", "1", "2", "id", "A1", "3", "4"))
+  expect_equal(
+    cells(rtf_body(rtf_page(x, nrow = 5), page_by = c("a", "b"))),
+    c("id", "A1", "1", "id", "A1", "2", "3", "id", "A1", "4")
+  )
 })
 
 test_that("missing values are not accepted in page_by and subline_by", {

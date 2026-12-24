@@ -157,3 +157,17 @@ as_cell_matrix <- function(x, n_row, n_col) {
   }
   matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
 }
+
+#' Check the Number of Lines of the Rows
+#'
+#' @param cell_nrow The value of the argument `cell_nrow`.
+#' @param n_row The number of rows.
+#'
+#' @noRd
+check_cell_nrow <- function(cell_nrow, n_row = 1) {
+  check_args(cell_nrow, type = c("integer", "numeric"))
+  if (!all(is.finite(cell_nrow) & cell_nrow >= 1 & cell_nrow %% 1 == 0)) {
+    stop("`cell_nrow` must be a positive whole number", call. = FALSE)
+  }
+  check_size(cell_nrow, numeric(n_row), unit = "row")
+}

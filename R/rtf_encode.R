@@ -33,7 +33,10 @@
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
 #' @name rtf_encode
-#' @param tbl A data frame for table or a list of binary string for figure.
+#' @param tbl A data frame for table, a list of data frames for tables below each other, or a list of
+#'   binary string for figure. In a list of data frames, a table without title and subline has those of the table
+#'   before it. The title and subline are displayed in each page, and above each table with a different title or
+#'   subline.
 #' @param doc_type The doc_type of input, default is table.
 #' @param page_title A character of title displaying location.
 #'                   Possible values are "first", "last" and "all".
@@ -112,6 +115,13 @@ rtf_encode <- function(tbl,
     if (any(class(tbl) %in% "list")) {
       if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
         stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
+      }
+      # A list with one table is the same as the table
+      if (length(tbl) == 1) {
+        return(rtf_encode(tbl[[1]],
+          page_title = page_title, page_footnote = page_footnote, page_source = page_source,
+          verbose = verbose
+        ))
       }
       for (i in seq_along(tbl)) {
         check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))

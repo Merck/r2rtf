@@ -84,13 +84,11 @@ test_that("Test case when footnote location or source location are not consisten
   source_diff <- list(m2, m3)
   footnote_all <- list(m1, m4)
   source_all <- list(m3, m5)
-  onelist <- list(m2)
 
   expect_error(rtf_encode_list(footnote_diff))
   expect_error(rtf_encode_list(source_diff))
   expect_error(rtf_encode_list(footnote_all))
   expect_error(rtf_encode_list(source_all))
-  expect_error(rtf_encode_list(onelist))
 })
 
 
@@ -304,7 +302,8 @@ test_that("the titles of a list of tables are displayed", {
   # The same title is not repeated below the first table if the second table continues
   expect_equal(title(one, rtf_title(list_table(2, 12), "Title 1")), list("Title 1", "Title 1"))
   expect_equal(title(one, rtf_title(list_table(2, 11), "Title 2")), list(c("Title 1", "Title 2"), "Title 2"))
-  expect_equal(title(one, list_table(2, 12)), list("Title 1", character()))
+  # A table without title has the title of the table before it
+  expect_equal(title(one, list_table(2, 12)), list("Title 1", "Title 1"))
 
   # The title above the third table is that of the second table, if it has one
   two <- rtf_title(list_table(2, 1), "Title 2")
@@ -328,4 +327,54 @@ test_that("page numbers of a list of tables are those of the document", {
   page <- list_pages(tbl)
   number <- regmatches(page, regexpr("Page [0-9]+ of [0-9]+", page))
   expect_equal(number, paste("Page", seq_along(page), "of", length(page)))
+})
+
+test_that("titles and sublines of a list of tables are lines of each page", {
+  table <- function(i, n, title = NULL, subline = NULL) {
+    tbl <- list_table(i, n)
+    if (!is.null(title)) tbl <- rtf_title(tbl, title)
+    if (!is.null(subline)) tbl <- rtf_subline(tbl, subline)
+    tbl
+  }
+  # Table rows, titles, and sublines in each page
+  page_line <- function(...) {
+    page <- list_pages(list(...))
+    list_line(page) + lengths(regmatches(page, gregexpr("Title|Subline", page)))
+  }
+  layout <- function(...) lengths(list_rows(list_pages(list(...))))
+
+  # The title and subline of the first table are in all pages
+  expect_equal(layout(table(1, 3, "Title", "Subline"), table(2, 12)), c(6, 7, 2))
+  expect_equal(page_line(table(1, 3, "Title", "Subline"), table(2, 12)), c(10, 10, 5))
+
+  # The second table has its own title
+  expect_equal(page_line(table(1, 3, "Title A"), table(2, 12, "Title B")), c(10, 10, 3))
+
+  set.seed(2)
+  for (k in 1:40) {
+    tbl <- lapply(1:3, function(i) {
+      table(i, sample(12, 1), if (stats::runif(1) < 0.6) sample(c("Title A", "Title B"), 1), if (stats::runif(1) < 0.3) "Subline")
+    })
+    expect_lte(max(do.call(page_line, tbl)), 10)
+  }
+})
+
+test_that("the same title of a list of tables is displayed once in a page", {
+  title <- function(...) {
+    page <- list_pages(list(...))
+    lengths(regmatches(page, gregexpr("Title", page)))
+  }
+  tbl <- data.frame(id = 1:2)
+
+  one <- rtf_body(rtf_title(rtf_page(tbl, col_width = 6), "Title"))
+  expect_equal(title(one, one), 1)
+  # The attributes that create the title are different, but not its RTF code
+  expect_equal(title(one, rtf_body(rtf_title(rtf_page(tbl, col_width = 5), "Title"))), 1)
+  expect_equal(title(one, rtf_page(rtf_body(rtf_title(tbl, "Title", text_font_size = 12L)), col_width = 6)), 1)
+  expect_equal(title(one, rtf_body(rtf_title(tbl, "Title", text_font_size = 10))), 2)
+})
+
+test_that("a list with one table is the same as the table", {
+  tbl <- rtf_footnote(rtf_title(list_table(1, 12), "Title"), "Footnote")
+  expect_equal(rtf_encode(list(tbl), page_title = "first"), rtf_encode(tbl, page_title = "first"))
 })

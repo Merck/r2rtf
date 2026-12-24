@@ -63,7 +63,7 @@ rtf_subset <- function(tbl,
     "border_color_left", "border_color_right", "border_color_top", "border_color_bottom",
     "border_color_first", "border_color_last",
     "text_font", "text_format", "text_font_size", "text_color",
-    "text_background_color", "text_justification", "text_convert", "cell_nrow",
+    "text_background_color", "text_justification", "text_convert",
     "text_indent_first", "text_indent_left", "text_indent_right", "strwidth"
   )]
   attr_matrix <- attr_matrix[!is.na(names(attr_matrix))]
@@ -77,7 +77,7 @@ rtf_subset <- function(tbl,
   })
 
   # collect attributes with one value, or one for each row
-  attr_row <- attributes(tbl)[c("cell_height", "cell_justification")]
+  attr_row <- attributes(tbl)[c("cell_height", "cell_justification", "cell_nrow")]
   attr_row <- lapply(attr_row, function(x) if (length(x) > 1) x[row] else x)
 
   # collect all other attributes

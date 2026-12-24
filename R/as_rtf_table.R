@@ -58,11 +58,7 @@ as_rtf_table <- function(tbl) {
   index <- 1:nrow(cell_tbl)
 
   # Number of row in each table entry
-  if (is.null(attr(cell_tbl, "cell_nrow"))) {
-    table_nrow <- attr(cell_tbl, "rtf_nrow")
-  } else {
-    table_nrow <- attr(cell_tbl, "cell_nrow")
-  }
+  table_nrow <- attr(cell_tbl, "rtf_nrow")
 
   rtf_nrow$subline_by <- nrow_subline_by(tbl)
 

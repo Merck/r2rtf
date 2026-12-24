@@ -37,7 +37,7 @@ rtf_pageby <- function(tbl,
     )
   } else {
     by <- page_by
-    id <- group_id(as.list(tbl)[by])
+    id <- group_id(as.list(tbl)[by], page_by = by)
     index_var <- which(names(tbl) %in% by)
 
     db <- list()
@@ -50,15 +50,20 @@ rtf_pageby <- function(tbl,
       }
 
       # start, end and number of row
-      row <- group_row(group_id(as.list(tbl)[by_i]))
+      row <- group_row(group_id(as.list(tbl)[by_i], page_by = by))
 
       # Split information for each row
 
+      # The first row of a group has the columns of the table body
       db[[i]] <- switch(pageby_row,
         "column" = rtf_subset(tbl, row$row_start, index_var_i),
-        "first_row" = rtf_subset(tbl, row = row$row_start, col = -index_var_i)
+        "first_row" = rtf_subset(tbl, row = row$row_start, col = -index_var)
       )
 
+      # The number of lines is defined for the records, and not for the labels
+      if (pageby_row == "column") attr(db[[i]], "cell_nrow") <- NULL
+
+      attr(db[[i]], "record") <- row$row_start
       attr(db[[i]], "row") <- row
       attr(db[[i]], "label") <- as.character(tbl[[by[i]]])[row$row_start]
     }
@@ -77,7 +82,7 @@ rtf_pageby <- function(tbl,
         }
 
         # start, end and number of row
-        row <- group_row(group_id(as.list(tbl0)[by_i]))
+        row <- group_row(group_id(as.list(tbl0)[by_i], page_by = by))
 
         attr(db[[i]], "row") <- row
       }
@@ -131,7 +136,7 @@ pageby_data_row <- function(tbl, page_by) {
   tbl <- lapply(tbl, as.character)
   is_label <- rep(FALSE, length(tbl[[1]]))
   for (by in page_by) {
-    id <- group_id(tbl[seq_len(match(by, names(tbl)))])
+    id <- group_id(tbl[seq_len(match(by, names(tbl)))], page_by = page_by)
     is_label <- is_label | (!duplicated(id) & !tbl[[by]] %in% "-----")
   }
 

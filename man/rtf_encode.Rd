@@ -14,7 +14,10 @@ rtf_encode(
 )
 }
 \arguments{
-\item{tbl}{A data frame for table or a list of binary string for figure.}
+\item{tbl}{A data frame for table, a list of data frames for tables below each other, or a list of
+binary string for figure. In a list of data frames, a table without title and subline has those of the table
+before it. The title and subline are displayed in each page, and above each table with a different title or
+subline.}
 
 \item{doc_type}{The doc_type of input, default is table.}
 

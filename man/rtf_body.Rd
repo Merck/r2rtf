@@ -125,7 +125,9 @@ All possible input are "l", "c", and "r".}
 All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
 The name "center" is the same as "middle".}
 
-\item{cell_nrow}{Number of rows required in each cell.}
+\item{cell_nrow}{The number of lines of each row, or of the footnote or source, that is used to define
+page breaks. Default is NULL for the number of lines calculated from the width of the text.
+The lines of \code{page_by} labels are always calculated.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
@@ -190,11 +192,13 @@ by sections. Default is FALSE.}
 \item{pageby_header}{A boolean value to display \code{pageby} header at the beginning of each page.
 Default is \code{TRUE}. If the value is \code{FALSE}, the \code{pageby} header is displayed in the first page of the \code{pageby}
 group. The special \code{pageby} value \code{"-----"} is to avoid displaying a \code{pageby} header for this group.
-It can be used in each variable of \code{page_by}. If \code{pageby_row = "first_row"}, the first record of the group stays in
-the table body.}
+It can be used in each variable of \code{page_by}, and in groups that are not next to each other. If
+\code{pageby_row = "first_row"}, the first record of the group stays in the table body.}
 
-\item{pageby_row}{A character vector of location of page_by variable. Possible input are 'column'
-or 'first_row'.}
+\item{pageby_row}{The row that starts each section of \code{page_by}. Possible input are \code{"column"} for a row with the
+value of the \code{page_by} variable, or \code{"first_row"} for the first record of the section, with the columns of the table.
+If a record is the first one for several \code{page_by} variables, it is displayed once. It is repeated in the next
+pages of the outermost section that it starts.}
 
 \item{subline_by}{Column names in a character vector to subline by table in sections.}
 
