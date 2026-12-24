@@ -26,6 +26,10 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Title in several arguments | `title` and `subtitle` | one list of lines | The text of each rtflite component is one list |
 | Path of LibreOffice | `options(r2rtf.libreoffice = )` | the argument `converter` | Usual way in each language |
 | `concatenate_docx()` | not available | available | It joins DOCX files without Word fields |
+| Search for LibreOffice | names with a version, such as `libreoffice24.8`, before `libreoffice` and `soffice`. The version is not checked for the path in the option | names with a version after `soffice` and `libreoffice`. The version is always checked | Behavior of earlier versions |
+| Time limit of a conversion | no limit | 120 seconds. `LibreOfficeConverter(timeout=None)` has no limit | A conversion that does not end is an error in rtflite |
+| File of `write_rtf()` | also a connection, or `""` for the console | the path of a file | Usual way in each language |
+| Figures | `rtf_figure()` has the content of the files, which is the result of `rtf_read_figure()` | `RTFFigure` has the paths of the files | A document is one object in rtflite, which reads the files |
 
 ## Values of arguments
 
@@ -39,6 +43,9 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Spaces, indentations, `border_width`, and `nrow` with a fraction, such as 100.5 | accepted, and rounded in the RTF code | an error | The type of a number in R |
 | `""` for `text_justification`, `cell_justification`, and `cell_vertical_justification` | an error | accepted, for no RTF code | rtflite can write a paragraph or cell without this control word |
 | `text_indent_reference = "page"` | an error | the same as `"page_margin"` | Earlier name in rtflite |
+| Text and border attributes of a table, with a value for each row or cell | a matrix, or a vector with the values of all cells, row by row. There is no form with one value for each row | a list for each row, or a tuple with one value for each row | Python has lists and tuples |
+| No `text` in `rtf_page_footer()` and `rtf_subline()` | an error | `RTFPageFooter()` and `RTFSubline()` display nothing | `None` is a value that is not set in rtflite |
+| Two columns of the data with the same name | displayed | an error | Columns of polars data frames have different names |
 
 ## Text
 
@@ -47,6 +54,9 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Logical values | `TRUE`, `FALSE` | `True`, `False` | Text of the language |
 | `NaN` and infinite numbers | `NaN`, `Inf` | an empty cell, `inf` | Text of the language |
 | Large numbers | `1e+05` | `100000` | Text of the language. Format numbers before `rtf_body()` |
+| Small numbers | `1e-04` | `0.0001` | Text of the language |
+| Floating-point numbers with more than 18 digits | an exponent or all digits, such as `1234567890123456768` | always an exponent, such as `1.23456789012346e+18` | Text of the language |
+| Durations | a number without its unit, such as `1.5` | `1:30:00` | Text of the language |
 
 ## Output
 
@@ -59,6 +69,8 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | `assemble_rtf()` | the page settings are before each page | the page settings are once for each file | The files are displayed in the same way |
 | `assemble_docx()` | the path `/a/b.rtf` is `\\a\\b.rtf` in the Word field. The page margins are 2.5 cm | the path is `/a/b.rtf`. The page margins are 1 inch, and 1.25 inch at the left and right | Path of earlier versions, and margins of the officer and python-docx packages |
 | `rtf_colheader()` and `rtf_colheader("")` | the header with the names of the columns, if the table has no other header | `RTFColumnHeader()` is this header, also below another one. `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
+| `rtf_colheader(character(0))` | the header with the names of the columns, if the table has no other header | `RTFColumnHeader(text=[])` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
+| `write_html()` | titles, footnotes, page headers, and other paragraphs are rows of a table, and the height of lines is removed | the output of LibreOffice is not changed | Behavior of earlier versions |
 | Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
 | Width of symbols, such as `≥`, which is used for page breaks | the width of "n" | the width in the font, if it has the symbol | The width in r2rtf does not depend on the R version |
 
