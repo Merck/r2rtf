@@ -189,15 +189,19 @@ rtf_body <- function(tbl,
   }
 
   check_args(col_rel_width, type = c("integer", "numeric"))
-  check_args(as_colheader, type = c("logical"))
+  check_args(as_colheader, type = c("logical"), length = 1)
 
   check_args(group_by, type = c("character"))
 
   check_args(page_by, type = c("character"))
   check_args(subline_by, type = c("character"))
-  check_args(new_page, type = c("logical"))
-  check_args(pageby_header, type = c("logical"))
-  check_args(pageby_row, type = c("character"))
+  check_args(new_page, type = c("logical"), length = 1)
+  check_args(pageby_header, type = c("logical"), length = 1)
+  check_args(pageby_row, type = c("character"), length = 1)
+  check_value(as_colheader)
+  check_value(new_page)
+  check_value(pageby_header)
+  check_value(pageby_row)
 
   if (identical(last_row, FALSE)) {
     warning("`last_row` of `rtf_body()` is deprecated, because it has no effect", call. = FALSE)

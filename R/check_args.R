@@ -186,3 +186,15 @@ text_value <- function(x, text) {
 check_missing <- function(arg, name = deparse(substitute(arg))) {
   if (anyNA(arg)) stop("`", name, "` has missing values", call. = FALSE)
 }
+
+#' Check that an Argument is Not `NULL`, and Has No Missing Values
+#'
+#' @param arg An argument to be checked.
+#' @param name The name of the argument in the error message.
+#'
+#' @noRd
+check_value <- function(arg, name = deparse(substitute(arg))) {
+  force(name)
+  if (is.null(arg)) stop("`", name, "` can not be NULL", call. = FALSE)
+  check_missing(arg, name)
+}

@@ -59,6 +59,7 @@ footnote_source_space <- function(tbl,
 
 # A footnote or source that is a table does not use this argument, but it is also checked
 check_indent_reference <- function(text_indent_reference) {
+  check_value(text_indent_reference)
   check_args(text_indent_reference, type = "character", length = 1)
   match_arg(text_indent_reference, c("table", "page_margin"))
 }

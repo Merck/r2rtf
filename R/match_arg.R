@@ -129,6 +129,9 @@ match_color <- function(arg, name = deparse(substitute(arg))) {
 #' @noRd
 check_columns <- function(arg, tbl, name = deparse(substitute(arg))) {
   force(name)
+  if (!is.null(arg) && length(arg) == 0) {
+    stop("`", name, "` must be NULL, or name columns of `tbl`; got length 0", call. = FALSE)
+  }
   missing_columns <- setdiff(arg, names(tbl))
   if (length(missing_columns) > 0) {
     stop("`", name, "` must name columns of `tbl`; not found: ",

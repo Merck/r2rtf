@@ -79,6 +79,7 @@ obj_rtf_border <- function(tbl,
   check_args(border_color_last, type = c("character"))
 
   check_args(border_width, type = c("integer", "numeric"))
+  check_value(border_width)
 
   check_args(cell_height, type = c("integer", "numeric"))
   check_args(cell_justification, type = c("character"))

@@ -226,3 +226,50 @@ test_that("page_by and subline_by can not contain all columns", {
   expect_error(rtf_body(x, subline_by = "a", page_by = "b"), message)
   expect_error(rtf_body(x, group_by = c("a", "b")), NA)
 })
+
+test_that("NULL and missing values are an error with the name of the argument", {
+  tbl <- data.frame(g = c("A", "A"), x = 1:2)
+  body <- rtf_body(tbl)
+  call <- function(f, arg, value) {
+    arg <- stats::setNames(list(value), arg)
+    switch(f,
+      rtf_body = do.call(rtf_body, c(list(tbl), arg)),
+      rtf_page = do.call(rtf_page, c(list(tbl), arg)),
+      rtf_page_header = do.call(rtf_page_header, c(list(tbl), arg)),
+      rtf_page_footer = do.call(rtf_page_footer, c(list(tbl, "Text"), arg)),
+      rtf_colheader = do.call(rtf_colheader, c(list(tbl, "G | X"), arg)),
+      do.call(f, c(list(body, "Text"), arg))
+    )
+  }
+  text <- c(
+    "text_font", "text_font_size", "text_indent_first", "text_indent_left", "text_indent_right",
+    "text_space_before", "text_space_after", "text_convert"
+  )
+  value <- list(
+    rtf_body = c(text, "border_width", "as_colheader", "new_page", "pageby_header", "pageby_row"),
+    rtf_colheader = c(text, "border_width"),
+    rtf_title = c(text, "text_indent_reference"),
+    rtf_subline = c(text, "text_indent_reference"),
+    rtf_footnote = c(text, "text_indent_reference", "border_width"),
+    rtf_source = c(text, "text_indent_reference", "border_width"),
+    rtf_page_header = c(text, "text_indent_reference"),
+    rtf_page_footer = c(text, "text_indent_reference"),
+    rtf_page = c("orientation", "nrow", "use_color")
+  )
+  for (f in names(value)) {
+    for (arg in value[[f]]) {
+      expect_error(call(f, arg, NULL), paste0("`", arg, "` can not be NULL"), fixed = TRUE)
+      # A missing value has the type of the default value
+      default <- eval(formals(f)[[arg]], list(orientation = "portrait"))
+      default[1] <- NA
+      expect_error(call(f, arg, default), paste0("`", arg, "`"), fixed = TRUE)
+    }
+  }
+  expect_error(rtf_page(tbl, use_i18n = NA), "`use_i18n` has missing values")
+
+  # NULL is no variable, but a vector without names of variables is an error
+  for (arg in c("page_by", "subline_by", "group_by")) {
+    expect_error(call("rtf_body", arg, character()), paste0("`", arg, "` must be NULL, or name columns"), fixed = TRUE)
+    expect_equal(rtf_encode(call("rtf_body", arg, NULL)), rtf_encode(body))
+  }
+})

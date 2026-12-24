@@ -35,6 +35,10 @@
   (pharmaverse/rtflite#296).
 - `cell_nrow` must be a positive whole number: one value, or one value for each row in
   `rtf_body()` (pharmaverse/rtflite#296).
+- `NULL` and missing values are an error if an argument needs a value, for example
+  `border_width = NULL`, `text_font = NULL`, or `text_convert = NA`. The message has the name of
+  the argument. Before, the RTF was not valid, the text had another font, or the message was about
+  the code of r2rtf.
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
