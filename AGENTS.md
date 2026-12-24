@@ -39,6 +39,7 @@ Without it, the tests of these functions are skipped.
 ## Checks before a commit
 
 ```r
+styler::style_pkg()
 devtools::document()
 devtools::test()
 devtools::check()
@@ -80,6 +81,20 @@ Update the version in `DESCRIPTION`, `NEWS.md`, and `CITATION.cff` (also `date-r
 After the release, set the version to `x.y.z.9000` and add the heading
 "(development version)" to `NEWS.md`.
 
+**Compare output with rtflite**
+
+The shared cases are in rtflite, so there is no second copy in this repository. The R code
+of a case is in a comment of a Python test, and the output of r2rtf is in
+`rtflite/tests/__r_snapshots__/`. The test `rtflite/tests/test_r2rtf_arguments.py` compares
+the functions and arguments of both packages.
+
+- The workflow `.github/workflows/rtflite.yaml` runs all cases with the base branch and with
+  your pull request, and shows the files that are different in the summary of the job. It
+  does not fail. If a file is different, open an issue in rtflite.
+- To add a case, open a pull request in rtflite with a test that has the R code in a comment
+  and compares the output, as in `rtflite/tests/test_r2rtf_parity.py`. Record the output of
+  r2rtf with `python -m tests.r_snapshots`.
+
 ## Rules for the code
 
 - Units: positions, indentation, spacing, and border width are in twips (1/1440 inch). Page
@@ -97,8 +112,8 @@ After the release, set the version to `x.y.z.9000` and add the heading
 - The default branch is `master`. Create a branch for each change.
 - Do not commit automatically. Leave changes for the user to review, unless the user asks
   for a commit.
-- The workflow `.github/workflows/style.yaml` can push a commit "Style code (GHA)" to your
-  branch. Run `git pull` before the next push.
+- The workflow `.github/workflows/style.yaml` fails if the code style of a pull request is
+  not that of styler. Run `styler::style_pkg()` and commit the result.
 - Fill in the pull request template.
 
 ## Pitfalls
