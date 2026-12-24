@@ -592,3 +592,31 @@ test_that("rows_per_page is removed if rtf_body is used again", {
   tbl <- rtf_body(rows_data["x"], rows_per_page = 2)
   expect_equal(rows_layout(rtf_body(tbl)), "ddddddddddd")
 })
+
+test_that("rows_per_page of an earlier call is not kept in the page_by tables", {
+  df <- data.frame(trt = rep(c("A", "B"), each = 3), id = 1:6)
+  x <- df |>
+    rtf_body(page_by = "trt", rows_per_page = 2) |>
+    rtf_body(page_by = "trt")
+  expect_null(attr(x, "rtf_row_page"))
+  expect_null(attr(attr(x, "rtf_pageby_table"), "rtf_row_page"))
+  expect_null(attr(attr(x, "rtf_pageby_row")[[1]], "rtf_row_page"))
+})
+
+test_that("rows_per_page counts rows, and the warning counts lines", {
+  body <- function(...) {
+    data.frame(id = 1:5) |>
+      rtf_page(nrow = 8) |>
+      rtf_body(rows_per_page = 3, ...) |>
+      rtf_encode(verbose = TRUE)
+  }
+  expect_silent(x <- body())
+  expect_equal(as.vector(table(x$info$page)), c(3, 2))
+  expect_warning(x <- body(cell_nrow = 3), "Page 1 defined by rows_per_page")
+  expect_equal(as.vector(table(x$info$page)), c(3, 2))
+
+  x <- data.frame(id = 1) |>
+    rtf_body(rows_per_page = 2) |>
+    rtf_encode(verbose = TRUE)
+  expect_equal(x$info$page, 1)
+})

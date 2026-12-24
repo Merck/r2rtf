@@ -311,6 +311,9 @@ rtf_body <- function(tbl,
 
   attr(tbl, "last_row") <- last_row
 
+  # Remove page numbers of an earlier call before the attributes are copied
+  attr(tbl, "rtf_row_page") <- NULL
+
   # Sublineby Attributes
   tbl <- rtf_by_subline(tbl, subline_by = subline_by)
 
@@ -323,7 +326,6 @@ rtf_body <- function(tbl,
   )
 
   # Page number of each row in the table body
-  attr(tbl, "rtf_row_page") <- NULL
   if (!is.null(rows_per_page)) {
     section_id <- function(by) {
       do.call(paste, c(list(rep("", nrow(tbl))), unname(as.list(tbl)[by]), sep = "-"))
@@ -357,7 +359,7 @@ row_page <- function(rows_per_page, section) {
     full <- n == rows_per_page[min(page[i - 1], length(rows_per_page))]
     new_page <- full || section[i] != section[i - 1]
     page[i] <- page[i - 1] + new_page
-    n <- ifelse(new_page, 1, n + 1)
+    n <- if (new_page) 1 else n + 1
   }
 
   page
