@@ -131,6 +131,10 @@ test_that("a group with the label '-----' uses no line of the page", {
   expect_equal(row_text(rtf_body(tbl, page_by = "g")), c("id", "1", "A", "2", "3", "4", "B", "5", "6"))
   tbl <- data.frame(a = "A", b = c("-----", "x", "x", "-----"), id = 1:4, stringsAsFactors = FALSE)
   expect_equal(row_text(rtf_body(tbl, page_by = c("a", "b"))), c("id", "A", "1", "x", "2", "3", "4"))
+  # In other variables, it is a value like all others
+  expect_error(rtf_body(data.frame(s = c("-----", "A", "-----")), subline_by = "s"), "Data is not sorted by s")
+  expect_error(rtf_body(data.frame(s = c("-----", "A", "-----")), group_by = "s"), "Data is not sorted by s")
+
   tbl$b[4] <- "y"
   tbl$b[3] <- "-----"
   tbl$b[1] <- "y"
@@ -147,7 +151,8 @@ test_that("cell_nrow defines the lines of each row with page_by and subline_by",
   # A page has 9 lines without the column header, and one line for the subline
   x <- info(page_by = "s")
   expect_equal(x$nrow[!x$pageby], nrow)
-  expect_equal(x$nrow[x$pageby], nrow[c(1, 1, 1, 7, 7)])
+  # The label is one line
+  expect_equal(unique(x$nrow[x$pageby]), 1)
   expect_lte(max(line(x)), 9)
 
   x <- info(subline_by = "s")
@@ -160,7 +165,7 @@ test_that("cell_nrow defines the lines of each row with page_by and subline_by",
 
   # One value for all rows
   x <- rtf_encode(rtf_body(tbl, page_by = "s", cell_nrow = 2), verbose = TRUE)$info
-  expect_true(all(x$nrow == 2))
+  expect_equal(x$nrow, 2 - x$pageby)
 })
 
 test_that("the first row of the table has the border of the page if there is no column header", {

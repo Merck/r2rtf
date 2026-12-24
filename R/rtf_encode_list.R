@@ -33,17 +33,16 @@
 #' @noRd
 rtf_encode_list <- function(tbl) {
   # A table without title and subline has those of the table before it
-  same_title <- rep(FALSE, length(tbl))
   for (i in seq_along(tbl)[-1]) {
     if (is.null(attr(tbl[[i]], "rtf_title")) && is.null(attr(tbl[[i]], "rtf_subline"))) {
       attr(tbl[[i]], "rtf_title") <- attr(tbl[[i - 1]], "rtf_title")
       attr(tbl[[i]], "rtf_subline") <- attr(tbl[[i - 1]], "rtf_subline")
     }
-    same_title[i] <- identical(attr(tbl[[i]], "rtf_title"), attr(tbl[[i - 1]], "rtf_title")) &&
-      identical(attr(tbl[[i]], "rtf_subline"), attr(tbl[[i - 1]], "rtf_subline"))
   }
 
   tbl <- lapply(tbl, resolve_attributes)
+  title <- lapply(tbl, function(x) list(as_rtf_title(x), as_rtf_subline(x)))
+  same_title <- c(FALSE, vapply(seq_along(tbl)[-1], function(i) identical(title[[i]], title[[i - 1]]), logical(1)))
 
   # Page Input checking
   page <- lapply(tbl, function(x) attr(x, "page"))

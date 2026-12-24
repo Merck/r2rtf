@@ -172,6 +172,16 @@ test_that("cell_nrow is the number of lines of a footnote, source, and column he
   )
   expect_equal(body_line(rtf_body(rtf_colheader(tbl, "ID", cell_nrow = 4))), c(8, 8, 8, 6))
 
+  for (value in list(-3, 0, 1.5, NA_real_, Inf)) {
+    expect_error(rtf_footnote(body, "Footnote", cell_nrow = value), "`cell_nrow` must be a positive whole number")
+    expect_error(rtf_source(body, "Source", cell_nrow = value), "`cell_nrow` must be a positive whole number")
+    expect_error(rtf_body(tbl, cell_nrow = value), "`cell_nrow` must be a positive whole number")
+    expect_error(rtf_colheader(tbl, "ID", cell_nrow = value), "`cell_nrow` must be a positive whole number")
+  }
+  expect_error(rtf_footnote(body, "Footnote", cell_nrow = "2"), "`cell_nrow`: The argument type did not match")
+  expect_error(rtf_body(tbl, cell_nrow = 1:2), "`cell_nrow` must have length 1 or 30 (one value for each row); got length 2", fixed = TRUE)
+  expect_error(rtf_source(body, "Source", cell_nrow = 1:2), "`cell_nrow` must have length 1; got length 2", fixed = TRUE)
+
   # The RTF code does not have the number of lines
   rtf <- function(...) rtf_encode(rtf_footnote(rtf_body(data.frame(id = 1)), "Footnote", ...))
   expect_equal(rtf(cell_nrow = 2), rtf())

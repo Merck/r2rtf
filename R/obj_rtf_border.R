@@ -83,7 +83,7 @@ obj_rtf_border <- function(tbl,
   check_args(cell_height, type = c("integer", "numeric"))
   check_args(cell_justification, type = c("character"))
   check_args(cell_vertical_justification, type = c("character"))
-  check_args(cell_nrow, type = c("integer", "numeric"))
+  check_cell_nrow(cell_nrow, n_row = NROW(tbl))
 
   # Check argument values
   match_arg(border_left, border_type()$name, several.ok = TRUE)

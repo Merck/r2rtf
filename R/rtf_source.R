@@ -137,6 +137,7 @@ rtf_source <- function(tbl,
 
   attr(source, "as_table") <- as_table
   attr(source, "col_rel_width") <- 1
+  check_cell_nrow(cell_nrow)
   attr(source, "cell_nrow") <- cell_nrow
   if (!as_table) source <- set_indent_reference(source, tbl, text_indent_reference)
   attr(tbl, "rtf_source") <- source

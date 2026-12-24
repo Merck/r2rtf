@@ -215,7 +215,7 @@ rtf_body <- function(tbl,
 
     for (i in seq_along(by_var)) {
       # Rows of a group are next to each other
-      if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]])))) {
+      if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]], page_by = page_by)))) {
         stop("Data is not sorted by ", paste(by_var, collapse = ", "))
       }
     }
@@ -355,7 +355,7 @@ rtf_body <- function(tbl,
   # Page number of each row in the table body
   if (!is.null(rows_per_page)) {
     section_by <- c(subline_by, if (new_page) page_by)
-    section <- if (is.null(section_by)) rep(1, nrow(tbl)) else group_id(as.list(tbl)[section_by])
+    section <- if (is.null(section_by)) rep(1, nrow(tbl)) else group_id(as.list(tbl)[section_by], page_by = page_by)
 
     # The first row of each section is a section row, not a row in the table body
     if (!is.null(page_by) && pageby_row == "first_row") {

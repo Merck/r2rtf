@@ -17,6 +17,8 @@
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
   between the title, column header, footnote, and source. The message has the number of lines
   that are required (pharmaverse/rtflite#266).
+- `cell_nrow` must be a positive whole number: one value, or one value for each row in
+  `rtf_body()` (pharmaverse/rtflite#296).
 
 ## Changes in output
 
@@ -43,7 +45,9 @@
   (pharmaverse/rtflite#295).
 - In a list of tables, a table without title and subline has those of the table before it, so
   they are displayed in each page. Before, they were only displayed in the pages of the table
-  with the title. `rtf_encode()` also accepts a list with one table.
+  with the title. If the tables in a page have the same title, it is displayed once. Before, it
+  was displayed above each table with the title. `rtf_encode()` also accepts a list with one
+  table.
 - `border_first` of `rtf_page()` is displayed above the first record of the table if
   `pageby_row = "first_row"` and there is no column header.
 - Empty lines of titles and of other text are lines of the page.
@@ -94,8 +98,8 @@
 - Border types and vertical justification accept the names of the Python package
   rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
 - `cell_nrow` of `rtf_footnote()`, `rtf_source()`, and `rtf_colheader()` defines the number of
-  lines that are used for page breaks. Before, it was an error for footnotes and sources, and had
-  no effect for column headers (pharmaverse/rtflite#297).
+  lines that are used for page breaks. Before, it was an error or had no effect
+  (pharmaverse/rtflite#297).
 - The `page_by` label `"-----"` can be used in groups that are not next to each other.
 - `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
   `text_justification` for each line (pharmaverse/rtflite#272).

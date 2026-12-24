@@ -125,7 +125,8 @@ All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
 The name "center" is the same as "middle".}
 
 \item{cell_nrow}{The number of lines of each row, or of the footnote or source, that is used to define
-page breaks. Default is NULL for the number of lines calculated from the width of the text.}
+page breaks. Default is NULL for the number of lines calculated from the width of the text.
+The lines of \code{page_by} labels are always calculated.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of

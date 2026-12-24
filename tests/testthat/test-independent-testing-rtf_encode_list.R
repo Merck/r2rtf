@@ -84,13 +84,11 @@ test_that("Test case when footnote location or source location are not consisten
   source_diff <- list(m2, m3)
   footnote_all <- list(m1, m4)
   source_all <- list(m3, m5)
-  onelist <- list(m2)
 
   expect_error(rtf_encode_list(footnote_diff))
   expect_error(rtf_encode_list(source_diff))
   expect_error(rtf_encode_list(footnote_all))
   expect_error(rtf_encode_list(source_all))
-  expect_error(rtf_encode_list(onelist))
 })
 
 
@@ -359,6 +357,21 @@ test_that("titles and sublines of a list of tables are lines of each page", {
     })
     expect_lte(max(do.call(page_line, tbl)), 10)
   }
+})
+
+test_that("the same title of a list of tables is displayed once in a page", {
+  title <- function(...) {
+    page <- list_pages(list(...))
+    lengths(regmatches(page, gregexpr("Title", page)))
+  }
+  tbl <- data.frame(id = 1:2)
+
+  one <- rtf_body(rtf_title(rtf_page(tbl, col_width = 6), "Title"))
+  expect_equal(title(one, one), 1)
+  # The attributes that create the title are different, but not its RTF code
+  expect_equal(title(one, rtf_body(rtf_title(rtf_page(tbl, col_width = 5), "Title"))), 1)
+  expect_equal(title(one, rtf_page(rtf_body(rtf_title(tbl, "Title", text_font_size = 12L)), col_width = 6)), 1)
+  expect_equal(title(one, rtf_body(rtf_title(tbl, "Title", text_font_size = 10))), 2)
 })
 
 test_that("a list with one table is the same as the table", {

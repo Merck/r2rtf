@@ -21,21 +21,25 @@
 #' because, for example, "A-B" and "C" are not the same group as "A" and "B-C".
 #'
 #' @param x A data frame with the grouping columns, starting with the outermost one.
+#' @param page_by The names of the `page_by` columns. Their value "-----" means that rows
+#' have no label, so it can be in several groups.
 #'
 #' @return A factor with one value for each row. The levels are in the order of the rows.
-#' The labels are the values pasted with "-", with a number if a label is used twice. The
-#' value "-----" means that rows have no label, so it can be in several groups.
+#' The labels are the values pasted with "-", with a number if a label is used twice.
 #'
 #' @noRd
-group_id <- function(x) {
+group_id <- function(x, page_by = NULL) {
+  is_page_by <- names(x) %in% page_by
   x <- unname(lapply(x, as.character))
 
   id <- rep(1L, length(x[[1]]))
-  for (value in x) {
+  for (i in seq_along(x)) {
     # Numbers pasted with a space are unique
-    number <- match(value, unique(value))
-    no_label <- value %in% "-----"
-    number[no_label] <- paste0("-", cumsum(c(TRUE, diff(number) != 0)))[no_label]
+    number <- match(x[[i]], unique(x[[i]]))
+    if (is_page_by[i]) {
+      no_label <- x[[i]] %in% "-----"
+      number[no_label] <- paste0("-", cumsum(c(TRUE, diff(number) != 0)))[no_label]
+    }
     id <- paste(id, number)
     id <- match(id, unique(id))
   }

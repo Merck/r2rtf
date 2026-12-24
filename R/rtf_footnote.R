@@ -62,6 +62,7 @@
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
 #' @param cell_nrow The number of lines of each row, or of the footnote or source, that is used to define
 #'   page breaks. Default is NULL for the number of lines calculated from the width of the text.
+#'   The lines of `page_by` labels are always calculated.
 #' @param text_justification Justification type for text. The default value is in the usage above.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
@@ -222,6 +223,7 @@ rtf_footnote <- function(tbl,
 
   attr(footnote, "as_table") <- as_table
   attr(footnote, "col_rel_width") <- 1
+  check_cell_nrow(cell_nrow)
   attr(footnote, "cell_nrow") <- cell_nrow
   if (!as_table) footnote <- set_indent_reference(footnote, tbl, text_indent_reference)
   attr(tbl, "rtf_footnote") <- footnote
