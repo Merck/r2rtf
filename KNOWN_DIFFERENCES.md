@@ -57,6 +57,7 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | List of tables: page setup | written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
 | List of tables: title, footnote, and source | each table can have its own title. The title is on all pages, the footnote and source are on the last page, and other locations are an error | one title, footnote, and source for the document, in all locations | The components belong to the table in r2rtf, and to the document in rtflite |
 | Footnote and source of a figure with `as_table = TRUE` | a paragraph for the footnote, and a table row for the source | an error | `as_table = TRUE` is the default of `rtf_footnote()` |
+| `assemble_rtf()` | the page settings are before each page | the page settings are once for each file | The files are displayed in the same way |
 | `rtf_colheader("")` | the default header with the names of the columns | `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
 | Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
 | Width of symbols, such as `≥`, which is used for page breaks | the width of "n" | the width in the font, if it has the symbol | The width in r2rtf does not depend on the R version |

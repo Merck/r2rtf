@@ -85,23 +85,15 @@ assemble_rtf <- function(input,
     body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
   }
 
-  # LibreOffice ignores a section if it starts with a table, or if its last paragraph is the one
-  # directly after a table. The paragraphs are small, so they do not need a new page
-  if (length(body) > 1) {
-    line <- "{\\pard\\fs2\\par}"
-    index <- vapply(body, starts_with_table, logical(1))
-    body[index] <- sub("\\trowd", paste0(line, "\n", line, "\n\\trowd"), body[index], fixed = TRUE)
-
-    end <- paste0(ifelse(grepl("\\\\par\\}\\s*$", body), "", line), "{\\pard\\fs2\\sect}")
-    end[length(end)] <- ""
-    body <- paste(body, end, sep = "\n")
-  }
+  # The section break is in a small paragraph, so it does not need a new page
+  body[-1] <- vapply(body[-1], separate_table, character(1), USE.NAMES = FALSE)
+  body <- paste0("\\sectd\n", body, collapse = "\n{\\pard\\fs2\\sect}\n")
 
   rtf <- c(
     as_rtf_init(),
     "{\\fonttbl", font, "}",
     color,
-    paste0("\\sectd\n", body),
+    body,
     as_rtf_end()
   )
 
@@ -168,18 +160,38 @@ read_rtf_parts <- function(x) {
   list(font = font, color = color_table, body = paste(line, collapse = "\n"))
 }
 
-#' Check Whether the First Text of an RTF Document is Part of a Table
+#' Separate a Table from the Section Break Before It
 #'
-#' @param x A character string with the body of an RTF document. The page header and page
-#'   footer are not part of its text.
+#' LibreOffice ignores the section break if there is no text between it and a table. It needs
+#' two paragraphs, which can be empty, for example from `rtf_title("")`.
+#'
+#' @param x A character string with the body of an RTF document.
+#'
+#' @return The body, with small paragraphs before the first table if they are required.
 #'
 #' @noRd
-starts_with_table <- function(x) {
+separate_table <- function(x) {
+  # The page header and page footer are not between the section break and the table
+  text <- x
   for (name in c("header", "footer")) {
-    group <- rtf_group(x, paste0("{\\", name))
-    if (!is.null(group)) x <- sub(group, "", x, fixed = TRUE)
+    group <- rtf_group(text, paste0("{\\", name))
+    if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
   }
-  grepl("^[^{]*\\\\trowd", x)
+
+  # A displayed text such as "\\trowd" has two backslashes
+  table <- "\\trowd\\trgaph"
+  position <- regexpr(table, text, fixed = TRUE)
+  if (position < 0) {
+    return(x)
+  }
+
+  before <- substr(text, 1, position - 1)
+  n_line <- lengths(regmatches(before, gregexpr("\\par}", before, fixed = TRUE)))
+  is_empty <- !nzchar(gsub("\\\\[a-z]+-?[0-9]* ?|[{}[:space:]]", "", before))
+  if (!is_empty || n_line >= 2) {
+    return(x)
+  }
+  sub(table, paste0(strrep("{\\pard\\fs2\\par}\n", 2 - n_line), table), x, fixed = TRUE)
 }
 
 #' Find a Group in an RTF Document
@@ -197,7 +209,8 @@ rtf_group <- function(x, start) {
   }
 
   x <- substring(x, position)
-  brace <- gregexpr("[{}]", x)[[1]]
+  # Braces of the displayed text, such as "\\{", are not part of a group
+  brace <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
   depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
   substr(x, 1, brace[which(depth == 0)[1]])
 }

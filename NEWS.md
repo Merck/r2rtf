@@ -149,9 +149,9 @@
   (pharmaverse/rtflite#313).
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
-  last file and the page header of the first file (pharmaverse/rtflite#265). There are empty
-  lines of 1 point before and after some tables, because LibreOffice needs them to display the
-  sections.
+  last file and the page header of the first file (pharmaverse/rtflite#265). A section that
+  starts with a table has empty lines of 1 point before it, because LibreOffice needs them to
+  display the sections.
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).

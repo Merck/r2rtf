@@ -47,40 +47,44 @@ test_that("a file without a header does not have the header of the file before i
   expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
 })
 
-test_that("each section has small paragraphs that LibreOffice needs", {
+test_that("a section that starts with a table has the small paragraphs that LibreOffice needs", {
   file <- function(name, ...) {
     x <- data.frame(a = name) |> rtf_page()
     for (f in list(...)) x <- f(x)
     write_rtf(rtf_encode(rtf_body(x)), file.path(tempdir(), name))
   }
+  line <- "{\\pard\\fs2\\par}\n"
+  n_line <- function(x) lengths(regmatches(x, gregexpr(line, x, fixed = TRUE)))
+
   table <- file("table.rtf")
   header <- file("table_header.rtf", rtf_page_header, function(x) rtf_page_footer(x, "Footer"))
   title <- file("title.rtf", function(x) rtf_title(x, "Title"))
   subline <- file("subline.rtf", function(x) rtf_subline(x, "Subline"))
-  source <- file("source.rtf", function(x) rtf_source(rtf_body(x), "Source"))
-  line <- "{\\pard\\fs2\\par}"
-  before <- paste0(line, "\n", line, "\n\\trowd")
-  section <- "{\\pard\\fs2\\sect}\n"
-  n <- function(text, x) lengths(regmatches(x, gregexpr(text, x, fixed = TRUE)))
+  empty <- file("empty.rtf", function(x) rtf_title(x, ""))
+  empty_2 <- file("empty_2.rtf", function(x) rtf_subline(rtf_title(x, ""), ""))
 
-  # Two lines before a table without title, after the page setup and the page header
-  x <- sections(assemble(table, title, header, subline, source))
-  expect_length(x, 5)
-  expect_equal(n(before, x), c(1, 0, 1, 0, 1))
-  for (i in c(1, 3, 5)) {
-    expect_lt(regexpr("\\headery", x[i], fixed = TRUE), regexpr(before, x[i], fixed = TRUE))
-    expect_equal(regexpr("\\trowd", x[i], fixed = TRUE)[1], regexpr(before, x[i], fixed = TRUE)[1] + nchar(before) - 6)
+  # Two paragraphs, which can be an empty title. The first file does not need them
+  x <- sections(assemble(table, title, table, header, subline, empty, empty_2, table))
+  expect_equal(n_line(x), c(0, 0, 2, 2, 0, 1, 0, 2))
+  for (i in c(3, 4, 6, 8)) {
+    start <- regexpr(line, x[i], fixed = TRUE)
+    expect_lt(regexpr("\\headery", x[i], fixed = TRUE), start)
+    after <- gsub(line, "", substring(x[i], start), fixed = TRUE)
+    expect_true(startsWith(after, "\\trowd"))
   }
 
-  # The break is in a paragraph, with a line before it if the file ends with a table
-  expect_equal(n(section, x), c(1, 1, 1, 1, 0))
-  expect_true(all(endsWith(x[1:4], paste0("\\row\\pard\n", line, section))))
-  x <- sections(assemble(source, table))
-  expect_true(endsWith(x[1], paste0("Source}\\par}\n", section)))
-  expect_false(grepl(paste0(line, section), x[1], fixed = TRUE))
+  # The section break is in a small paragraph
+  expect_true(all(endsWith(x[-8], "\n{\\pard\\fs2\\sect}\n")))
+  expect_false(grepl("\\sect}", x[8], fixed = TRUE))
+  expect_false(grepl("\\fs2\\", assemble(table), fixed = TRUE))
 
-  # Not for one file
-  expect_equal(n("\\fs2\\", assemble(table)), 0)
+  # Braces and backslashes in the page header are text
+  for (text in c("Set { open", "Set } open", "D:\\trowdata\\t1.R", "\\\\trowd\\\\trgaph")) {
+    special <- file("special.rtf", function(x) rtf_page_header(x, text))
+    x <- sections(assemble(special, special))
+    expect_equal(n_line(x), c(0, 2))
+    expect_equal(sub(line, "", sub(line, "", x[2], fixed = TRUE), fixed = TRUE), sub("\n{\\pard\\fs2\\sect}\n", "\n}", x[1], fixed = TRUE))
+  }
 })
 
 test_that("files with different fonts and colors are combined", {
