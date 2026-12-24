@@ -64,6 +64,19 @@ micro_unit <- paste0(
   "(?![A-Za-z]))"
 )
 
+# Parts of a text with markup. The text before and after a part does not change its RTF code, so
+# `encode_text()` only encodes different parts, and not each text
+markup_part <- paste0("(?s)", paste(c(
+  # Braces depend on the markup before them and in them, so this part is the text from the first
+  # character that can start markup to the last brace
+  "^[^\\\\{}^_<>\\n]*+\\K(?:[^{}]*+[{}])++",
+  "[<>]=|[\\^_\\n]",
+  # A command. The first digit is enough to find a control word with a number, such as `\\fs18`
+  "\\\\(?:[A-Za-z]+|[|:])(?:_hardcoding(?![A-Za-z])|-?[0-9]|\\[[^][]*\\])?",
+  # An escaped character, or a backslash
+  "\\\\(?:'[0-9A-Fa-f]{2}|[\\\\~^_-])?"
+), collapse = "|"))
+
 #' Convert Text to UTF-8
 #'
 #' Text that is read from a file often has no declared encoding. Its bytes are UTF-8 if
@@ -145,15 +158,57 @@ encode_text <- function(text, text_convert = TRUE) {
   for (convert in unique(text_convert)) {
     index <- which(text_convert == convert & !is.na(text))
     value <- unique(as.character(text[index]))
-    encoded <- as_utf8(value)
 
-    # Other values do not have a character that is encoded
-    special <- grepl("[^\\x01-\\x7F]|[\\\\{}^_<>\\n]", encoded, perl = TRUE, useBytes = TRUE)
-    encoded[special] <- vapply(encoded[special], encode_text_value, character(1), convert = convert)
+    # This has the same result as encode_text_value() for each value, but is faster
+    encoded <- replace_parts(as_utf8(value), markup_part, function(part) {
+      vapply(part, encode_text_value, character(1), convert = convert)
+    })
+    encoded <- escape_unicode(encoded)
 
     text[index] <- encoded[match(as.character(text[index]), value)]
   }
 
+  text
+}
+
+#' Replace Parts of Text Values
+#'
+#' This is fast for many values, because it reads all values at the same time, and replaces the
+#' same part of several values only once.
+#'
+#' @param text A character vector in UTF-8, without missing values.
+#' @param pattern A regular expression that does not match an empty text.
+#' @param replace A function that returns the new text for a vector of parts.
+#'
+#' @noRd
+replace_parts <- function(text, pattern, replace) {
+  position <- gregexpr(pattern, text, perl = TRUE)
+
+  # One value for each part. `id` is the index of the text of the part
+  id <- rep(seq_along(text), lengths(position))
+  start <- unlist(position)
+  length <- unlist(lapply(position, attr, "match.length"))
+  is_match <- start > 0
+  if (!any(is_match)) {
+    return(text)
+  }
+  id <- id[is_match]
+  start <- start[is_match]
+  end <- start + length[is_match]
+
+  part <- substring(text[id], start, end - 1)
+  value <- unique(part)
+
+  # The text between the part before and this part
+  before_start <- ifelse(duplicated(id), c(1, end[-length(end)]), 1)
+  before <- substring(text[id], before_start, start - 1)
+  new <- paste0(before, replace(value)[match(part, value)])
+
+  index <- unique(id)
+  if (length(index) < length(id)) {
+    new <- vapply(split(new, id), paste, character(1), collapse = "")
+  }
+  text[index] <- paste0(new, substring_from(text[index], end[!duplicated(id, fromLast = TRUE)]))
   text
 }
 
@@ -335,19 +390,25 @@ unicode_to_rtf <- function(x) {
 
 #' Escape Characters that are not ASCII
 #'
-#' @param text A character string in UTF-8.
+#' @param text A character vector in UTF-8.
 #'
 #' @noRd
 escape_unicode <- function(text) {
-  x <- utf8ToInt(text)
-  index <- which(x > 127)
+  index <- grep("[^\\x01-\\x7F]", text, perl = TRUE, useBytes = TRUE)
   if (length(index) == 0) {
     return(text)
   }
 
+  # Characters of all texts
+  x <- utf8ToInt(paste(text[index], collapse = ""))
+  id <- rep(seq_along(index), nchar(text[index]))
   char <- intToUtf8(x, multiple = TRUE)
-  char[index] <- vapply(x[index], unicode_to_rtf, character(1))
-  paste(char, collapse = "")
+
+  special <- which(x > 127)
+  value <- unique(x[special])
+  char[special] <- vapply(value, unicode_to_rtf, character(1))[match(x[special], value)]
+  text[index] <- vapply(split(char, id), paste, character(1), collapse = "")
+  text
 }
 
 #' Insert Page Numbers

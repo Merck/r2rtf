@@ -215,6 +215,43 @@ test_that("encoded text is ASCII, balanced, and not changed if it is encoded aga
   }
 })
 
+test_that("many values have the same result as each value alone", {
+  # All text values in the tests of this file
+  code <- parse(test_path("test-independent-testing-text_encoding.R"), keep.source = TRUE)
+  code <- utils::getParseData(code)
+  code <- code$text[code$token == "STR_CONST"]
+  text <- vapply(code, function(x) eval(parse(text = x)), character(1))
+  expect_true(all(c("5 \\mug/mL", "x_{max}", "caf\u00e9") %in% text))
+
+  # Generated values
+  parts <- c(
+    strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
+    "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
+    "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding"
+  )
+  set.seed(1)
+  generated <- replicate(2000, paste(sample(parts, sample(8, 1), replace = TRUE), collapse = ""))
+
+  text <- as_utf8(unname(c(text, generated)))
+  for (convert in c(TRUE, FALSE)) {
+    expected <- vapply(text, encode_text_value, character(1), convert = convert, USE.NAMES = FALSE)
+    expect_equal(encode_text(text, convert), expected)
+  }
+})
+
+test_that("the parts of many values are replaced", {
+  text <- c("a1b22", "", "c", "333")
+  double <- function(part) as.character(2 * as.numeric(part))
+  expect_equal(replace_parts(text, "[0-9]+", double), c("a2b44", "", "c", "666"))
+  expect_equal(replace_parts(character(), "[0-9]+", double), character())
+
+  text <- c("a", "\u00e9b\u00e9", "", "\U0001f600")
+  expected <- c("a", "\\uc1\\u233*b\\uc1\\u233*", "", "\\uc1\\u-10179*\\uc1\\u-8704*")
+  expect_equal(escape_unicode(text), expected)
+  expect_equal(decode_unicode(expected), text)
+  expect_equal(decode_unicode(c("\\alpha \\beta", "\\\\alpha", "b")), c("\u03b1 \u03b2", "\\\\alpha", "b"))
+})
+
 test_that("special characters are encoded in every component", {
   text <- "\u00b5g \u4e2d }25 C:\\data"
   df <- data.frame(a = paste("by", text), b = text)
