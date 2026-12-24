@@ -44,6 +44,18 @@ rtf_control_words_with_number <- strsplit(paste(
   "picw pich picwgoal pichgoal picscalex picscaley"
 ), " ")[[1]]
 
+# RTF control words that are switched off with the number 0, as in `\\b0`
+rtf_control_words_with_switch <- strsplit(paste(
+  "b i ul uld uldb ulw ulth uldash uldashd uldashdd ulwave strike striked caps scaps outl",
+  "shad embo impr hyphpar"
+), " ")[[1]]
+
+# RTF control words that change the display of the text after them
+rtf_format_words <- c(setdiff(rtf_control_words_with_switch, "hyphpar"), strsplit(paste(
+  "plain ulnone super sub nosupersub f fs cf cb highlight chshdng chcbpat chcfpat",
+  "expnd expndtw kerning up dn charscalex"
+), " ")[[1]])
+
 # Shortcuts and page numbers, with the longest name first. The first four and the
 # last one are at any position, the others are not followed by a letter.
 text_shortcuts <- c(
@@ -368,6 +380,55 @@ match_control_word <- function(text) {
 is_control_word_with_number <- function(text) {
   name <- regmatches(text, regexpr("^\\\\[a-z]+(?=-?[0-9])", text, perl = TRUE))
   length(name) > 0 && substring(name, 2) %in% rtf_control_words_with_number
+}
+
+#' Join Encoded Lines With Line Breaks
+#'
+#' The lines are in one group, so a format such as `\super` would continue in the lines below. A line
+#' is a group if the formats at its end are not those at its start.
+#'
+#' @param line A character vector with encoded lines.
+#' @param start The RTF code before the first line.
+#'
+#' @noRd
+join_lines <- function(line, start) {
+  above <- line[-length(line)]
+  is_open <- vapply(above, function(x) {
+    !setequal(end_format(paste(start, x)), end_format(start))
+  }, logical(1))
+  above[is_open] <- paste0("{", above[is_open], "}")
+  paste(c(above, line[length(line)]), collapse = "\\line ")
+}
+
+#' Formats at the End of RTF Code
+#'
+#' @param code A character string.
+#'
+#' @return The control words of the formats, with the kind of each format as name. The formats of a
+#'   group end with it. A format that is switched off, as in `\b0`, is left out.
+#'
+#' @noRd
+end_format <- function(code) {
+  pattern <- "\\\\[^a-z]|[{}]|\\\\[a-z]+(-?[0-9]+)?"
+  token <- regmatches(code, gregexpr(pattern, code, perl = TRUE))[[1]]
+  group <- list(character())
+  for (x in token) {
+    n <- length(group)
+    name <- sub("^\\\\([a-z]+).*$", "\\1", x)
+    if (x == "{") {
+      group[[n + 1]] <- group[[n]]
+    } else if (x == "}") {
+      group[[n]] <- NULL
+    } else if (name %in% rtf_format_words) {
+      # These words replace each other
+      kind <- if (startsWith(name, "ul")) "ul" else sub("^(nosuper)?sub$", "super", name)
+      is_off <- name %in% c("ulnone", "nosupersub") || (name != "f" && x == paste0("\\", name, "0"))
+      format <- group[[n]][names(group[[n]]) != kind]
+      if (!is_off) format[kind] <- x
+      group[[n]] <- format
+    }
+  }
+  group[[length(group)]]
 }
 
 #' Unicode Characters as RTF Control Words
