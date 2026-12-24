@@ -118,19 +118,9 @@ rtf_convert_format <- function(input,
 
   for (i in seq_along(tmp_file)) {
     # Do not copy a file without difference
-    if (!overwrite && file.exists(output_path[i])) {
-      a <- readLines(output_path[i], encoding = "UTF-8", warn = FALSE)
-      b <- readLines(tmp_file[i], encoding = "UTF-8", warn = FALSE)
-
-      if (format == "pdf") {
-        a_end <- max(grep("<</Creator", a))
-        b_end <- max(grep("<</Creator", b))
-      } else {
-        a_end <- length(a)
-        b_end <- length(b)
-      }
-
-      if (identical(a[1:a_end], b[1:b_end])) next
+    if (!overwrite && file.exists(output_path[i]) && !dir.exists(output_path[i]) &&
+      identical(file_content(output_path[i], format), file_content(tmp_file[i], format))) {
+      next
     }
 
     # file.copy() would write into a directory
@@ -142,6 +132,27 @@ rtf_convert_format <- function(input,
   invisible(output_path)
 }
 
+# The bytes of a file without the time of the conversion. A PDF file has it at the end, and a
+# DOCX file has it for each file in it
+file_content <- function(path, format) {
+  if (format == "docx") {
+    directory <- tempfile("docx")
+    on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+    # An invalid file does not have any content
+    suppressWarnings(utils::unzip(path, exdir = directory))
+    file <- list.files(directory, recursive = TRUE, all.files = TRUE)
+    content <- lapply(file.path(directory, file), file_content, format = "")
+    names(content) <- file
+    return(content)
+  }
+
+  content <- readBin(path, "raw", file.size(path))
+  if (format == "pdf") {
+    end <- grepRaw("<</Creator", content, fixed = TRUE, all = TRUE)
+    if (length(end) > 0) content <- content[seq_len(max(end))]
+  }
+  content
+}
 
 # R sets the variable for its own libraries. With this value, LibreOffice does not
 # find its libraries on some systems, such as Ubuntu 24.04.
