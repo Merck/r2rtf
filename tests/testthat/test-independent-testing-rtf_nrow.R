@@ -269,3 +269,32 @@ test_that("each line of a text with line breaks is counted with its own width", 
   color <- function(text) grepl("colortbl", rtf_encode(rtf_body(data.frame(x = text)))$start)
   expect_false(color("\\cf\\\\5"))
 })
+
+test_that("a word that is longer than a line has several lines", {
+  line <- function(text, size = 1) {
+    x <- rtf_body(data.frame(x = text, stringsAsFactors = FALSE), text_font = 9)
+    rtf_nline_vector(text, as.vector(rtf_strwidth(x)), size)
+  }
+  # A line of 1 inch has 13 characters of Courier New in 9 point
+  long <- strrep("a", 27)
+  expect_equal(line(strrep("a", c(13, 14, 26, 27))), c(1, 2, 2, 3))
+  # The next word continues on the last line. A long word starts on a new line
+  expect_equal(line(paste(long, strrep("b", c(10, 13)))), c(3, 4))
+  expect_equal(line(paste("b", long)), 4)
+  expect_equal(line(paste(long, long, "b")), 6)
+  expect_equal(line(paste0(long, "\n", "b b\\line ", long)), 7)
+  # Also in a text with East Asian characters, and in a cell that is narrower than a character
+  expect_equal(line(paste0("\u4e2d", long)), 4)
+  expect_equal(line("abc", 0.01), 3)
+
+  # The words of other texts are divided as in strwrap()
+  text <- c("one two three four five six", "a  b", "Sentence.  Next one is here", strrep("ab ", 20))
+  expect_equal(line(text), lengths(strwrap(text, 13, simplify = FALSE)))
+})
+
+test_that("pages have fewer rows if a column has long words", {
+  tbl <- data.frame(id = sprintf("CDISCPILOT01-01-701-%04d", 1001:1080), term = "HEADACHE")
+  info <- (tbl |> rtf_page(col_width = 2.4) |> rtf_body() |> rtf_encode(verbose = TRUE))$info
+  expect_equal(unique(info$nrow), 2)
+  expect_equal(as.vector(table(info$page)), c(19, 19, 19, 19, 4))
+})

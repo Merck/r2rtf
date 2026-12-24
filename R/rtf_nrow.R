@@ -122,23 +122,24 @@ part_width <- function(part, strwidth, line_width = NULL) {
 }
 
 # Number of lines of each text. The average width of the characters gives the number of
-# characters in a line, and the text is divided like in strwrap()
+# characters in a line, and the text is divided like in strwrap(), which does not divide long words
 count_line <- function(text, strwidth, size) {
   # Ignore rounding errors if a text exactly fills a line
   index <- which(strwidth / size - 1e-6 > 1)
   line <- rep(1, length(text))
 
-  width <- floor((nchar(text) + count_wide(text)) / strwidth * size + 1e-6)
+  width <- pmax(1, floor((nchar(text) + count_wide(text)) / strwidth * size + 1e-6))
   is_divided <- count_character(text, function(x) is_wide(x) | is_halfwidth(x)) > 0
   line[index] <- as.numeric(unlist(Map(function(x, width, is_divided) {
-    if (is_divided) count_line_wide(x, width) else max(1, length(strwrap(x, width = width)))
+    is_divided <- is_divided || any(nchar(strsplit(x, "[ \t\n]")[[1]]) > width)
+    if (is_divided) count_line_word(x, width) else max(1, length(strwrap(x, width = width)))
   }, text[index], width[index], is_divided[index])))
   line
 }
 
 # Like strwrap(), but a line can also end before and after each wide or half-width
-# character. Wide characters count as two characters
-count_line_wide <- function(text, width) {
+# character, and in a word that is longer than a line. Wide characters count as two characters
+count_line_word <- function(text, width) {
   word <- strsplit(sub("[ \t]$", "", enc2utf8(text)), "[ \t]")[[1]]
   # strwrap() keeps an additional space at the end of a sentence
   is_end <- grepl("[.?!][)\"']?$", word)
@@ -167,7 +168,10 @@ count_line_wide <- function(text, width) {
       if (part[i, "length"] == 0) next
     }
     if (used == 0) line <- line + 1
-    used <- used + part[i, "length"] + part[i, "space"]
+    # A long word fills its lines. The next word continues on the last one
+    full <- max(0, ceiling(part[i, "length"] / width) - 1)
+    line <- line + full
+    used <- used + part[i, "length"] - full * width + part[i, "space"]
   }
   max(1, line)
 }

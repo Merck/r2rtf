@@ -75,6 +75,13 @@
   - The width of a text is the sum of the widths of its characters. Before, a hyphen had the
     width of a minus sign, font sizes were rounded to whole points, and there was kerning,
     which Word does not use. Now, r2rtf and rtflite measure almost the same width.
+  - An apostrophe and a grave accent have their own width. Before, they had the width of a
+    typographic quote, so `Barrett's oesophagus` was too wide (pharmaverse/rtflite#384). The
+    symbols U+00A4, U+00AF, U+00B1, U+00B5, U+00B7, and U+00F7, for example in `mean ± SD`, have
+    the width of the fonts in Word.
+  - A word that is longer than a line, such as a subject identifier in a narrow column, is
+    counted with the lines that it needs. Before, it was one line, so a page could have too many
+    rows (pharmaverse/rtflite#356).
   - The width does not depend on the operating system, an open graphics device, such as the plot
     pane of RStudio, and `getOption("device")`.
   - The width of characters that are not in Latin-1 does not depend on the R version and the
