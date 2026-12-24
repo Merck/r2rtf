@@ -26,6 +26,12 @@ jobs:
           r-version: '4.1'
           use-public-rspm: true
 
+      # Packages are built from source for this R version. fs needs libuv
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libuv1-dev
+
       # Only packages that the tests need, because the current releases of other
       # suggested packages do not support this R version
       # The date is fixed, because newer releases can require a newer R version
