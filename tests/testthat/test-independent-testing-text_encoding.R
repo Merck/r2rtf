@@ -43,15 +43,13 @@ test_that("backslashes and braces that are not markup are escaped", {
 })
 
 test_that("characters that are not ASCII do not change the meaning of braces", {
-  text <- c(
-    "{25\u00b0C}" = "\\{25\\uc1\\u176?C\\}",
-    "{1, \u00e9}" = "\\{1, \\uc1\\u233?\\}",
-    "25\u00b0{a}" = "25\\uc1\\u176?\\{a\\}",
-    "\u4e2d{1, 2}" = "\\uc1\\u20013?\\{1, 2\\}",
-    "\u00e9{\\b a}" = "\\uc1\\u233?{\\b a}"
+  text <- c("{25\u00b0C}", "{1, \u00e9}", "25\u00b0{a}", "\u4e2d{1, 2}", "\u00e9{\\b a}")
+  expected <- c(
+    "\\{25\\uc1\\u176?C\\}", "\\{1, \\uc1\\u233?\\}", "25\\uc1\\u176?\\{a\\}",
+    "\\uc1\\u20013?\\{1, 2\\}", "\\uc1\\u233?{\\b a}"
   )
-  expect_equal(encode_text(names(text)), unname(text))
-  expect_equal(encode_text(names(text), FALSE), unname(text))
+  expect_equal(encode_text(text), expected)
+  expect_equal(encode_text(text, FALSE), expected)
 })
 
 test_that("\\\\* is only kept at the start of a group", {
