@@ -392,9 +392,17 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
         use_border_bottom = TRUE
       )
     } else {
-      text_matrix <- encode_text(text, attr(text, "text_convert"))
+      # All lines have the same format
+      start <- rtf_text("",
+        font = attr(text, "text_font")[1],
+        font_size = attr(text, "text_font_size")[1],
+        format = attr(text, "text_format")[1],
+        color = attr(text, "text_color")[1],
+        background_color = attr(text, "text_background_color")[1]
+      )
+      text_matrix <- join_lines(encode_text(text, attr(text, "text_convert")), sub(" }$", "", start))
 
-      text_matrix <- matrix(paste(text_matrix, collapse = "\\line "), nrow = 1, ncol = 1)
+      text_matrix <- matrix(text_matrix, nrow = 1, ncol = 1)
 
       attributes(text_matrix) <- append(attributes(text_matrix), lapply(attributes(text), `[`, 1))
       attr(text_matrix, "is_encoded") <- TRUE

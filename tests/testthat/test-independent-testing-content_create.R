@@ -324,6 +324,35 @@ test_that("lines of a footnote table are separate rows if they have different at
   }
 })
 
+test_that("a format ends at the end of the line in a footnote table", {
+  # The lines of the cell without the format of the cell
+  cell <- function(name, text, ..., start = "\\fs18{\\f0 ") {
+    x <- component(name, text, ..., as_table = TRUE)
+    x <- regmatches(x, regexpr("\\\\fs[0-9]+\\{.*(?=\\}\\\\cell)", x, perl = TRUE))
+    expect_true(startsWith(x, start))
+    strsplit(substring(x, nchar(start) + 1), "\\line ", fixed = TRUE)[[1]]
+  }
+  for (name in c("rtf_footnote", "rtf_source")) {
+    x <- cell(name, c("BSA (m^2)", "H_0: x", "\\b bold", "\\fs12 a \\ul b", "CI^a"))
+    expect_equal(x, c("{BSA (m\\super 2)}", "{H\\sub 0: x}", "{\\b bold}", "{\\fs12 a \\ul b}", "CI\\super a"))
+
+    # Text without a format, and formats that end in the line
+    text <- c(
+      "a", "\\uc1\\u8805*", "{\\super a} \\\\b \\{\\b0 b\\}", "\\tab \\chpgn  \\endash a", "",
+      "\\b a\\b0  b", "x\\super 2\\nosupersub  y", "\\uld a\\ulnone  b", "\\fs12 a\\fs18  b", "\\cf2 a\\cf0  b", "c"
+    )
+    expect_equal(cell(name, text, text_convert = FALSE), text)
+  }
+
+  # The formats are compared with those of the footnote
+  text <- c("\\b a\\b0  b", "\\b0 a\\b  b", "\\sub a", "c")
+  x <- cell("rtf_footnote", text, text_format = "b^", start = "\\fs18{\\f0\\b\\super ")
+  expect_equal(x, c("{\\b a\\b0  b}", "\\b0 a\\b  b", "{\\sub a}", "c"))
+  text <- c("\\cf2 a\\cf0  b", "\\f3 a\\f0  b", "\\fs12 a\\fs18  b", "c")
+  x <- cell("rtf_footnote", text, text_color = "red", text_font = 4, start = "\\fs18{\\f3\\cf552 ")
+  expect_equal(x, c("{\\cf2 a\\cf0  b}", "{\\f3 a\\f0  b}", "\\fs12 a\\fs18  b", "c"))
+})
+
 test_that("the pages have the same rows if the lines of a footnote are rows", {
   page <- function(...) {
     x <- data.frame(a = 1:30) |>

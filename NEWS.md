@@ -223,6 +223,9 @@ The differences between both packages that remain are listed in
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
   starts with a table has empty lines of 1 point before it, because LibreOffice needs them to
   display the sections.
+- In `assemble_rtf()`, the empty page header or page footer of a file without one, after a file that
+  has one, has a height of 1 point. Before, it had 12 points, so a nearly full page became two pages,
+  for example with a title on one page and its figure on the next page (pharmaverse/rtflite#411).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).
@@ -309,6 +312,17 @@ The differences between both packages that remain are listed in
   Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
   directly after a control word, as in `\tab\totalpage` and `\tab-\totalpage`, is displayed.
   Before, it was a part of the control word (pharmaverse/rtflite#292).
+- A number directly after a control word without a parameter is displayed, as in
+  `LS mean\line-0.53`, `18\endash64`, and `10\super9/L`. Before, programs displayed only `.53`,
+  because they read `-0` as a part of the control word (pharmaverse/rtflite#398).
+- A format in one line of a footnote or source in the table, such as `^` in `kg/m^2`, ends at the
+  end of this line. Before, all lines below it had this format, and were small and raised
+  (pharmaverse/rtflite#396).
+- A line break between two words is displayed as a space if `text_convert` is `FALSE`. Before, the
+  words were joined (pharmaverse/rtflite#397).
+- LaTeX accents, such as `\bar{x}` and `\hat{\beta}`, are displayed on their argument, if it is one
+  character or command. Before, they were displayed on the character before it
+  (pharmaverse/rtflite#400).
 - `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
   (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
@@ -401,6 +415,9 @@ The differences between both packages that remain are listed in
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `assemble_rtf()` starts a new page for files that were opened and saved in LibreOffice. Before, the
+  tables of the second and later files were below the table of the file before them, with the page
+  header of that file (pharmaverse/rtflite#412).
 - `write_rtf()`, `write_docx()`, `write_html()`, and `rtf_read_figure()` have clear error messages
   for a wrong `file`, for example a directory, a missing value, or a figure that does not exist. A
   figure file that is empty is also an error. Before, the document had no picture.
@@ -409,6 +426,9 @@ The differences between both packages that remain are listed in
 - `write_html()` writes all lines of a title if they have different values of
   `text_justification`, and the text after a `\par` in a title, subline, footnote, or source that is
   not displayed as a table. Before, only the first line was in the HTML file.
+- `write_html()` writes the page numbers of the RTF file for `\pagenumber`, `\pagefield`, and
+  `\pagenumber_hardcoding` in a page header or page footer. Before, LibreOffice displayed wrong
+  numbers, for example `Page 0 of 5` on the second of two pages (pharmaverse/rtflite#414).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
@@ -416,6 +436,9 @@ The differences between both packages that remain are listed in
   `parallel::mclapply()`. Before, some files were missing (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
+- The internal function `rtf_convert_format()` stops if different input files have the same output
+  file, for example `a/ae.rtf` and `b/ae.rtf`, and does not write a file. Before, only the output of
+  the last file was kept (pharmaverse/rtflite#413).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
@@ -429,6 +452,8 @@ The differences between both packages that remain are listed in
 
 - Correct default values and units in the help pages, and describe the return value of
   all functions (pharmaverse/rtflite#273).
+- Correct the articles, such as the default width of a table and the directory of a converted
+  file, and examples that stopped with an error (pharmaverse/rtflite#404).
 
 # r2rtf 1.3.1
 

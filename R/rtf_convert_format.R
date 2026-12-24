@@ -54,12 +54,20 @@ rtf_convert_format <- function(input,
   tmp_file <- file.path(tmp_dir, paste0(sub("\\.[^.]*$", "", basename(input)), ".", format))
   output_path <- file.path(output_dir, if (is.null(output_file)) basename(tmp_file) else output_file)
 
+  # A file must not replace the output of another file. The same file can be there several times
+  for (path in unique(output_path[duplicated(output_path)])) {
+    file <- input[output_path == path]
+    if (length(unique(normalizePath(file, mustWork = FALSE))) > 1) {
+      stop("`input` has different files with the output file ", path, ": ", paste(file, collapse = ", "), call. = FALSE)
+    }
+  }
+
   # Add blank cell for html output
   if (format == "html") {
     input_convert <- file.path(tmp_dir, basename(input))
 
     for (i in seq_along(input)) {
-      x <- readLines(input[i])
+      x <- replace_page_fields(readLines(input[i]))
       x <- update_cellx(x)
 
       index <- grep("^\\{\\\\pard", x)
@@ -214,6 +222,43 @@ find_libreoffice <- function() {
   }
 
   sys_cmd[1]
+}
+
+#' Replace the Fields for Page Numbers by Numbers
+#'
+#' An HTML file has no pages, so LibreOffice displays numbers without a meaning for these fields.
+#'
+#' @param x A character vector with the lines of an RTF document.
+#'
+#' @return `x` with the number of the page and the number of pages. The page header and page footer
+#'   are before the first page break, so they have the number of the first page.
+#'
+#' @noRd
+replace_page_fields <- function(x) {
+  # An escaped backslash is skipped. The text can have bytes that are not valid
+  code <- paste(c(
+    "\\\\\\\\(*SKIP)(*FAIL)", "\\\\(?:page|sect|pgnrestart)(?![a-z])", "\\\\chpgn(?![a-z]) ?",
+    "\\{\\\\field\\{\\\\\\*\\\\fldinst NUMPAGES \\}\\}"
+  ), collapse = "|")
+  text <- paste(x, collapse = "\n")
+  position <- gregexpr(code, text, perl = TRUE, useBytes = TRUE)
+  field <- regmatches(text, position)[[1]]
+  is_page <- startsWith(field, "\\chpgn")
+  is_total <- startsWith(field, "{")
+  if (!any(is_page, is_total)) {
+    return(x)
+  }
+
+  # Each file from assemble_rtf() is a section, and can start its page numbers again
+  page <- 1 + cumsum(field %in% c("\\page", "\\sect"))
+  number <- page - cummax(ifelse(field == "\\pgnrestart", page, 1)) + 1
+  # The braces separate the number from a control word before it, such as `\tab`
+  field[is_page] <- paste0("{", rtf_number(number[is_page]), "}")
+  field[is_total] <- paste0("{", rtf_number(max(page)), "}")
+  regmatches(text, position) <- list(field)
+  x <- strsplit(text, "\n", fixed = TRUE, useBytes = TRUE)[[1]]
+  Encoding(x) <- "unknown"
+  x
 }
 
 #' Update RTF border twips

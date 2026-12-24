@@ -103,6 +103,78 @@ test_that("shortcuts are converted", {
   expect_equal(encode_text("\\alpha {^a} x_1 >= 2", FALSE), "\\\\alpha \\{^a\\} x_1 >= 2")
 })
 
+test_that("a number after a control word without a parameter is text", {
+  text <- c(
+    "LS mean\\line-0.53" = "LS mean\\line -0.53",
+    "Drug A\\line10 mg" = "Drug A\\line 10 mg",
+    "18\\endash64 years" = "18\\endash 64 years",
+    "10\\super9/L" = "10\\super 9/L",
+    "{\\sub0}" = "{\\sub 0}",
+    "Week\\tab12" = "Week\\tab 12",
+    # These are not changed
+    "\\line 10 \\line -1" = "\\line 10 \\line -1",
+    "\\\\line10" = "\\\\line10",
+    "\\b1 a\\b0 b\\ul0  c" = "\\b1 a\\b0 b\\ul0  c",
+    "\\fs18\\u945*\\hyphpar0 a" = "\\fs18\\u945*\\hyphpar0 a"
+  )
+  expect_equal(encode_text(names(text)), unname(text))
+  expect_equal(encode_text(names(text), FALSE), unname(text))
+
+  # The number of a page can be before or after the text
+  pages <- insert_page_numbers(rep(encode_text("\\line1\\totalpage\\line\\totalpage1"), 3))
+  expect_equal(pages[1], "\\line 13\\line 31")
+})
+
+test_that("only words that can be switched off have a number", {
+  word <- setdiff(rtf_control_words, c("pgnhardcoding", "totalpage"))
+  has_space <- endsWith(encode_text(paste0("\\", word, "0")), " 0")
+  # The control words of RTF 1.9.1 with the value 0 for off
+  expect_setequal(word[!has_space], c(
+    "b", "i", "ul", "uld", "uldb", "ulw", "ulth", "uldash", "uldashd", "uldashdd", "ulwave",
+    "strike", "striked", "caps", "scaps", "outl", "shad", "embo", "impr", "hyphpar"
+  ))
+})
+
+test_that("a line break is a space without conversion", {
+  text <- c(
+    "Placebo\n(N=86)" = "Placebo (N=86)",
+    "a\r\nb\n\nc" = "a b c",
+    "a\n{\\b b}\nc" = "a {\\b b} c",
+    "C:\\pictures\\\nb" = "C:\\\\pictures\\\\ b",
+    # The space ends the control word, like the line end
+    "\\b\na\\b0\nb" = "\\b a\\b0 b",
+    "\\b\n{a}" = "\\b \\{a\\}"
+  )
+  expect_equal(encode_text(names(text), FALSE), unname(text))
+
+  expect_equal(encode_text("\u00e9\n\u00e9", FALSE), "\\uc1\\u233* \\uc1\\u233*")
+
+  # Line ends that do not join two words, and those in the code of a picture
+  text <- c("\na \nb\n c\t\nd\n", "{\\pict\\pngblip\\picw9 89\n50\r\n4e}")
+  expect_equal(encode_text(text, FALSE), text)
+})
+
+test_that("a LaTeX accent is on its argument", {
+  text <- c(
+    "Mean \\bar{x}" = "Mean {x\\uc1\\u772*}",
+    "\\hat{p}_1" = "{p\\uc1\\u770*}\\sub 1",
+    "\\hat{\\beta}{1}" = "{\\uc1\\u946*\\uc1\\u770*}\\{1\\}",
+    "\\not{=}" = "{=\\uc1\\u824*}",
+    "{^\\bar{x}}" = "{\\super {x\\uc1\\u772*}}",
+    # These are not changed
+    "x\\bar y\\bar{}" = "x\\uc1\\u772* y\\uc1\\u772*{}",
+    "\\bar{ab}" = "\\uc1\\u772*{ab}",
+    "\\bar{ }" = "\\uc1\\u772*{ }",
+    "\\bar{^}" = "\\uc1\\u772*{\\super }",
+    "\\bar{\\unknown}" = "\\uc1\\u772*{\\\\unknown}",
+    "\\bar{x" = "\\uc1\\u772*\\{x",
+    "\\mu{g} \\sqrt{x}" = "\\uc1\\u956*{g} \\uc1\\u8730*{x}"
+  )
+  expect_equal(encode_text(names(text)), unname(text))
+  expect_equal(encode_text("\\bar{x}", FALSE), "\\\\bar\\{x\\}")
+  expect_equal(encode_text("\\hat{\u03b2}"), encode_text("\\hat{\\beta}"))
+})
+
 test_that("the table of LaTeX commands is valid", {
   expect_type(unicode_latex$latex, "character")
   expect_match(unicode_latex$latex, "^\\\\([A-Za-z]+|[|:])(\\{[^{}]+\\}|\\[[^][]+\\])?$")
@@ -203,7 +275,7 @@ test_that("dimension, missing values, and different text_convert are kept", {
 test_that("encoded text is ASCII, balanced, and not changed if it is encoded again", {
   parts <- c(
     strsplit("{}\\^_ a1*\n", "")[[1]],
-    "\\{", "\\}", "\\b ", "\\alpha", "\\u8", "{^", ">=", "\u00e9"
+    "\\{", "\\}", "\\b ", "\\alpha", "\\u8", "{^", ">=", "\u00e9", "\\line", "-1", "\\bar", "{x}"
   )
   set.seed(1)
   text <- replicate(1000, paste(sample(parts, sample(12, 1), replace = TRUE), collapse = ""))
@@ -227,7 +299,8 @@ test_that("many values have the same result as each value alone", {
   parts <- c(
     strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
     "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
-    "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding"
+    "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding",
+    "\\super9", "\\tab-1", "\\bar{x}", "\\hat{\\beta}"
   )
   set.seed(1)
   generated <- replicate(2000, paste(sample(parts, sample(8, 1), replace = TRUE), collapse = ""))
@@ -235,6 +308,7 @@ test_that("many values have the same result as each value alone", {
   text <- as_utf8(unname(c(text, generated)))
   for (convert in c(TRUE, FALSE)) {
     expected <- vapply(text, encode_text_value, character(1), convert = convert, USE.NAMES = FALSE)
+    if (!convert) expected <- gsub(line_end, " ", expected, perl = TRUE)
     expect_equal(encode_text(text, convert), expected)
   }
 })

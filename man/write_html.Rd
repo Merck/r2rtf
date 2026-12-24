@@ -20,6 +20,8 @@ The write_html function writes an RTF encoding string to an .html file
 by first writing to a temporary RTF file and then converting it to HTML
 using LibreOffice. Figures are inside the HTML file. A PNG figure keeps the exact
 picture. LibreOffice compresses a JPEG figure again, which can reduce its quality.
+The page numbers are those of the RTF file. The page header and page footer are
+displayed once, with the number of the first page.
 }
 \details{
 This function requires LibreOffice to be installed on the system.
