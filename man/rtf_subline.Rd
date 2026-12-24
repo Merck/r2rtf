@@ -27,7 +27,9 @@ rtf_subline(
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{text}{A character vector of subline. Each value is a separate line.}
+\item{text}{A character vector of subline. Each value is a separate line. A missing value is an error.
+There is no subline if the vector has no values.
+A subline of an earlier call is not removed.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column or by line of text, use numeric vector with length of vector equal to number of
@@ -41,7 +43,7 @@ and Cambria.}
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
 text format by column or by line of text, use character vector with length of vector equal to
 number of columns or lines e.g. c("i","u","ib"). All possible input
-can be found in \code{r2rtf:::font_format()$type}.}
+can be found in \code{r2rtf:::font_format()$type}. A letter that is repeated has no effect.}
 
 \item{text_font_size}{Text font size.  To vary text font size by column or by line of text, use
 numeric vector with length of vector equal to number of columns or lines

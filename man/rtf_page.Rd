@@ -29,8 +29,8 @@ rtf_page(
 
 \item{height}{A numeric value of page height in inches.}
 
-\item{margin}{A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
-margin in order. Default value depends on the page orientation and set by \code{r2rtf:::set_margin("wma", orientation)}}
+\item{margin}{A numeric vector of length 6 for page margin in inches. The value set left, right, top, bottom, header and footer
+margin in order. A margin can be 0. Default value depends on the page orientation and set by \code{r2rtf:::set_margin("wma", orientation)}}
 
 \item{nrow}{Number of rows in each page, including title, column header, footnote and source.
 Use \code{rows_per_page} in \code{rtf_body()} to define the number of table body rows in each page.

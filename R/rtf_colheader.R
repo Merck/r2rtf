@@ -42,7 +42,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
 #'    \item Set default page attributes and register use_color attribute.
 #'    \item Define column header attributes of \code{tbl} based on the input.
@@ -160,6 +160,7 @@ rtf_colheader <- function(tbl,
 
   # Define border attributes
   check_value(border_width)
+  check_value(cell_height)
   colheader <- obj_rtf_border(colheader,
     border_left,
     border_right,
@@ -211,10 +212,13 @@ rtf_colheader <- function(tbl,
 #'
 #' @noRd
 automatic_colheader <- function(tbl, col_name, displayed, col_rel_width = NULL) {
-  # As in rtf_body(), an argument can also have one value for each column of the data
-  argument <- lapply(attr(tbl, "automatic_colheader"), function(x) {
-    if (is.null(dim(x)) && length(x) == length(displayed)) x[displayed] else x
-  })
+  # As in rtf_body(), an argument can also have one value for each column of the data, but not if
+  # it has one value for the header
+  argument <- attr(tbl, "automatic_colheader")
+  one_value <- c("cell_nrow", "cell_height", "cell_justification", "text_space")
+  is_column <- vapply(argument, function(x) is.null(dim(x)) && length(x) == length(displayed), logical(1)) &
+    !names(argument) %in% one_value
+  argument[is_column] <- lapply(argument[is_column], function(x) x[displayed])
   argument$col_rel_width <- argument$col_rel_width %||% col_rel_width
 
   colheader <- structure(paste(col_name, collapse = " | "), cells = col_name)

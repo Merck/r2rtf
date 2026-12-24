@@ -87,16 +87,9 @@ rtf_paragraph <- function(text,
     end <- "\\par}"
   }
 
-  ### RTF only accepts integers, other values are displayed as text
-  space_before <- round(space_before)
-  space_after <- round(space_after)
-  indent_first <- round(indent_first)
-  indent_left <- round(indent_left)
-  indent_right <- round(indent_right)
-
   ### line space
-  space_before <- paste0("\\sb", space_before)
-  space_after <- paste0("\\sa", space_after)
+  space_before <- paste0("\\sb", rtf_number(space_before))
+  space_after <- paste0("\\sa", rtf_number(space_after))
 
   ### paragraph space
   space <- factor(space, levels = spacing$type)
@@ -106,9 +99,9 @@ rtf_paragraph <- function(text,
   page_break <- ifelse(new_page, "\\pagebb", "")
 
   ### Indent
-  indent_first <- paste0("\\fi", indent_first)
-  indent_left <- paste0("\\li", indent_left)
-  indent_right <- paste0("\\ri", indent_right)
+  indent_first <- paste0("\\fi", rtf_number(indent_first))
+  indent_left <- paste0("\\li", rtf_number(indent_left))
+  indent_right <- paste0("\\ri", rtf_number(indent_right))
 
   ### Alignment
   alignment <- factor(justification, levels = para_justification$type)

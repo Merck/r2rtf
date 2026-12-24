@@ -28,9 +28,10 @@ rtf_title(
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{title}{Title in a character vector. Each value is a separate line.}
+\item{title}{Title in a character vector. Each value is a separate line. A missing value is an error.}
 
-\item{subtitle}{Subtitle in a character vector. Each value is a separate line after the title.}
+\item{subtitle}{Subtitle in a character vector. Each value is a separate line after the title. There is no
+title if both vectors have no values.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column or by line of text, use numeric vector with length of vector equal to number of
@@ -44,7 +45,7 @@ and Cambria.}
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
 text format by column or by line of text, use character vector with length of vector equal to
 number of columns or lines e.g. c("i","u","ib"). All possible input
-can be found in \code{r2rtf:::font_format()$type}.}
+can be found in \code{r2rtf:::font_format()$type}. A letter that is repeated has no effect.}
 
 \item{text_font_size}{Text font size.  To vary text font size by column or by line of text, use
 numeric vector with length of vector equal to number of columns or lines
@@ -108,7 +109,7 @@ values is an error. The lines are one paragraph. If they have different values o
 
 \if{latex}{
  \itemize{
-   \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
+   \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
    \item Set default page attributes and register use_color attribute.
    \item Define title attributes of \code{tbl} based on the input.
    \item Return \code{tbl}.

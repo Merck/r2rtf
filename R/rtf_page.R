@@ -21,8 +21,8 @@
 #' @param orientation Orientation in 'portrait' or 'landscape'.
 #' @param width A numeric value of page width in inches.
 #' @param height A numeric value of page height in inches.
-#' @param margin A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
-#'               margin in order. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
+#' @param margin A numeric vector of length 6 for page margin in inches. The value set left, right, top, bottom, header and footer
+#'               margin in order. A margin can be 0. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
 #' @param nrow   Number of rows in each page, including title, column header, footnote and source.
 #'               Use `rows_per_page` in `rtf_body()` to define the number of table body rows in each page.
 #'               Then `nrow` does not define page breaks, and a warning is given if a page has more lines than `nrow`.
@@ -106,9 +106,9 @@ rtf_page <- function(tbl,
   border_last <- replace_alias(border_last, border_alias())
 
   # Check argument values
-  stopifnot(width > 0)
-  stopifnot(height > 0)
-  stopifnot(all(margin > 0))
+  check_number(width)
+  check_number(height)
+  check_number(margin, "zero")
   check_args(border_first, type = "character", length = 1)
   check_args(border_last, type = "character", length = 1)
   check_args(border_color_first, type = "character", length = 1)
@@ -119,8 +119,13 @@ rtf_page <- function(tbl,
   match_color(border_color_last)
   if (identical(border_color_first, "")) border_color_first <- NULL
   if (identical(border_color_last, "")) border_color_last <- NULL
-  stopifnot(nrow > 0)
-  stopifnot(col_width > 0)
+  if (!is.null(nrow)) check_number(nrow)
+  if (!is.null(col_width)) {
+    if (missing(col_width) && !all(col_width > 0)) {
+      stop("`width` is too small for the default value of `col_width`; got ", show_values(width), call. = FALSE)
+    }
+    check_number(col_width)
+  }
 
   # Add attributes
   attr(tbl, "page")$width <- width
@@ -160,7 +165,9 @@ rtf_page <- function(tbl,
 
 #' Add RTF Page Header Information
 #'
-#' @param text A character vector. Each value is a separate paragraph.
+#' @param text A character vector. Each value is a separate paragraph. A missing value is an error.
+#'             There is no page header if the vector has no values.
+#'             A page header of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
 #'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote
@@ -200,7 +207,9 @@ rtf_page_header <- function(tbl,
                             text_convert = TRUE,
                             text_indent_reference = "page_margin",
                             text_hyphenation = NULL) {
-  check_not_null(text)
+  check_value(text)
+  is_empty <- is.character(text) && length(text) == 0
+  if (is_empty) text <- ""
   check_value(text_indent_reference)
   check_indent_reference(text_indent_reference)
 
@@ -234,6 +243,11 @@ rtf_page_header <- function(tbl,
     use_i18n = use_i18n
   )
 
+  # Without text, the arguments are checked, but there is no page header
+  if (is_empty) {
+    return(tbl)
+  }
+
   attr(tbl, "rtf_page_header") <- set_indent_reference(text, tbl, text_indent_reference)
 
   # Register Color Use
@@ -244,7 +258,9 @@ rtf_page_header <- function(tbl,
 
 #' Add RTF Page Footer Information
 #'
-#' @param text A character vector. Each value is a separate paragraph.
+#' @param text A character vector. Each value is a separate paragraph. A missing value is an error.
+#'             There is no page footer if the vector has no values.
+#'             A page footer of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
 #'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote
@@ -284,7 +300,9 @@ rtf_page_footer <- function(tbl,
                             text_convert = TRUE,
                             text_indent_reference = "page_margin",
                             text_hyphenation = NULL) {
-  check_not_null(text)
+  check_value(text)
+  is_empty <- is.character(text) && length(text) == 0
+  if (is_empty) text <- ""
   check_value(text_indent_reference)
   check_indent_reference(text_indent_reference)
 
@@ -317,6 +335,11 @@ rtf_page_footer <- function(tbl,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
+
+  # Without text, the arguments are checked, but there is no page footer
+  if (is_empty) {
+    return(tbl)
+  }
 
   attr(tbl, "rtf_page_footer") <- set_indent_reference(text, tbl, text_indent_reference)
 

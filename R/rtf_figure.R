@@ -30,6 +30,7 @@
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
+#' @param tbl The figures from `rtf_read_figure()`.
 #' @param fig_width the width of figures in inch, one value or one value for each figure
 #' @param fig_height the height of figures in inch, one value or one value for each figure
 #' @param fig_format the figure format defined in `r2rtf:::fig_format()`
@@ -69,8 +70,8 @@ rtf_figure <- function(tbl,
   check_args(fig_width, type = c("integer", "numeric"))
   check_args(fig_height, type = c("integer", "numeric"))
   check_args(fig_format, type = "character")
-  stopifnot(fig_width > 0)
-  stopifnot(fig_height > 0)
+  check_number(fig_width)
+  check_number(fig_height)
 
   # One value, or one value for each figure
   foo <- function(x, name = deparse(substitute(x))) {

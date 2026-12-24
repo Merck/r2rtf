@@ -50,7 +50,8 @@ rtf_body(
 )
 }
 \arguments{
-\item{tbl}{A data frame.}
+\item{tbl}{A data frame. The columns are displayed as text. A column that is a list, a data frame,
+or a matrix with several columns is an error. Convert it to text first.}
 
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 A single value is used for all columns. The width of
@@ -147,7 +148,7 @@ and Cambria.}
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
 text format by column or by line of text, use character vector with length of vector equal to
 number of columns or lines e.g. c("i","u","ib"). All possible input
-can be found in \code{r2rtf:::font_format()$type}.}
+can be found in \code{r2rtf:::font_format()$type}. A letter that is repeated has no effect.}
 
 \item{text_font_size}{Text font size.  To vary text font size by column or by line of text, use
 numeric vector with length of vector equal to number of columns or lines

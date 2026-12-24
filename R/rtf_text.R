@@ -81,14 +81,14 @@ rtf_text <- function(text,
   begin <- "{"
 
   ### Font
-  font <- factor(font, levels = font_type$type, labels = font_type$rtf_code)
-  font_size <- paste0("\\fs", round(font_size * 2, 0))
+  font <- font_type$rtf_code[match(font, font_type$type)]
+  font_size <- paste0("\\fs", rtf_number(font_size * 2))
 
   ## The combination of text format should be valid.
-  ## e.g. type = "bi" or "ib" should be bold and italics.
+  ## e.g. type = "bi" or "ib" should be bold and italics. A letter is only used once.
   if (!is.null(format)) {
     format <- lapply(strsplit(format, ""), function(x) {
-      paste0(factor(x, levels = font_format$type, labels = font_format$rtf_code),
+      paste0(factor(unique(x), levels = font_format$type, labels = font_format$rtf_code),
         collapse = ""
       )
     })

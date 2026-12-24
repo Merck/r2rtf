@@ -171,12 +171,16 @@ font_width <- function(db) {
 #'
 #' @noRd
 character_width <- function(family, font) {
+  # Control characters, such as a tab, do not have a width
+  code <- c(0x20:0x7E, 0xA0:0xFF)
+  width <- numeric(0xFF)
+
   # All characters of Courier New have the same width
   if (family == "Courier") {
-    return(rep(0.6, 0xFF))
+    width[code] <- 0.6
+    return(width)
   }
 
-  code <- c(0x20:0x7E, 0xA0:0xFF)
   text <- intToUtf8(code, multiple = TRUE)
   # The graphics device displays a hyphen as a minus sign, which is wider. A parenthesis has
   # the width of a hyphen in all fonts
@@ -184,7 +188,6 @@ character_width <- function(family, font) {
   # The device displays the grave accent as a typographic quote. The acute accent has its width
   text[text == "`"] <- "\u00b4"
 
-  width <- numeric(0xFF)
   # The width in inches is a multiple of the font size if the font size is one inch
   width[code] <- suppressWarnings(with_graphics_device(graphics::strwidth(
     text,
@@ -243,8 +246,9 @@ text_width <- function(text, width) {
   is_latin1 <- code <= 0xFF
   code_width[is_latin1] <- width[code[is_latin1]]
   if (!all(is_latin1)) {
-    # Em dash and ellipsis
-    code_width[code %in% c(0x2014, 0x2026)] <- if (all(width == 0.6)) 0.6 else 1
+    # The em dash and ellipsis are as wide as the font size, except in Courier New
+    is_courier <- width[utf8ToInt("i")] == width[utf8ToInt("n")]
+    code_width[code %in% c(0x2014, 0x2026)] <- if (is_courier) 0.6 else 1
     code_width[is_wide(code)] <- 1
     code_width[is_halfwidth(code)] <- 0.5
     code_width[is_invisible(code)] <- 0

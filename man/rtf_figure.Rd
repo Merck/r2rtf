@@ -13,7 +13,7 @@ rtf_figure(
 )
 }
 \arguments{
-\item{tbl}{A data frame.}
+\item{tbl}{The figures from \code{rtf_read_figure()}.}
 
 \item{fig_width}{the width of figures in inch, one value or one value for each figure}
 
