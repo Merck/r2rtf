@@ -219,8 +219,8 @@ The differences between both packages that remain are listed in
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
   starts with a table has empty lines of 1 point before it, because LibreOffice needs them to
   display the sections.
-  - A file without a page header or page footer has an empty one of 1 point if another file has one,
-    so its page breaks stay the same (pharmaverse/rtflite#411).
+  - A file without a page header or page footer has an empty one of 1 point after a file that has one.
+    Only a page that is completely full can still continue on another page (pharmaverse/rtflite#411).
   - Each file starts on a new page, also if it was opened and saved in LibreOffice. The fonts of
     all files must have the same numbers, for example if all files were saved in LibreOffice
     (pharmaverse/rtflite#412).
