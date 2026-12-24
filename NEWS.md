@@ -9,6 +9,10 @@ sections before you update r2rtf in a project with existing tables:
 - Page breaks can move. A page has at most `nrow` lines of `rtf_page()`, unless one row is higher
   than a page, or `rows_per_page` of `rtf_body()` defines the pages. The width of text is also
   measured more exactly.
+- Text is displayed as it is written. Backslashes, braces, and characters that are not ASCII are not
+  lost, and only complete names of LaTeX commands are converted.
+- A document has one page header and one page footer. Use `assemble_rtf()` for tables with different
+  ones.
 
 The differences between both packages that remain are listed in
 [KNOWN_DIFFERENCES.md](https://github.com/Merck/r2rtf/blob/master/KNOWN_DIFFERENCES.md).
@@ -23,8 +27,6 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
 - `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
   (pharmaverse/rtflite#258).
-- `rtf_footnote("")` and `rtf_source("")` do not add an empty row to the table, or an empty
-  paragraph (pharmaverse/rtflite#272).
 - Missing values in a `page_by` or `subline_by` column are an error that names the
   argument. Before, rows with a missing value at the end of `page_by` were displayed in the group
   above them, and the messages of the other cases were not clear (pharmaverse/rtflite#267).
@@ -38,6 +40,8 @@ The differences between both packages that remain are listed in
   - An argument for the text or the borders of a table has one value, one value for each
     column, or one value for each cell. A matrix has one row, or the dimension of the table.
   - `cell_height` and `cell_justification` have one value, or one value for each row.
+  - `col_rel_width` has positive values: one value, or one value for each column
+    (pharmaverse/rtflite#271).
   - An argument for a title, subline, footnote, source, page header, or page footer has one
     value, or one value for each line of text.
   - `border_first`, `border_last`, `border_color_first`, and `border_color_last` of
@@ -52,25 +56,29 @@ The differences between both packages that remain are listed in
   `rtf_body()` (pharmaverse/rtflite#296).
 - `NULL` and missing values are an error if an argument needs a value, for example
   `border_width = NULL`, `cell_height = NULL`, `text_font = NULL`, or `text_convert = NA`. The
-  message has the name of the argument. Before, the RTF was not valid, the text had another font,
-  or the message was about the code of r2rtf.
-- An infinite number, such as `text_indent_left = Inf`, `col_width = Inf`, or `nrow = Inf`, is an
-  error that names the argument. Before, it could be written in the RTF code, for example as
-  `\cellxInf` (pharmaverse/rtflite#346).
+  message has the name of the argument. Before, the RTF was not valid, the text had another font or
+  was `NA`, or the message was about the code of r2rtf.
+- An infinite number, such as `text_indent_left = Inf` or `col_width = Inf`, is an error that names
+  the argument. Before, it could be written in the RTF code, for example as `\cellxInf`.
+  `nrow = Inf` is also an error. Before, it displayed the table in one page. Use a large number,
+  such as `nrow = 1e6` (pharmaverse/rtflite#346).
 - A `border_width` that is rounded to 0, such as 0.4, is an error. Before, the RTF was not valid.
 - A missing value in the text of a title, subtitle, subline, footnote, source, page header, or
   page footer is an error. Before, the text `NA` was displayed (pharmaverse/rtflite#346).
 - `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix with several
-  columns. The message has the name of the column. Before, R code such as `c("a", "b")` was
-  displayed for a list, and the values of a data frame were in the wrong rows. Convert the column to
-  text first, for example with `vapply(tbl$x, toString, "")` for a list (pharmaverse/rtflite#347).
+  columns. The message has the name of the column. Before, a list with one value in each row was
+  displayed, but other values were displayed as R code, such as `c("a", "b")`, or stopped with an
+  error of R. Convert the column to text first, for example with `vapply(tbl$x, toString, "")` for a
+  list (pharmaverse/rtflite#347).
+- `rtf_read_figure()` stops if the format of a file is not PNG, JPEG, or EMF
+  (pharmaverse/rtflite#259).
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
 - `assemble_rtf()` stops if the end of an input file is missing, for example because the program
-  that wrote it was stopped, or if a brace has no pair. The message has the name of the file
-  (pharmaverse/rtflite#386).
+  that wrote it was stopped, or if a brace has no pair. The message has the name of the file.
+  Before, it wrote a file that was not valid without a message (pharmaverse/rtflite#386).
 - `rtf_encode()` stops if the tables of a list have different page headers or different page
   footers, also if only the format is different, because a document has one of each. Use
   `assemble_rtf()` for them. Before, LibreOffice displayed the first one on all pages
@@ -86,6 +94,8 @@ The differences between both packages that remain are listed in
 
 ## Changes in output
 
+- `rtf_footnote("")` and `rtf_source("")` do not add an empty row to the table, or an empty
+  paragraph (pharmaverse/rtflite#272).
 - A column header from `rtf_colheader()` without `col_rel_width` has the column widths of
   `rtf_body()`, if it has one cell for each column that is displayed. Before, its columns had
   the same width, so they were not aligned with the table. Use `col_rel_width = 1` for equal
@@ -127,11 +137,11 @@ The differences between both packages that remain are listed in
     quarter (pharmaverse/rtflite#288).
   - Chinese, Japanese, and Korean text without spaces can have more than one line
     (pharmaverse/rtflite#288).
-  - The width of text with line breaks in Courier New is the width of its widest line. Before,
-    it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
-    fonts. A tab has no width in all fonts.
-  - Each line of a text with line breaks is counted with its own width. Before, all of its lines
-    had the average character width of the longest line, and the indentation of the first line.
+  - Each line of a text with line breaks is counted with its own width, and `\line` is a line break
+    for all fonts. Before, all lines had the average character width of the longest line and the
+    indentation of the first line, and in Courier New the widths of all lines were added
+    (pharmaverse/rtflite#290).
+  - A tab character (`"\t"`) has no width. Before, it had the width of one character in Courier New.
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
     font, font size, and bold and italic format. Control words such as `\uc1\u8805*` have the
     width of their character (pharmaverse/rtflite#291).
@@ -198,10 +208,10 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#313).
 - The page header and page footer are written once for a document, and not for each page.
   `\pagenumber_hardcoding` is a field in them. Before, LibreOffice displayed the number of the
-  first page on all pages, also in the files of `write_pdf()` and `write_docx()`. In a document from
-  `assemble_rtf()`, the page numbers start again in a file with this field, so `\pagenumber` in the
-  files after it is not the page of the document. With `verbose = TRUE`, `page` and `margin` of
-  `rtf_encode()` have one value for each page (pharmaverse/rtflite#349).
+  first page on all pages, also in the files of `write_docx()` (pharmaverse/rtflite#349).
+  - In `assemble_rtf()`, the page numbers start again at 1 in a file with this field, and
+    `\pagenumber` in the next files continues from there.
+  - With `verbose = TRUE`, `page` and `margin` of `rtf_encode()` have one value for each page.
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
@@ -259,16 +269,17 @@ The differences between both packages that remain are listed in
 - `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it
   replaced them (pharmaverse/rtflite#313).
 - `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
-  case. Other formats are an error (pharmaverse/rtflite#259).
+  case (pharmaverse/rtflite#259).
 - Find LibreOffice with the name `soffice` or any version number. The option
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
 - `assemble_rtf()` displays characters that are not ASCII in files of earlier versions, for example
-  `café`, if the file is in UTF-8. LibreOffice displays other characters in the single file
+  `café`. Before, LibreOffice displayed `cafÃ©` in some fonts, such as Arial
   (pharmaverse/rtflite#386).
 - `assemble_rtf()` combines files of rtflite, also if they have different color tables or landscape
   pages. If an input file is not an RTF document of r2rtf or rtflite, the message has its name
-  (pharmaverse/rtflite#339).
+  (pharmaverse/rtflite#339). Before, files of rtflite could have the colors of
+  the first file, and all pages had the same orientation.
 
 ## Deprecated
 
@@ -331,8 +342,9 @@ The differences between both packages that remain are listed in
 - Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
   used the operator `%||%` without defining it, which stopped with
   `could not find function "%||%"` (pharmaverse/rtflite#257).
-- Error messages for invalid arguments show the name of the argument, and the value if possible
-  (pharmaverse/rtflite#272).
+- Error messages for invalid arguments show the name of the argument, and the value if possible, for
+  example "`text_font_size` must be a positive number; got 0" (pharmaverse/rtflite#272,
+  pharmaverse/rtflite#346).
 - `text_space`, `text_indent_first`, `text_indent_left`, `text_indent_right`, and `use_color` are
   checked when a function is called. Before, some invalid values were an error of
   `rtf_encode()` that did not name the argument (pharmaverse/rtflite#296).
@@ -343,13 +355,11 @@ The differences between both packages that remain are listed in
 - The font SimSun (`text_font = 11`) is defined in the font table if it is used
   without `use_i18n = TRUE` (pharmaverse/rtflite#272).
 - `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
-- The text of `rtf_subline()`, `rtf_footnote()`, `rtf_source()`, `rtf_page_header()`, and
-  `rtf_page_footer()` can be `character()`, which displays nothing, as in `rtf_title()`. Before, it was
-  an error (pharmaverse/rtflite#346).
+- The text of `rtf_title()`, `rtf_subline()`, `rtf_footnote()`, `rtf_source()`,
+  `rtf_page_header()`, and `rtf_page_footer()` can be `character()`, which displays nothing. Before,
+  it was an error (pharmaverse/rtflite#346).
 - Numbers in the RTF code do not have an exponent. Before, `text_indent_left = 100000` wrote
   `\li1e+05`, which is not valid (pharmaverse/rtflite#346).
-- The error message for a number that is 0 or negative names the argument and shows the value,
-  for example "`text_font_size` must be a positive number; got 0" (pharmaverse/rtflite#346).
 - LaTeX commands that start with the name of another command, such as `\langle` and
   `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
   are not changed (pharmaverse/rtflite#263).
@@ -379,19 +389,19 @@ The differences between both packages that remain are listed in
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
-- `write_rtf()`, `write_docx()`, `write_html()`, `write_pdf()`, and `rtf_read_figure()` have clear
-  error messages for a wrong `file`, for example a directory, a missing value, or a figure that
-  does not exist. A figure file that is empty is also an error. Before, the document had no picture.
+- `write_rtf()`, `write_docx()`, `write_html()`, and `rtf_read_figure()` have clear error messages
+  for a wrong `file`, for example a directory, a missing value, or a figure that does not exist. A
+  figure file that is empty is also an error. Before, the document had no picture.
 - `write_html()` writes figures into the HTML file. Before, each picture was another file
   next to it, and a figure without a title was missing (pharmaverse/rtflite#301).
-- `write_html()` writes all lines of a title, subline, footnote, or source if they have different
-  values of an argument, such as `text_justification = c("l", "c")`, and the text after a `\par`.
-  Before, only the first line was in the HTML file, and `C:\params` was displayed as `C:\cellams`.
+- `write_html()` writes all lines of a title if they have different values of
+  `text_justification`, and the text after a `\par` in a title, subline, footnote, or source.
+  Before, only the first line was in the HTML file.
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
-- `write_docx()`, `write_html()`, and `write_pdf()` can run at the same time in the processes of
-  `parallel::mclapply()` (pharmaverse/rtflite#386).
+- `write_docx()` and `write_html()` can run at the same time in the processes of
+  `parallel::mclapply()`. Before, some files were missing (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
@@ -399,9 +409,7 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#302).
 - `assemble_docx()` uses the page size of each input file. Before, all pages were A4. Each file
   starts on the next page instead of the next odd page, and there is no empty page after the last
-  file (pharmaverse/rtflite#340).
-- `col_rel_width` with a wrong number of values, or with values that are not positive,
-  is an error (pharmaverse/rtflite#271).
+  file. The direction of the pages is still the value of `landscape` (pharmaverse/rtflite#340).
 - `|` in the name of a column does not split the cell of the default column header
   (pharmaverse/rtflite#271).
 
