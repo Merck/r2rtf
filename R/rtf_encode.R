@@ -85,8 +85,7 @@
 #'   ) %>%
 #'   rtf_body(
 #'     col_rel_width = c(8, 7, 5),
-#'     text_justification = c("l", "c", "c"),
-#'     last_row = FALSE
+#'     text_justification = c("l", "c", "c")
 #'   )
 #' # concatenate a list of table and save to an RTF file
 #' t2 %>%

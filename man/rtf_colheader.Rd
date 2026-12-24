@@ -33,7 +33,7 @@ rtf_colheader(
   text_space = 1,
   text_space_before = 15,
   text_space_after = 15,
-  text_hyphenation = TRUE,
+  text_hyphenation = FALSE,
   text_convert = TRUE
 )
 }
@@ -135,13 +135,14 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.}
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.
+Default is FALSE.}
 
 \item{text_convert}{A logical value to convert special characters.}
 }

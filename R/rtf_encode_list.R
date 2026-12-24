@@ -32,12 +32,14 @@
 #'
 #' @noRd
 rtf_encode_list <- function(tbl) {
+  tbl <- lapply(tbl, resolve_attributes)
+
   # Page Input checking
   page <- lapply(tbl, function(x) attr(x, "page"))
   width <- length(unique(lapply(page, function(x) x$width))) > 1
   height <- length(unique(lapply(page, function(x) x$height))) > 1
   orientation <- length(unique(lapply(page, function(x) x$orientation))) > 1
-  use_color <- length(unique(lapply(page, function(x) x$use_color))) > 1
+  use_color <- any(unlist(lapply(page, function(x) x$use_color)))
 
   if (width) {
     stop("Page width must be the same")

@@ -1,3 +1,27 @@
+# r2rtf (development version)
+
+## New features
+
+- `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
+  `rtf_colheader()` have an effect. Before, they were ignored. The default value of
+  `text_hyphenation` is now `FALSE`, so the output with default values does not change
+  (pharmaverse/rtflite#268).
+
+## Deprecated
+
+- `last_row` of `rtf_body()` has never had an effect, and gives a warning if it is
+  `FALSE` (pharmaverse/rtflite#268).
+
+## Bug fixes
+
+- The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
+  `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
+  were lost and text had another indentation if `rtf_page()` was called last
+  (pharmaverse/rtflite#264).
+- `rtf_footnote(as_table = FALSE)` and left-aligned sources can be added before the
+  page attributes exist (pharmaverse/rtflite#264).
+- A list of tables that all have colors has a color table (pharmaverse/rtflite#264).
+
 # r2rtf 1.3.1
 
 ## What's Changed
