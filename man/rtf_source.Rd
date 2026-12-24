@@ -42,7 +42,8 @@ rtf_source(
 \item{tbl}{A data frame.}
 
 \item{source}{A character vector. Each value is a separate line. A missing value is an error.
-There is no source if the vector has no values.}
+There is no source if the vector has no values.
+A source of an earlier call is not removed.}
 
 \item{border_left}{Left border type. To vary left border by column or by line of a footnote or source, use
 character vector with length of vector equal to number of columns or lines

@@ -51,7 +51,7 @@ rtf_body(
 }
 \arguments{
 \item{tbl}{A data frame. The columns are displayed as text. A column that is a list, a data frame,
-or a matrix is an error. Convert it to text first.}
+or a matrix with several columns is an error. Convert it to text first.}
 
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 A single value is used for all columns. The width of

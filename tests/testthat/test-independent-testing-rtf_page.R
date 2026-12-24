@@ -83,3 +83,9 @@ test_that("Test when color is used", {
   att_df <- attr(df, "page")
   expect_true(att_df$use_color)
 })
+
+test_that("the message names the argument that the user gave", {
+  expect_error(rtf_page(iris, width = 2), "`width` is too small")
+  expect_error(rtf_page(iris, width = 0), "`width` must be a positive number")
+  expect_error(rtf_page(iris, col_width = 0), "`col_width` must be a positive number")
+})

@@ -47,8 +47,7 @@
 - `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix. The message
   has the name of the column. Before, R code such as `c("a", "b")` was displayed for a list, and the
   values of a data frame were in the wrong rows. Convert the column to text first, for
-  example with `vapply(tbl$x, toString, "")` for a list. A matrix with one column, for example from
-  `scale()`, is also an error. Use `as.vector()` (pharmaverse/rtflite#347).
+  example with `vapply(tbl$x, toString, "")` for a list (pharmaverse/rtflite#347).
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file

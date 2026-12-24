@@ -42,7 +42,8 @@ rtf_footnote(
 \item{tbl}{A data frame.}
 
 \item{footnote}{A vector of character for footnote text. Each value is a separate line. A missing value is
-an error. There is no footnote if the vector has no values.}
+an error. There is no footnote if the vector has no values.
+A footnote of an earlier call is not removed.}
 
 \item{border_left}{Left border type. To vary left border by column or by line of a footnote or source, use
 character vector with length of vector equal to number of columns or lines

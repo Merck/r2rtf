@@ -28,7 +28,8 @@ rtf_subline(
 \item{tbl}{A data frame.}
 
 \item{text}{A character vector of subline. Each value is a separate line. A missing value is an error.
-There is no subline if the vector has no values.}
+There is no subline if the vector has no values.
+A subline of an earlier call is not removed.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column or by line of text, use numeric vector with length of vector equal to number of

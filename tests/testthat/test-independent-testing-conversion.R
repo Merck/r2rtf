@@ -20,4 +20,13 @@ test_that("numbers in RTF code are integers without an exponent", {
   old <- options(scipen = -5)
   on.exit(options(old))
   expect_equal(rtf_number(c(15, 100L)), c("15", "100"))
+  encode <- function() {
+    tbl <- data.frame(a = "x") |>
+      rtf_title("T", text_font = 4) |>
+      rtf_body(text_color = "red", border_color_left = "blue", text_font_size = 10)
+    paste(unlist(rtf_encode(tbl)), collapse = "\n")
+  }
+  x <- encode()
+  options(old)
+  expect_equal(x, encode())
 })

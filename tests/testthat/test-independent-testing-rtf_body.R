@@ -671,7 +671,6 @@ test_that("a column that can not be displayed as text is an error with its name"
     "a data frame" = data.frame(p = 1:2, q = 3:4),
     "a data frame" = data.frame(p = 1:2),
     "a matrix" = matrix(1:4, nrow = 2),
-    "a matrix" = matrix(1:2, ncol = 1),
     "an array" = array(1:8, c(2, 2, 2))
   )
   for (i in seq_along(invalid)) {
@@ -723,7 +722,14 @@ test_that("columns of other types are displayed as text", {
   expect_equal(cell_text(structure(c(3600, 60), units = "secs", class = c("hms", "difftime"))), c("3600", "60"))
   expect_equal(cell_text(structure(c(1, 2), labels = c(No = 1), class = "haven_labelled")), c("1", "2"))
   expect_equal(cell_text(numeric_version(c("1.2", "1.10"))), c("1.2", "1.10"))
-  # An array with one dimension
+  # A matrix with one column, and an array with one dimension
+  expect_equal(cell_text(scale(c(1, 3), scale = FALSE)), c("-1", "1"))
   expect_equal(cell_text(table(c("a", "b", "b"))), c("1", "2"))
   expect_equal(cell_text(tapply(1:4, c(1, 1, 2, 2), mean)), c("1.5", "3.5"))
+  # Dates of the package clock are lists, and survival times are a matrix. Both have a method for
+  # as.character()
+  expect_silent(check_column_type(list(
+    x = structure(list(year = 1:2), class = c("clock_rcrd", "vctrs_rcrd")),
+    y = structure(cbind(time = 1:2, status = 0:1), class = "Surv")
+  )))
 })

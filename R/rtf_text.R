@@ -79,7 +79,7 @@ rtf_text <- function(text,
   begin <- "{"
 
   ### Font
-  font <- factor(font, levels = font_type$type, labels = font_type$rtf_code)
+  font <- font_type$rtf_code[match(font, font_type$type)]
   font_size <- paste0("\\fs", rtf_number(font_size * 2))
 
   ## The combination of text format should be valid.

@@ -134,6 +134,7 @@ rtf_title <- function(tbl,
 #' @param tbl A data frame.
 #' @param text A character vector of subline. Each value is a separate line. A missing value is an error.
 #'             There is no subline if the vector has no values.
+#'             A subline of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
 #'

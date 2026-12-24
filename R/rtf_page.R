@@ -120,7 +120,12 @@ rtf_page <- function(tbl,
   if (identical(border_color_first, "")) border_color_first <- NULL
   if (identical(border_color_last, "")) border_color_last <- NULL
   if (!is.null(nrow)) check_number(nrow)
-  if (!is.null(col_width)) check_number(col_width)
+  if (!is.null(col_width)) {
+    if (missing(col_width) && !all(col_width > 0)) {
+      stop("`width` is too small for the default value of `col_width`; got ", show_values(width), call. = FALSE)
+    }
+    check_number(col_width)
+  }
 
   # Add attributes
   attr(tbl, "page")$width <- width
@@ -162,6 +167,7 @@ rtf_page <- function(tbl,
 #'
 #' @param text A character vector. Each value is a separate paragraph. A missing value is an error.
 #'             There is no page header if the vector has no values.
+#'             A page header of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
 #'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote
@@ -243,6 +249,7 @@ rtf_page_header <- function(tbl,
 #'
 #' @param text A character vector. Each value is a separate paragraph. A missing value is an error.
 #'             There is no page footer if the vector has no values.
+#'             A page footer of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is NULL
 #'                         for the setting of the program that displays the document.
 #' @inheritParams rtf_footnote

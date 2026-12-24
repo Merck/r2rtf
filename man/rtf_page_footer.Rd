@@ -28,7 +28,8 @@ rtf_page_footer(
 \item{tbl}{A data frame.}
 
 \item{text}{A character vector. Each value is a separate paragraph. A missing value is an error.
-There is no page footer if the vector has no values.}
+There is no page footer if the vector has no values.
+A page footer of an earlier call is not removed.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column or by line of text, use numeric vector with length of vector equal to number of

@@ -21,7 +21,7 @@
 #' A table without rows has one page with the column header, title, footnote, and source.
 #'
 #' @param tbl A data frame. The columns are displayed as text. A column that is a list, a data frame,
-#'            or a matrix is an error. Convert it to text first.
+#'            or a matrix with several columns is an error. Convert it to text first.
 #' @param text_justification Justification type for text. Default is NULL for center
 #'                           justification, and left justification for the columns in `page_by`
 #'                           and `subline_by`. To vary text justification by column, use character

@@ -245,11 +245,16 @@ check_column_type <- function(tbl) {
     if (is.data.frame(x)) {
       return("a data frame")
     }
-    if (length(dim(x)) > 1) {
+    # Lists and matrices that have one text for each value: date-times, version numbers, dates of the
+    # package clock, and survival times
+    if (inherits(x, c("POSIXlt", "numeric_version", "vctrs_rcrd", "Surv"))) {
+      return("")
+    }
+    # A matrix with one column also has one value for each row, for example from scale()
+    if (length(dim(x)) > 1 && prod(dim(x)[-1]) != 1) {
       return(if (is.matrix(x)) "a matrix" else "an array")
     }
-    # Date-times and version numbers are lists, but have one text for each value
-    if (is.atomic(x) || inherits(x, c("POSIXlt", "numeric_version"))) {
+    if (is.atomic(x)) {
       return("")
     }
     if (is.list(x)) "a list" else paste("of the type", typeof(x))

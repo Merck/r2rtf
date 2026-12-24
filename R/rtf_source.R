@@ -19,6 +19,7 @@
 #'
 #' @param source A character vector. Each value is a separate line. A missing value is an error.
 #'               There is no source if the vector has no values.
+#'               A source of an earlier call is not removed.
 #' @inheritParams rtf_footnote
 #'
 #' @details
