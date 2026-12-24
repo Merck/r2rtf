@@ -23,7 +23,7 @@ test_that("case when as_colheader equals to NULL", {
       tbl = testdat,
       as_colheader = NULL
     ),
-    "argument is of length zero"
+    "`as_colheader` can not be NULL"
   )
 })
 
