@@ -59,6 +59,42 @@ test_that("a conversion without output is an error", {
   expect_error(write_docx(x, file.path(directory, "a.docx")), "File conversion error")
 })
 
+test_that("different files with the same output file are an error", {
+  skip_on_os("windows")
+
+  # This program creates the file, as LibreOffice does
+  directory <- tempfile("program")
+  dir.create(directory)
+  program <- file.path(directory, "soffice")
+  writeLines(c(
+    "#!/bin/sh",
+    "if [ \"$1\" = \"--version\" ]; then echo \"LibreOffice 24.2\"; exit; fi",
+    "cp \"$7\" \"$6/$(basename \"$7\" .rtf).$4\""
+  ), program)
+  Sys.chmod(program, "755")
+  old <- options(r2rtf.libreoffice = program)
+  on.exit(options(old))
+
+  file <- file.path(directory, c("study1", "study2", "study2"), c("ae.rtf", "dm.rtf", "ae.rtf"))
+  for (path in file) write_rtf("{\\rtf1 a}", path)
+  output <- file.path(directory, "output")
+  dir.create(output)
+  for (overwrite in c(FALSE, TRUE)) {
+    expect_error(
+      rtf_convert_format(file, output_dir = output, overwrite = overwrite),
+      paste0("`input` has different files with the output file .*ae.pdf: ", file[1], ", ", file[3], "$")
+    )
+  }
+  expect_error(rtf_convert_format(file[1:2], output_file = c("a", "a"), output_dir = output), "different files")
+  expect_equal(list.files(output), character(0))
+
+  expect_equal(rtf_convert_format(file[1:2], output_dir = output), file.path(output, c("ae.pdf", "dm.pdf")))
+  # The same file has the same output
+  same <- c(file[1], file.path(directory, "output", "..", "study1", "ae.rtf"))
+  expect_equal(rtf_convert_format(same, output_dir = output), rep(file.path(output, "ae.pdf"), 2))
+  expect_equal(list.files(output), c("ae.pdf", "dm.pdf"))
+})
+
 test_that("files with special characters in the name are written", {
   directory <- file.path(tempfile("output"), "new directory")
   x <- data.frame(a = 1) |>

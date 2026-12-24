@@ -54,6 +54,14 @@ rtf_convert_format <- function(input,
   tmp_file <- file.path(tmp_dir, paste0(sub("\\.[^.]*$", "", basename(input)), ".", format))
   output_path <- file.path(output_dir, if (is.null(output_file)) basename(tmp_file) else output_file)
 
+  # A file must not replace the output of another file. The same file can be there several times
+  for (path in unique(output_path[duplicated(output_path)])) {
+    file <- input[output_path == path]
+    if (length(unique(normalizePath(file, mustWork = FALSE))) > 1) {
+      stop("`input` has different files with the output file ", path, ": ", paste(file, collapse = ", "), call. = FALSE)
+    }
+  }
+
   # Add blank cell for html output
   if (format == "html") {
     input_convert <- file.path(tmp_dir, basename(input))

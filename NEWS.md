@@ -412,6 +412,9 @@ The differences between both packages that remain are listed in
   `parallel::mclapply()`. Before, some files were missing (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
+- The internal function `rtf_convert_format()` stops if different input files have the same output
+  file, for example `a/ae.rtf` and `b/ae.rtf`, and does not write a file. Before, only the output of
+  the last file was kept (pharmaverse/rtflite#413).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
