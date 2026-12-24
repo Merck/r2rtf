@@ -71,6 +71,11 @@ rtf_encode_list <- function(tbl) {
     stop("Only page_source = 'last' is supported in list")
   }
 
+  # The font table of the first table is used for all tables
+  if (any(vapply(tbl, function(x) isTRUE(attr(x, "page")$use_i18n) || uses_font(x, 11), logical(1)))) {
+    attr(tbl[[1]], "page")$use_i18n <- TRUE
+  }
+
   # Number of tbls
   n <- length(tbl)
   if (n < 2) {

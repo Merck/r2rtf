@@ -150,6 +150,7 @@ rtf_body <- function(tbl,
   check_args(group_by, type = c("character"))
 
   check_args(page_by, type = c("character"))
+  check_args(subline_by, type = c("character"))
   check_args(new_page, type = c("logical"))
   check_args(pageby_header, type = c("logical"))
   check_args(pageby_row, type = c("character"))
@@ -158,8 +159,10 @@ rtf_body <- function(tbl,
   check_args(rows_per_page, type = c("integer", "numeric"))
 
   # Check valid value
-  match_arg(group_by, names(tbl), several.ok = TRUE)
-  match_arg(page_by, names(tbl), several.ok = TRUE)
+  check_columns(group_by, tbl)
+  check_columns(page_by, tbl)
+  check_columns(subline_by, tbl)
+  if (nrow(tbl) == 0) stop("`tbl` has no rows", call. = FALSE)
   match_arg(pageby_row, c("first_row", "column"))
   if (!is.null(rows_per_page)) {
     if (length(rows_per_page) == 0 || !all(is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0)) {

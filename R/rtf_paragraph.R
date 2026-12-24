@@ -87,6 +87,13 @@ rtf_paragraph <- function(text,
     end <- "\\par}"
   }
 
+  ### RTF only accepts integers, other values are displayed as text
+  space_before <- round(space_before)
+  space_after <- round(space_after)
+  indent_first <- round(indent_first)
+  indent_left <- round(indent_left)
+  indent_right <- round(indent_right)
+
   ### line space
   space_before <- paste0("\\sb", space_before)
   space_after <- paste0("\\sa", space_after)

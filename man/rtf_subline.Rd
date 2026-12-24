@@ -57,7 +57,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. Default is "c" for center justification.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 

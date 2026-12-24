@@ -53,6 +53,11 @@ as_rtf_paragraph <- function(text, combine = TRUE) {
     attr_text$text_indent_first <- attr_text$text_indent_first[1]
     attr_text$text_indent_left <- attr_text$text_indent_left[1]
     attr_text$text_indent_right <- attr_text$text_indent_right[1]
+    attr_text$text_space <- attr_text$text_space[1]
+    attr_text$text_space_before <- attr_text$text_space_before[1]
+    attr_text$text_space_after <- attr_text$text_space_after[1]
+    attr_text$text_new_page <- attr_text$text_new_page[1]
+    attr_text$text_hyphenation <- attr_text$text_hyphenation[1]
   }
 
   paragraph_rtftext <- rtf_paragraph(text_rtftext,

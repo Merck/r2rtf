@@ -72,17 +72,17 @@ obj_rtf_text <- function(text,
   check_args(text_hyphenation, type = c("logical"))
   check_args(text_convert, type = c("logical"))
 
-  stopifnot(c(text_font) %in% font_type()$type)
+  match_arg(text_font, font_type()$type, several.ok = TRUE)
 
   # Validate argument value
   if (!is.null(text_format)) {
-    match_arg(unlist(strsplit(text_format, "")), font_format()$type, several.ok = TRUE)
+    match_arg(unlist(strsplit(text_format, "")), font_format()$type, several.ok = TRUE, name = "text_format")
   }
 
   stopifnot(text_font_size > 0)
 
-  match_arg(text_color, colors(), several.ok = TRUE)
-  match_arg(text_background_color, colors(), several.ok = TRUE)
+  match_color(text_color)
+  match_color(text_background_color)
   match_arg(text_justification, justification()$type, several.ok = TRUE)
 
   # If text is a data.frame or matrix
