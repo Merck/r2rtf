@@ -150,11 +150,7 @@ rtf_encode_list <- function(tbl) {
     used_line <- x$used_line
   }
 
-  # Page numbers
-  for (i in seq_along(pages)) {
-    pages[i] <- gsub("\\pgnhardcoding", i, pages[i], fixed = TRUE)
-    pages[i] <- gsub("\\totalpage", length(pages), pages[i], fixed = TRUE)
-  }
+  pages <- insert_page_numbers(pages)
 
   body <- paste0(paste(pages, collapse = paste0("\n", as_rtf_new_page(), "\n")), "\n")
 

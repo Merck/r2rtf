@@ -173,7 +173,7 @@ count_line_wide <- function(text, width) {
 }
 
 # Text that is displayed, without the groups of `rtf_rich_text()` and `rtf_text()`, and
-# with the characters of Unicode control words
+# with the characters of LaTeX commands and Unicode control words
 displayed_text <- function(tbl) {
   text <- converted_text(tbl)
   if (is.data.frame(text)) {
@@ -184,14 +184,17 @@ displayed_text <- function(tbl) {
   }
 }
 
-# Text with the characters of Unicode control words. "\n" is a space if the text is not
-# converted
+# Text with the characters of LaTeX commands and Unicode control words. If the text is not
+# converted, LaTeX commands are displayed, and "\n" is a space
 converted_text <- function(tbl, text = tbl) {
   convert <- attr(tbl, "text_convert")
   if (!is.null(convert) && !all(convert)) {
     if (is.data.frame(text)) text <- as.matrix(text)
-    index <- !rep_len(as.vector(convert), length(text))
-    text[index] <- gsub("\n", " ", as_utf8(text[index]), fixed = TRUE)
+    index <- rep_len(as.vector(convert), length(text))
+    text[index] <- decode_unicode(text[index])
+    text[!index] <- gsub("\n", " ", as_utf8(text[!index]), fixed = TRUE)
+    text[!index] <- decode_unicode(text[!index], convert = FALSE)
+    return(text)
   }
 
   if (is.data.frame(text)) {
@@ -202,20 +205,22 @@ converted_text <- function(tbl, text = tbl) {
   }
 }
 
-# Replace control words such as "\\uc1\\u8805*" by the character, and convert to UTF-8
-decode_unicode <- function(text) {
+# Replace control words such as "\\uc1\\u8805*", and LaTeX commands if `convert` is `TRUE`, by
+# the character, and convert to UTF-8
+decode_unicode <- function(text, convert = TRUE) {
   if (is.factor(text)) {
-    levels(text) <- decode_unicode(levels(text))
+    levels(text) <- decode_unicode(levels(text), convert)
     return(text)
   }
   if (!is.character(text)) {
     return(text)
   }
 
-  # Characters that are not ASCII, and control words
-  index <- grep("[^\x01-\x7F]|\\\\uc1\\\\u", text, perl = TRUE, useBytes = TRUE)
+  # Characters that are not ASCII, and commands
+  index <- grep("[^\x01-\x7F]|\\\\", text, perl = TRUE, useBytes = TRUE)
   value <- unique(text[index])
   decoded <- as_utf8(value)
+  if (convert) decoded <- decode_latex(decoded)
 
   # A character after U+FFFF has two control words
   pattern <- "(?:\\\\uc1\\\\u-?[0-9]+[*?])+"
@@ -231,6 +236,38 @@ decode_unicode <- function(text) {
   }
 
   text[index] <- decoded[match(text[index], value)]
+  text
+}
+
+# Replace LaTeX commands by their character. The commands are those that `match_shortcut()`
+# finds, but it is slow to read each text from the start to the end
+decode_latex <- function(text) {
+  # Parts of a text that start with a backslash. Only the first one that matches is used, so
+  # an escaped backslash, and control words such as "\\lang1033", are not the start of a command
+  has_argument <- grep("[[{]", unicode_latex$latex, value = TRUE)
+  pattern <- paste(c(
+    paste0("\\\\(?:", paste(rtf_control_words_with_number, collapse = "|"), ")-?[0-9]"),
+    paste0("\\Q", has_argument, "\\E"),
+    micro_unit,
+    "\\\\[A-Za-z]+",
+    "\\\\."
+  ), collapse = "|")
+  position <- gregexpr(pattern, text, perl = TRUE)
+  token <- regmatches(text, position)
+  id <- rep(seq_along(token), lengths(token))
+  token <- unlist(token)
+
+  int <- unicode_latex$int[match(token, unicode_latex$latex)]
+  is_latex <- !is.na(int)
+  token[is_latex] <- intToUtf8(int[is_latex], multiple = TRUE)
+
+  # Many texts have a backslash, but no command
+  if (!any(is_latex)) {
+    return(text)
+  }
+  index <- unique(id[is_latex])
+  is_replaced <- id %in% index
+  regmatches(text[index], position[index]) <- unname(split(token[is_replaced], id[is_replaced]))
   text
 }
 
@@ -269,7 +306,7 @@ format_part <- function(text) {
   regmatches(text, position) <- lapply(position, function(x) rep("\n", sum(x > 0)))
 
   # Escaped characters, the start of a group with its formats, braces, line breaks, and text
-  format <- "\\\\(?:b|i|ul|strike|sub|super|fs?[0-9]+|(?:cf|cb|chcbpat|chshdng|highlight)[0-9]+)(?![a-zA-Z0-9]) ?"
+  format <- "\\\\(?:b|i|ul|strike|sub|super|uc1|fs?[0-9]+|(?:cf|cb|chcbpat|chshdng|highlight)[0-9]+)(?![a-zA-Z0-9]) ?"
   pattern <- paste0("\\\\[\\\\{}]|\\{(?:", format, ")+|[{}\n]|[^\\\\{}\n]+|\\\\")
   token <- regmatches(text, gregexpr(pattern, text, perl = TRUE))
   id <- rep(seq_along(token), lengths(token))
