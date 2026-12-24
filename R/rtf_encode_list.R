@@ -231,6 +231,7 @@ remove_empty_table <- function(tbl) {
       # The page attributes that rtf_encode_list() uses from the first table
       page <- c("nrow", "border_first", "border_color_first")
       attr(tbl[[i + 1]], "page")[page] <- attr(tbl[[i]], "page")[page]
+      if (isTRUE(attr(tbl[[i]], "page")$use_color)) attr(tbl[[i + 1]], "page")$use_color <- TRUE
     }
   }
   tbl[!is_empty]
