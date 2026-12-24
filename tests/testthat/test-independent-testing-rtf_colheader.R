@@ -74,3 +74,40 @@ test_that("cell text formats", {
   expect_error(rtf_colheader(r2rtf_tbl1, colheader = " a | b | c ", text_format = c("a", "b", "c")))
   expect_equal(attr(attr(x, "rtf_colheader")[[2]], "text_format")[1, ], c("u", "i", "s"))
 })
+
+test_that("a call without text defines the header with the names of the columns", {
+  tbl <- data.frame(a = "x", b = "y", g = "z")
+  header <- function(tbl) attr(tbl, "rtf_colheader")
+
+  for (text in list(NULL, "")) {
+    x <- tbl |>
+      rtf_colheader(text, text_format = c("b", "i"), text_color = "red", col_rel_width = c(1, 3)) |>
+      rtf_body(page_by = "g")
+    expect_length(header(x), 1)
+    expect_equal(unlist(header(x)[[1]], use.names = FALSE), c("a", "b"))
+    expect_equal(attr(header(x)[[1]], "text_format")[1, ], c("b", "i"))
+    expect_equal(attr(header(x)[[1]], "col_rel_width"), c(1, 3))
+    expect_true(attr(x, "page")$use_color)
+  }
+
+  # The widths of the body are the default. The function can also be called after rtf_body()
+  before <- tbl |>
+    rtf_colheader(border_top = "double") |>
+    rtf_body(col_rel_width = c(1, 2, 3))
+  after <- tbl |>
+    rtf_body(col_rel_width = c(1, 2, 3)) |>
+    rtf_colheader(border_top = "double")
+  expect_equal(attr(header(before)[[1]], "col_rel_width"), c(1, 2, 3))
+  expect_equal(rtf_encode(after), rtf_encode(before))
+
+  # Without other arguments, with another header, and without a header, nothing changes
+  expect_equal(rtf_colheader(rtf_page(tbl)), rtf_page(tbl))
+  other <- tbl |> rtf_colheader("A | B | C")
+  expect_equal(
+    rtf_encode(rtf_body(rtf_colheader(other, text_format = "b"))),
+    rtf_encode(rtf_body(other))
+  )
+  expect_null(header(rtf_body(rtf_colheader(tbl, text_format = "b"), as_colheader = FALSE)))
+
+  expect_error(rtf_body(rtf_colheader(tbl, text_format = c("b", "i"))), "`text_format`")
+})

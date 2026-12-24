@@ -68,3 +68,12 @@ test_that("Test whether other attributes were passed correctly", {
   expect_equal(attr(tbl_sub, "class"), c("data.frame", "rtf_text", "rtf_border"))
   expect_equal(attr(tbl_sub, "row.names"), c(1, 2))
 })
+
+test_that("a table with one column keeps the name of the column", {
+  x <- rtf_body(data.frame(a = c("1", "2", "3"), b = "x"), text_format = c("b", "i"))
+  x <- rtf_subset(x, row = 2:3, col = 1)
+  expect_s3_class(x, "data.frame")
+  expect_equal(names(x), "a")
+  expect_equal(x$a, c("2", "3"))
+  expect_equal(attr(x, "text_format"), matrix("b", nrow = 2, ncol = 1))
+})

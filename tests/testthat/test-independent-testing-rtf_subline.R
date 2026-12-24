@@ -50,3 +50,13 @@ test_that("check justification when 'l' and text_indent_reference is table/page_
   a_page <- a |> rtf_subline(text = "sublinetest", text_indent_reference = "page_margin")
   expect_equal(attributes(attributes(a_page)$rtf_subline)$text_indent_left, 0)
 })
+
+test_that("the lines of subline_by are in the order of the argument", {
+  tbl <- data.frame(trt = c("Placebo", "Drug"), x = c("a", "b"), study = "Study 1")
+  line <- function(tbl) {
+    x <- strsplit(rtf_encode(rtf_body(tbl, subline_by = c("study", "trt")))$body, "\n")[[1]]
+    sub(".*\\{\\\\f0 (.*)\\}\\\\par\\}$", "\\1", grep("Study 1|Placebo|Drug", x, value = TRUE))
+  }
+  expect_equal(line(tbl), c("Study 1", "Placebo", "Study 1", "Drug"))
+  expect_equal(line(tbl[c("study", "trt", "x")]), line(tbl))
+})

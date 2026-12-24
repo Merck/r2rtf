@@ -52,7 +52,7 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
-| Color table | all colors of `grDevices::colors()`, if the document has a color. The number in `\cf` is the position of the color | the colors of the document. All colors with `RTFPage(use_color=True)` | Size of the file |
+| Color table | all colors of `grDevices::colors()`, if the document has a color other than black. The number in `\cf` is the position of the color | the colors of the document, also if it only has black. All colors with `RTFPage(use_color=True)` | Size of the file |
 | Page header and page footer | for each page. `\pagenumber_hardcoding` is the number of the page | once for the document. `\pagenumber_hardcoding` is a field with the page number | A header that is written once needs a field for the number of the page |
 | List of tables: page setup | written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
 | List of tables: title, footnote, and source | each table can have its own title. The title is on all pages, the footnote and source are on the last page, and other locations are an error | one title, footnote, and source for the document, in all locations | The components belong to the table in r2rtf, and to the document in rtflite |
