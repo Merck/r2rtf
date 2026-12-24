@@ -27,6 +27,8 @@
   - The width of a text is the sum of the widths of its characters. Before, a hyphen had the
     width of a minus sign, font sizes were rounded to whole points, and there was kerning,
     which Word does not use. Now, r2rtf and rtflite measure almost the same width.
+  - The width does not depend on the operating system, an open graphics device, such as the plot
+    pane of RStudio, and `getOption("device")`.
   - The width of characters that are not in Latin-1 does not depend on the R version and the
     locale. Before, R 4.5 counted Greek text with half of its width, and Chinese text with a
     quarter (pharmaverse/rtflite#288).
@@ -35,8 +37,9 @@
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
     fonts.
-  - The control words of `rtf_rich_text()` have no width, and control words such as
-    `\uc1\u8805*` have the width of their character (pharmaverse/rtflite#291).
+  - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
+    font, font size, and bold and italic format. Control words such as `\uc1\u8805*` have the
+    width of their character (pharmaverse/rtflite#291).
 - In `pageby_row = "first_row"` with several `page_by` variables, each record is displayed
   once and has the columns of the table. Before, the first record of a section had an
   additional cell with the value of the other `page_by` variable, and was displayed for each
@@ -127,6 +130,9 @@
 
 - `cell_nrow` of `rtf_body()` can be used with `page_by` and `subline_by`
   (pharmaverse/rtflite#297).
+- Text with an unknown encoding, for example from `read.csv()`, is displayed in the locale `C`.
+  Before, `é` was displayed as `<c3><a9>`. Bytes that are not UTF-8 are read as Windows-1252 in
+  all R versions, and can be used in cells with line breaks.
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

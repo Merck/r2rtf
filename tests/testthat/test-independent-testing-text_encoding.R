@@ -188,3 +188,15 @@ test_that("the width of characters that the device does not have is measured", {
   expect_gt(x, 0)
   expect_silent(rtf_body(data.frame(a = "\u4e2d\u6587")))
 })
+
+test_that("bytes with an unknown encoding are displayed", {
+  # The bytes of data from a file, in UTF-8 and in Windows-1252
+  text <- c("caf\xc3\xa9", "caf\xe9", "\x85", "abc", NA)
+  expect_equal(Encoding(text[1:3]), rep("unknown", 3))
+  expect_equal(as_utf8(text), c("caf\u00e9", "caf\u00e9", "\u2026", "abc", NA))
+  expect_equal(encode_text(text[1:2]), rep(encode_text("caf\u00e9"), 2))
+
+  latin1 <- "caf\xe9"
+  Encoding(latin1) <- "latin1"
+  expect_equal(as_utf8(latin1), "caf\u00e9")
+})
