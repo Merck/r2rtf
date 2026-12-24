@@ -97,7 +97,9 @@ nchar_measured <- function(text) {
 # Text with line breaks that are displayed. "\n" is a space if the text is not converted
 displayed_text <- function(tbl) {
   convert <- attr(tbl, "text_convert")
-  if (is.null(convert) || all(convert)) return(tbl)
+  if (is.null(convert) || all(convert)) {
+    return(tbl)
+  }
 
   text <- if (is.data.frame(tbl)) as.matrix(tbl) else tbl
   index <- !rep_len(as.vector(convert), length(text))

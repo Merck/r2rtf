@@ -65,7 +65,10 @@ test_that("border colors and use_i18n of rtf_page() do not depend on the order",
     }
   }
   # The color is only used for the first and the last border
-  x <- df |> rtf_body() |> rtf_page(border_color_first = "red", border_color_last = "blue") |> rtf()
+  x <- df |>
+    rtf_body() |>
+    rtf_page(border_color_first = "red", border_color_last = "blue") |>
+    rtf()
   expect_equal(lengths(gregexpr("\\brdrdb\\brdrw15\\brdrcf552", x, fixed = TRUE)), 3)
   expect_equal(lengths(gregexpr("\\brdrdb\\brdrw15\\brdrcf26", x, fixed = TRUE)), 3)
 })
