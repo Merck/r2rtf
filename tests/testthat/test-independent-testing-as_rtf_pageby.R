@@ -7,7 +7,7 @@ test_that("Test for case when output has title, footnote and source", {
     rtf_pageby(page_by = "Species", new_page = TRUE, pageby_header = TRUE) |>
     as_rtf_pageby()
 
-  expect_snapshot_output(x)
+  expect_snapshot_rtf(x)
 })
 
 test_that("Test the pageby rows are the last rows of a page", {
@@ -47,7 +47,7 @@ test_that("Test if border type/color for first/last row are assigned correctly",
 
   attr(x, "info") <- NULL
 
-  expect_snapshot_output(x[1])
+  expect_snapshot_rtf(x[1])
 })
 
 test_that("Test if page_dict attribute is created for tbl", {
@@ -58,7 +58,7 @@ test_that("Test if page_dict attribute is created for tbl", {
   y <- as_rtf_pageby(x)
 
   expect_equal(names(attributes(y)), "info")
-  expect_snapshot_output(y)
+  expect_snapshot_rtf(y)
 })
 
 
@@ -72,7 +72,7 @@ test_that("Test for more than one page_by var", {
 
   y <- as_rtf_pageby(x)
   expect_equal(names(attributes(y)), "info")
-  expect_snapshot_output(y)
+  expect_snapshot_rtf(y)
 })
 
 
@@ -86,7 +86,7 @@ test_that("Test if new_page is FALSE and group_by is NOT NULL", {
 
   expect_equal(names(attributes(y)), "info")
 
-  expect_snapshot_output(y)
+  expect_snapshot_rtf(y)
 })
 
 test_that("Test whether lines with '-----' were removed correctly", {
@@ -103,7 +103,7 @@ test_that("Test whether lines with '-----' were removed correctly", {
     ) |>
     rtf_encode()
 
-  expect_snapshot_output(x$body)
+  expect_snapshot_rtf(x$body)
 })
 
 
@@ -117,7 +117,7 @@ test_that("Test when using subline_by and page_by together in rtf_body", {
     ) |>
     rtf_encode()
 
-  expect_snapshot_output(tbl1$body)
+  expect_snapshot_rtf(tbl1$body)
 })
 
 
@@ -132,7 +132,7 @@ test_that("Test when using subline_by and page_by with pageby_row = 'first_row' 
     ) |>
     rtf_encode()
 
-  expect_snapshot_output(tbl2$body)
+  expect_snapshot_rtf(tbl2$body)
 })
 
 # Rows on each page: "S" is a page_by (section) row and "d" is a data row

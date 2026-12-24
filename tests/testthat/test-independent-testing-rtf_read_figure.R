@@ -9,5 +9,5 @@ test_that("Test outputs", {
     rtf_figure() |>
     rtf_encode(doc_type = "figure")
 
-  expect_snapshot_output(a)
+  expect_snapshot_rtf(a)
 })

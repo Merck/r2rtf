@@ -13,7 +13,7 @@ test_that("RTF font color encode with color not NULL", {
   x <- iris |>
     rtf_page(orientation = "portrait") |>
     rtf_body(text_color = "red")
-  expect_snapshot_output(as_rtf_color(x))
+  expect_snapshot_rtf(as_rtf_color(x))
 })
 
 test_that("RTF font color encode with color NULL", {
