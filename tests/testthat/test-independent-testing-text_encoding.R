@@ -121,8 +121,7 @@ test_that("special characters are encoded in every component", {
     for (convert in c(TRUE, FALSE)) {
       for (by in c("page_by", "subline_by")) {
         args <- c(list(text_convert = convert), stats::setNames(list("a"), by))
-        # The graphics device does not know the width of some characters
-        x <- suppressWarnings(df |>
+        x <- df |>
           rtf_page_header(text, text_convert = convert) |>
           rtf_page_footer(text, text_convert = convert) |>
           rtf_title(text, text_convert = convert) |>
@@ -130,8 +129,8 @@ test_that("special characters are encoded in every component", {
           rtf_colheader(text, text_convert = convert) |>
           rtf_footnote(text, text_convert = convert) |>
           rtf_source(text, text_convert = convert) |>
-          rtf_page(use_i18n = i18n))
-        x <- suppressWarnings(do.call(rtf_body, c(list(x), args)) |> rtf_encode())
+          rtf_page(use_i18n = i18n)
+        x <- do.call(rtf_body, c(list(x), args)) |> rtf_encode()
         x <- paste(unlist(x), collapse = "\n")
 
         expect_true(is_ascii(x))
@@ -150,4 +149,10 @@ test_that("rich text keeps literal characters", {
 test_that("font families are valid RTF", {
   family <- c("\\fnil", "\\froman", "\\fswiss", "\\fmodern", "\\fscript", "\\fdecor", "\\ftech", "\\fbidi")
   expect_true(all(font_type()$style %in% family))
+})
+
+test_that("the width of characters that the device does not have is measured", {
+  x <- rtf_strwidth(rtf_title(data.frame(a = 1), "\u4e2d\u6587") |> attr("rtf_title"))
+  expect_gt(x, 0)
+  expect_silent(rtf_body(data.frame(a = "\u4e2d\u6587")))
 })

@@ -22,6 +22,8 @@
 - LaTeX commands that start with the name of another command, such as `\langle` and
   `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
   are not changed (pharmaverse/rtflite#263).
+- Text with characters such as Chinese ones does not stop with "conversion failure" in
+  recent R versions (pharmaverse/rtflite#261).
 - `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
   such as emoji (pharmaverse/rtflite#261).
 - Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
