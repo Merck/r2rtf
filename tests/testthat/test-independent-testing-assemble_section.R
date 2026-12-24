@@ -261,3 +261,26 @@ test_that("files that cannot be combined are an error", {
   writeLines("text", text)
   expect_error(assemble_rtf(text, output), "not an RTF document of r2rtf")
 })
+
+test_that("the page size of an RTF file is the first width and height", {
+  size <- function(...) {
+    file <- tempfile(fileext = ".rtf")
+    writeLines(c("{\\rtf1", ..., "}"), file)
+    expect_silent(rtf_page_size(file))
+  }
+  a4 <- c(11906, 16838)
+  letter <- c(12240, 15840)
+
+  expect_equal(size("\\paperw11906\\paperh16838", "\\sectd\\pgwsxn12240\\pghsxn15840"), a4)
+  # Other programs write the height first, or other control words between them
+  expect_equal(size("\\pghsxn16838\\pgwsxn11906\\sbkpage"), a4)
+  expect_equal(size("\\paperw11906 \\margl1440", "\\paperh16838"), a4)
+  expect_equal(size("The text \\\\paperw1\\\\paperh1", "\\paperw11906\\paperh16838"), a4)
+
+  expect_equal(size("Text"), letter)
+  expect_equal(size("\\paperw11906"), letter)
+  expect_equal(size("\\paperw0\\paperh0"), letter)
+
+  # A line of a large picture
+  expect_equal(size("\\paperw11906\\paperh16838", strrep("a", 1.1e7)), a4)
+})

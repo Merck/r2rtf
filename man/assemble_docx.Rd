@@ -54,7 +54,8 @@ output <- tempfile(fileext = ".docx")
 
 assemble_docx(
   input = file,
-  output = output
+  output = output,
+  landscape = c(FALSE, TRUE)
 )
 \dontshow{\}) # examplesIf}
 }

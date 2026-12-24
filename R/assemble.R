@@ -262,7 +262,8 @@ rtf_group <- function(x, start) {
 #'
 #' assemble_docx(
 #'   input = file,
-#'   output = output
+#'   output = output,
+#'   landscape = c(FALSE, TRUE)
 #' )
 #'
 #' @export
@@ -342,14 +343,18 @@ assemble_docx <- function(input,
 #' @noRd
 rtf_page_size <- function(file) {
   x <- readLines(file, warn = FALSE, skipNul = TRUE)
+  # The first value of a control word. Two backslashes are a displayed backslash. A pattern for
+  # the whole line would reach the limit of PCRE for the line of a large picture
+  first_value <- function(word) {
+    pattern <- paste0("(?<!\\\\)(?:\\\\\\\\)*\\\\(?:", word, ")[0-9]+")
+    code <- regmatches(x, regexpr(pattern, x, perl = TRUE, useBytes = TRUE))
+    as.numeric(sub("^.*[a-z]", "", code[1]))
+  }
+
   # assemble_rtf() writes the page size as a property of a section
-  size <- "^.*?\\\\(?:paperw|pgwsxn)([0-9]+)\\\\(?:paperh|pghsxn)([0-9]+).*$"
-  x <- grep(size, x, value = TRUE, perl = TRUE, useBytes = TRUE)
-  if (length(x) == 0) {
+  size <- c(first_value("paperw|pgwsxn"), first_value("paperh|pghsxn"))
+  if (anyNA(size) || any(size == 0)) {
     return(c(12240, 15840))
   }
-  as.numeric(c(
-    sub(size, "\\1", x[1], perl = TRUE, useBytes = TRUE),
-    sub(size, "\\2", x[1], perl = TRUE, useBytes = TRUE)
-  ))
+  size
 }
