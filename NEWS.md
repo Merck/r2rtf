@@ -211,6 +211,9 @@
 - Find LibreOffice with the name `soffice` or any version number. The option
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
+- `assemble_rtf()` combines files of rtflite, also if they have different color tables. If an input
+  file is not an RTF document of r2rtf or rtflite, the message has its name
+  (pharmaverse/rtflite#339).
 
 ## Deprecated
 

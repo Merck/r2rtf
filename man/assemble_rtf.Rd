@@ -19,7 +19,8 @@ The path of the output file, invisibly.
 \description{
 The function assemble multiple RTF table, listing, and figures into
 one document as RTF file. Each file is a section with its own page size,
-orientation, margins, page header, and page footer.
+orientation, margins, page header, and page footer. The files can be from r2rtf or from the
+Python package rtflite.
 }
 \section{Specification}{
 
