@@ -80,8 +80,10 @@ test_that("RTF header, footnote and source encoding", {
 
   encode <- d3 |> rtf_encode_table()
 
-
-  expect_true(grep(as_rtf_footnote(d3), encode, fixed = TRUE) == 2)
+  # The table has one page, so the footnote is the last row
+  k <- d3
+  attr(attr(k, "rtf_footnote"), "border_bottom") <- attr(d3, "page")$border_last
+  expect_true(grep(as_rtf_footnote(k), encode, fixed = TRUE) == 2)
   expect_true(grep(as_rtf_source(d3), encode, fixed = TRUE) == 2)
   expect_true(grep(as_rtf_title(d3), encode, fixed = TRUE) == 2)
 })

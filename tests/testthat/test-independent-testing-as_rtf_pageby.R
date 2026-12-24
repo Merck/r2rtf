@@ -71,7 +71,7 @@ test_that("Test for more than one page_by var", {
     rtf_pageby(page_by = c("Species", "cat"), new_page = TRUE, pageby_header = TRUE)
 
   y <- as_rtf_pageby(x)
-  expect_equal(names(attributes(y)), c("names", "info"))
+  expect_equal(names(attributes(y)), "info")
   expect_snapshot_output(y)
 })
 
@@ -177,7 +177,8 @@ test_that("Test footnotes only move rows of the last page", {
   # The last page has fewer than three rows
   x <- rtf_page(tbl, nrow = 6)
   new_page <- rtf_body(x, page_by = "trt", new_page = TRUE)
-  subline <- rtf_body(x, page_by = "trt", subline_by = "site")
+  # One more line for the subline_by paragraph
+  subline <- rtf_body(rtf_page(tbl, nrow = 7), page_by = "trt", subline_by = "site")
   expect_equal(page_layout(new_page), c("Sddd", "Sdd", "Sd"))
   expect_equal(page_layout(rtf_footnote(new_page, footnote)), c("Sddd", "Sdd", "Sd"))
   expect_equal(page_layout(subline), c("Sddd", "Sdd", "Sd"))
@@ -239,7 +240,7 @@ test_that("Test footnotes with a small page_by table", {
 
 test_that("Test error message if a page has no data row", {
   # Place each row on its own page
-  local_mocked_bindings(pageby_dict_page = function(page_dict) seq_len(nrow(page_dict)))
+  local_mocked_bindings(paginate = function(nrow, ...) seq_along(nrow))
   x <- iris[1:2, ] |>
     rtf_body(page_by = c("Species", "Petal.Width"))
 
@@ -260,8 +261,8 @@ test_that("Test outer page_by header is repeated in the next page if pageby_row 
     visit = rep(c("v1", "v2", "v1", "v2"), each = 4),
     id = sprintf("r%02d", 1:16)
   )
-  first_row <- function(tbl, ...) {
-    rtf_body(rtf_page(tbl, nrow = 8), pageby_row = "first_row", ...)
+  first_row <- function(tbl, nrow = 8, ...) {
+    rtf_body(rtf_page(tbl, nrow = nrow), pageby_row = "first_row", ...)
   }
 
   # Page 2 and 4 start with the first row of the arm, followed by the first row of the visit
@@ -271,9 +272,9 @@ test_that("Test outer page_by header is repeated in the next page if pageby_row 
   # A column named x is not used to define the header
   expect_equal(page_id(first_row(setNames(tbl, c("arm", "visit", "x")), page_by = c("arm", "visit"))), expected)
 
-  # The same arm in two sublines
+  # The same arm in two sublines, with one more line for the subline_by paragraph
   subline <- data.frame(site = tbl$arm, arm = "A", tbl[-1])
-  expect_equal(page_id(first_row(subline, subline_by = "site", page_by = c("arm", "visit"))), expected)
+  expect_equal(page_id(first_row(subline, nrow = 9, subline_by = "site", page_by = c("arm", "visit"))), expected)
 })
 
 test_that("Test repeated page_by header is from the correct section if subline_by is used", {

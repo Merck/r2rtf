@@ -31,22 +31,11 @@ rtf_by_subline <- function(tbl,
     )
   } else {
     by <- subline_by
-    # Define Index
-    if (length(by) > 1) {
-      id <- apply(tbl[, by], 1, paste, collapse = "-")
-    } else {
-      id <- tbl[, by]
-    }
-
-    id <- factor(id, levels = unique(id))
-
-    order_var <- order(id)
+    id <- group_id(as.list(tbl)[by])
     index_var <- which(names(tbl) %in% by)
 
     # start, end and number of row
-    row <- data.frame(nrow = as.numeric(table(id)))
-    row$row_end <- cumsum(row$nrow)
-    row$row_start <- with(row, row_end - nrow + 1)
+    row <- group_row(id)
 
     db <- rtf_subset(tbl, row$row_start, index_var)
 

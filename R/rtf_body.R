@@ -37,6 +37,7 @@
 #' @param pageby_header A boolean value to display `pageby` header at the beginning of each page.
 #' Default is `TRUE`. If the value is `FALSE`, the `pageby` header is displayed in the first page of the `pageby`
 #' group. The special `pageby` value `"-----"` is to avoid displaying a `pageby` header for this group.
+#' It can be used in each variable of `page_by`.
 #' @param pageby_row A character vector of location of page_by variable. Possible input are 'column'
 #' or 'first_row'.
 #' @param subline_by Column names in a character vector to subline by table in sections.
@@ -188,17 +189,21 @@ rtf_body <- function(tbl,
   # Sort data in proper order if subline_by, page_by or group_by is used.
   by_var <- c(subline_by, page_by, group_by)
 
-  if (pageby_row == "first_row") {
-    by_var1 <- c(subline_by, page_by)
-    if (length(by_var) > 1) {
-      id_i <- apply(tbl[, by_var1], 1, paste, collapse = "-")
-    } else {
-      id_i <- tbl[, by_var1]
+  # A missing value can not be the label of a group
+  for (by in c("subline_by", "page_by")) {
+    name <- list(subline_by = subline_by, page_by = page_by)[[by]]
+    name <- name[vapply(tbl[name], anyNA, logical(1))]
+    if (length(name) > 0) {
+      stop("`", by, "` column ", paste0("'", name, "'", collapse = ", "), " has missing values, ",
+        "which can not be the label of a group. Please replace them",
+        if (by == "page_by") ", for example with \"-----\" for rows without a label",
+        call. = FALSE
+      )
     }
+  }
 
-    pageby_nrow <- as.numeric(table(id_i))
-
-    if (any(pageby_nrow <= 1)) {
+  if (pageby_row == "first_row" && !is.null(page_by)) {
+    if (any(group_row(group_id(tbl[c(subline_by, page_by)]))$nrow <= 1)) {
       stop("first_row can not be used if a group only have one record")
     }
   }
@@ -206,22 +211,9 @@ rtf_body <- function(tbl,
   if (!is.null(by_var)) {
     if (length(by_var) != length(unique(by_var))) stop("Variables in subline_by, page_by and group_by can not be overlapped")
 
-    # Define Index
-    # for(i in 1:length(by_var)){
-    #   if(class(tbl[[by_var[i]]]) == "character"){
-    #     tbl[[by_var[i]]] <- factor(tbl[[by_var[i]]], levels = unique(tbl[[by_var[i]]]))
-    #   }
-    # }
-
-    for (i in 1:length(by_var)) {
-      if (i == 1) {
-        id <- tbl[[by_var[i]]]
-      } else {
-        id <- apply(tbl[, by_var[1:i]], 1, paste, collapse = "-")
-      }
-
-      order_var <- order(factor(id, levels = unique(id)))
-      if (!all(order_var == 1:nrow(tbl))) {
+    for (i in seq_along(by_var)) {
+      # Rows of a group are next to each other
+      if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]])))) {
         stop("Data is not sorted by ", paste(by_var, collapse = ", "))
       }
     }
@@ -360,14 +352,12 @@ rtf_body <- function(tbl,
 
   # Page number of each row in the table body
   if (!is.null(rows_per_page)) {
-    section_id <- function(by) {
-      do.call(paste, c(list(rep("", nrow(tbl))), unname(as.list(tbl)[by]), sep = "-"))
-    }
-    section <- section_id(c(subline_by, if (new_page) page_by))
+    section_by <- c(subline_by, if (new_page) page_by)
+    section <- if (is.null(section_by)) rep(1, nrow(tbl)) else group_id(as.list(tbl)[section_by])
 
     # The first row of each section is a section row, not a row in the table body
     if (!is.null(page_by) && pageby_row == "first_row") {
-      section <- section[duplicated(section_id(c(subline_by, page_by)))]
+      section <- section[duplicated(group_id(as.list(tbl)[c(subline_by, page_by)]))]
     }
 
     attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)

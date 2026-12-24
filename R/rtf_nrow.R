@@ -48,17 +48,12 @@
 rtf_nline_vector <- function(text, strwidth, size) {
   index <- strwidth / size > 1
   n_row <- rep(1, length(text))
+  l <- length(text)
+
+  if (length(strwidth) < l) strwidth <- rep(strwidth, length.out = l)
+  if (length(size) < l) size <- rep(size, length.out = l)
 
   if (any(stats::na.omit(index))) {
-    l <- length(text)
-
-    if (length(strwidth) < l) {
-      strwidth <- rep(strwidth, length.out = l)
-    }
-    if (length(size) < l) {
-      size <- rep(size, length.out = l)
-    }
-
     text0 <- text[index]
     strwidth0 <- strwidth[index]
     size0 <- size[index]
@@ -67,7 +62,47 @@ rtf_nline_vector <- function(text, strwidth, size) {
     n_row[index] <- unlist(lapply(Map(strwrap, x = text0, width = width0), length))
   }
 
+  # Each part of a text with line breaks starts a new line
+  for (i in which(has_line_break(text))) {
+    part <- split_line_break(text[i])
+    n_row[i] <- length(part)
+    if (isTRUE(strwidth[i] > size[i])) {
+      width <- floor(nchar_measured(text[i]) / strwidth[i] * size[i])
+      n_row[i] <- sum(pmax(1, lengths(lapply(part, strwrap, width = width))))
+    }
+  }
+
   n_row
+}
+
+# Line breaks in a text are "\n" or the RTF control word "\\line"
+line_break <- "\n|\\\\line(?![a-zA-Z]) ?"
+
+has_line_break <- function(text) {
+  text <- as.character(text)
+  !is.na(text) & grepl(line_break, text, perl = TRUE)
+}
+
+split_line_break <- function(text) {
+  # strsplit() removes an empty text at the end
+  strsplit(paste0(text, "\n"), line_break, perl = TRUE)[[1]]
+}
+
+# Number of characters in the widest part of a text. Only "\n" starts a new line
+# when the width of a text is measured
+nchar_measured <- function(text) {
+  max(1, nchar(strsplit(as.character(text), "\n", fixed = TRUE)[[1]]))
+}
+
+# Text with line breaks that are displayed. "\n" is a space if the text is not converted
+displayed_text <- function(tbl) {
+  convert <- attr(tbl, "text_convert")
+  if (is.null(convert) || all(convert)) return(tbl)
+
+  text <- if (is.data.frame(tbl)) as.matrix(tbl) else tbl
+  index <- !rep_len(as.vector(convert), length(text))
+  text[index] <- gsub("\n", " ", text[index], fixed = TRUE)
+  text
 }
 
 
@@ -148,7 +183,16 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
 
   size <- size - padding
 
-  n_row <- sum(ceiling(attr(tbl, "strwidth") / size))
+  strwidth <- attr(tbl, "strwidth")
+  line <- ceiling(strwidth / size)
+  text <- displayed_text(tbl)
+  size <- rep_len(size, length(text))
+  for (i in which(has_line_break(text))) {
+    part <- nchar(split_line_break(text[i])) / nchar_measured(text[i]) * strwidth[i]
+    line[i] <- sum(pmax(1, ceiling(part / size[i])))
+  }
+
+  n_row <- sum(line)
   n_row <- ifelse(n_row < 1, 1, n_row)
   n_row
 }
@@ -203,12 +247,12 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   width <- size * rel_width / sum(rel_width)
   if (!is.null(dim(tbl))) {
     width <- matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE) - padding
-    n_row <- rtf_nline_matrix(tbl, attr(tbl, "strwidth"), size = width)
+    n_row <- rtf_nline_matrix(displayed_text(tbl), attr(tbl, "strwidth"), size = width)
     # The line space is a multiple of the height of a line
     n_row <- ceiling(pmax(n_row, 1) * max(1, attr(tbl, "text_space")))
   } else {
     width <- width - padding
-    n_row <- rtf_nline_vector(tbl, attr(tbl, "strwidth"), size = width)
+    n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width)
   }
 
   n_row <- ifelse(n_row < 1, 1, n_row)
@@ -274,4 +318,30 @@ rtf_nrow <- function(tbl) {
   }
 
   tbl
+}
+
+#' @title Calculate Number of Lines of the Paragraphs Displayed for `subline_by`
+#'
+#' @param tbl A data frame.
+#'
+#' @return the highest number of lines of all pages, or 0 if `subline_by` is not used
+#'
+#' @noRd
+nrow_subline_by <- function(tbl) {
+  subline <- attr(tbl, "rtf_by_subline_row")
+  if (is.null(attr(tbl, "rtf_by_subline")$by_var) || is.null(subline)) {
+    return(0)
+  }
+
+  # Each column is a paragraph
+  page <- attr(tbl, "page")
+  size <- page$width - sum(page$margin[c(1, 2)]) - 0.2
+  width <- attr(subline, "strwidth")
+  if (is.null(width)) width <- matrix(0, nrow(subline), ncol(subline))
+  text <- displayed_text(subline)
+  line <- vapply(seq_len(ncol(subline)), function(i) {
+    rtf_nline_vector(text[, i], width[, i], size)
+  }, numeric(nrow(subline)))
+
+  max(rowSums(matrix(line, nrow = nrow(subline))))
 }

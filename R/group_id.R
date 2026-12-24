@@ -1,0 +1,54 @@
+#    Copyright (c) 2022 Merck & Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved.
+#
+#    This file is part of the r2rtf program.
+#
+#    r2rtf is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+#' Identify the Group of Each Row
+#'
+#' The values are compared column by column. They are not pasted to define a group,
+#' because, for example, "A-B" and "C" are not the same group as "A" and "B-C".
+#'
+#' @param x A data frame with the grouping columns, starting with the outermost one.
+#'
+#' @return A factor with one value for each row. The levels are in the order of the rows.
+#' The labels are the values pasted with "-", with a number if a label is used twice.
+#'
+#' @noRd
+group_id <- function(x) {
+  x <- unname(lapply(x, as.character))
+
+  id <- rep(1L, length(x[[1]]))
+  for (value in x) {
+    # Numbers pasted with a space are unique
+    id <- paste(id, match(value, unique(value)))
+    id <- match(id, unique(id))
+  }
+
+  first <- !duplicated(id)
+  label <- do.call(paste, c(lapply(x, function(value) value[first]), sep = "-"))
+  factor(id, levels = seq_along(label), labels = make.unique(label))
+}
+
+#' First Row, Last Row, and Number of Rows of Each Group
+#'
+#' @param id A factor created by `group_id()`.
+#'
+#' @noRd
+group_row <- function(id) {
+  row <- data.frame(nrow = as.numeric(table(id)))
+  row$row_end <- cumsum(row$nrow)
+  row$row_start <- with(row, row_end - nrow + 1)
+  row
+}

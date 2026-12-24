@@ -37,16 +37,7 @@ rtf_pageby <- function(tbl,
     )
   } else {
     by <- page_by
-    # Define Index
-    if (length(by) > 1) {
-      id <- apply(tbl[, by], 1, paste, collapse = "-")
-    } else {
-      id <- tbl[, by]
-    }
-
-    id <- factor(id, levels = unique(id))
-
-    order_var <- order(id)
+    id <- group_id(as.list(tbl)[by])
     index_var <- which(names(tbl) %in% by)
 
     db <- list()
@@ -58,18 +49,8 @@ rtf_pageby <- function(tbl,
         by_i <- c(attr(tbl, "rtf_by_subline")$by_var, by_i)
       }
 
-      if (length(by_i) > 1) {
-        id_i <- apply(tbl[, by_i], 1, paste, collapse = "-")
-      } else {
-        id_i <- tbl[, by_i]
-      }
-
-      id_i <- factor(id_i, levels = unique(id_i))
-
       # start, end and number of row
-      row <- data.frame(nrow = as.numeric(table(id_i)))
-      row$row_end <- cumsum(row$nrow)
-      row$row_start <- with(row, row_end - nrow + 1)
+      row <- group_row(group_id(as.list(tbl)[by_i]))
 
       # Split information for each row
 
@@ -79,6 +60,7 @@ rtf_pageby <- function(tbl,
       )
 
       attr(db[[i]], "row") <- row
+      attr(db[[i]], "label") <- as.character(tbl[[by[i]]])[row$row_start]
     }
     names(db) <- by
 
@@ -94,18 +76,8 @@ rtf_pageby <- function(tbl,
           by_i <- c(attr(tbl, "rtf_by_subline")$by_var, by_i)
         }
 
-        if (length(by_i) > 1) {
-          id_i <- apply(tbl0[, by_i], 1, paste, collapse = "-")
-        } else {
-          id_i <- tbl0[, by_i]
-        }
-
-        id_i <- factor(id_i, levels = unique(id_i))
-
         # start, end and number of row
-        row <- data.frame(nrow = as.numeric(table(id_i)))
-        row$row_end <- cumsum(row$nrow)
-        row$row_start <- with(row, row_end - nrow + 1)
+        row <- group_row(group_id(as.list(tbl0)[by_i]))
 
         attr(db[[i]], "row") <- row
       }
