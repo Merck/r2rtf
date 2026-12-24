@@ -20,7 +20,8 @@
 #' @param tbl A data frame.
 #' @param colheader A character string that uses " | " to separate column names. If it is NULL
 #'                  or "", there is no customized column header, and `rtf_body()` creates one from
-#'                  the names of the columns, with the other arguments of this function. Use
+#'                  the names of the columns, with the other arguments of the last call without text.
+#'                  They are not used if there is a customized column header. Use
 #'                  `rtf_body(as_colheader = FALSE)` for a table without column header. A customized column header replaces the one of
 #'                  `rtf_body()`, also if `rtf_colheader()` is called after `rtf_body()`.
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
@@ -201,18 +202,27 @@ rtf_colheader <- function(tbl,
 #'
 #' @param tbl A data frame.
 #' @param col_name The text of the cells.
-#' @param col_rel_width The relative widths of the columns.
+#' @param displayed A logical value for each column of `tbl`. Columns in `page_by` and `subline_by`
+#'   are not displayed.
+#' @param col_rel_width The relative widths of the columns. `NULL` for the widths of the table body.
 #'
-#' @return `tbl` with a column header that has the arguments of a call of `rtf_colheader()`
+#' @return `tbl` with a column header that has the arguments of the last call of `rtf_colheader()`
 #'   without text.
 #'
 #' @noRd
-automatic_colheader <- function(tbl, col_name, col_rel_width) {
-  argument <- attr(tbl, "automatic_colheader")
+automatic_colheader <- function(tbl, col_name, displayed, col_rel_width = NULL) {
+  # As in rtf_body(), an argument can also have one value for each column of the data
+  argument <- lapply(attr(tbl, "automatic_colheader"), function(x) {
+    if (is.null(dim(x)) && length(x) == length(displayed)) x[displayed] else x
+  })
   argument$col_rel_width <- argument$col_rel_width %||% col_rel_width
 
   colheader <- structure(paste(col_name, collapse = " | "), cells = col_name)
-  tbl <- do.call(rtf_colheader, c(list(tbl, colheader = colheader), argument))
+  # rtf_body() also calls this function, and has arguments with the same names
+  tbl <- tryCatch(
+    do.call(rtf_colheader, c(list(tbl, colheader = colheader), argument)),
+    error = function(e) stop("`rtf_colheader()` without text: ", conditionMessage(e), call. = FALSE)
+  )
   # rtf_colheader() can also be called later, and replaces this header
   attr(attr(tbl, "rtf_colheader")[[1]], "automatic") <- TRUE
   tbl
@@ -221,10 +231,11 @@ automatic_colheader <- function(tbl, col_name, col_rel_width) {
 # Use new arguments, if rtf_body() already created the header
 update_automatic_colheader <- function(tbl) {
   colheader <- attr(tbl, "rtf_colheader")
-  if (length(colheader) == 0 || !isTRUE(attr(colheader[[1]], "automatic"))) {
+  # Another header replaces the automatic one
+  if (length(colheader) != 1 || !isTRUE(attr(colheader[[1]], "automatic"))) {
     return(tbl)
   }
-  colheader <- colheader[[1]]
+  label <- c(attr(tbl, "rtf_by_subline")$by_var, attr(tbl, "rtf_pageby")$by_var)
   attr(tbl, "rtf_colheader") <- NULL
-  automatic_colheader(tbl, unlist(colheader, use.names = FALSE), attr(colheader, "col_rel_width"))
+  automatic_colheader(tbl, unlist(colheader[[1]], use.names = FALSE), !names(tbl) %in% label)
 }

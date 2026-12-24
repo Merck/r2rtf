@@ -258,8 +258,6 @@
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
 - `group_by` can be used with `page_by` or `subline_by` if the table displays only one column.
   Before, it was an error (pharmaverse/rtflite#383).
-- `\pagefield{x}` in a footnote or source in the table is the same as in a paragraph
-  (pharmaverse/rtflite#385).
 - The value `"-----"` removes the row of its variable if there is more than one `page_by`
   variable (pharmaverse/rtflite#267).
 - The first record of a group with the label `"-----"` is displayed if

@@ -338,7 +338,7 @@ rtf_body <- function(tbl,
       displayed <- !names(tbl) %in% c(subline_by, page_by)
       col_name <- names(tbl)[displayed]
       if (any(col_name != "")) {
-        tbl <- automatic_colheader(tbl, col_name, col_rel_width[displayed])
+        tbl <- automatic_colheader(tbl, col_name, displayed, col_rel_width[displayed])
       }
     }
   } else {
