@@ -345,25 +345,32 @@ test_that("a file with an incomplete group is an error", {
 })
 
 test_that("a file of an earlier version can have characters that are not ASCII", {
-  x <- readLines(create("plain.rtf", "T1"))
-  expected <- "{\\f0 T1\\uc1\\u233*}"
-  # In UTF-8 and in Windows-1252, and with a byte order mark
-  for (byte in list(c(0xC3, 0xA9), 0xE9)) {
-    file <- tempfile(fileext = ".rtf")
-    text <- c(charToRaw(sub("T1.*", "T1", paste(x, collapse = "\n"))), as.raw(byte), charToRaw(sub(".*T1", "", paste(x, collapse = "\n"))))
-    writeBin(text, file)
-    expect_silent(y <- assemble(file, file))
-    expect_equal(lengths(gregexpr(expected, y, fixed = TRUE)), 2)
-    writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), text), file)
-    if (length(byte) == 2) expect_equal(assemble(file, file), y)
+  x <- paste(readLines(create("plain.rtf", "T1")), collapse = "\n")
+  file <- tempfile(fileext = ".rtf")
+  # Replace the title by bytes, and return the title in the result
+  title <- function(...) {
+    part <- strsplit(x, "T1", fixed = TRUE)[[1]]
+    writeBin(c(charToRaw(part[1]), as.raw(c(...)), charToRaw(part[2])), file)
+    expect_silent(y <- strsplit(assemble(file, file), "\n")[[1]])
+    y <- sub(".*\\{\\\\f0 (.*)\\}\\\\par\\}$", "\\1", grep("(u233|'e9|'c1)", y, value = TRUE))
+    expect_equal(y[1], y[2])
+    y[1]
   }
+  expect_equal(title(0x61, 0xC3, 0xA9), "a\\uc1\\u233*")
+  # A byte that is not UTF-8 has the character set of the font
+  expect_equal(title(0x61, 0xE9), "a\\'e9")
+  expect_equal(title(0xC1, 0xC3, 0xA9), "\\'c1\\'c3\\'a9")
 
   # A single backslash before the character is displayed
   for (n in 1:4) {
-    writeBin(charToRaw(sub("T1", paste0(strrep("\\", n), "\u00e9"), paste(x, collapse = "\n"), fixed = TRUE)), file)
-    displayed <- paste0("{\\f0 ", strrep("\\", n + n %% 2), "\\uc1\\u233*}")
-    expect_match(assemble(file, file), displayed, fixed = TRUE)
+    backslash <- strrep("\\", n + n %% 2)
+    expect_equal(title(rep(0x5C, n), 0xC3, 0xA9), paste0(backslash, "\\uc1\\u233*"))
+    expect_equal(title(rep(0x5C, n), 0xE9), paste0(backslash, "\\'e9"))
   }
+
+  # A byte order mark is not displayed
+  writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), charToRaw(x)), file)
+  expect_equal(assemble(file, file), assemble(rep(create("plain.rtf", "T1"), 2)))
 })
 
 test_that("a displayed brace is not the start of a group", {

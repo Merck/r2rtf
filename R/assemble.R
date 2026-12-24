@@ -132,13 +132,24 @@ check_assemble_files <- function(input, output, extension) {
 # RTF code is ASCII. r2rtf 1.3.1 and earlier versions also wrote other characters, in the encoding of
 # the R session
 read_rtf_file <- function(file) {
-  x <- as_utf8(paste(readLines(file, warn = FALSE), collapse = "\n"))
-  if (!grepl("[^\\x01-\\x7F]", x, perl = TRUE)) {
+  x <- paste(readLines(file, warn = FALSE), collapse = "\n")
+  other <- "[^\\x01-\\x7F]"
+  if (!grepl(other, x, perl = TRUE, useBytes = TRUE)) {
     return(x)
   }
+
+  # Without UTF-8, each byte is one character here. Its meaning depends on the font
+  is_utf8 <- validUTF8(x)
+  x <- iconv(x, if (is_utf8) "UTF-8" else "ISO-8859-1", "UTF-8")
   # A single backslash before such a character would escape the one of the control word
-  x <- gsub("(?<!\\\\)((?:\\\\\\\\)*\\\\)(?=[^\\x01-\\x7F])", "\\1\\\\", x, perl = TRUE)
-  escape_unicode(x)
+  x <- gsub(paste0("(?<!\\\\)((?:\\\\\\\\)*\\\\)(?=", other, ")"), "\\1\\\\", x, perl = TRUE)
+  if (is_utf8) {
+    return(escape_unicode(x))
+  }
+  position <- gregexpr(other, x, perl = TRUE)
+  byte <- utf8ToInt(paste(regmatches(x, position)[[1]], collapse = ""))
+  regmatches(x, position) <- list(sprintf("\\'%02x", byte))
+  x
 }
 
 #' Split an RTF Document into Parts

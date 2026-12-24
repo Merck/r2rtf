@@ -237,7 +237,8 @@
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
 - `assemble_rtf()` displays characters that are not ASCII in files of earlier versions, for example
-  `café`. LibreOffice displays other characters in the single file (pharmaverse/rtflite#386).
+  `café`, if the file is in UTF-8. LibreOffice displays other characters in the single file
+  (pharmaverse/rtflite#386).
 - `assemble_rtf()` combines files of rtflite, also if they have different color tables or landscape
   pages. If an input file is not an RTF document of r2rtf or rtflite, the message has its name
   (pharmaverse/rtflite#339).
