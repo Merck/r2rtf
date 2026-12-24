@@ -111,7 +111,9 @@ as_rtf_pageby <- function(tbl) {
 
   page_dict$index <- cumsum(!page_dict$pageby)
 
-  # Move to next page for footnote and data source
+  # Move to next page for footnote and data source. total_all always excludes the space for
+  # repeated page by header, so a last page with just enough space can still be split.
+  # This keeps the page breaks of existing tables
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
   last_page <- page_dict$page == tail(page_dict$page, 1)
   if (sum(page_dict$nrow[last_page]) > total_all) {
