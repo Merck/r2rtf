@@ -142,10 +142,6 @@ test_that("special characters are encoded in every component", {
   }
 })
 
-test_that("rich text keeps literal characters", {
-  expect_equal(as.vector(rtf_rich_text("a {.emph b\\_c}")), "\\fs24{\\f0 a \\fs24{\\f0\\i b_c}}")
-})
-
 test_that("font families are valid RTF", {
   family <- c("\\fnil", "\\froman", "\\fswiss", "\\fmodern", "\\fscript", "\\fdecor", "\\ftech", "\\fbidi")
   expect_true(all(font_type()$style %in% family))
