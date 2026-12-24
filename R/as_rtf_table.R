@@ -140,5 +140,5 @@ as_rtf_no_row <- function(tbl) {
   # Page 2 if there is no space below the other tables of a list, like in paginate()
   used_line <- attr(tbl, "rtf_used_line") %||% 0
   page <- if (used_line > total) 2 else 1
-  structure("", info = data.frame(index = 1, nrow = 0, total = total, page = page))
+  structure("", info = data.frame(index = 1, nrow = 0, total = total, page = page, stringsAsFactors = FALSE))
 }

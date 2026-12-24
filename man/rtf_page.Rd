@@ -37,10 +37,12 @@ Use \code{rows_per_page} in \code{rtf_body()} to define the number of table body
 Then \code{nrow} does not define page breaks, and a warning is given if a page has more lines than \code{nrow}.}
 
 \item{border_first}{First top border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.}
+All possible input can be found in \code{r2rtf:::border_type()$name}.
+\code{NULL} keeps the top border of the first row, and \code{""} removes it.}
 
 \item{border_last}{Last bottom border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.}
+All possible input can be found in \code{r2rtf:::border_type()$name}.
+\code{NULL} keeps the bottom border of the last row, and \code{""} removes it.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
 All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
