@@ -394,6 +394,9 @@ The differences between both packages that remain are listed in
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `assemble_rtf()` starts a new page for files that were opened and saved in LibreOffice. Before, the
+  tables of the second and later files were below the table of the file before them, with the page
+  header of that file (pharmaverse/rtflite#412).
 - `write_rtf()`, `write_docx()`, `write_html()`, and `rtf_read_figure()` have clear error messages
   for a wrong `file`, for example a directory, a missing value, or a figure that does not exist. A
   figure file that is empty is also an error. Before, the document had no picture.

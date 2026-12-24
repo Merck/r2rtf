@@ -135,6 +135,72 @@ test_that("a section that starts with a table has the small paragraphs that Libr
   }
 })
 
+# A file with code of a word processor after the font table
+saved_file <- function(...) {
+  file <- tempfile("saved", fileext = ".rtf")
+  writeLines(c("{\\rtf1\\ansi", "{\\fonttbl{\\f0\\froman Times;}}", ..., "}"), file)
+  file
+}
+
+test_that("each file starts on a new page, also if a word processor saved it", {
+  type <- c("none", "col", "even", "odd", "page")
+  file <- vapply(type, function(x) {
+    x <- paste0("\\sbk", x)
+    saved_file(paste0("\\deftab720\\sectd", x, "\\pgndec \\\\sbknone\\par\\sect\\sectd", x, " B\\par"))
+  }, character(1))
+  x <- assemble(file[1], file)
+  expect_equal(lengths(gregexpr("\\pgndec \\\\sbknone\\par\\sect\\sectd\\sbk", x, fixed = TRUE)), 6)
+  # Sections in a file keep their type, and the first file does not change
+  expect_equal(
+    regmatches(x, gregexpr("(?<!\\\\)\\\\sbk[a-z]+", x, perl = TRUE))[[1]],
+    paste0("\\sbk", c("none", "none", "none", "col", "even", "odd", "page", "page"))
+  )
+})
+
+test_that("groups before a table that are not displayed are not text", {
+  row <- "\\trowd\\cellx100 a\\cell\\row"
+  n_line <- function(...) {
+    file <- saved_file(paste0("\\deftab720\\sectd\\sbknone", ...), row)
+    x <- sections(assemble(file, file))
+    before <- strsplit(x[length(x)], row, fixed = TRUE)[[1]][1]
+    lengths(regmatches(before, gregexpr("{\\pard\\fs2\\par}\n", before, fixed = TRUE)))
+  }
+
+  expect_equal(n_line("{\\*\\ftnsep\\chftnsep}"), 2)
+  expect_equal(n_line("{\\*\\ftnsep\\pard\\chftnsep\\par}{\\*\\pnseclvl1{\\pntxta .}}"), 2)
+  expect_equal(n_line("{\\stylesheet{\\s0 Normal;}}{\\info{\\title a}}"), 2)
+  expect_equal(n_line("{\\header\\trowd\\cellx100 b\\cell\\row}"), 2)
+  expect_equal(n_line("{\\*\\bkmkstart a}{\\*\\bkmkend a}\\pard\\par "), 1)
+  expect_equal(n_line("{\\*\\ftnsep\\chftnsep}{\\pard Text\\par}"), 0)
+  expect_equal(n_line("{\\pard \\{\\*\\\\ftnsep\\}\\par}"), 0)
+  expect_equal(n_line("{\\pard{\\field{\\*\\fldinst PAGE}}\\par}"), 0)
+  expect_equal(n_line("{\\pard{\\*\\shppict{\\pict\\pngblip 00}}\\par}"), 0)
+})
+
+test_that("a file that a word processor saved starts on a new page in LibreOffice", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  # The code that LibreOffice writes at the start of the first section
+  code <- "\\sectd\\sbknone\\sectunlocked1\\ftnbj{\\*\\ftnsep\\chftnsep}"
+  save <- function(file) {
+    x <- readLines(file)
+    end <- which(x == "}")[1]
+    file <- tempfile("saved", fileext = ".rtf")
+    writeLines(append(x, code, end), file)
+    file
+  }
+  title <- save(create("title.rtf", "Title"))
+  table <- data.frame(a = "x") |>
+    rtf_page(orientation = "landscape") |>
+    rtf_body() |>
+    rtf_encode() |>
+    write_rtf(file.path(tempdir(), "table.rtf"))
+  table <- save(table)
+  expect_equal(page_width(title, title, table, table, title), c(612, 612, 792, 792, 612))
+})
+
 test_that("files with different fonts and colors are combined", {
   plain <- create("plain.rtf", "TITLE-ONE")
   i18n <- create("i18n.rtf", "TITLE-TWO", use_i18n = TRUE)
