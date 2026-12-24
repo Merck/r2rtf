@@ -134,3 +134,114 @@ test_that("Test when using subline_by and page_by with pageby_row = 'first_row' 
 
   expect_snapshot_output(tbl2$body)
 })
+
+# Rows on each page: "S" is a page_by (section) row and "d" is a data row
+page_layout <- function(tbl) {
+  info <- rtf_encode(tbl, verbose = TRUE)$info
+  as.vector(tapply(ifelse(info$pageby, "S", "d"), info$page, paste, collapse = ""))
+}
+
+test_that("Test page_by rows stay with their first data row when rows move for footnotes", {
+  adsl <- r2rtf_adsl[order(r2rtf_adsl$TRT01A, r2rtf_adsl$USUBJID), ]
+  adsl <- head(adsl[c("TRT01A", "USUBJID", "AGE", "SEX")], 7)
+
+  layout <- function(tbl, nrow, page_by) {
+    tbl |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(page_by = page_by) |>
+      rtf_footnote(c("Footnote 1", "Footnote 2", "Footnote 3")) |>
+      page_layout()
+  }
+
+  # Two page_by variables
+  two <- lapply(7:30, function(i) layout(adsl, i, c("TRT01A", "USUBJID")))
+  expect_true(all(grepl("^S(Sd)+$", unlist(two))))
+  expect_equal(two[[2]], c("SSdSd", "SSdSd", "SSdSd", "SSd"))
+  expect_equal(two[[3]], c("SSdSd", "SSdSdSd", "SSdSd"))
+  expect_equal(two[[4]], c("SSdSdSd", "SSdSdSd", "SSd"))
+
+  # One page_by variable
+  one <- lapply(6:30, function(i) layout(adsl[-1], i, "USUBJID"))
+  expect_true(all(grepl("^(Sd)+$", unlist(one))))
+  expect_equal(one[[4]], c("SdSdSd", "SdSd", "SdSd"))
+})
+
+test_that("Test footnotes only move rows of the last page", {
+  tbl <- data.frame(
+    site = rep(c("Site 1", "Site 2"), c(5, 1)),
+    trt = rep(c("A", "B"), c(5, 1)),
+    x = 1:6
+  )
+  footnote <- paste("Footnote", 1:3)
+
+  # The last page has fewer than three rows
+  x <- rtf_page(tbl, nrow = 6)
+  new_page <- rtf_body(x, page_by = "trt", new_page = TRUE)
+  subline <- rtf_body(x, page_by = "trt", subline_by = "site")
+  expect_equal(page_layout(new_page), c("Sddd", "Sdd", "Sd"))
+  expect_equal(page_layout(rtf_footnote(new_page, footnote)), c("Sddd", "Sdd", "Sd"))
+  expect_equal(page_layout(subline), c("Sddd", "Sdd", "Sd"))
+  expect_equal(page_layout(rtf_footnote(subline, footnote)), c("Sddd", "Sdd", "Sd"))
+
+  # The last page has enough space for footnotes without page_by header
+  no_header <- data.frame(trt = "A", x = 1:7) |>
+    rtf_page(nrow = 7) |>
+    rtf_body(page_by = "trt", pageby_header = FALSE) |>
+    rtf_footnote(footnote)
+  expect_equal(page_layout(no_header), c("Sdddd", "ddd"))
+})
+
+test_that("Test page breaks use the height of rows", {
+  # Lines of each data row on each page
+  page_line <- function(tbl) {
+    info <- rtf_encode(tbl, verbose = TRUE)$info
+    as.vector(tapply(ifelse(info$pageby, "S", info$nrow), info$page, paste, collapse = ""))
+  }
+  layout <- function(row, word, nrow, footnote = NULL) {
+    tbl <- data.frame(trt = rep(c("A", "B"), 4:3), x = "short", y = 1:7)
+    tbl$x[row] <- paste(rep("word", word), collapse = " ")
+    tbl <- tbl |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(page_by = "trt", col_rel_width = c(1, 1, 3))
+    if (!is.null(footnote)) tbl <- rtf_footnote(tbl, footnote)
+    page_line(tbl)
+  }
+
+  # Move only the rows that leave enough space for footnotes
+  expect_equal(layout(row = 7, word = 12, nrow = 8), c("S1111", "S113"))
+  expect_equal(layout(row = 7, word = 12, nrow = 8, footnote = c("a", "b")), c("S1111", "S1", "S13"))
+  expect_equal(layout(row = 7, word = 12, nrow = 8, footnote = c("a", "b", "c")), c("S1111", "S11", "S3"))
+
+  # A page_by row stays with a data row that is higher than a page
+  expect_equal(layout(row = 5, word = 24, nrow = 5), c("S11", "S11", "S6", "S11"))
+})
+
+test_that("Test footnotes with a small page_by table", {
+  tbl <- data.frame(trt = c("A", "A", "B"), id = c("a", "b", "c"), x = 1:3)
+  layout <- function(n, page_by) {
+    tbl[seq_len(n), ] |>
+      rtf_page(nrow = 5 + length(page_by)) |>
+      rtf_body(page_by = page_by) |>
+      rtf_footnote(c("Footnote 1", "Footnote 2", "Footnote 3")) |>
+      page_layout()
+  }
+
+  expect_equal(layout(1, "trt"), "Sd")
+  expect_equal(layout(2, "trt"), c("Sd", "Sd"))
+  expect_equal(layout(3, "trt"), c("Sdd", "Sd"))
+  expect_equal(layout(1, c("trt", "id")), "SSd")
+  expect_equal(layout(2, c("trt", "id")), c("SSd", "SSd"))
+  expect_equal(layout(3, c("trt", "id")), c("SSd", "SSd", "SSd"))
+
+  # A single row
+  expect_equal(pageby_dict_move(data.frame(pageby = FALSE, nrow = 2), total = 1, header = 0), TRUE)
+})
+
+test_that("Test error message if a page has no data row", {
+  # Place each row on its own page
+  local_mocked_bindings(pageby_dict_page = function(page_dict) seq_len(nrow(page_dict)))
+  x <- iris[1:2, ] |>
+    rtf_body(page_by = c("Species", "Petal.Width"))
+
+  expect_error(as_rtf_pageby(x), "The page contains no table. Try to increase nrow in rtf_page", fixed = TRUE)
+})

@@ -111,10 +111,17 @@ as_rtf_pageby <- function(tbl) {
 
   page_dict$index <- cumsum(!page_dict$pageby)
 
-  # Move to next page for footnote and data source
+  # Move to next page for footnote and data source. total_all always excludes the space for
+  # repeated page by header, so a last page with just enough space can still be split.
+  # This keeps the page breaks of existing tables
   total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
+  last_page <- page_dict$page == tail(page_dict$page, 1)
+  if (sum(page_dict$nrow[last_page]) > total_all) {
+    page_dict$page[last_page] <- page_dict$page[last_page] + pageby_dict_move(
+      page_dict[last_page, ],
+      total = total_all + rtf_nrow$pageby,
+      header = ifelse(pageby$pageby_header, rtf_nrow$pageby, 0)
+    )
   }
 
   page_dict_db <- subset(page_dict, !pageby)
@@ -225,7 +232,7 @@ as_rtf_pageby <- function(tbl) {
     pageby_header <- lapply(
       split(page_dict, page_dict$page),
       function(x) {
-        if (nrow(x) < 2) stop("The page contain now table. Try to increase nrow in rtf_page")
+        if (nrow(x) < 2) stop("The page contains no table. Try to increase nrow in rtf_page")
         if (!x[2, "pageby"]) {
           return(x[1, ])
         }
@@ -286,12 +293,28 @@ as_rtf_pageby <- function(tbl) {
 # Define page number for each row
 pageby_dict_page <- function(page_dict) {
   # Page Number
-  page <- (cumsum(page_dict$nrow) - 1) %/% page_dict$total
+  page <- (cumsum(page_dict$nrow) - 1) %/% page_dict$total + 1
 
-  # If the last row is a page by row, move it to next row
-  retain <- unlist(lapply(split(page_dict, page), function(x) {
-    rev(cumsum(rev(x$pageby)) == seq_len(nrow(x)))
-  }))
+  # A page by row is always on the page of the first data row below it
+  data_row <- !page_dict$pageby
+  page[data_row][cumsum(data_row) + page_dict$pageby]
+}
 
-  page + retain + 1
+# Identify rows of the last page to move to a new page for footnote and data source
+pageby_dict_move <- function(last_page, total, header) {
+  # Work from the bottom of the page
+  x <- last_page[rev(seq_len(nrow(last_page))), ]
+
+  # Number data rows. A page by row has the number of the first data row below it
+  id <- cumsum(!x$pageby)
+
+  # Number of lines if the new page starts with each data row, including the page by rows
+  # on top of it. If page by header is repeated, every page starts with `header` of them
+  line <- cumsum(x$nrow)[!x$pageby] + pmax(tabulate(id) - 1, header)
+
+  # Move the last three rows with their page by rows, or fewer if there is not enough space
+  n <- id[min(3, nrow(x))]
+  n <- max(1, which(line[seq_len(n)] <= total))
+
+  rev(id <= n)
 }

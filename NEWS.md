@@ -1,3 +1,18 @@
+# r2rtf (development version)
+
+## New features
+
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+
+## Bug fixes
+
+- `page_by` section rows are now always on the same page as their first data
+  row. Making room for footnotes and data source on the last page no longer
+  separates them, moves rows from earlier pages, or stops with the error
+  "The page contain now table" (#298).
+
 # r2rtf 1.3.1
 
 ## What's Changed
