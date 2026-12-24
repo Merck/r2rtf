@@ -163,8 +163,9 @@ at the decimal point.}
 Default is FALSE. To vary it by column, use a logical vector with one
 value for each column.}
 
-\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
-shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. Only complete names of commands are
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"} and
+\code{"\\\\bar{x}"}, and the shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. If it is \code{FALSE},
+a line break is displayed as a space. Only complete names of commands are
 converted, so write \code{"{\\\\dagger}a"} for a symbol before a letter. Units can
 follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters and
 paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces

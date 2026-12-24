@@ -198,14 +198,14 @@ r2rtf:::as_rtf_init() %>% cat()
 ```{r, eval = FALSE}
 head(iris) %>%
   rtf_page() %>%
-  r2rtf::as_rtf_margin() %>%
+  r2rtf:::as_rtf_margin() %>%
   cat()
 ```
 
 `r2rtf:::as_rtf_new_page()` initiates new page encode.
 
 ```{r, eval = FALSE}
-r2rtf::as_rtf_new_page() %>% cat()
+r2rtf:::as_rtf_new_page() %>% cat()
 ```
 
 `r2rtf:::as_rtf_page()` define a page width (`\paperw`) and height(`\paperh`).
@@ -254,7 +254,7 @@ head(iris) %>%
 
 ```{r, eval = FALSE}
 head(iris) %>%
-  rtf_title("example") %>%
+  rtf_body() %>%
   r2rtf:::as_rtf_table() %>%
   cat()
 ```

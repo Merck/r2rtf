@@ -44,6 +44,23 @@ rtf_control_words_with_number <- strsplit(paste(
   "picw pich picwgoal pichgoal picscalex picscaley"
 ), " ")[[1]]
 
+# RTF control words that are switched off with the number 0, as in `\\b0`
+rtf_control_words_with_switch <- strsplit(paste(
+  "b i ul uld uldb ulw ulth uldash uldashd uldashdd ulwave strike striked caps scaps outl",
+  "shad embo impr hyphpar"
+), " ")[[1]]
+
+# The other words never have a number. The placeholders for page numbers are not RTF
+rtf_control_words_without_number <- setdiff(
+  rtf_control_words, c(rtf_control_words_with_switch, "pgnhardcoding", "totalpage")
+)
+
+# RTF control words that change the display of the text after them
+rtf_format_words <- c(setdiff(rtf_control_words_with_switch, "hyphpar"), strsplit(paste(
+  "plain ulnone super sub nosupersub f fs cf cb highlight chshdng chcbpat chcfpat",
+  "expnd expndtw kerning up dn charscalex"
+), " ")[[1]])
+
 # Shortcuts and page numbers, with the longest name first. The first four and the
 # last one are at any position, the others are not followed by a letter.
 text_shortcuts <- c(
@@ -76,6 +93,10 @@ markup_part <- paste0("(?s)", paste(c(
   # An escaped character, or a backslash
   "\\\\(?:'[0-9A-Fa-f]{2}|[\\\\~^_-])?"
 ), collapse = "|"))
+
+# Line ends between two words, which would be joined, because programs ignore line ends in RTF
+# code. The code of a picture is left out, because its line ends are not text
+line_end <- "\\{\\\\pict(?![a-z])[^{}]*+(*SKIP)(*FAIL)|(?<=[^ \\t\\r\\n])[\\r\\n]*\\n[\\r\\n]*(?=[^ \\t\\r\\n])"
 
 #' Convert Text to UTF-8
 #'
@@ -136,7 +157,7 @@ as_utf8 <- function(text) {
 #'   `\line` and `\fs18`, and the escaped characters `\\`, `\{`, and `\}`.
 #' - With `text_convert`, LaTeX commands such as `\alpha`, the shortcuts `^`, `_`,
 #'   `>=`, `<=`, and line breaks, and the page numbers. An underscore or caret is
-#'   written as `\_` or `\^`.
+#'   written as `\_` or `\^`. Without `text_convert`, a line break is a space.
 #' - Balanced braces that start with markup, such as `{^a}`, that contain an RTF
 #'   control word, or that follow markup, such as `x_{max}`.
 #'
@@ -164,6 +185,7 @@ encode_text <- function(text, text_convert = TRUE) {
       vapply(part, encode_text_value, character(1), convert = convert)
     })
     encoded <- escape_unicode(encoded)
+    if (!convert) encoded <- gsub(line_end, " ", encoded, perl = TRUE)
 
     text[index] <- encoded[match(as.character(text[index]), value)]
   }
@@ -223,6 +245,7 @@ encode_text_value <- function(text, convert = TRUE) {
   brace <- integer() # Index of the open braces in the output
   group <- logical() # Whether the open braces are a group
   is_markup <- FALSE # Whether the last part of the text was markup
+  accent <- "" # Accent for the group that starts with the next brace
 
   while (nchar(text) > 0) {
     follows_markup <- is_markup
@@ -248,7 +271,8 @@ encode_text_value <- function(text, convert = TRUE) {
         # The start of a group that programs ignore if they do not know it
         if (output[start + 1] %in% "\\\\*") output[start + 1] <- "\\*"
       }
-      output[i] <- if (is_group) "}" else "\\}"
+      output[i] <- if (is_group) paste0(accent, "}") else "\\}"
+      accent <- ""
       if (n > 0) {
         brace <- brace[-n]
         group <- group[-n]
@@ -260,6 +284,10 @@ encode_text_value <- function(text, convert = TRUE) {
     if (convert && !is.null(token <- match_shortcut(text))) {
       is_markup <- grepl("^(\\^|_|\\\\[^_^])", text)
       starts_group <- n > 0 && brace[n] == i - 1
+      if (is_accent(text)) {
+        accent <- token$rtf
+        token$rtf <- ""
+      }
     } else if (startsWith(text, "\\*\\") && n > 0 && brace[n] == i - 1) {
       # This is only a control symbol if the brace is the start of a group
       token <- list(rtf = "\\\\*", length = 2)
@@ -343,6 +371,20 @@ match_shortcut <- function(text) {
   NULL
 }
 
+# Whether a text starts with a LaTeX accent and its argument, such as `\\bar{x}` and
+# `\\hat{\\beta}`. An accent is a combining character, which is displayed on the character before it.
+# The argument is one character or one LaTeX command
+is_accent <- function(text) {
+  pattern <- "^(\\\\[A-Za-z]+)\\{([^\\\\{}^_ \\t\\r\\n]|\\\\[A-Za-z]+)\\}"
+  part <- regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
+  if (length(part) == 0) {
+    return(FALSE)
+  }
+  int <- unicode_latex$int[match(part[2:3], unicode_latex$latex)]
+  is_combining <- int[1] %in% c(0x300:0x36F, 0x20D0:0x20FF)
+  is_combining && (!startsWith(part[3], "\\") || !is.na(int[2]))
+}
+
 match_control_symbol <- function(text) {
   symbol <- regmatches(text, regexpr("^\\\\([\\\\{}~_-]|'[0-9A-Fa-f]{2})", text, perl = TRUE))
   if (length(symbol) > 0) list(rtf = symbol, length = nchar(symbol))
@@ -357,6 +399,10 @@ match_control_word <- function(text) {
 
   name <- sub("^\\\\([a-z]+).*$", "\\1", word)
   if (name %in% rtf_control_words || is_control_word_with_number(text)) {
+    if (name %in% rtf_control_words_without_number && grepl("[0-9]", word)) {
+      # The number is text. Without the space, programs read it as a part of the control word
+      return(list(rtf = paste0("\\", name, " "), length = nchar(name) + 1))
+    }
     if (name == "u") {
       # The character that is displayed by programs without Unicode
       word <- regmatches(text, regexpr("^\\\\u-?[0-9]+( |[*?])?", text))
@@ -368,6 +414,55 @@ match_control_word <- function(text) {
 is_control_word_with_number <- function(text) {
   name <- regmatches(text, regexpr("^\\\\[a-z]+(?=-?[0-9])", text, perl = TRUE))
   length(name) > 0 && substring(name, 2) %in% rtf_control_words_with_number
+}
+
+#' Join Encoded Lines With Line Breaks
+#'
+#' The lines are in one group, so a format such as `\super` would continue in the lines below. A line
+#' is a group if the formats at its end are not those at its start.
+#'
+#' @param line A character vector with encoded lines.
+#' @param start The RTF code before the first line.
+#'
+#' @noRd
+join_lines <- function(line, start) {
+  above <- line[-length(line)]
+  is_open <- vapply(above, function(x) {
+    !setequal(end_format(paste(start, x)), end_format(start))
+  }, logical(1))
+  above[is_open] <- paste0("{", above[is_open], "}")
+  paste(c(above, line[length(line)]), collapse = "\\line ")
+}
+
+#' Formats at the End of RTF Code
+#'
+#' @param code A character string.
+#'
+#' @return The control words of the formats, with the kind of each format as name. The formats of a
+#'   group end with it. A format that is switched off, as in `\b0`, is left out.
+#'
+#' @noRd
+end_format <- function(code) {
+  pattern <- "\\\\[^a-z]|[{}]|\\\\[a-z]+(-?[0-9]+)?"
+  token <- regmatches(code, gregexpr(pattern, code, perl = TRUE))[[1]]
+  group <- list(character())
+  for (x in token) {
+    n <- length(group)
+    name <- sub("^\\\\([a-z]+).*$", "\\1", x)
+    if (x == "{") {
+      group[[n + 1]] <- group[[n]]
+    } else if (x == "}") {
+      group[[n]] <- NULL
+    } else if (name %in% rtf_format_words) {
+      # These words replace each other
+      kind <- if (startsWith(name, "ul")) "ul" else sub("^(nosuper)?sub$", "super", name)
+      is_off <- name %in% c("ulnone", "nosupersub") || (name != "f" && x == paste0("\\", name, "0"))
+      format <- group[[n]][names(group[[n]]) != kind]
+      if (!is_off) format[kind] <- x
+      group[[n]] <- format
+    }
+  }
+  group[[length(group)]]
 }
 
 #' Unicode Characters as RTF Control Words
