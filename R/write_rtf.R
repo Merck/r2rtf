@@ -30,11 +30,13 @@
 #'
 #' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
 #' @param file A character string naming a file to save rtf file. The directory is
-#'   created if it does not exist.
+#'   created if it does not exist. As in `write()`, it can also be a connection, such
+#'   as `stdout()`, or `""` to write to the console.
 #'
 #' @export
 write_rtf <- function(rtf, file) {
-  create_output_dir(file)
+  # write() also accepts a connection, "" for the console, and "|command"
+  if (is.character(file) && !grepl("^$|^[|]", file)) create_output_dir(file)
   write(paste(unlist(rtf), collapse = "\n"), file)
 
   invisible(file)
