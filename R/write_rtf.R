@@ -125,31 +125,7 @@ write_rtf_para <- function(rtf, file) {
 #'
 #' @export
 write_docx <- function(rtf, file) {
-  # Normalize the output file path
-  file <- normalizePath(file, mustWork = FALSE)
-
-  # Create output directory if it doesn't exist
-  output_dir <- create_output_dir(file)
-
-  # Create a temporary RTF file
-  tmpdir <- tempfile(pattern = "r2rtf_")
-  dir.create(tmpdir)
-  on.exit(unlink(tmpdir, recursive = TRUE), add = TRUE)
-
-  file_basename <- tools::file_path_sans_ext(basename(file))
-  rtf_path <- file.path(tmpdir, paste0(file_basename, ".rtf"))
-  write_rtf(rtf, rtf_path)
-
-  # Convert RTF to DOCX using existing rtf_convert_format function
-  rtf_convert_format(
-    input = rtf_path,
-    output_file = basename(file),
-    output_dir = output_dir,
-    format = "docx",
-    overwrite = TRUE
-  )
-
-  invisible(file)
+  write_converted(rtf, file, format = "docx")
 }
 
 #' Write an RTF Table or Figure to an HTML File
@@ -183,6 +159,53 @@ write_docx <- function(rtf, file) {
 #'
 #' @export
 write_html <- function(rtf, file) {
+  write_converted(rtf, file, format = "html")
+}
+
+#' Write an RTF Table or Figure to a PDF File
+#'
+#' @description
+#' The write_pdf function writes an RTF encoding string to a .pdf file
+#' by first writing to a temporary RTF file and then converting it to PDF
+#' using LibreOffice.
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item Write RTF encoding to a temporary RTF file.
+#'    \item Convert RTF to PDF using LibreOffice command-line tool via \code{rtf_convert_format()}.
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param file A character string naming a file to save pdf file.
+#'
+#' @details
+#' This function requires LibreOffice to be installed on the system.
+#' The function uses the internal \code{rtf_convert_format()} function
+#' to perform the conversion from RTF to PDF format.
+#' If LibreOffice is not found, set its path with `options(r2rtf.libreoffice = )`.
+#'
+#' Currently only Unix/Linux/macOS systems are supported.
+#'
+#' @return The path of the file, invisibly.
+#'
+#' @export
+write_pdf <- function(rtf, file) {
+  write_converted(rtf, file, format = "pdf")
+}
+
+#' Write an RTF Encoding String to a File in Another Format
+#'
+#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param file The path of the file.
+#' @param format The format of the file. See `rtf_convert_format()`.
+#'
+#' @return The path of the file, invisibly.
+#'
+#' @noRd
+write_converted <- function(rtf, file, format) {
   # Normalize the output file path
   file <- normalizePath(file, mustWork = FALSE)
 
@@ -198,12 +221,12 @@ write_html <- function(rtf, file) {
   rtf_path <- file.path(tmpdir, paste0(file_basename, ".rtf"))
   write_rtf(rtf, rtf_path)
 
-  # Convert RTF to HTML using existing rtf_convert_format function
+  # Convert the RTF file using existing rtf_convert_format function
   rtf_convert_format(
     input = rtf_path,
     output_file = basename(file),
     output_dir = output_dir,
-    format = "html",
+    format = format,
     overwrite = TRUE
   )
 
