@@ -24,6 +24,8 @@
 #'                    e.g. c("single","single","single"). All possible input can be found in
 #'                    `r2rtf:::border_type()$name`. The names "dotted", "dashed", "small-dash",
 #'                    "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
+#'                    LibreOffice 24.2, which `write_docx()`, `write_html()`, and `write_pdf()` use, does not
+#'                    display "thick", "triple", "wavy", "double-wavy", "striped", and "frame".
 #' @param border_right Right border type. To vary right border by column or by line of a footnote or source, use
 #'                     character vector with length of vector equal to number of columns or lines
 #'                     e.g. c("single","single","single"). All possible input can be found in

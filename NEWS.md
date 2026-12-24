@@ -158,7 +158,8 @@
 
 - More options have the same names as in rtflite (pharmaverse/rtflite#305):
   - Borders can be `"thick"`, `"triple"`, `"wavy"`, `"double-wavy"`, `"striped"`, `"embossed"`,
-    `"engraved"`, and `"frame"`.
+    `"engraved"`, and `"frame"`. LibreOffice 24.2 only displays `"embossed"` and `"engraved"` of
+    them.
   - `fig_align` of `rtf_figure()` defines the alignment of the figures.
   - `text_hyphenation` is available in `rtf_body()`, `rtf_footnote()`, `rtf_source()`,
     `rtf_page_header()`, and `rtf_page_footer()`.
