@@ -24,7 +24,7 @@ test_that("Test case when footnote and source display in all pages", {
   m_out <- m |>
     rtf_encode_list()
 
-  expect_snapshot_output(m_out)
+  expect_snapshot_rtf(m_out)
 })
 
 test_that("Test case when page width, height, or orientation are not consistent", {
@@ -201,7 +201,7 @@ test_that("Test border_color_first, border_color_last, border_first, and nrow", 
   tbl_out <- tbl |>
     rtf_encode_list()
 
-  expect_snapshot_output(tbl_out)
+  expect_snapshot_rtf(tbl_out)
 })
 
 test_that("Test when orientation are different in the list", {
@@ -242,5 +242,5 @@ test_that("Test case to split page", {
 
   tbl |>
     rtf_encode_list() |>
-    expect_snapshot_output()
+    expect_snapshot_rtf()
 })

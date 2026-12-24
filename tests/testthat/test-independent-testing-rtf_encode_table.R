@@ -13,7 +13,7 @@ attr(data2, "page")$page_source <- "last"
 data3 <- data2 |> rtf_encode_table()
 
 test_that("RTF page, margin encoding", {
-  expect_snapshot_output(data3)
+  expect_snapshot_rtf(data3)
 })
 
 test_that("RTF colheader", {
@@ -144,7 +144,7 @@ test_that("input value test if data frame or list of data frames", {
   attr(m1, "page")$page_source <- "last"
   m1 <- rtf_encode_table(m1)
 
-  expect_snapshot_output(m1)
+  expect_snapshot_rtf(m1)
 })
 
 
@@ -162,7 +162,7 @@ test_that("Test case when source are included as table", {
   attr(m1, "page")$page_source <- "last"
   m1 <- rtf_encode_table(m1)
 
-  expect_snapshot_output(m1)
+  expect_snapshot_rtf(m1)
 })
 
 test_that("Test case when page_by var is not NULL", {
@@ -182,7 +182,7 @@ test_that("Test case when page_by var is not NULL", {
   attr(m1, "page")$page_source <- "last"
   m1 <- rtf_encode_table(m1)
 
-  expect_snapshot_output(m1)
+  expect_snapshot_rtf(m1)
 })
 
 
@@ -204,7 +204,7 @@ test_that("Test case when footnote and source display in all pages", {
 
   m1 <- rtf_encode_table(m1)
 
-  expect_snapshot_output(m1)
+  expect_snapshot_rtf(m1)
 })
 
 
@@ -216,7 +216,7 @@ test_that("Test case when page$border_color_first is not NULL", {
 
   ir <- rtf_encode_table(ir)
 
-  expect_snapshot_output(ir)
+  expect_snapshot_rtf(ir)
 })
 
 test_that("Test case when pageby$border_color_last is not NULL", {
@@ -226,7 +226,7 @@ test_that("Test case when pageby$border_color_last is not NULL", {
 
   ir2 <- rtf_encode_table(ir2)
 
-  expect_snapshot_output(ir2)
+  expect_snapshot_rtf(ir2)
 })
 
 test_that("Test case when subline is not NULL", {
@@ -238,7 +238,7 @@ test_that("Test case when subline is not NULL", {
 
   ir3 <- rtf_encode_table(ir3)
 
-  expect_snapshot_output(ir3)
+  expect_snapshot_rtf(ir3)
 })
 
 test_that("Test case when subline is not NULL and verbose equals to TRUE", {
@@ -273,7 +273,7 @@ test_that("Test case when using subline_by, page_by, group_by simultaneously in 
 
   ae_t1 <- rtf_encode_table(ae_t1)
 
-  expect_snapshot_output(ae_t1)
+  expect_snapshot_rtf(ae_t1)
 })
 
 
@@ -302,7 +302,7 @@ test_that("Test case when using subline_by, page_by, group_by simultaneously wit
 
   ae_t2 <- rtf_encode_table(ae_t2)
 
-  expect_snapshot_output(ae_t2)
+  expect_snapshot_rtf(ae_t2)
 })
 
 test_that("Test case when using subline_by, page_by, group_by simultaneously with pageby_row = 'first_row' and new_page = TRUE in rtf_body and rtf_subline not null and page_title is 'first' or 'last'", {
@@ -356,7 +356,7 @@ test_that("Test pagenumber_hardcoding with multi-page table", {
 
   encoded <- rtf_encode_table(tbl)
 
-  expect_snapshot_output(encoded)
+  expect_snapshot_rtf(encoded)
 })
 
 test_that("Test pagenumber_hardcoding replaces correctly per page", {
