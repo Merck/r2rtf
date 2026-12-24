@@ -58,6 +58,13 @@
 #' `pageby_row = "first_row"`. Default is NULL to define pages by `nrow` in `rtf_page()`. If the value is
 #' not NULL, `nrow` does not split pages, and there is a warning for pages with more lines than `nrow`.
 #' It is not supported in a list of tables.
+#' @param border_first Top border type of the first row of the table body in each page. `NULL` is the same as
+#' `border_top`. If there is no column header, the first row of the table has `border_first` of `rtf_page()`.
+#' All possible input can be found in `r2rtf:::border_type()$name`.
+#' @param border_last Bottom border type of the last row of the table body in each page. `NULL` is the same as
+#' `border_bottom`. The last row of the table has `border_last` of `rtf_page()`, unless a footnote or source is
+#' displayed below it as a table.
+#' All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is
 #' FALSE. To vary it by column, use a logical vector with one value for each column. The text of `subline_by` always
 #' has hyphenation.
@@ -357,8 +364,8 @@ rtf_body <- function(tbl,
     border_right,
     border_top,
     border_bottom,
-    border_first,
-    border_last,
+    border_first %||% border_top,
+    border_last %||% border_bottom,
     border_color_left,
     border_color_right,
     border_color_top,

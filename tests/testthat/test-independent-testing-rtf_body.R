@@ -620,3 +620,34 @@ test_that("rows_per_page counts rows, and the warning counts lines", {
     rtf_encode(verbose = TRUE)
   expect_equal(x$info$page, 1)
 })
+
+test_that("border_first and border_last can be NULL, which keeps the borders of the row", {
+  tbl <- data.frame(g = c("A", "A", "B", "B"), x = 1:4, y = 5:8)
+  body <- function(...) {
+    tbl |>
+      rtf_page(nrow = 5, border_last = NULL) |>
+      rtf_body(border_top = c("", "dot", "dash"), border_bottom = c("", "dash", "dot"), ...) |>
+      rtf_encode()
+  }
+  for (header in c(TRUE, FALSE)) {
+    expect_equal(
+      body(border_first = NULL, border_last = NULL, as_colheader = header),
+      body(border_first = c("", "dot", "dash"), border_last = c("", "dash", "dot"), as_colheader = header)
+    )
+  }
+  for (row in c("column", "first_row")) {
+    expect_equal(
+      body(border_first = NULL, border_last = NULL, page_by = "g", pageby_row = row),
+      body(border_first = c("", "dot", "dash"), border_last = c("", "dash", "dot"), page_by = "g", pageby_row = row)
+    )
+  }
+
+  # Without borders of the row, and with a color
+  expect_equal(rtf_encode(rtf_body(tbl, border_last = NULL)), rtf_encode(rtf_body(tbl, border_last = "")))
+  expect_match(rtf_encode(rtf_body(tbl, border_last = NULL, border_color_last = "red"))$body, "brdrcf552", fixed = TRUE)
+
+  # A table without rows keeps the border of the column header
+  empty <- function(...) rtf_encode(rtf_footnote(rtf_body(rtf_colheader(tbl[0, 1:2], "A|B", border_bottom = "dash"), ...), "F"))$body
+  expect_match(empty(border_last = NULL), "clbrdrb\\brdrdash", fixed = TRUE)
+  expect_false(grepl("clbrdrb\\brdrdash", empty(border_last = ""), fixed = TRUE))
+})

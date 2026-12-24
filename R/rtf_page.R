@@ -28,8 +28,10 @@
 #'               Then `nrow` does not define page breaks, and a warning is given if a page has more lines than `nrow`.
 #' @param border_first First top border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
+#'                      `NULL` keeps the top border of the first row, and `""` removes it.
 #' @param border_last  Last bottom border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
+#'                      `NULL` keeps the bottom border of the last row, and `""` removes it.
 #' @param border_color_first First top border color type of the whole table. Default is NULL for black.
 #'                         All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_color_last Last bottom border color type of the whole table. Default is NULL for black.

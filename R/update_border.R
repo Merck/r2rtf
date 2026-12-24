@@ -225,9 +225,15 @@ update_border_no_row <- function(tbl, page) {
 
   border <- attr(tbl, "border_no_row")
   bottom <- update(page$border_last %||% border$last)
-  color <- update(if (is.null(page$border_last)) border$color_last else page$border_color_last)
+  # The border of the page has the color of the table body if the page has no color
+  color <- update((if (!is.null(page$border_last)) page$border_color_last) %||% border$color_last)
   if (!is.null(bottom)) attr(colheader[[n]], "border_bottom") <- bottom
-  if (!is.null(color)) attr(colheader[[n]], "border_color_bottom") <- color
+  if (!is.null(color)) {
+    # An empty value keeps the color of the header, like for the last row of a table
+    before <- attr(colheader[[n]], "border_color_bottom") %||% ""
+    color[color == ""] <- rep_len(before, length(color))[color == ""]
+    attr(colheader[[n]], "border_color_bottom") <- color
+  }
   colheader
 }
 
