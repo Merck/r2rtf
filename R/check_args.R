@@ -101,3 +101,23 @@ check_text_space <- function(text_space) {
     )
   }
 }
+
+#' Check the Number of Lines of the Rows
+#'
+#' @param cell_nrow The value of the argument `cell_nrow`.
+#' @param n_row The number of rows.
+#'
+#' @noRd
+check_cell_nrow <- function(cell_nrow, n_row = 1) {
+  check_args(cell_nrow, type = c("integer", "numeric"))
+
+  if (!all(is.finite(cell_nrow) & cell_nrow >= 1 & cell_nrow %% 1 == 0)) {
+    stop("`cell_nrow` must be a positive whole number", call. = FALSE)
+  }
+  if (!is.null(cell_nrow) && !length(cell_nrow) %in% c(1, n_row)) {
+    stop("`cell_nrow` must have length 1", if (n_row > 1) paste0(" or ", n_row, " (one value for each row)"),
+      "; got length ", length(cell_nrow),
+      call. = FALSE
+    )
+  }
+}

@@ -58,11 +58,7 @@ as_rtf_table <- function(tbl) {
   index <- 1:nrow(cell_tbl)
 
   # Number of row in each table entry
-  if (is.null(attr(cell_tbl, "cell_nrow"))) {
-    table_nrow <- attr(cell_tbl, "rtf_nrow")
-  } else {
-    table_nrow <- attr(cell_tbl, "cell_nrow")
-  }
+  table_nrow <- attr(cell_tbl, "rtf_nrow")
 
   rtf_nrow$subline_by <- nrow_subline_by(tbl)
 
@@ -87,7 +83,7 @@ as_rtf_table <- function(tbl) {
     check_page_line(page_dict, rtf_nrow, page)
   } else {
     page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
-      section = subline_id, used_line = attr(tbl, "rtf_used_line") %||% 0
+      section = subline_id, used_line = attr(tbl, "rtf_used_line")
     )
   }
 
