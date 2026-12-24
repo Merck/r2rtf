@@ -128,6 +128,9 @@ The differences between both packages that remain are listed in
     typographic quote, so `Barrett's oesophagus` was too wide (pharmaverse/rtflite#384). The
     symbols U+00A4, U+00AF, U+00B1, U+00B5, U+00B7, and U+00F7, for example in `mean ± SD`, have
     the width of the fonts in Word.
+  - `cell_height` is the space between the text of neighboring cells, and not the height of a row.
+    Values larger than 0.15, the default, leave less space for the text. Before, a table could have
+    more pages than planned (pharmaverse/rtflite#409).
   - A word that does not fit in its cell, such as a subject identifier in a narrow column, is
     counted with the lines that fill the width of the cell. Before, it was one line, so a page
     could have too many rows. `nrow` of `rtf_page()` can be too small now if the column header has

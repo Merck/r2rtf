@@ -123,7 +123,9 @@ All possible input can be found in \code{grDevices::colors()}, or \code{""} for 
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
-\item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
+\item{cell_height}{Space between the text of neighboring cells in inches, with one half on each side
+of a cell. Default is 0.15 for 0.15 inch. It is not the height of the row, which
+is defined by its text. Use \code{text_space_before} and \code{text_space_after} for higher rows.}
 
 \item{cell_justification}{Justification type for cell.
 All possible input are "l", "c", and "r".}
