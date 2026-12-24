@@ -59,7 +59,8 @@ check_args <- function(arg, type, length = NULL, dim = NULL,
   check <- list()
   message <- list()
 
-  if (!is.null(type)) {
+  # ifelse() returns logical() for the data of a table without rows
+  if (!is.null(type) && !identical(arg, logical())) {
     check[["type"]] <- any(class(arg) %in% type) & (!is.null(class(arg)))
     message[["type"]] <- paste0("The argument type did not match: ", paste(type, collapse = "/"), "; got ", class(arg)[1])
     if (is.atomic(arg)) {
@@ -158,6 +159,8 @@ as_cell_matrix <- function(x, n_row, n_col) {
   if (is.null(x) || identical(dim(x), c(n_row, n_col))) {
     return(x)
   }
+  # A table without rows has attributes without values
+  if (n_row == 0) x <- x[0]
   matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
 }
 

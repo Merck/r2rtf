@@ -66,7 +66,13 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   new_page_rtftext <- as_rtf_new_page()
 
   ## RTF encode for table body
-  as_rtf_body <- if (is.null(pageby$by_var)) as_rtf_table else as_rtf_pageby
+  as_rtf_body <- if (nrow(tbl) == 0) {
+    as_rtf_no_row
+  } else if (is.null(pageby$by_var)) {
+    as_rtf_table
+  } else {
+    as_rtf_pageby
+  }
   table_rtftext <- as_rtf_body(tbl_1)
 
   # The first page is also the last page if there is only one
@@ -91,7 +97,7 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   ## RTF encoding for subline_by row
   info <- attr(table_rtftext, "info")
 
-  if (is.null(attr(tbl, "rtf_by_subline")$by_var)) {
+  if (is.null(attr(tbl, "rtf_by_subline")$by_var) || nrow(tbl) == 0) {
     sublineby_rtftext <- NULL
   } else {
     info_dict <- unique(info[, c("subline", "page")])

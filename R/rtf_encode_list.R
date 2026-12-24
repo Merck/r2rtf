@@ -212,3 +212,22 @@ encode_list_item <- function(tbl, used_line, same_title) {
 
   list(start = x$start, pages = pages, shared = shared, used_line = used)
 }
+
+# Remove tables without rows and column header, because they have nothing to display. The next
+# table has their title, and the components of the first table
+remove_empty_table <- function(tbl) {
+  is_empty <- vapply(tbl, function(x) nrow(x) == 0 && is.null(attr(x, "rtf_colheader")), logical(1))
+  if (all(is_empty)) {
+    return(tbl[1])
+  }
+
+  for (i in which(is_empty[-length(tbl)])) {
+    no_title <- is.null(attr(tbl[[i + 1]], "rtf_title")) && is.null(attr(tbl[[i + 1]], "rtf_subline"))
+    name <- c(
+      if (no_title) c("rtf_title", "rtf_subline"),
+      if (all(is_empty[1:i])) c("page", "rtf_page_header", "rtf_page_footer", "rtf_footnote", "rtf_source")
+    )
+    attributes(tbl[[i + 1]])[name] <- attributes(tbl[[i]])[name]
+  }
+  tbl[!is_empty]
+}

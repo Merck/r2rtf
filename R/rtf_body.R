@@ -17,6 +17,9 @@
 
 #' @title Add Table Body Attributes to the Table
 #'
+#' @details
+#' A table without rows has one page with the column header, title, footnote, and source.
+#'
 #' @param tbl A data frame.
 #' @param text_justification Justification type for text. Default is NULL for center
 #'                           justification, and left justification for the columns in `page_by`
@@ -185,7 +188,6 @@ rtf_body <- function(tbl,
   check_columns(group_by, tbl)
   check_columns(page_by, tbl)
   check_columns(subline_by, tbl)
-  if (nrow(tbl) == 0) stop("`tbl` has no rows", call. = FALSE)
   match_arg(pageby_row, c("first_row", "column"))
   if (!is.null(rows_per_page)) {
     if (length(rows_per_page) == 0 || !all(is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0)) {
@@ -342,6 +344,11 @@ rtf_body <- function(tbl,
     cell_nrow = cell_nrow
   )
   if (attr(tbl, "use_color")) attr(tbl, "page")$use_color <- TRUE
+
+  # The column header is the last row of a table without rows
+  if (nrow(tbl) == 0) {
+    attr(tbl, "border_no_row") <- list(last = border_last, color_last = border_color_last)
+  }
 
   # Add Additional Attributions
   attr(tbl, "col_rel_width") <- col_rel_width

@@ -45,6 +45,11 @@
 #'
 #' @noRd
 rtf_strwidth <- function(tbl) {
+  # A table without rows
+  if (length(tbl) > 0 && NROW(tbl) == 0) {
+    return(matrix(numeric(), nrow = 0, ncol = ncol(tbl)))
+  }
+
   # Text matrix
   if (!is.null(dim(tbl))) {
     text <- apply(tbl, 2, as.character)

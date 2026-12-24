@@ -446,6 +446,10 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   if (is.null(tbl)) {
     return(0)
   }
+  # A table without rows
+  if (NROW(tbl) == 0) {
+    return(numeric())
+  }
 
   # The number of lines of each row, if it is defined by the user
   if (!is.null(attr(tbl, "cell_nrow"))) {

@@ -388,3 +388,27 @@ test_that("a list with one table is the same as the table", {
   tbl <- rtf_footnote(rtf_title(list_table(1, 12), "Title"), "Footnote")
   expect_equal(rtf_encode(list(tbl), page_title = "first"), rtf_encode(tbl, page_title = "first"))
 })
+
+test_that("a list can have tables without rows", {
+  empty <- function(i, ...) {
+    tbl <- list_table(i, 1, ...)
+    names <- names(tbl)
+    page <- attr(tbl, "page")
+    rtf_body(rtf_page(as.data.frame(tbl)[0, ], nrow = page$nrow), ...)
+  }
+  line <- function(...) list_line(list_pages(list(...)))
+
+  expect_equal(line(list_table(1, 3), empty(2), list_table(3, 2)), 4 + 1 + 3)
+  # The column header does not fit in the first page
+  expect_equal(line(list_table(1, 8), empty(2)), 10)
+  expect_equal(line(list_table(1, 9), empty(2)), c(10, 1))
+
+  # A table without rows and column header is not displayed, but its title and footnote
+  first <- rtf_footnote(rtf_title(empty(1, as_colheader = FALSE), "Title 1"), "Footnote")
+  last <- empty(3, as_colheader = FALSE)
+  expect_equal(
+    rtf_encode(list(first, list_table(2, 12), last)),
+    rtf_encode(rtf_footnote(rtf_title(list_table(2, 12), "Title 1"), "Footnote"))
+  )
+  expect_equal(rtf_encode(list(last, last)), rtf_encode(last))
+})

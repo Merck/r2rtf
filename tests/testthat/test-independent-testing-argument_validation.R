@@ -73,7 +73,6 @@ test_that("messages name the argument and show the value", {
       paste0("`", arg, "` must name columns of `tbl`; not found: zzz")
     )
   }
-  expect_error(rtf_body(df[0, ]), "`tbl` has no rows")
   expect_error(rtf_colheader(df, c("A | B", "C | D")), "`colheader` must be a single string")
 })
 

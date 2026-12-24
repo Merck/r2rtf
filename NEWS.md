@@ -129,6 +129,9 @@
 
 ## New features
 
+- `rtf_body()` accepts a table without rows. The document has one page with the column header,
+  title, footnote, and source. In a list of tables, a table without rows and column header is not
+  displayed.
 - Add `write_pdf()`, which converts encoded RTF to a PDF file with LibreOffice, as
   `write_docx()` and `write_html()` do for their formats (pharmaverse/rtflite#280).
 - Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
