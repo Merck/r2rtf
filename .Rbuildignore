@@ -48,4 +48,3 @@ lib_paths
 ^CITATION\.cff$
 ^\.claude$
 ^CLAUDE\.md$
-^data-raw$

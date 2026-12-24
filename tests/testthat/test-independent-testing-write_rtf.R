@@ -181,3 +181,31 @@ test_that("write_rtf writes to a command", {
   write_rtf("abc", paste0("|cat > ", shQuote(file)))
   expect_equal(readLines(file), "abc")
 })
+
+test_that("write_pdf creates a PDF file and its directory", {
+  skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
+    "LibreOffice is not installed"
+  )
+
+  rtf <- head(iris) |>
+    rtf_body() |>
+    rtf_encode()
+
+  directory <- tempfile("pdf")
+  file <- file.path(directory, "nested", "Table 14.1.pdf")
+  expect_equal(write_pdf(rtf, file), file)
+  expect_equal(readChar(file, 5, useBytes = TRUE), "%PDF-")
+
+  # An existing file is replaced
+  size <- file.size(file)
+  rtf <- cars |>
+    rtf_body() |>
+    rtf_encode()
+  write_pdf(rtf, file)
+  expect_false(file.size(file) == size)
+  expect_equal(list.files(directory, recursive = TRUE), "nested/Table 14.1.pdf")
+
+  unlink(directory, recursive = TRUE)
+})

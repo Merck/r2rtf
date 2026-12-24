@@ -16,6 +16,11 @@ test_that("pages with rows of more than one line are not higher than nrow", {
   expect_equal(rtf_nline_vector(c("a\nb", "a\\line b", "a\\line\n", "a\\linebold", "", NA), 0.1, 1), c(2, 2, 3, 1, 1, 1))
   expect_equal(body_line(rtf_body(tbl[1:2, ], text_convert = FALSE)), 2)
 
+  # The text \\line is displayed after an escaped backslash, as in encode_text()
+  text <- c("a\\\\line b", "a\\\\\\line b", "\\\\\n")
+  expect_equal(rtf_nline_vector(text, 0.1, 1), c(1, 2, 2))
+  expect_equal(grepl("(?<!\\\\)(\\\\\\\\)*\\\\line ", encode_text(text), perl = TRUE), c(FALSE, TRUE, TRUE))
+
   # A part of the text is wrapped
   text <- c(long, paste0("a\n", long), paste0(long, "\n", long))
   width <- rtf_strwidth(rtf_body(data.frame(text)))

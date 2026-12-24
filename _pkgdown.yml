@@ -93,6 +93,7 @@ reference:
   - "write_rtf"
   - "write_docx"
   - "write_html"
+  - "write_pdf"
 - title: Assemble Documents
   contents:
   - "assemble_rtf"
