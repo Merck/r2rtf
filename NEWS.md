@@ -430,6 +430,8 @@ The differences between both packages that remain are listed in
 
 - Correct default values and units in the help pages, and describe the return value of
   all functions (pharmaverse/rtflite#273).
+- Correct the articles, such as the default width of a table and the directory of a converted
+  file, and examples that stopped with an error (pharmaverse/rtflite#404).
 
 # r2rtf 1.3.1
 

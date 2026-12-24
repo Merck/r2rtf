@@ -193,7 +193,9 @@ knitr::include_graphics("pdf/intro-ae4.pdf")
 ## Text Alignment
 
 In `rtf_*()` functions such as `rtf_body()`, `rtf_footnote()`, the `text_justification` argument is used to align text.
-Default is `"c"` for center justification.
+Default is `"c"` for center justification in most functions.
+It is `"l"` for left justification in `rtf_footnote()` and `rtf_subline()`, and for the columns in `page_by` and
+`subline_by` of `rtf_body()`, and `"r"` for right justification in `rtf_page_header()`.
 To vary text justification by column, use character vector with length of vector equal to
 number of columns (e.g., `c("c","l","r")`).
 
@@ -569,7 +571,7 @@ Users can use `page_by` argument in the `rtf_body()` function to group/separate 
 
 A row header will be generated at the beginning of each `page_by` group.
 
-If `new_page = TRUE`, different values of `group_by` will be broken into different pages. Default is `FALSE`.
+If `new_page = TRUE`, different values of `page_by` will be broken into different pages. Default is `FALSE`.
 
 Below example showed using treatment group as `page_by` variable.
 
