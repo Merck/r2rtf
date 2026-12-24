@@ -28,8 +28,12 @@ jobs:
 
       # Only packages that the tests need, because the current releases of other
       # suggested packages do not support this R version
+      # The date is fixed, because newer releases can require a newer R version
       - name: Install dependencies
-        run: install.packages(c("testthat", "dplyr", "stringi"))
+        run: |
+          packages <- c("testthat", "dplyr", "stringi")
+          install.packages(packages, repos = "https://packagemanager.posit.co/cran/2026-12-01")
+          stopifnot(packages %in% rownames(installed.packages()))
         shell: Rscript {0}
 
       - name: Install package

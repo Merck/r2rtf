@@ -18,8 +18,8 @@
 
 #' Default value for `NULL`
 #'
-#' `%||%` is part of base R only since R 4.4.0. This internal definition keeps
-#' the package working on every R version allowed by `Depends` in `DESCRIPTION`.
+#' `%||%` is part of base R only since R 4.4.0. `DESCRIPTION` allows older
+#' versions, so the package has its own definition.
 #'
 #' @param x,y If `x` is `NULL`, return `y`; otherwise return `x`.
 #'
