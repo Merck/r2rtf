@@ -120,9 +120,9 @@ rtf_strwidth <- function(tbl) {
       )))
     }
 
-    # The PDF device does not have all characters, for example Chinese ones. Before
-    # R 4.6, it used dots for them. In newer versions this is an error, so replace
-    # the characters here to get the same width.
+    # The PDF device does not have all characters, for example Chinese ones. R 4.3
+    # uses dots for them, but this is an error in R 4.5 and later. Replace the
+    # characters here to get the same width.
     x$width <- tryCatch(
       strwidth(x$text),
       error = function(e) {
