@@ -244,8 +244,8 @@
   (pharmaverse/rtflite#270).
 - `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it
   replaced them (pharmaverse/rtflite#313).
-- `rtf_read_figure()` accepts files with the extensions `.jpg`, `.jpe`, and `.jfif`, and
-  extensions in upper case. Other formats are an error (pharmaverse/rtflite#259).
+- `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
+  case. Other formats are an error (pharmaverse/rtflite#259).
 - Find LibreOffice with the name `soffice` or any version number. The option
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).

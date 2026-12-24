@@ -88,7 +88,7 @@ rtf_read_figure <- function(file) {
 #' @noRd
 check_fig_format <- function(x, name = x) {
   format <- tolower(x)
-  format[format %in% c("jpg", "jpe", "jfif")] <- "jpeg"
+  format[format == "jpg"] <- "jpeg"
 
   valid <- fig_format()$type
   invalid <- !format %in% valid

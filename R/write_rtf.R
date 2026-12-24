@@ -73,7 +73,7 @@ check_output_file <- function(file) {
   if (length(file) != 1) {
     stop("`file` must be the path of one file; got ", length(file), " values", call. = FALSE)
   }
-  if (dir.exists(file)) {
+  if (dir.exists(file) || grepl("/$", file)) {
     stop("Can't write file: ", file, " is a directory", call. = FALSE)
   }
 }

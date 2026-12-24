@@ -12,16 +12,10 @@ test_that("Test outputs", {
   expect_snapshot_rtf(a)
 })
 
-test_that("extensions of JPEG files are accepted", {
-  file <- tempfile(fileext = c(".jpg", ".JPE", ".jfif"))
-  for (i in file) file.copy("fig/fig3.jpeg", i)
-  a <- rtf_read_figure(file)
-  expect_equal(attr(a, "fig_format"), rep("jpeg", 3))
-  expect_equal(a[[3]], rtf_read_figure("fig/fig3.jpeg")[[1]])
-
+test_that("a figure can be read from a URL", {
   skip_on_os("windows")
   url <- paste0("file://", normalizePath("fig/fig3.jpeg"))
-  expect_equal(rtf_read_figure(url)[[1]], a[[3]])
+  expect_equal(rtf_read_figure(url), rtf_read_figure("fig/fig3.jpeg"))
 })
 
 test_that("a wrong path is an error that names the argument", {
