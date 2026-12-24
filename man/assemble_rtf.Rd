@@ -13,6 +13,9 @@ assemble_rtf(input, output, landscape = FALSE)
 
 \item{landscape}{Deprecated. Each file keeps its own page direction.}
 }
+\value{
+The path of the output file, invisibly.
+}
 \description{
 The function assemble multiple RTF table, listing, and figures into
 one document as RTF file. Each file is a section with its own page size,

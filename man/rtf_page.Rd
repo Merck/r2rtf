@@ -27,7 +27,7 @@ rtf_page(
 
 \item{width}{A numeric value of page width in inches.}
 
-\item{height}{A numeric value of page width in inches.}
+\item{height}{A numeric value of page height in inches.}
 
 \item{margin}{A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
 margin in order. Default value depends on the page orientation and set by \code{r2rtf:::set_margin("wma", orientation)}}
@@ -47,7 +47,7 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{border_color_last}{Last bottom border color type of the whole table. Default is NULL for black.
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{col_width}{A numeric value of total column width in inch. Default is \code{width - ifelse(orientation == "portrait", 2, 2.5)}}
+\item{col_width}{A numeric value of total column width in inch. Default is \code{width - ifelse(orientation == "portrait", 2.25, 2.5)}}
 
 \item{use_color}{A logical value to use color in the output.}
 

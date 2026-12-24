@@ -1,3 +1,5 @@
+^AGENTS\.md$
+^KNOWN_DIFFERENCES\.md$
 ^\.github$
 ^sync_bitbucket\.R$
 ..Rcheck

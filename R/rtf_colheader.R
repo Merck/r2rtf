@@ -18,8 +18,10 @@
 #' @title Add Column Header Attributes to Table
 #'
 #' @param tbl A data frame.
-#' @param colheader A character string that uses " | " to separate column names.
-#' Default is NULL for a blank column header.
+#' @param colheader A character string that uses " | " to separate column names. If it is NULL
+#'                  or "", there is no customized column header, and `rtf_body()` creates one from
+#'                  the names of the columns. Use `rtf_body(as_colheader = FALSE)` for a table
+#'                  without column header.
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.

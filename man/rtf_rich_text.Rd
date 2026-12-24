@@ -19,6 +19,8 @@ are those of the text around the tag, for example of the table cell.}
 }
 \value{
 A character vector of the same length as \code{text}.
+
+A character string with RTF code.
 }
 \description{
 Text to Formatted RTF Encode

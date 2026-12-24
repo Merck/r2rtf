@@ -61,7 +61,7 @@
 #'                                    The name "center" is the same as "middle".
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
 #' @param cell_nrow Number of rows required in each cell.
-#' @param text_justification Justification type for text. Default is "c" for center justification.
+#' @param text_justification Justification type for text. The default value is in the usage above.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.

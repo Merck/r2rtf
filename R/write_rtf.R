@@ -33,6 +33,8 @@
 #'   created if it does not exist. As in `write()`, it can also be a connection, such
 #'   as `stdout()`, or `""` to write to the console.
 #'
+#' @return The path of the file, invisibly.
+#'
 #' @export
 write_rtf <- function(rtf, file) {
   # write() also accepts a connection, "" for the console, and "|command"
@@ -119,6 +121,8 @@ write_rtf_para <- function(rtf, file) {
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
 #'
+#' @return The path of the file, invisibly.
+#'
 #' @export
 write_docx <- function(rtf, file) {
   # Normalize the output file path
@@ -174,6 +178,8 @@ write_docx <- function(rtf, file) {
 #' If LibreOffice is not found, set its path with `options(r2rtf.libreoffice = )`.
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
+#'
+#' @return The path of the file, invisibly.
 #'
 #' @export
 write_html <- function(rtf, file) {

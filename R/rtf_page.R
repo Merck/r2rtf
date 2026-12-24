@@ -20,7 +20,7 @@
 #' @param tbl A data frame.
 #' @param orientation Orientation in 'portrait' or 'landscape'.
 #' @param width A numeric value of page width in inches.
-#' @param height A numeric value of page width in inches.
+#' @param height A numeric value of page height in inches.
 #' @param margin A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
 #'               margin in order. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
 #' @param nrow   Number of rows in each page, including title, column header, footnote and source.
@@ -33,7 +33,7 @@
 #'                         All possible input can be found in `grDevices::colors()`.
 #' @param border_color_last Last bottom border color type of the whole table. Default is NULL for black.
 #'                            All possible input can be found in `grDevices::colors()`.
-#' @param col_width A numeric value of total column width in inch. Default is `width - ifelse(orientation == "portrait", 2, 2.5)`
+#' @param col_width A numeric value of total column width in inch. Default is `width - ifelse(orientation == "portrait", 2.25, 2.5)`
 #' @param use_color A logical value to use color in the output.
 #' @param use_i18n A logical value to enable internationalization fonts (e.g., SimSun for Chinese). Default is FALSE.
 #'
@@ -145,6 +145,8 @@ rtf_page <- function(tbl,
 #' @param text A character string.
 #' @inheritParams rtf_footnote
 #'
+#' @return the same data frame \code{tbl} with additional attributes for page header
+#'
 #' @export
 rtf_page_header <- function(tbl,
                             text = "Page \\pagenumber of \\pagefield",
@@ -203,6 +205,8 @@ rtf_page_header <- function(tbl,
 #'
 #' @param text A character string.
 #' @inheritParams rtf_footnote
+#'
+#' @return the same data frame \code{tbl} with additional attributes for page footer
 #'
 #' @export
 rtf_page_footer <- function(tbl,

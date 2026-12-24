@@ -55,7 +55,7 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
+\item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
 All possible input can be found in \code{r2rtf:::justification()$type}.
@@ -79,6 +79,9 @@ shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for ch
 paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
 are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
 (for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
+}
+\value{
+the same data frame \code{tbl} with additional attributes for page footer
 }
 \description{
 Add RTF Page Footer Information

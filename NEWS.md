@@ -51,7 +51,7 @@
   rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
 - `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
   `text_justification` for each line (pharmaverse/rtflite#272).
-- Convert `\times` and `\div`. (pharmaverse/rtflite#263).
+- Convert `\times` and `\div` (pharmaverse/rtflite#263).
 - `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
   `text_hyphenation` is now `FALSE`, so the output with default values does not change
@@ -115,8 +115,7 @@
 - A list of tables that all have colors has a color table (pharmaverse/rtflite#264).
 - `write_docx()` and `write_html()` work with spaces, parentheses, and other special
   characters in the file name, and if LibreOffice is open. They stop if the file is not
-  created
-  (pharmaverse/rtflite#260).
+  created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
 - `assemble_docx()` uses the correct `landscape` value if an input file is missing
@@ -125,6 +124,11 @@
   is an error (pharmaverse/rtflite#271).
 - `|` in the name of a column does not split the cell of the default column header
   (pharmaverse/rtflite#271).
+
+## Documentation
+
+- Correct default values and units in the help pages, and describe the return value of
+  all functions (pharmaverse/rtflite#273).
 
 # r2rtf 1.3.1
 

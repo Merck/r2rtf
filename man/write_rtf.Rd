@@ -13,6 +13,9 @@ write_rtf(rtf, file)
 created if it does not exist. As in \code{write()}, it can also be a connection, such
 as \code{stdout()}, or \code{""} to write to the console.}
 }
+\value{
+The path of the file, invisibly.
+}
 \description{
 The write_rtf function writes rtf encoding string to an .rtf file
 }

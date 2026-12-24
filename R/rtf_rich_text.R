@@ -38,6 +38,8 @@
 #'
 #' @export
 #'
+#' @return A character string with RTF code.
+#'
 #' @examples
 #' rtf_rich_text(
 #'   text = paste(

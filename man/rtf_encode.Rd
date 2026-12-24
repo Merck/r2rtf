@@ -21,18 +21,17 @@ rtf_encode(
 \item{page_title}{A character of title displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_footnote}{A character of title displaying location.
+\item{page_footnote}{A character of footnote displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_source}{A character of title displaying location.
+\item{page_source}{A character of data source displaying location.
 Possible values are "first", "last" and "all".}
 
 \item{verbose}{a boolean value to return more details of RTF encoding.}
 }
 \value{
-\if{html}{\out{<div class="sourceCode">}}\preformatted{For \code{rtf_encode}, a vector of RTF code.
-For \code{write_rtf}, no return value.
-}\if{html}{\out{</div>}}
+A list of character strings with RTF code: \code{start}, \code{body}, and \code{end}. For a table with
+\code{verbose = TRUE}, the list has more items for the parts of the document.
 }
 \description{
 This function extracts table/figure attributes and render to RTF encoding that is ready to save

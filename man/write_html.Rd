@@ -11,6 +11,9 @@ write_html(rtf, file)
 
 \item{file}{A character string naming a file to save html file.}
 }
+\value{
+The path of the file, invisibly.
+}
 \description{
 The write_html function writes an RTF encoding string to an .html file
 by first writing to a temporary RTF file and then converting it to HTML
