@@ -224,16 +224,14 @@ decode_unicode <- function(text, convert = TRUE) {
 
   # A character after U+FFFF has two control words
   pattern <- "(?:\\\\uc1\\\\u-?[0-9]+[*?])+"
-  for (i in grep("\\uc1\\u", decoded, fixed = TRUE)) {
-    position <- gregexpr(pattern, decoded[i], perl = TRUE)
-    replacement <- vapply(regmatches(decoded[i], position)[[1]], function(x) {
+  decoded <- replace_parts(decoded, pattern, function(part) {
+    vapply(part, function(x) {
       unit <- regmatches(x, gregexpr("-?[0-9]+(?=[*?])", x, perl = TRUE))[[1]]
       unit <- as.numeric(unit) %% 0x10000
       unit <- unit[unit != 0]
       iconv(list(as.raw(rbind(unit %% 0x100, unit %/% 0x100))), "UTF-16LE", "UTF-8", sub = "n")
     }, character(1))
-    regmatches(decoded[i], position) <- list(replacement)
-  }
+  })
 
   text[index] <- decoded[match(text[index], value)]
   text
@@ -252,23 +250,12 @@ decode_latex <- function(text) {
     "\\\\[A-Za-z]+",
     "\\\\."
   ), collapse = "|")
-  position <- gregexpr(pattern, text, perl = TRUE)
-  token <- regmatches(text, position)
-  id <- rep(seq_along(token), lengths(token))
-  token <- unlist(token)
-
-  int <- unicode_latex$int[match(token, unicode_latex$latex)]
-  is_latex <- !is.na(int)
-  token[is_latex] <- intToUtf8(int[is_latex], multiple = TRUE)
-
-  # Many texts have a backslash, but no command
-  if (!any(is_latex)) {
-    return(text)
-  }
-  index <- unique(id[is_latex])
-  is_replaced <- id %in% index
-  regmatches(text[index], position[index]) <- unname(split(token[is_replaced], id[is_replaced]))
-  text
+  replace_parts(text, pattern, function(part) {
+    int <- unicode_latex$int[match(part, unicode_latex$latex)]
+    is_latex <- !is.na(int)
+    part[is_latex] <- intToUtf8(int[is_latex], multiple = TRUE)
+    part
+  })
 }
 
 # Remove RTF groups with formats, but not the text in them
