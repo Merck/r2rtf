@@ -154,6 +154,27 @@ test_that("a line break is a space without conversion", {
   expect_equal(encode_text(text, FALSE), text)
 })
 
+test_that("a LaTeX accent is on its argument", {
+  text <- c(
+    "Mean \\bar{x}" = "Mean {x\\uc1\\u772*}",
+    "\\hat{p}_1" = "{p\\uc1\\u770*}\\sub 1",
+    "\\hat{\\beta}{1}" = "{\\uc1\\u946*\\uc1\\u770*}\\{1\\}",
+    "\\not{=}" = "{=\\uc1\\u824*}",
+    "{^\\bar{x}}" = "{\\super {x\\uc1\\u772*}}",
+    # These are not changed
+    "x\\bar y\\bar{}" = "x\\uc1\\u772* y\\uc1\\u772*{}",
+    "\\bar{ab}" = "\\uc1\\u772*{ab}",
+    "\\bar{ }" = "\\uc1\\u772*{ }",
+    "\\bar{^}" = "\\uc1\\u772*{\\super }",
+    "\\bar{\\unknown}" = "\\uc1\\u772*{\\\\unknown}",
+    "\\bar{x" = "\\uc1\\u772*\\{x",
+    "\\mu{g} \\sqrt{x}" = "\\uc1\\u956*{g} \\uc1\\u8730*{x}"
+  )
+  expect_equal(encode_text(names(text)), unname(text))
+  expect_equal(encode_text("\\bar{x}", FALSE), "\\\\bar\\{x\\}")
+  expect_equal(encode_text("\\hat{\u03b2}"), encode_text("\\hat{\\beta}"))
+})
+
 test_that("the table of LaTeX commands is valid", {
   expect_type(unicode_latex$latex, "character")
   expect_match(unicode_latex$latex, "^\\\\([A-Za-z]+|[|:])(\\{[^{}]+\\}|\\[[^][]+\\])?$")
@@ -254,7 +275,7 @@ test_that("dimension, missing values, and different text_convert are kept", {
 test_that("encoded text is ASCII, balanced, and not changed if it is encoded again", {
   parts <- c(
     strsplit("{}\\^_ a1*\n", "")[[1]],
-    "\\{", "\\}", "\\b ", "\\alpha", "\\u8", "{^", ">=", "\u00e9"
+    "\\{", "\\}", "\\b ", "\\alpha", "\\u8", "{^", ">=", "\u00e9", "\\line", "-1", "\\bar", "{x}"
   )
   set.seed(1)
   text <- replicate(1000, paste(sample(parts, sample(12, 1), replace = TRUE), collapse = ""))
@@ -279,7 +300,7 @@ test_that("many values have the same result as each value alone", {
     strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
     "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
     "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding",
-    "\\super9", "\\tab-1"
+    "\\super9", "\\tab-1", "\\bar{x}", "\\hat{\\beta}"
   )
   set.seed(1)
   generated <- replicate(2000, paste(sample(parts, sample(8, 1), replace = TRUE), collapse = ""))

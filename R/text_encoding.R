@@ -245,6 +245,7 @@ encode_text_value <- function(text, convert = TRUE) {
   brace <- integer() # Index of the open braces in the output
   group <- logical() # Whether the open braces are a group
   is_markup <- FALSE # Whether the last part of the text was markup
+  accent <- "" # Accent for the group that starts with the next brace
 
   while (nchar(text) > 0) {
     follows_markup <- is_markup
@@ -270,7 +271,8 @@ encode_text_value <- function(text, convert = TRUE) {
         # The start of a group that programs ignore if they do not know it
         if (output[start + 1] %in% "\\\\*") output[start + 1] <- "\\*"
       }
-      output[i] <- if (is_group) "}" else "\\}"
+      output[i] <- if (is_group) paste0(accent, "}") else "\\}"
+      accent <- ""
       if (n > 0) {
         brace <- brace[-n]
         group <- group[-n]
@@ -282,6 +284,10 @@ encode_text_value <- function(text, convert = TRUE) {
     if (convert && !is.null(token <- match_shortcut(text))) {
       is_markup <- grepl("^(\\^|_|\\\\[^_^])", text)
       starts_group <- n > 0 && brace[n] == i - 1
+      if (is_accent(text)) {
+        accent <- token$rtf
+        token$rtf <- ""
+      }
     } else if (startsWith(text, "\\*\\") && n > 0 && brace[n] == i - 1) {
       # This is only a control symbol if the brace is the start of a group
       token <- list(rtf = "\\\\*", length = 2)
@@ -363,6 +369,20 @@ match_shortcut <- function(text) {
   }
 
   NULL
+}
+
+# Whether a text starts with a LaTeX accent and its argument, such as `\\bar{x}` and
+# `\\hat{\\beta}`. An accent is a combining character, which is displayed on the character before it.
+# The argument is one character or one LaTeX command
+is_accent <- function(text) {
+  pattern <- "^(\\\\[A-Za-z]+)\\{([^\\\\{}^_ \\t\\r\\n]|\\\\[A-Za-z]+)\\}"
+  part <- regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
+  if (length(part) == 0) {
+    return(FALSE)
+  }
+  int <- unicode_latex$int[match(part[2:3], unicode_latex$latex)]
+  is_combining <- int[1] %in% c(0x300:0x36F, 0x20D0:0x20FF)
+  is_combining && (!startsWith(part[3], "\\") || !is.na(int[2]))
 }
 
 match_control_symbol <- function(text) {

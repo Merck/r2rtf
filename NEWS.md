@@ -313,6 +313,9 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#396).
 - A line break between two words is displayed as a space if `text_convert` is `FALSE`. Before, the
   words were joined (pharmaverse/rtflite#397).
+- LaTeX accents, such as `\bar{x}` and `\hat{\beta}`, are displayed on their argument, if it is one
+  character or command. Before, they were displayed on the character before it
+  (pharmaverse/rtflite#400).
 - `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
   (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
