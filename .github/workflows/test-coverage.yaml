@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +39,10 @@ jobs:
           covr::to_cobertura(cov)
         shell: Rscript {0}
 
+      # Codecov only accepts a report of the default branch with a token. A fork does not
+      # have the token, so the report is not uploaded there
       - uses: codecov/codecov-action@v4
+        if: github.event_name == 'pull_request' || env.HAS_CODECOV_TOKEN == 'true'
         with:
           # Fail if error if not on PR, or if on PR and token is given
           fail_ci_if_error: ${{ github.event_name != 'pull_request' || secrets.CODECOV_TOKEN }}
