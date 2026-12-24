@@ -6,8 +6,9 @@ sections before you update r2rtf in a project with existing tables:
 
 - Arguments that were ignored, repeated, or misunderstood before are an error now, and the
   message has the name of the argument.
-- Page breaks can move, because a page never has more lines than `nrow` of `rtf_page()`, and the
-  width of text is measured more exactly.
+- Page breaks can move. A page has at most `nrow` lines of `rtf_page()`, unless one row is higher
+  than a page, or `rows_per_page` of `rtf_body()` defines the pages. The width of text is also
+  measured more exactly.
 
 The differences between both packages that remain are listed in
 [KNOWN_DIFFERENCES.md](https://github.com/elong0527/r2rtf/blob/master/KNOWN_DIFFERENCES.md).
