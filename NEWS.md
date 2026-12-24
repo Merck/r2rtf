@@ -21,9 +21,10 @@
 ## Changes in output
 
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
-  page. This changes page breaks of tables with rows of more than one line, with
-  `subline_by`, or with a title, footnote, or source in the first page only. Page breaks of
-  other tables only change if a page had more lines than `nrow` (pharmaverse/rtflite#266).
+  page, or `rows_per_page` of `rtf_body()` defines the pages. This changes page breaks of
+  tables with rows of more than one line, with `subline_by`, or with a title, footnote, or
+  source in the first page only. Page breaks of other tables only change if a page had more
+  lines than `nrow` (pharmaverse/rtflite#266).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
   command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
   such as `BMI }25` removed the rest of the table, and the text after a backslash was

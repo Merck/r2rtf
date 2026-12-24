@@ -79,13 +79,19 @@ rtf_nline_vector <- function(text, strwidth, size) {
 line_break <- "\n|\\\\line(?![a-zA-Z]) ?"
 
 has_line_break <- function(text) {
-  text <- as.character(text)
+  text <- mask_backslash(text)
   !is.na(text) & grepl(line_break, text, perl = TRUE)
+}
+
+# Two backslashes are displayed as one, so the second one is not part of a control word.
+# The replacement has the same number of characters
+mask_backslash <- function(text) {
+  gsub("\\\\\\\\", "xx", as.character(text))
 }
 
 split_line_break <- function(text) {
   # strsplit() removes an empty text at the end
-  strsplit(paste0(text, "\n"), line_break, perl = TRUE)[[1]]
+  strsplit(paste0(mask_backslash(text), "\n"), line_break, perl = TRUE)[[1]]
 }
 
 # Number of characters in the widest part of a text. Only "\n" starts a new line
