@@ -212,7 +212,8 @@ test_that("a wrong path is an error that names the argument", {
     expect_error(write(x, directory), paste0("Can't write file: ", directory, " is a directory"), fixed = TRUE)
   }
   expect_error(write_pdf(x, ""), "`file` must be the path of a file", fixed = TRUE)
-  expect_error(write_pdf(x, file.path(directory, "new/")), "new/ is a directory", fixed = TRUE)
+  # file.path() removes the slash at the end on Windows
+  expect_error(write_pdf(x, paste0(directory, "/new/")), "new/ is a directory", fixed = TRUE)
   expect_equal(list.files(directory), character(0))
 })
 
