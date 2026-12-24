@@ -1,3 +1,11 @@
+# r2rtf (development version)
+
+## Bug fixes
+
+- Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
+  used the operator `%||%` without defining it, which stopped with
+  `could not find function "%||%"` (pharmaverse/rtflite#257).
+
 # r2rtf 1.3.1
 
 ## What's Changed
