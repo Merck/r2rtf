@@ -1,3 +1,48 @@
+# r2rtf (development version)
+
+## Changes in output
+
+- The default column header, which has the names of the columns, uses the
+  `col_rel_width` of `rtf_body()`. Before, all of its cells had the same width
+  (pharmaverse/rtflite#271).
+- Column positions are rounded in a different way, so the last column always ends at the
+  width of the table. Positions can change by a few twips (pharmaverse/rtflite#271).
+- `rtf_rich_text()` only writes the attributes of the theme. Font and font size are
+  those of the text around it. Before, text in a table was always displayed in
+  12 point (pharmaverse/rtflite#270).
+- `assemble_rtf()` writes each file as a section with its own page size, orientation,
+  margins, page header, and page footer. Before, all pages had the orientation of the
+  last file and the page header of the first file (pharmaverse/rtflite#265).
+
+## New features
+
+- `rtf_rich_text()` accepts a character vector, text without tags, and nested tags
+  (pharmaverse/rtflite#270).
+- `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
+  case. Other formats are an error (pharmaverse/rtflite#259).
+- Find LibreOffice with the name `soffice` or any version number. The option
+  `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
+- `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
+
+## Deprecated
+
+- `landscape` of `assemble_rtf()` has never had an effect, and gives a warning if it is
+  `TRUE` (pharmaverse/rtflite#265).
+
+## Bug fixes
+
+- `write_docx()` and `write_html()` work with spaces, parentheses, and other special
+  characters in the file name, and stop if the file is not created
+  (pharmaverse/rtflite#260).
+- `assemble_rtf()` does not lose tables if a file was created with
+  `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `assemble_docx()` uses the correct `landscape` value if an input file is missing
+  (pharmaverse/rtflite#265).
+- `col_rel_width` with a wrong number of values, or with values that are not positive,
+  is an error (pharmaverse/rtflite#271).
+- `|` in the name of a column does not split the cell of the default column header
+  (pharmaverse/rtflite#271).
+
 # r2rtf 1.3.1
 
 ## What's Changed

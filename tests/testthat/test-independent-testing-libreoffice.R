@@ -1,0 +1,79 @@
+with_path <- function(path, code) {
+  old_path <- Sys.getenv("PATH")
+  on.exit(Sys.setenv(PATH = old_path))
+  Sys.setenv(PATH = path)
+  force(code)
+}
+
+create_program <- function(directory, name, version) {
+  file <- file.path(directory, name)
+  writeLines(c("#!/bin/sh", paste0("echo \"LibreOffice ", version, ".1.2\"")), file)
+  Sys.chmod(file, "755")
+}
+
+test_that("LibreOffice is found by its names", {
+  skip_on_os("windows")
+
+  directory <- tempfile("program")
+  dir.create(directory)
+
+  skip_if(file.exists("/Applications/LibreOffice.app"))
+  expect_error(with_path(directory, find_libreoffice()), "Can't find libreoffice")
+
+  create_program(directory, "soffice", "24.2")
+  expect_equal(with_path(directory, find_libreoffice()), "soffice")
+
+  create_program(directory, "libreoffice7.6", "7.6")
+  create_program(directory, "libreoffice25.2", "25.2")
+  expect_equal(with_path(directory, find_libreoffice()), "libreoffice25.2")
+
+  create_program(directory, "libreoffice25.2", "7.0")
+  expect_error(with_path(directory, find_libreoffice()), "must be >= 7.1")
+})
+
+test_that("the path of LibreOffice can be set", {
+  skip_on_os("windows")
+
+  old <- options(r2rtf.libreoffice = "/does/not/exist")
+  on.exit(options(old))
+  expect_error(find_libreoffice(), "r2rtf.libreoffice")
+})
+
+test_that("a conversion without output is an error", {
+  skip_on_os("windows")
+
+  directory <- tempfile("program")
+  dir.create(directory)
+  create_program(directory, "soffice", "24.2")
+  old <- options(r2rtf.libreoffice = file.path(directory, "soffice"))
+  on.exit(options(old))
+
+  x <- data.frame(a = 1) |>
+    rtf_body() |>
+    rtf_encode()
+  expect_error(write_docx(x, file.path(directory, "a.docx")), "File conversion error")
+})
+
+test_that("files with special characters in the name are written", {
+  directory <- file.path(tempfile("output"), "new directory")
+  x <- data.frame(a = 1) |>
+    rtf_body() |>
+    rtf_encode()
+
+  file <- file.path(directory, "Table 14.1 (Safety).rtf")
+  write_rtf(x, file)
+  expect_true(file.exists(file))
+
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  for (name in c("my table", "Table 14.1 (Safety)", "it's", "a & b; $HOME")) {
+    file <- file.path(directory, paste0(name, ".docx"))
+    expect_equal(basename(write_docx(x, file)), basename(file))
+    expect_true(file.exists(file))
+  }
+  file <- file.path(directory, "my table.html")
+  write_html(x, file)
+  expect_true(file.exists(file))
+})

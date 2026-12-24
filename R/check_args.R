@@ -78,3 +78,25 @@ check_args <- function(arg, type, length = NULL, dim = NULL) {
     return(NULL)
   }
 }
+
+#' Check Relative Column Widths
+#'
+#' @param col_rel_width A vector of relative widths.
+#' @param n_col The number of columns.
+#'
+#' @return The relative width of each column. A single value is used for all columns.
+#'
+#' @noRd
+check_col_rel_width <- function(col_rel_width, n_col) {
+  if (!all(is.finite(col_rel_width) & col_rel_width > 0)) {
+    stop("`col_rel_width` must be positive; got ", paste(col_rel_width, collapse = ", "), call. = FALSE)
+  }
+  if (!length(col_rel_width) %in% c(1, n_col)) {
+    stop("`col_rel_width` must have one value for each column (", n_col, "); got ",
+      length(col_rel_width), " values",
+      call. = FALSE
+    )
+  }
+
+  rep(as.vector(col_rel_width), length.out = n_col)
+}

@@ -56,9 +56,33 @@
 rtf_read_figure <- function(file) {
   out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
 
-  attr(out, "fig_format") <- tools::file_ext(file)
+  attr(out, "fig_format") <- check_fig_format(tools::file_ext(file), file)
 
   out
+}
+
+#' Check the Format of Figures
+#'
+#' @param x A character vector of formats or file extensions.
+#' @param name The names of the figures that are displayed in the error message.
+#'
+#' @return The formats as in `fig_format()$type`.
+#'
+#' @noRd
+check_fig_format <- function(x, name = x) {
+  format <- tolower(x)
+  format[format == "jpg"] <- "jpeg"
+
+  valid <- fig_format()$type
+  invalid <- !format %in% valid
+  if (any(invalid)) {
+    stop("Unsupported figure format: ", paste(name[invalid], collapse = ", "),
+      ". Supported formats are ", paste(valid, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  format
 }
 
 #' Read PNG Figures into Binary Files

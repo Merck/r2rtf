@@ -98,12 +98,15 @@ rtf_colheader <- function(tbl,
   if (is.null(colheader)) {
     return(tbl)
   }
-  if (colheader == "") {
-    return(tbl)
-  }
 
-  # Split input by "|".
-  colheader <- data.frame(t(trimws(unlist(strsplit(colheader, "|", fixed = TRUE)))))
+  # Split input by "|". rtf_body() gives one name for each column, which can have "|".
+  if (is.null(attr(colheader, "split"))) {
+    if (colheader == "") {
+      return(tbl)
+    }
+    colheader <- unlist(strsplit(colheader, "|", fixed = TRUE))
+  }
+  colheader <- data.frame(t(trimws(as.vector(colheader))))
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
@@ -156,6 +159,8 @@ rtf_colheader <- function(tbl,
   if (is.null(col_rel_width)) {
     col_rel_width <- rep(1, ncol(colheader))
   }
+
+  col_rel_width <- check_col_rel_width(col_rel_width, ncol(colheader))
 
   # Define column relative width attribute
   attr(colheader, "col_rel_width") <- col_rel_width

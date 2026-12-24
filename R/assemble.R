@@ -1,11 +1,12 @@
 #' Assemble Multiple RTF Table Listing and Figure Into One RTF Document
 #'
 #' The function assemble multiple RTF table, listing, and figures into
-#' one document as RTF file.
+#' one document as RTF file. Each file is a section with its own page size,
+#' orientation, margins, page header, and page footer.
 #'
 #' @param input Character vector of file path.
 #' @param output Character string to the output file path.
-#' @param landscape Logical value to determine page direction.
+#' @param landscape Deprecated. Each file keeps its own page direction.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -55,29 +56,116 @@ assemble_rtf <- function(input,
 
   # input checking
   check_args(landscape, "logical", length = 1)
+  if (isTRUE(landscape)) {
+    warning("`landscape` of `assemble_rtf()` is deprecated, because each file keeps its page direction",
+      call. = FALSE
+    )
+  }
   match_arg(ext_output, "rtf")
 
   # warning missing input
   if (length(missing_input) > 0) {
     warning("Missing files: \n", paste(missing_input, collapse = "\n"))
-    input <- setdiff(input, missing_input)
+    input <- input[!input %in% missing_input]
   }
 
   # assemble RTF
-  rtf <- lapply(input, readLines)
-  n <- length(rtf)
-  start <- c(1, vapply(rtf[-1], function(x) max(grep("fcharset", rtf[[1]])) + 2, numeric(1)))
-  end <- vapply(rtf, length, numeric(1))
-  end[-n] <- end[-n] - 1
+  if (length(input) == 0) stop("No input files", call. = FALSE)
+  rtf <- lapply(input, function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
 
-  for (i in seq_len(n)) {
-    rtf[[i]] <- rtf[[i]][start[i]:end[i]]
-    if (i < n) rtf[[i]] <- c(rtf[[i]], as_rtf_new_page())
+  # Fonts of all files
+  font <- unlist(lapply(rtf, `[[`, "font"))
+  font <- font[!duplicated(names(font))]
+  font <- font[order(as.integer(names(font)))]
+  for (i in seq_along(rtf)) {
+    font_name <- function(x) sub("^.* ([^;]*);.*$", "\\1", x)
+    x <- rtf[[i]]$font
+    if (any(font_name(x) != font_name(font[names(x)]))) {
+      stop("The fonts have different numbers in ", input[i], call. = FALSE)
+    }
   }
 
-  rtf <- do.call(c, rtf)
+  # r2rtf writes all colors, so the color tables are the same
+  color <- unique(unlist(lapply(rtf, `[[`, "color")))
+  if (length(color) > 1) {
+    stop("The color tables of the files are different", call. = FALSE)
+  }
+
+  # A section without a page header has the header of the section before it
+  body <- vapply(rtf, `[[`, character(1), "body")
+  for (name in c("footer", "header")) {
+    index <- grepl(paste0("{\\", name), body, fixed = TRUE)
+    empty <- !index & cumsum(index) > 0
+    body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
+  }
+
+  rtf <- c(
+    as_rtf_init(),
+    "{\\fonttbl", font, "}",
+    color,
+    paste0("\\sectd\n", body, collapse = "\n{\\pard\\fs2\\par}\\sect"),
+    as_rtf_end()
+  )
 
   write_rtf(rtf, output)
+}
+
+#' Split an RTF Document into Parts
+#'
+#' @param x A character string with an RTF document that r2rtf created.
+#'
+#' @return A list with the fonts (with the numbers as names), the color table, and
+#'   the body with the page setup as properties of a section.
+#'
+#' @noRd
+read_rtf_parts <- function(x) {
+  font_table <- rtf_group(x, "{\\fonttbl")
+  color_table <- rtf_group(x, "{\\colortbl")
+  if (is.null(font_table)) stop("The input is not an RTF document of r2rtf", call. = FALSE)
+
+  font <- regmatches(font_table, gregexpr("\\{\\\\f[0-9]+[^{}]*\\}", font_table))[[1]]
+  names(font) <- sub("^\\{\\\\f([0-9]+).*$", "\\1", font)
+
+  # The body is between the tables and the brace that closes the document
+  body <- x
+  for (table in c(font_table, color_table)) {
+    start <- regexpr(table, body, fixed = TRUE)
+    body <- substring(body, start + nchar(table))
+  }
+  body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
+
+  # Page setup of the document to page setup of a section
+  line <- strsplit(body, "\n", fixed = TRUE)[[1]]
+  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?$|^\\\\margl[0-9]+\\\\margr", line)
+  section <- c(
+    paperw = "pgwsxn", paperh = "pghsxn", landscape = "lndscpsxn",
+    margl = "marglsxn", margr = "margrsxn", margt = "margtsxn", margb = "margbsxn"
+  )
+  for (name in names(section)) {
+    line[setup] <- sub(paste0("\\\\", name, "(?![a-z])"), paste0("\\\\", section[[name]]), line[setup], perl = TRUE)
+  }
+
+  list(font = font, color = color_table, body = paste(line, collapse = "\n"))
+}
+
+#' Find a Group in an RTF Document
+#'
+#' @param x A character string with RTF code.
+#' @param start The start of the group.
+#'
+#' @return The RTF code of the first group, or `NULL` if there is none.
+#'
+#' @noRd
+rtf_group <- function(x, start) {
+  position <- regexpr(start, x, fixed = TRUE)
+  if (position < 0) {
+    return(NULL)
+  }
+
+  x <- substring(x, position)
+  brace <- gregexpr("[{}]", x)[[1]]
+  depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
+  substr(x, 1, brace[which(depth == 0)[1]])
 }
 
 #' Assemble Multiple RTF Table Listing and Figure Into One Word Document
@@ -144,7 +232,8 @@ assemble_docx <- function(input,
   # warning missing input
   if (length(missing_input) > 0) {
     warning("Missing files: \n", paste(missing_input, collapse = "\n"))
-    input <- setdiff(input, missing_input)
+    landscape <- landscape[!input %in% missing_input]
+    input <- input[!input %in% missing_input]
   }
 
   # assemble RTF
