@@ -50,8 +50,8 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Page header and page footer | for each page. `\pagenumber_hardcoding` is the number of the page | once for the document. `\pagenumber_hardcoding` is a field with the page number | A header that is written once needs a field for the number of the page |
 | List of tables | the page setup is written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
 | `rtf_colheader("")` | the default header with the names of the columns | `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
-| Table without rows that does not fit in one page with its title, header, footnote, and source | an error, as for a table with rows | a page with more lines than `nrow` | |
 | Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
+| Width of symbols, such as `≥`, which is used for page breaks | the width of "n" | the width in the font, if it has the symbol | The width in r2rtf does not depend on the R version |
 
 ## How to change this list
 
