@@ -4,8 +4,7 @@
 Both packages should write the same RTF for the same table. This file lists the
 differences that are intended. Any other difference is a bug in one of the packages.
 
-The list compares the development versions of both packages: r2rtf after 1.3.1, and
-rtflite after 2.6.0.
+The list compares r2rtf 1.4.0 with rtflite 2.7.0.
 
 rtflite describes the differences for its users in the article
 [Coming from r2rtf](https://github.com/pharmaverse/rtflite/blob/main/docs/articles/r2rtf.md).
