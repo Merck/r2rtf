@@ -334,3 +334,10 @@ test_that("a hyphen before a page number is not a part of the control word", {
   expect_equal(number("\\\\tab-\\totalpage"), "\\\\tab-9")
   expect_equal(number("\\totalpage-\\totalpage"), "9-9")
 })
+
+test_that("a text with more than 1,000,000 characters is complete", {
+  text <- paste0("\\alpha ", strrep("a", 1.1e6), "{END}")
+  x <- convert(text, load_stringi = FALSE)
+  expect_equal(nchar(x), nchar(convert("\\alpha {END}", load_stringi = FALSE)) + 1.1e6)
+  expect_true(endsWith(x, convert("a{END}", load_stringi = FALSE)))
+})

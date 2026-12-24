@@ -238,6 +238,91 @@ test_that("each file is one section of assemble_docx() with its own page size", 
   expect_equal(section(c(landscape, file_a4), c(FALSE, TRUE)), unname(c(letter["portrait"], a4["landscape"])))
 })
 
+test_that("files of rtflite with other color tables are combined", {
+  # A file with a color table that only has `rgb`, as rtflite writes it
+  rtflite <- function(name, rgb, text = "Text") {
+    x <- data.frame(x = text) |>
+      rtf_body(text_color = "red", text_background_color = "blue", border_color_left = "red") |>
+      rtf_encode()
+    x$start <- sub("\\{\\\\colortbl[^}]*\\}", paste0("{\\\\colortbl;", gsub("\\", "\\\\", rgb, fixed = TRUE), "}"), x$start)
+    x$body <- gsub("(brdrcf|\\\\cf)552", "\\11", x$body)
+    x$body <- gsub("(cbpat|\\\\cb)26", "\\12", x$body)
+    write_rtf(x, file.path(tempdir(), name))
+  }
+  red <- "\\red255\\green0\\blue0;"
+  blue <- "\\red0\\green0\\blue255;"
+  green <- "\\red0\\green255\\blue0;"
+
+  # The colors of each control word, in the order of the document
+  used_color <- function(x) {
+    table <- regmatches(x, regexpr("\\{\\\\colortbl[^}]*\\}", x))
+    table <- trimws(strsplit(sub("^\\{\\\\colortbl", "", table), ";", fixed = TRUE)[[1]])
+    code <- regmatches(x, gregexpr("(?<!\\\\)\\\\(brdrcf|cf|cb|clcbpat|chcbpat)[0-9]+", x, perl = TRUE))[[1]]
+    paste(sub("[0-9]+", "", code), table[as.numeric(sub("[^0-9]+", "", code)) + 1])
+  }
+  read <- function(file) paste(readLines(file), collapse = "\n")
+
+  r2rtf <- create("color.rtf", "T1", color = "red")
+  one <- rtflite("one.rtf", paste0(red, blue))
+  expect_setequal(used_color(read(one)), paste(
+    paste0("\\", c("brdrcf", "cf", "clcbpat", "chcbpat", "cb")),
+    sub(";", "", c(red, red, blue, blue, blue))
+  ))
+  two <- rtflite("two.rtf", paste0(green, red), text = "\\\\cf1 \\{\\\\cf2\\}")
+  plain <- create("plain.rtf", "T1")
+  for (file in list(c(one, two), c(r2rtf, one, two), c(one, r2rtf), c(plain, two, plain, one, two))) {
+    x <- assemble(file)
+    expect_true(is_closed_at_end(x))
+    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
+    expect_equal(used_color(x), unlist(lapply(file[file != plain], function(f) used_color(read(f)))))
+  }
+
+  # A displayed control word does not change, and the first table keeps its numbers
+  x <- assemble(one, two)
+  expect_match(x, "\\\\cf1 \\{\\\\cf2\\}", fixed = TRUE)
+  expect_match(x, paste(c("{\\colortbl", ";", red, blue, paste0(green, "\n}")), collapse = "\n"), fixed = TRUE)
+
+  # Files with the same table do not change
+  same <- sections(assemble(two, two))
+  expect_equal(lengths(gregexpr("\\cf1", same, fixed = TRUE)), rep(lengths(gregexpr("\\cf1", read(two), fixed = TRUE)), 2))
+})
+
+test_that("the page setup of a file can have spaces at the end", {
+  file <- create("landscape.rtf", "T1", orientation = "landscape")
+  x <- readLines(file)
+  x <- sub("\\landscape", "\\landscape ", x, fixed = TRUE)
+  writeLines(x, file)
+  expect_equal(grepl("\\pgwsxn15840\\pghsxn12240\\lndscpsxn", sections(assemble(file, file)), fixed = TRUE), c(TRUE, TRUE))
+})
+
+test_that("a file of rtflite::assemble_rtf() has no page setup of the document in a section", {
+  # It has the page size and the margins in one line, before the first section
+  file <- create("plain.rtf", "T1")
+  x <- readLines(file)
+  setup <- "\\paperw15840\\paperh12240\\landscape\\margl1440\\margr1440\\margt2880\\margb1800"
+  x <- append(x[!grepl("^\\\\margl", x)], "\\sectd\\pgwsxn15840\\pghsxn12240\\lndscpsxn", grep("^\\\\paperw", x))
+  x[grep("^\\\\paperw", x)] <- setup
+  assembled <- file.path(tempdir(), "assembled.rtf")
+  writeLines(x, assembled)
+
+  x <- assemble(file, assembled)
+  expect_false(grepl("\\\\(paperw|paperh|landscape|marg[lrtb])[0-9\\\\ ]", x))
+  expect_match(x, "\\sectd\\pgwsxn15840\\pghsxn12240\\lndscpsxn", fixed = TRUE)
+})
+
+test_that("a file with more than 1,000,000 characters is complete", {
+  file <- create("large.rtf", "T1", color = "red")
+  x <- readLines(file)
+  text <- sprintf("{\\pard Line %06d of the file with more than one million characters\\par}", 1:20000)
+  writeLines(append(x, text, length(x) - 1), file)
+  expect_gt(file.size(file), 1.3e6)
+
+  x <- assemble(create("plain.rtf", "T1"), file, create("last.rtf", "T-LAST"))
+  expect_true(is_closed_at_end(x))
+  expect_equal(lengths(gregexpr("Line [0-9]{6} of", x)), 20000)
+  expect_match(x, "T-LAST", fixed = TRUE)
+})
+
 test_that("files that cannot be combined are an error", {
   output <- tempfile(fileext = ".rtf")
   file <- create("plain.rtf", "T1")
@@ -253,13 +338,9 @@ test_that("files that cannot be combined are an error", {
   other <- change("Times New Roman Greek;", "Arial Greek;")
   expect_error(assemble_rtf(c(file, other), output), "fonts have different numbers")
 
-  color <- create("color.rtf", "T1", color = "red")
-  other <- change("\\red240\\green248\\blue255;", "\\red1\\green2\\blue3;", color = "red")
-  expect_error(assemble_rtf(c(color, other), output), "color tables")
-
-  text <- tempfile(fileext = ".rtf")
+  text <- tempfile("text", fileext = ".rtf")
   writeLines("text", text)
-  expect_error(assemble_rtf(text, output), "not an RTF document of r2rtf")
+  expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
 })
 
 test_that("the page size of an RTF file is the first width and height", {
