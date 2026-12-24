@@ -54,11 +54,13 @@ rtf_pageby <- function(tbl,
 
       # Split information for each row
 
+      # The first row of a group has the columns of the table body
       db[[i]] <- switch(pageby_row,
         "column" = rtf_subset(tbl, row$row_start, index_var_i),
-        "first_row" = rtf_subset(tbl, row = row$row_start, col = -index_var_i)
+        "first_row" = rtf_subset(tbl, row = row$row_start, col = -index_var)
       )
 
+      attr(db[[i]], "record") <- row$row_start
       attr(db[[i]], "row") <- row
       attr(db[[i]], "label") <- as.character(tbl[[by[i]]])[row$row_start]
     }

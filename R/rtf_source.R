@@ -129,8 +129,7 @@ rtf_source <- function(tbl,
       border_width = border_width,
       cell_height = cell_height,
       cell_justification = cell_justification,
-      cell_vertical_justification = cell_vertical_justification,
-      cell_nrow = cell_nrow
+      cell_vertical_justification = cell_vertical_justification
     )
 
     if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -138,6 +137,7 @@ rtf_source <- function(tbl,
 
   attr(source, "as_table") <- as_table
   attr(source, "col_rel_width") <- 1
+  attr(source, "cell_nrow") <- cell_nrow
   if (!as_table) source <- set_indent_reference(source, tbl, text_indent_reference)
   attr(tbl, "rtf_source") <- source
 

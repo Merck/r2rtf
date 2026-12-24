@@ -132,3 +132,47 @@ test_that("the warning of rows_per_page uses all lines of a page", {
   expect_warning(subline(4), message)
   expect_silent(subline(5))
 })
+
+test_that("a table with one row uses the space of a page that is first and last", {
+  tbl <- rtf_source(rtf_footnote(rtf_body(rtf_title(rtf_page(data.frame(id = 1), nrow = 5), "Title")), "Footnote"), "Source")
+  encode <- function(x, nrow, n = 1) {
+    attr(x, "page")$nrow <- nrow
+    body_line(x, page_title = "first", page_footnote = "last", page_source = "last")
+  }
+  expect_equal(encode(tbl, 5), 1)
+  expect_error(encode(tbl, 4), "at least 5 lines are required")
+
+  # A table with two rows can have the title and the footnote in different pages
+  tbl <- rtf_source(rtf_footnote(rtf_body(rtf_title(rtf_page(data.frame(id = 1:2), nrow = 5), "Title")), "Footnote"), "Source")
+  expect_equal(encode(tbl, 4), c(1, 1))
+})
+
+test_that("an empty line of a title is a line of the page", {
+  tbl <- rtf_body(data.frame(id = 1:60))
+  expect_equal(body_line(rtf_title(tbl, c("Title", "", "Subtitle"))), c(36, 24))
+  expect_equal(body_line(rtf_title(tbl, c("Title", "Second", "Subtitle"))), c(36, 24))
+})
+
+test_that("cell_nrow is the number of lines of a footnote, source, and column header", {
+  tbl <- rtf_page(data.frame(id = 1:30), nrow = 12)
+  body <- rtf_body(tbl)
+  line <- function(x) attr(rtf_nrow(x), "rtf_nrow_meta")
+
+  for (as_table in c(TRUE, FALSE)) {
+    expect_equal(line(rtf_footnote(body, "Footnote", as_table = as_table))$footnote, 1)
+    expect_equal(line(rtf_footnote(body, "Footnote", as_table = as_table, cell_nrow = 3))$footnote, 3)
+    expect_equal(line(rtf_source(body, "Source", as_table = as_table, cell_nrow = 2))$source, 2)
+  }
+  expect_equal(line(rtf_body(rtf_colheader(tbl, "ID", cell_nrow = 4)))$col_header, 4)
+
+  # The lines are used for the page breaks
+  expect_equal(
+    body_line(rtf_footnote(body, "Footnote", cell_nrow = 3), page_footnote = "all"),
+    c(8, 8, 8, 6)
+  )
+  expect_equal(body_line(rtf_body(rtf_colheader(tbl, "ID", cell_nrow = 4))), c(8, 8, 8, 6))
+
+  # The RTF code does not have the number of lines
+  rtf <- function(...) rtf_encode(rtf_footnote(rtf_body(data.frame(id = 1)), "Footnote", ...))
+  expect_equal(rtf(cell_nrow = 2), rtf())
+})

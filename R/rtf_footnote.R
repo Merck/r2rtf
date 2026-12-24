@@ -60,7 +60,8 @@
 #'                           All possible input can be found in `r2rtf:::vertical_justification()$type`.
 #'                                    The name "center" is the same as "middle".
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
-#' @param cell_nrow Number of rows required in each cell.
+#' @param cell_nrow The number of lines of each row, or of the footnote or source, that is used to define
+#'   page breaks. Default is NULL for the number of lines calculated from the width of the text.
 #' @param text_justification Justification type for text. The default value is in the usage above.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
@@ -213,8 +214,7 @@ rtf_footnote <- function(tbl,
       border_width = border_width,
       cell_height = cell_height,
       cell_justification = cell_justification,
-      cell_vertical_justification = cell_vertical_justification,
-      cell_nrow = cell_nrow
+      cell_vertical_justification = cell_vertical_justification
     )
 
     if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -222,6 +222,7 @@ rtf_footnote <- function(tbl,
 
   attr(footnote, "as_table") <- as_table
   attr(footnote, "col_rel_width") <- 1
+  attr(footnote, "cell_nrow") <- cell_nrow
   if (!as_table) footnote <- set_indent_reference(footnote, tbl, text_indent_reference)
   attr(tbl, "rtf_footnote") <- footnote
 

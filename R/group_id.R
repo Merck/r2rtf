@@ -23,7 +23,8 @@
 #' @param x A data frame with the grouping columns, starting with the outermost one.
 #'
 #' @return A factor with one value for each row. The levels are in the order of the rows.
-#' The labels are the values pasted with "-", with a number if a label is used twice.
+#' The labels are the values pasted with "-", with a number if a label is used twice. The
+#' value "-----" means that rows have no label, so it can be in several groups.
 #'
 #' @noRd
 group_id <- function(x) {
@@ -32,7 +33,10 @@ group_id <- function(x) {
   id <- rep(1L, length(x[[1]]))
   for (value in x) {
     # Numbers pasted with a space are unique
-    id <- paste(id, match(value, unique(value)))
+    number <- match(value, unique(value))
+    no_label <- value %in% "-----"
+    number[no_label] <- paste0("-", cumsum(c(TRUE, diff(number) != 0)))[no_label]
+    id <- paste(id, number)
     id <- match(id, unique(id))
   }
 

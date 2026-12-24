@@ -306,8 +306,9 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
 
   size <- size - padding
 
+  # An empty text is a line too
   strwidth <- attr(tbl, "strwidth")
-  line <- ceiling(strwidth / size)
+  line <- pmax(1, ceiling(strwidth / size))
   text <- displayed_text(tbl)
   size <- rep_len(size, length(text))
   for (i in which(has_line_break(text))) {
@@ -315,9 +316,7 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
     line[i] <- sum(pmax(1, ceiling(part / size[i])))
   }
 
-  n_row <- sum(line)
-  n_row <- ifelse(n_row < 1, 1, n_row)
-  n_row
+  sum(line)
 }
 
 
@@ -355,6 +354,11 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
 nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   if (is.null(tbl)) {
     return(0)
+  }
+
+  # The number of lines of each row, if it is defined by the user
+  if (!is.null(attr(tbl, "cell_nrow"))) {
+    return(attr(tbl, "cell_nrow"))
   }
 
   padding <- (attr(tbl, "text_indent_left") + attr(tbl, "text_indent_right")) / 1440 + padding

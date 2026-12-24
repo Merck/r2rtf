@@ -37,10 +37,12 @@
 #' @param pageby_header A boolean value to display `pageby` header at the beginning of each page.
 #' Default is `TRUE`. If the value is `FALSE`, the `pageby` header is displayed in the first page of the `pageby`
 #' group. The special `pageby` value `"-----"` is to avoid displaying a `pageby` header for this group.
-#' It can be used in each variable of `page_by`. If `pageby_row = "first_row"`, the first record of the group stays in
-#' the table body.
-#' @param pageby_row A character vector of location of page_by variable. Possible input are 'column'
-#' or 'first_row'.
+#' It can be used in each variable of `page_by`, and in groups that are not next to each other. If
+#' `pageby_row = "first_row"`, the first record of the group stays in the table body.
+#' @param pageby_row The row that starts each section of `page_by`. Possible input are `"column"` for a row with the
+#' value of the `page_by` variable, or `"first_row"` for the first record of the section, with the columns of the table.
+#' If a record is the first one for several `page_by` variables, it is displayed once. It is repeated in the next
+#' pages of the outermost section that it starts.
 #' @param subline_by Column names in a character vector to subline by table in sections.
 #' @param last_row Deprecated, this argument has no effect. A boolean value to indicate whether
 #'                 the table contains the last row of the

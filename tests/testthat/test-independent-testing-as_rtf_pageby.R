@@ -265,8 +265,9 @@ test_that("Test outer page_by header is repeated in the next page if pageby_row 
     rtf_body(rtf_page(tbl, nrow = nrow), pageby_row = "first_row", ...)
   }
 
-  # Page 2 and 4 start with the first row of the arm, followed by the first row of the visit
-  expected <- c("r01 r01 r02 r03 r04", "r01 r05 r06 r07 r08", "r09 r09 r10 r11 r12", "r09 r13 r14 r15 r16")
+  # r01 and r09 are the first row of an arm and of a visit, and are displayed once. Page 2 and
+  # 4 start with the first row of the arm, followed by the first row of the visit
+  expected <- c("r01 r02 r03 r04", "r01 r05 r06 r07 r08 r09 r10", "r09 r11 r12 r13 r14 r15", "r09 r13 r16")
   expect_equal(page_id(first_row(tbl, page_by = c("arm", "visit"))), expected)
 
   # A column named x is not used to define the header
@@ -274,6 +275,7 @@ test_that("Test outer page_by header is repeated in the next page if pageby_row 
 
   # The same arm in two sublines, with one more line for the subline_by paragraph
   subline <- data.frame(site = tbl$arm, arm = "A", tbl[-1])
+  expected <- c("r01 r02 r03 r04", "r01 r05 r06 r07 r08", "r09 r10 r11 r12", "r09 r13 r14 r15 r16")
   expect_equal(page_id(first_row(subline, nrow = 9, subline_by = "site", page_by = c("arm", "visit"))), expected)
 })
 
