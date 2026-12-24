@@ -47,6 +47,34 @@ test_that("a file without a header does not have the header of the file before i
   expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
 })
 
+test_that("a document that starts with a table has an empty line before it", {
+  file <- function(name, ...) {
+    x <- data.frame(a = name) |> rtf_page()
+    for (f in list(...)) x <- f(x)
+    write_rtf(rtf_encode(rtf_body(x)), file.path(tempdir(), name))
+  }
+  table <- file("table.rtf")
+  header <- file("table_header.rtf", rtf_page_header, function(x) rtf_page_footer(x, "Footer"))
+  title <- file("title.rtf", function(x) rtf_title(x, "Title"))
+  subline <- file("subline.rtf", function(x) rtf_subline(x, "Subline"))
+  line <- "{\\pard\\fs2\\par}\n\\trowd"
+
+  for (first in c(table, header)) {
+    x <- sections(assemble(first, table, title))
+    expect_length(x, 3)
+    # The line is after the page setup and the page header, and before the table
+    expect_match(x[1], line, fixed = TRUE)
+    expect_lt(regexpr("\\headery", x[1], fixed = TRUE), regexpr(line, x[1], fixed = TRUE))
+    expect_equal(regexpr("\\trowd", x[1], fixed = TRUE)[1], regexpr(line, x[1], fixed = TRUE)[1] + nchar(line) - 6)
+    expect_false(any(grepl(line, x[-1], fixed = TRUE)))
+  }
+
+  # It is not required before other text, or for one file
+  for (x in list(assemble(title, table), assemble(subline, table), assemble(table))) {
+    expect_false(grepl(line, x, fixed = TRUE))
+  }
+})
+
 test_that("files with different fonts and colors are combined", {
   plain <- create("plain.rtf", "TITLE-ONE")
   i18n <- create("i18n.rtf", "TITLE-TWO", use_i18n = TRUE)

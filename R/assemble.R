@@ -85,6 +85,11 @@ assemble_rtf <- function(input,
     body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
   }
 
+  # LibreOffice ignores the sections if the document starts with a table
+  if (length(body) > 1 && starts_with_table(body[1])) {
+    body[1] <- sub("\\trowd", "{\\pard\\fs2\\par}\n\\trowd", body[1], fixed = TRUE)
+  }
+
   rtf <- c(
     as_rtf_init(),
     "{\\fonttbl", font, "}",
@@ -154,6 +159,20 @@ read_rtf_parts <- function(x) {
   }
 
   list(font = font, color = color_table, body = paste(line, collapse = "\n"))
+}
+
+#' Check Whether the First Text of an RTF Document is Part of a Table
+#'
+#' @param x A character string with the body of an RTF document. The page header and page
+#'   footer are not part of its text.
+#'
+#' @noRd
+starts_with_table <- function(x) {
+  for (name in c("header", "footer")) {
+    group <- rtf_group(x, paste0("{\\", name))
+    if (!is.null(group)) x <- sub(group, "", x, fixed = TRUE)
+  }
+  grepl("^[^{]*\\\\trowd", x)
 }
 
 #' Find a Group in an RTF Document
