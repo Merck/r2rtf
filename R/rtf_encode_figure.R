@@ -70,6 +70,10 @@ rtf_encode_figure <- function(tbl) {
     round(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
   )
 
+  # The picture is part of a centered paragraph. LibreOffice does not align a picture
+  # before the paragraph
+  rtf_fig <- paste0(sub("\\par}", "", rtf_paragraph(""), fixed = TRUE), rtf_fig, "\\par}")
+
   start_rtf <- paste(
     as_rtf_init(),
     as_rtf_font(tbl),
@@ -111,17 +115,19 @@ rtf_encode_figure <- function(tbl) {
     header_rtftext,
     subline_rtftext,
     rtf_fig,
-    rtf_paragraph(""), # new line after figure
     footnote_rtftext,
     source_rtftext,
     c(rep(new_page_rtftext, length(rtf_fig) - 1), ""),
     sep = "\n"
   )
 
-  rtf_feature <- paste(rtf_feature, collapse = "\n")
+  ## Post Processing for page numbers (per page basis)
+  for (i in seq_len(n_page)) {
+    rtf_feature[i] <- gsub("\\pgnhardcoding", i, rtf_feature[i], fixed = TRUE)
+    rtf_feature[i] <- gsub("\\totalpage", n_page, rtf_feature[i], fixed = TRUE)
+  }
 
-  ## Post Processing
-  rtf_feature <- gsub("\\totalpage", n_page, rtf_feature, fixed = TRUE) # total page number
+  rtf_feature <- paste(rtf_feature, collapse = "\n")
 
   list(start = start_rtf, body = rtf_feature, end = as_rtf_end())
 }
