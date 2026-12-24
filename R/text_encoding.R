@@ -69,7 +69,7 @@ micro_unit <- paste0(
 markup_part <- paste0("(?s)", paste(c(
   # Braces depend on the markup before them and in them, so this part is the text from the first
   # character that can start markup to the last brace
-  "^[^\\\\{}^_<>\\n]*+\\K.*[{}]",
+  "^[^\\\\{}^_<>\\n]*+\\K(?:[^{}]*+[{}])++",
   "[<>]=|[\\^_\\n]",
   # A command. The first digit is enough to find a control word with a number, such as `\\fs18`
   "\\\\(?:[A-Za-z]+|[|:])(?:_hardcoding(?![A-Za-z])|-?[0-9]|\\[[^][]*\\])?",
@@ -177,33 +177,39 @@ encode_text <- function(text, text_convert = TRUE) {
 #' same part of several values only once.
 #'
 #' @param text A character vector in UTF-8, without missing values.
-#' @param pattern A regular expression that does not match an empty text, and does not depend
-#'   on the text before the part.
+#' @param pattern A regular expression that does not match an empty text.
 #' @param replace A function that returns the new text for a vector of parts.
 #'
 #' @noRd
 replace_parts <- function(text, pattern, replace) {
-  output <- character(length(text))
-  index <- seq_along(text)
+  position <- gregexpr(pattern, text, perl = TRUE)
 
-  # Each step replaces the first part of the remaining text of each value
-  repeat {
-    position <- regexpr(pattern, text[index], perl = TRUE)
-    is_match <- position > 0
-    if (!any(is_match)) {
-      return(paste0(output, text))
-    }
-
-    index <- index[is_match]
-    start <- position[is_match]
-    end <- start + attr(position, "match.length")[is_match]
-
-    part <- substring(text[index], start, end - 1)
-    value <- unique(part)
-    before <- substring(text[index], 1, start - 1)
-    output[index] <- paste0(output[index], before, replace(value)[match(part, value)])
-    text[index] <- substring_from(text[index], end)
+  # One value for each part. `id` is the index of the text of the part
+  id <- rep(seq_along(text), lengths(position))
+  start <- unlist(position)
+  length <- unlist(lapply(position, attr, "match.length"))
+  is_match <- start > 0
+  if (!any(is_match)) {
+    return(text)
   }
+  id <- id[is_match]
+  start <- start[is_match]
+  end <- start + length[is_match]
+
+  part <- substring(text[id], start, end - 1)
+  value <- unique(part)
+
+  # The text between the part before and this part
+  before_start <- ifelse(duplicated(id), c(1, end[-length(end)]), 1)
+  before <- substring(text[id], before_start, start - 1)
+  new <- paste0(before, replace(value)[match(part, value)])
+
+  index <- unique(id)
+  if (length(index) < length(id)) {
+    new <- vapply(split(new, id), paste, character(1), collapse = "")
+  }
+  text[index] <- paste0(new, substring_from(text[index], end[!duplicated(id, fromLast = TRUE)]))
+  text
 }
 
 #' Encode One Text Value
