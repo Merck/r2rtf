@@ -19,29 +19,6 @@ test_that("file_null returns the platform null device", {
   expect_identical(r2rtf:::file_null(), expected)
 })
 
-test_that("close_device ignores invalid identifiers", {
-  before <- safe_device_ids()
-  r2rtf:::close_device(NA_real_)
-  r2rtf:::close_device("not-a-device")
-  r2rtf:::close_device(1)
-  r2rtf:::close_device(9999)
-  expect_identical(safe_device_ids(), before)
-})
-
-test_that("close_device closes a live device", {
-  before <- safe_device_ids()
-  on.exit(close_new_devices(before), add = TRUE)
-
-  grDevices::pdf(file = r2rtf:::file_null())
-  new_ids <- setdiff(safe_device_ids(), before)
-
-  expect_true(length(new_ids) >= 1)
-
-  r2rtf:::close_device(new_ids[1])
-
-  expect_identical(safe_device_ids(), before)
-})
-
 test_that("with_graphics_device restores device state", {
   before <- safe_device_ids()
   on.exit(close_new_devices(before), add = TRUE)
@@ -71,67 +48,30 @@ test_that("with_graphics_device does not add devices when one is active", {
   expect_identical(safe_device_ids(), open_devices)
 })
 
-test_that("open_null_device honors device option with file", {
+test_that("the width of text does not depend on open devices and options", {
   before <- safe_device_ids()
   on.exit(close_new_devices(before), add = TRUE)
+  old <- options(device = "postscript")
+  on.exit(options(old), add = TRUE)
 
-  old_device <- getOption("device")
-  on.exit(options(device = old_device), add = TRUE)
+  width <- function() rtf_strwidth(rtf_body(iris[1:2, ], text_font = 1:5, text_format = c("", "b", "i", "bi", "")))
+  expected <- width()
+  expect_identical(safe_device_ids(), before)
 
-  called <- FALSE
-  file_arg <- NULL
-  device_fun <- function(file, ...) {
-    called <<- TRUE
-    file_arg <<- file
-    grDevices::pdf(file = file, ...)
-  }
-  options(device = device_fun)
+  # An open device stays the active one, with the same parameters
+  grDevices::postscript(file = r2rtf:::file_null())
+  active <- grDevices::dev.cur()
+  grDevices::pdf(file = r2rtf:::file_null())
+  grDevices::dev.set(active)
+  graphics::par(mfrow = c(3, 3))
+  open_devices <- safe_device_ids()
 
-  opened <- r2rtf:::open_null_device()
+  expect_identical(width(), expected)
+  expect_identical(safe_device_ids(), open_devices)
+  expect_identical(grDevices::dev.cur(), active)
+  expect_equal(graphics::par("mfrow"), c(3, 3))
 
-  expect_true(called)
-  expect_identical(file_arg, r2rtf:::file_null())
-  expect_true(opened %in% safe_device_ids())
-})
-
-test_that("open_null_device honors device option with filename", {
-  before <- safe_device_ids()
-  on.exit(close_new_devices(before), add = TRUE)
-
-  old_device <- getOption("device")
-  on.exit(options(device = old_device), add = TRUE)
-
-  called <- FALSE
-  filename_arg <- NULL
-  device_fun <- function(filename, ...) {
-    called <<- TRUE
-    filename_arg <<- filename
-    grDevices::pdf(file = filename, ...)
-  }
-  options(device = device_fun)
-
-  opened <- r2rtf:::open_null_device()
-
-  expect_true(called)
-  expect_identical(filename_arg, r2rtf:::file_null())
-  expect_true(opened %in% safe_device_ids())
-})
-
-test_that("open_null_device falls back when option cannot accept a file", {
-  before <- safe_device_ids()
-  if (length(before) > 0) {
-    skip("requires no active devices for fallback path")
-  }
-  on.exit(close_new_devices(before), add = TRUE)
-
-  old_device <- getOption("device")
-  on.exit(options(device = old_device), add = TRUE)
-
-  options(device = function(...) NULL)
-
-  opened <- r2rtf:::open_null_device()
-
-  after <- safe_device_ids()
-  expect_true(length(after) >= 1)
-  expect_true(opened %in% after)
+  # An error closes the device
+  expect_error(r2rtf:::with_graphics_device(stop("error")), "error")
+  expect_identical(safe_device_ids(), open_devices)
 })

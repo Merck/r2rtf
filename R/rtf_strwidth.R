@@ -51,68 +51,48 @@ rtf_strwidth <- function(tbl) {
   } else {
     text <- as.character(tbl)
   }
-  text <- displayed_text(tbl, text)
+  text <- as.vector(converted_text(tbl, text))
 
-  # Font format
-  # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
-  if (!is.null(attr(tbl, "text_format"))) {
-    text_format <- unlist(lapply(strsplit(attr(tbl, "text_format"), ""), function(x) {
-      type_check <- c("b", "i") %in% x
-      sum(type_check * 1:2) + 1
-    }))
-  } else {
-    text_format <- 1
-  }
-
-  # Font type
-  font_type_df <- font_type()
-
-  # Font family
-  font_num <- as.numeric(attr(tbl, "text_font"))
-
-  # Group font with same style
-  font_num <- factor(font_num, levels = seq_along(font_type_df$type), labels = font_type_df$width_group)
-  font_num <- as.numeric(as.character(font_num))
-
-  text_family <- font_type()[font_num, "family"]
-
-  text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
-
+  # Text format
+  text_format <- attr(tbl, "text_format") %||% ""
 
   db <- data.frame(
     size = as.numeric(attr(tbl, "text_font_size")),
-    font = as.numeric(text_format),
-    family = as.character(text_family),
+    is_bold = grepl("b", text_format, fixed = TRUE),
+    is_italic = grepl("i", text_format, fixed = TRUE),
+    font = as.numeric(attr(tbl, "text_font")),
+    text = strip_format(text),
     stringsAsFactors = FALSE
   )
+  text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
-  db$text <- as.character(text)
-  db$id <- 1:nrow(db)
+  width <- font_width(db)
 
-  db_dict <- unique(db[, c("font", "family")])
-  db_dict$index <- 1:nrow(db_dict)
-  db <- merge(db, db_dict, all = TRUE)
+  # The parts of a text with formats, such as "{\\b text}", have their own font
+  is_format <- which(text != db$text)
+  if (length(is_format) > 0) {
+    value <- unique(text[is_format])
+    part <- format_part(value)
+    part <- part[!part$text %in% c("", "\n"), ]
 
+    # Repeat the parts for all cells with the same text
+    row <- split(seq_len(nrow(part)), factor(part$id, levels = seq_along(value)))
+    row <- row[match(text[is_format], value)]
+    cell <- rep(is_format, lengths(row))
+    part <- part[unlist(row), ]
 
-  db_list <- split(db, db$index)
-  db_list <- lapply(db_list, function(x) {
-    # Mapping Windows Font
-    if (.Platform$OS.type == "windows") {
-      grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
-      grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
-      grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
-      grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
-      grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
-      grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
-    }
+    part$size <- ifelse(is.na(part$size), db$size[cell], part$size)
+    part$font <- ifelse(is.na(part$font), db$font[cell], part$font)
+    part$is_bold <- part$is_bold | db$is_bold[cell]
+    part$is_italic <- part$is_italic | db$is_italic[cell]
 
-    x$width <- text_width(x$text, character_width(x$family[1], x$font[1])) * x$size / 72
-    x
-  })
-  db <- do.call(rbind, db_list)
-  width <- db$width[order(db$id)]
+    # The width of a cell is the width of its widest line
+    line <- paste(cell, part$line)
+    line_width <- as.vector(rowsum(font_width(part), line, reorder = FALSE))
+    cell_width <- tapply(line_width, cell[!duplicated(line)], max)
+    width[is_format] <- 0
+    width[as.integer(names(cell_width))] <- cell_width
+  }
 
   # Add indent space
   width <- width + text_indent
@@ -122,6 +102,22 @@ rtf_strwidth <- function(tbl) {
     width <- matrix(width, nrow = nrow(tbl), ncol = ncol(tbl))
   }
 
+  width
+}
+
+# Width in inches of the texts in a data frame with the columns `text`, `font` (the number in
+# `font_type()`), `size`, `is_bold`, and `is_italic`
+font_width <- function(db) {
+  # Fonts with the same style are measured with the same font
+  font_type <- font_type()
+  family <- font_type$family[font_type$width_group[db$font]]
+  # 1 (normal), 2 (bold), 3 (italic), 4 (bold and italic)
+  face <- 1 + db$is_bold + 2 * db$is_italic
+
+  width <- numeric(nrow(db))
+  for (i in split(seq_len(nrow(db)), list(family, face), drop = TRUE)) {
+    width[i] <- text_width(db$text[i], character_width(family[i[1]], face[i[1]])) * db$size[i] / 72
+  }
   width
 }
 
