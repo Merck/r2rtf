@@ -196,7 +196,46 @@ test_that("assemble_docx() creates the directory, and uses the page direction of
   output <- file.path(tempfile("output"), "new", "all.docx")
   expect_equal(assemble_docx(c(file, file, file), output, landscape = c(FALSE, TRUE, FALSE)), output)
   size <- xml2::xml_find_all(officer::docx_body_xml(officer::read_docx(output)), "//w:pgSz")
-  expect_equal(xml2::xml_attr(size, "orient")[1:3], c("portrait", "landscape", "portrait"))
+  expect_equal(xml2::xml_attr(size, "orient"), c("portrait", "landscape", "portrait"))
+})
+
+test_that("each file is one section of assemble_docx() with its own page size", {
+  skip_if_not_installed("officer")
+  skip_if_not_installed("systemfonts")
+
+  # Width, height, direction, and type of the sections
+  section <- function(input, landscape) {
+    output <- assemble_docx(input, tempfile(fileext = ".docx"), landscape = landscape)
+    x <- officer::docx_body_xml(officer::read_docx(output))
+    x <- xml2::xml_find_all(x, "//w:sectPr")
+    value <- function(path) xml2::xml_text(xml2::xml_find_first(x, path))
+    # There is space for the text and for the margins of 1417 twips (2.5 cm)
+    for (side in c("left", "right", "top", "bottom")) {
+      expect_equal(value(paste0("w:pgMar/@w:", side)), rep("1417", length(input)))
+    }
+    paste(value("w:pgSz/@w:w"), value("w:pgSz/@w:h"), value("w:pgSz/@w:orient"), value("w:type/@w:val"))
+  }
+  letter <- c(portrait = "12240 15840 portrait nextPage", landscape = "15840 12240 landscape nextPage")
+  a4 <- c(portrait = "11909 16834 portrait nextPage", landscape = "16834 11909 landscape nextPage")
+
+  portrait <- create("portrait.rtf", "T1")
+  landscape <- create("landscape.rtf", "T1", orientation = "landscape")
+  file_a4 <- create("a4.rtf", "T1", width = 8.27, height = 11.69)
+  # The files of assemble_rtf() have the page size in another control word
+  assembled <- file.path(tempdir(), "assembled.rtf")
+  assemble_rtf(c(file_a4, landscape), assembled)
+  other <- tempfile(fileext = ".rtf")
+  writeLines("{\\rtf1 Text}", other)
+
+  expect_equal(
+    section(c(portrait, landscape, file_a4, assembled, other), c(FALSE, TRUE, FALSE, FALSE, FALSE)),
+    unname(c(letter, a4["portrait"], a4["portrait"], letter["portrait"]))
+  )
+  # The last section is landscape
+  expect_equal(section(c(portrait, landscape), c(FALSE, TRUE)), unname(letter))
+  expect_equal(section(landscape, TRUE), unname(letter["landscape"]))
+  # `landscape` is the direction, also if the file has the other direction
+  expect_equal(section(c(landscape, file_a4), c(FALSE, TRUE)), unname(c(letter["portrait"], a4["landscape"])))
 })
 
 test_that("files of rtflite with other color tables are combined", {
@@ -334,4 +373,27 @@ test_that("files that cannot be combined are an error", {
   text <- tempfile("text", fileext = ".rtf")
   writeLines("text", text)
   expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
+})
+
+test_that("the page size of an RTF file is the first width and height", {
+  size <- function(...) {
+    file <- tempfile(fileext = ".rtf")
+    writeLines(c("{\\rtf1", ..., "}"), file)
+    expect_silent(rtf_page_size(file))
+  }
+  a4 <- c(11906, 16838)
+  letter <- c(12240, 15840)
+
+  expect_equal(size("\\paperw11906\\paperh16838", "\\sectd\\pgwsxn12240\\pghsxn15840"), a4)
+  # Other programs write the height first, or other control words between them
+  expect_equal(size("\\pghsxn16838\\pgwsxn11906\\sbkpage"), a4)
+  expect_equal(size("\\paperw11906 \\margl1440", "\\paperh16838"), a4)
+  expect_equal(size("The text \\\\paperw1\\\\paperh1", "\\paperw11906\\paperh16838"), a4)
+
+  expect_equal(size("Text"), letter)
+  expect_equal(size("\\paperw11906"), letter)
+  expect_equal(size("\\paperw0\\paperh0"), letter)
+
+  # A line of a large picture
+  expect_equal(size("\\paperw11906\\paperh16838", strrep("a", 1.1e7)), a4)
 })

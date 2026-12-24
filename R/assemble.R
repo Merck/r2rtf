@@ -312,11 +312,12 @@ find_brace <- function(x) {
 #' Assemble Multiple RTF Table Listing and Figure Into One Word Document
 #'
 #' The function assemble multiple RTF table, listing, and figures into
-#' one document as Microsoft Word (i.e., `docx`).
+#' one document as Microsoft Word (i.e., `docx`). Each file is a section with its own page size.
 #'
 #' @param input Character vector of file path. All files must exist.
 #' @param output Character string to the output file path, with the extension `.docx`.
-#' @param landscape Logical vector to determine page direction.
+#' @param landscape Logical vector to determine page direction, with one value or one value for
+#'   each file. If a file has the other direction, the width and height of its page are swapped.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -350,7 +351,8 @@ find_brace <- function(x) {
 #'
 #' assemble_docx(
 #'   input = file,
-#'   output = output
+#'   output = output,
+#'   landscape = c(FALSE, TRUE)
 #' )
 #'
 #' @export
@@ -379,6 +381,21 @@ assemble_docx <- function(input,
   field <- gsub("<", "&lt;", field, fixed = TRUE)
   field <- gsub(">", "&gt;", field, fixed = TRUE)
 
+  # Each file is a section with its own page size, and with the margins of the template of officer
+  margin <- officer::page_mar(
+    bottom = 1417 / 1440, top = 1417 / 1440, right = 1417 / 1440, left = 1417 / 1440,
+    header = 708 / 1440, footer = 708 / 1440, gutter = 0
+  )
+  section <- lapply(seq_along(input), function(i) {
+    size <- rtf_page_size(input[i]) / 1440
+    size <- sort(size, decreasing = landscape[i])
+    officer::prop_section(
+      page_size = officer::page_size(size[1], size[2], orient = if (landscape[i]) "landscape" else "portrait"),
+      page_margins = margin,
+      type = "nextPage"
+    )
+  })
+
   docx <- officer::read_docx()
 
   for (i in seq_along(input)) {
@@ -391,10 +408,11 @@ assemble_docx <- function(input,
         officer::run_word_field(field[i])
       )
     )
-    if (landscape[i]) {
-      docx <- officer::body_end_section_landscape(docx)
+    # The last file uses the last section, which each Word document has
+    if (i < length(input)) {
+      docx <- officer::body_end_block_section(docx, officer::block_section(section[[i]]))
     } else {
-      docx <- officer::body_end_section_portrait(docx)
+      docx <- officer::body_set_default_section(docx, section[[i]])
     }
   }
 
@@ -402,4 +420,30 @@ assemble_docx <- function(input,
   print(docx, target = output)
 
   invisible(output)
+}
+
+#' Page Size of an RTF File
+#'
+#' @param file The path of the file.
+#'
+#' @return The width and the height of the first page in twips. It is the default page of
+#'   `rtf_page()` (Letter), if the file does not have a page size.
+#'
+#' @noRd
+rtf_page_size <- function(file) {
+  x <- readLines(file, warn = FALSE, skipNul = TRUE)
+  # The first value of a control word. Two backslashes are a displayed backslash. A pattern for
+  # the whole line would reach the limit of PCRE for the line of a large picture
+  first_value <- function(word) {
+    pattern <- paste0("(?<!\\\\)(?:\\\\\\\\)*\\\\(?:", word, ")[0-9]+")
+    code <- regmatches(x, regexpr(pattern, x, perl = TRUE, useBytes = TRUE))
+    as.numeric(sub("^.*[a-z]", "", code[1]))
+  }
+
+  # assemble_rtf() writes the page size as a property of a section
+  size <- c(first_value("paperw|pgwsxn"), first_value("paperh|pghsxn"))
+  if (anyNA(size) || any(size == 0)) {
+    return(c(12240, 15840))
+  }
+  size
 }
