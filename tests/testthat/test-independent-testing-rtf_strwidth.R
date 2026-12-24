@@ -125,7 +125,23 @@ test_that("RTF groups with formats have no width", {
   expect_equal(strip_format("a{\\super 1} {\\b b^{2} \\{c\\}}"), "a1 b^{2} \\{c\\}")
   expect_equal(strip_format(c(x = "{\\i a}", y = "b")), c(x = "a", y = "b"))
   expect_equal(strip_format(factor(c("{\\i a}", "b"))), c("a", "b"))
+  # A group can end directly after a line break
+  expect_equal(strip_format("{\\b a\\line}b"), "a\nb")
+  expect_equal(width("{\\b aaa\\line}b"), width("aaa"))
+  expect_equal(strip_format("{\\b a\\\\line}b"), "a\\\\lineb")
   # Other groups and control words are not removed
   text <- c("{\\alpha} {\\bfoo a}", "{\\b a", "\\{\\b a\\}", NA)
   expect_equal(strip_format(text), text)
+})
+
+test_that("control words for characters are measured as the character", {
+  width <- function(text) as.vector(attr(obj_rtf_text(text), "strwidth"))
+
+  text <- "a \u2265 \u4e2d\u6587 \U0001f600 \u00e9"
+  expect_equal(decode_unicode(encode_text(text)), text)
+  expect_equal(width(rtf_rich_text("{.strong \u4e2d\u6587}")), width("\u4e2d\u6587"))
+  expect_equal(decode_unicode(factor(c("\\uc1\\u233?", "b"))), factor(c("\u00e9", "b")))
+
+  text <- c("\\uc1 a", "\\u8805", NA)
+  expect_equal(decode_unicode(text), text)
 })

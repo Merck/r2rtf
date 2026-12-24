@@ -97,7 +97,11 @@ split_line_break <- function(text) {
   if (is.na(text)) {
     return(text)
   }
-  regmatches(text, gregexpr(line_break, mask_backslash(text), perl = TRUE), invert = TRUE)[[1]]
+  regmatches(text, find_line_break(text), invert = TRUE)[[1]]
+}
+
+find_line_break <- function(text) {
+  gregexpr(line_break, mask_backslash(text), perl = TRUE)
 }
 
 # Width of each line of a text, if the widest line has the width `strwidth`. Chinese,
@@ -107,19 +111,47 @@ part_width <- function(part, strwidth) {
   n / max(1, n) * strwidth
 }
 
-# Number of lines of each text. A text is divided at its spaces, or after any Chinese,
-# Japanese, or Korean character
+# Number of lines of each text. A text is divided at its spaces, or before and after any
+# Chinese, Japanese, or Korean character
 count_line <- function(text, strwidth, size) {
   # Ignore rounding errors if a text exactly fills a line
-  line <- ceiling(strwidth / size - 1e-6)
-  index <- which(line > 1 & count_wide(text) == 0)
-  n <- floor((nchar(text) / strwidth * size)[index] + 1e-6)
-  line[index] <- lengths(Map(strwrap, x = text[index], width = n))
-  pmax(1, line)
+  index <- which(strwidth / size - 1e-6 > 1)
+  line <- rep(1, length(text))
+
+  n_wide <- count_wide(text)
+  width <- floor((nchar(text) + n_wide) / strwidth * size + 1e-6)
+  line[index] <- as.numeric(unlist(Map(function(x, width, is_wide) {
+    if (is_wide) count_line_wide(x, width) else max(1, length(strwrap(x, width = width)))
+  }, text[index], width[index], n_wide[index] > 0)))
+  line
 }
 
-# Text that is displayed, without the groups of `rtf_rich_text()` and `rtf_text()`. "\n" is
-# a space if the text is not converted
+# Number of lines of a text with wide characters, which have two columns each
+count_line_wide <- function(text, width) {
+  code <- utf8ToInt(enc2utf8(text))
+  wide <- is_wide(code)
+  space <- code == 32
+  # Words are the characters between spaces, and each wide character
+  word <- cumsum(wide | space | c(FALSE, (wide | space)[-length(code)]))
+  n <- as.vector(tapply(ifelse(wide, 2, 1), word, sum))
+  is_space <- as.vector(tapply(space, word, any))
+
+  line <- 1
+  used <- 0
+  for (i in seq_along(n)) {
+    if (used + n[i] > width && used > 0 && !is_space[i]) {
+      line <- line + 1
+      used <- 0
+    }
+    # There is no space at the start of a line
+    if (used > 0 || !is_space[i]) used <- used + n[i]
+  }
+  line
+}
+
+# Text that is displayed, without the groups of `rtf_rich_text()` and `rtf_text()`, and
+# with the characters of Unicode control words. "\n" is a space if the text is not converted.
+# The formats of a group are not used to measure its text
 displayed_text <- function(tbl, text = tbl) {
   convert <- attr(tbl, "text_convert")
   if (!is.null(convert) && !all(convert)) {
@@ -129,11 +161,32 @@ displayed_text <- function(tbl, text = tbl) {
   }
 
   if (is.data.frame(text)) {
-    text[] <- lapply(text, strip_format)
+    text[] <- lapply(text, function(x) strip_format(decode_unicode(x)))
     text
   } else {
-    strip_format(text)
+    strip_format(decode_unicode(text))
   }
+}
+
+# Replace control words such as "\\uc1\\u8805*" by the character
+decode_unicode <- function(text) {
+  if (is.factor(text)) {
+    levels(text) <- decode_unicode(levels(text))
+    return(text)
+  }
+
+  # A character after U+FFFF has two control words
+  pattern <- "(?:\\\\uc1\\\\u-?[0-9]+[*?])+"
+  for (i in which(grepl("\\uc1\\u", text, fixed = TRUE, useBytes = TRUE))) {
+    position <- gregexpr(pattern, text[i], perl = TRUE)
+    value <- vapply(regmatches(text[i], position)[[1]], function(x) {
+      unit <- regmatches(x, gregexpr("-?[0-9]+(?=[*?])", x, perl = TRUE))[[1]]
+      unit <- as.integer(unit) %% 0x10000
+      iconv(list(as.raw(rbind(unit %% 0x100, unit %/% 0x100))), "UTF-16LE", "UTF-8", sub = "n")
+    }, character(1))
+    regmatches(text[i], position) <- list(value)
+  }
+  text
 }
 
 # Remove RTF groups with formats, such as "{\\b text}", but not the text in them
@@ -151,6 +204,10 @@ strip_format <- function(text) {
 
   if (is.factor(text)) text <- as.character(text)
   index <- which(grepl("{\\", text, fixed = TRUE, useBytes = TRUE))
+  # The end of a group can also be the end of the control word for a line break
+  position <- find_line_break(text[index])
+  regmatches(text[index], position) <- lapply(position, function(x) rep("\n", sum(x > 0)))
+
   # Each step removes the outer groups
   while (any(grepl(pattern, text[index], perl = TRUE))) {
     text[index] <- gsub(pattern, "\\1", text[index], perl = TRUE)

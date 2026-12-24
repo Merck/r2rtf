@@ -33,7 +33,8 @@
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
     fonts.
-  - The control words of `rtf_rich_text()` have no width (pharmaverse/rtflite#291).
+  - The control words of `rtf_rich_text()` have no width, and control words such as
+    `\uc1\u8805*` have the width of their character (pharmaverse/rtflite#291).
 - A figure is written inside its centered paragraph. Before, it was in front of it, and
   LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a

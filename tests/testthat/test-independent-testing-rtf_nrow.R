@@ -192,6 +192,10 @@ test_that("lines of cells with line breaks, wide characters, and formats", {
   expect_equal(plan(chinese, 1.7), 3)
   expect_equal(plan(paste0(chinese, "\n\u4e2d\nabc")), 4)
 
+  # Words between Chinese characters are not divided
+  expect_equal(plan("abcd abcd abcd abcd abcd \u4e2d", 0.8, text_font = 9), 5)
+  expect_equal(plan("\u4e2d\u6587abcd\u4e2d abcd", 0.8, text_font = 9), 2)
+
   text <- rtf_rich_text("{.strong ALT} {.emph 3.2 x ULN}")
   expect_equal(plan(text, 1.1), 1)
 
