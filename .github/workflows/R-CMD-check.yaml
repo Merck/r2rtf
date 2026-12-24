@@ -52,7 +52,7 @@ jobs:
 
   # The oldest R version that can run the tests, which use the native pipe.
   # It finds functions that are only available in newer versions of base R.
-  # Only testthat and dplyr are installed, because the current releases of other
+  # Only packages that the tests need are installed, because the current releases of other
   # suggested packages do not support this R version.
   minimum-r-version:
     runs-on: ubuntu-latest
@@ -71,7 +71,7 @@ jobs:
           use-public-rspm: true
 
       - name: Install dependencies
-        run: install.packages(c("testthat", "dplyr"))
+        run: install.packages(c("testthat", "dplyr", "stringi"))
         shell: Rscript {0}
 
       - name: Install package
