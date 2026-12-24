@@ -150,15 +150,16 @@ read_rtf_parts <- function(x, file) {
   body <- x
   for (table in c(font_table, color_table)) {
     start <- regexpr(table, body, fixed = TRUE)
-    body <- substring(body, start + nchar(table))
+    body <- substring_from(body, start + nchar(table))
   }
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
   # A file from assemble_rtf() already starts with a section
   body <- sub("^\\\\sectd\\s*", "", body)
 
-  # Page setup of the document to page setup of a section. rtflite writes a space after `\landscape`
+  # Page setup of the document to page setup of a section. rtflite writes a space after `\landscape`,
+  # and its assemble_rtf() writes the margins in the same line
   line <- strsplit(body, "\n", fixed = TRUE)[[1]]
-  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?\\s*$|^\\\\margl[0-9]+\\\\margr", line)
+  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?(\\\\marg[lrtb][0-9]+)*\\s*$|^\\\\margl[0-9]+\\\\margr", line)
   section <- c(
     paperw = "pgwsxn", paperh = "pghsxn", landscape = "lndscpsxn",
     margl = "marglsxn", margr = "margrsxn", margt = "margtsxn", margb = "margbsxn"
@@ -280,7 +281,7 @@ rtf_group <- function(x, start) {
     return(NULL)
   }
 
-  x <- substring(x, position)
+  x <- substring_from(x, position)
   # Braces of the displayed text, such as "\\{", are not part of a group
   brace <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
   depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
