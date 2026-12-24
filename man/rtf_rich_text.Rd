@@ -2,28 +2,42 @@
 % Please edit documentation in R/rtf_rich_text.R
 \name{rtf_rich_text}
 \alias{rtf_rich_text}
-\title{Text to Formatted RTF Encode}
+\title{Format Parts of a Text}
 \usage{
-rtf_rich_text(
-  text,
-  theme = list(.emph = list(format = "i"), .strong = list(format = "b"))
-)
+rtf_rich_text(text, theme = NULL)
 }
 \arguments{
-\item{text}{A character vector. Text in braces that starts with a tag, such as
-\verb{\{.emph text\}}, is formatted. Tags can be nested. Other braces are not changed.}
+\item{text}{A character vector. A value without a tag is not changed, and missing values
+are allowed.}
 
-\item{theme}{Named list defining themes for tags. Each item is a list with any of
-\code{font}, \code{font_size}, \code{format}, \code{color}, and \code{background_color}. Other attributes
-are those of the text around the tag, for example of the table cell.}
+\item{theme}{A named list with the styles of tags. They are added to the default tags
+\code{.emph} (italic) and \code{.strong} (bold), and replace a default tag with the same name.
+Each style is a named list with any of \code{font}, \code{font_size}, \code{format}, \code{color}, and
+\code{background_color}. The values are those of the \verb{text_*} arguments of \code{\link[=rtf_body]{rtf_body()}}.
+Other attributes are those of the text around the tag, for example of the table cell.}
 }
 \value{
-A character vector of the same length as \code{text}.
-
-A character string with RTF code.
+A character vector of the same length as \code{text}, with RTF control words instead of
+the tags.
 }
 \description{
-Text to Formatted RTF Encode
+The tag in \verb{\{.tag text\}} defines the format of the text in the braces. The result can be
+used for all text of a table, for example for values of the data frame, column headers,
+titles, and footnotes. The colors are displayed without a color argument of the component.
+}
+\details{
+A tag starts with a dot and a letter, and can have letters, digits, \verb{_}, and \code{-}. There
+must be a space after it. Tags can be nested. If a text has a tag, each brace must have a
+closing brace. Write \verb{\\\\\{} or \verb{\\\\\}} in a string to display a brace that has none, and for
+braces directly after a tag, as in \verb{\{.emph \\\\\{1, 2\\\\\}\}}. Without the backslashes, they
+are a part of the format, and are not displayed.
+
+A tag must end in the same cell. In \code{\link[=rtf_colheader]{rtf_colheader()}}, write a tag for each cell, as in
+\verb{\{.strong A\} | \{.strong B\}}, and not \verb{\{.strong A | B\}}.
+
+LaTeX commands, the shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}, and other special characters are
+not changed by this function. They are converted by the component that displays the text,
+see \code{text_convert} in \code{\link[=rtf_body]{rtf_body()}}.
 }
 \section{Specification}{
 
@@ -32,22 +46,28 @@ Text to Formatted RTF Encode
    \item Validate if theme list items correspond to \code{font_type()} arguments.
    \item Find tags, and validate that they are defined in the \code{theme} argument.
    \item Replace each tag by the RTF code of its attributes.
-   \item Convert special characters.
  }
 }
 \if{html}{The contents of this section are shown in PDF user manual only.}
 }
 
 \examples{
-rtf_rich_text(
+library(dplyr) # required to run examples
+
+text <- rtf_rich_text(
   text = paste(
     "This is {.emph important}.",
     "This is {.strong relevant}.", "This is {.zebra ZEBRA}."
   ),
   theme = list(
-    .emph = list(format = "i"),
-    .strong = list(format = "b"),
     .zebra = list(color = "white", background_color = "black")
   )
 )
+text
+
+data.frame(x = text) \%>\%
+  rtf_title(rtf_rich_text("Title with {.emph format}")) \%>\%
+  rtf_body() \%>\%
+  rtf_encode() \%>\%
+  write_rtf(file.path(tempdir(), "rich-text.rtf"))
 }

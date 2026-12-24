@@ -17,8 +17,7 @@
 
 
 # Encoding of text values. The rules are the same as in the Python package
-# rtflite (src/rtflite/text_conversion/encoder.py), with two additions: a LaTeX
-# command can be followed by letters, and tab stops are control words.
+# rtflite (src/rtflite/text_conversion/encoder.py).
 
 # RTF control words that are useful in a text value. Words that define the
 # structure of a document or table are not included, because r2rtf writes those.
@@ -59,6 +58,63 @@ text_shortcuts <- c(
   "\n" = "\\line "
 )
 
+# Units that can follow the micro sign without a space, as in `\\mug/mL`
+micro_unit <- paste0(
+  "\\\\mu(?=(?:g|[lL]|m|mol|M|s|U|IU|A|V|W|F|H|J|N|Pa|Gy|Sv|Bq|Ci|kat|[eE]q|[oO]sm)",
+  "(?![A-Za-z]))"
+)
+
+#' Convert Text to UTF-8
+#'
+#' Text that is read from a file often has no declared encoding. Its bytes are UTF-8 if
+#' they are valid. Other bytes have the encoding of the session, or Windows-1252 if this is
+#' not possible, for example in a UTF-8 or C locale, or gives control characters.
+#'
+#' This is called for the text of each component, because functions such as `gsub()` and
+#' `strsplit()` stop if the text is not valid in the locale of the session.
+#'
+#' @param text A vector, a factor, or a data frame, which can have text in its columns and
+#'   in their names.
+#'
+#' @return `text` with values that are ASCII, or UTF-8 with this declared encoding.
+#'
+#' @noRd
+as_utf8 <- function(text) {
+  if (is.data.frame(text)) {
+    for (i in seq_along(text)) text[[i]] <- as_utf8(text[[i]])
+    names(text) <- as_utf8(names(text))
+    return(text)
+  }
+
+  if (is.factor(text)) {
+    levels(text) <- as_utf8(levels(text))
+    return(text)
+  }
+
+  if (!is.character(text)) {
+    return(text)
+  }
+
+  index <- grep("[^\\x01-\\x7F]", text, perl = TRUE, useBytes = TRUE)
+  value <- text[index]
+  declared <- Encoding(value) == "latin1"
+  value[declared] <- enc2utf8(value[declared])
+
+  invalid <- which(!validUTF8(value))
+  # In the C locale, iconv() of Windows removes the first bit of each byte
+  native <- rep(NA_character_, length(invalid))
+  if (!Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")) native <- iconv(value[invalid], "", "UTF-8")
+  windows <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
+  # In a Latin-1 session, all bytes are valid, but quotes and dashes of Windows-1252 are
+  # control characters (U+0080 to U+009F)
+  control <- grepl("\\xC2[\\x80-\\x9F]", native, perl = TRUE, useBytes = TRUE)
+  value[invalid] <- ifelse(is.na(native) | control, windows, native)
+
+  Encoding(value) <- "UTF-8"
+  text[index] <- value
+  text
+}
+
 #' Encode Text Values for an RTF Document
 #'
 #' These parts of a text value are markup:
@@ -89,11 +145,11 @@ encode_text <- function(text, text_convert = TRUE) {
   for (convert in unique(text_convert)) {
     index <- which(text_convert == convert & !is.na(text))
     value <- unique(as.character(text[index]))
-    encoded <- value
+    encoded <- as_utf8(value)
 
     # Other values do not have a character that is encoded
-    special <- grepl("[^\\x01-\\x7F]|[\\\\{}^_<>\\n]", value, perl = TRUE, useBytes = TRUE)
-    encoded[special] <- vapply(value[special], encode_text_value, character(1), convert = convert)
+    special <- grepl("[^\\x01-\\x7F]|[\\\\{}^_<>\\n]", encoded, perl = TRUE, useBytes = TRUE)
+    encoded[special] <- vapply(encoded[special], encode_text_value, character(1), convert = convert)
 
     text[index] <- encoded[match(as.character(text[index]), value)]
   }
@@ -101,29 +157,13 @@ encode_text <- function(text, text_convert = TRUE) {
   text
 }
 
-# Convert text to UTF-8. A reader displays bytes that are not UTF-8 in the code page of the
-# document
-as_utf8 <- function(text) {
-  # enc2utf8() replaces bytes such as "\xe9" by "<e9>" in the locale "C", and in R 3.5
-  if (l10n_info()[["UTF-8"]] || Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")) {
-    index <- which(Encoding(text) == "unknown")
-    if (length(index) > 0) Encoding(text[index]) <- "UTF-8"
-  }
-  text <- enc2utf8(text)
-  invalid <- !validUTF8(text)
-  text[invalid] <- iconv(text[invalid], "CP1252", "UTF-8", sub = "byte")
-  text
-}
-
 #' Encode One Text Value
 #'
-#' @param text A character string.
+#' @param text A character string in UTF-8.
 #' @param convert A logical value to convert LaTeX commands and shortcuts.
 #'
 #' @noRd
 encode_text_value <- function(text, convert = TRUE) {
-  text <- as_utf8(text)
-
   output <- character()
   brace <- integer() # Index of the open braces in the output
   group <- logical() # Whether the open braces are a group
@@ -173,9 +213,6 @@ encode_text_value <- function(text, convert = TRUE) {
     } else if (first == "\\" && !is.null(token <- match_control_word(text))) {
       is_markup <- TRUE
       starts_group <- TRUE
-    } else if (convert && !is.null(token <- match_latex_prefix(text))) {
-      is_markup <- TRUE
-      starts_group <- n > 0 && brace[n] == i - 1
     } else if (first == "\\") {
       token <- list(rtf = "\\\\", length = 1)
     } else {
@@ -220,7 +257,12 @@ match_shortcut <- function(text) {
   if (length(command) == 0) {
     return(NULL)
   }
-  for (name in unique(c(command, sub("[[{].*$", "", command)))) {
+  # Only complete names are converted, because a name can be part of a path, as in C:\input
+  candidate <- c(
+    command, sub("[[{].*$", "", command),
+    if (grepl(paste0("^", micro_unit), text, perl = TRUE)) "\\mu"
+  )
+  for (name in unique(candidate)) {
     int <- unicode_latex$int[match(name, unicode_latex$latex)]
 
     # For example \lang1033, which is also the name of a symbol
@@ -232,21 +274,6 @@ match_shortcut <- function(text) {
   }
 
   NULL
-}
-
-match_latex_prefix <- function(text) {
-  name <- regmatches(text, regexpr("^\\\\[A-Za-z]+", text))
-  if (length(name) == 0) {
-    return(NULL)
-  }
-
-  index <- which(startsWith(name, unicode_latex$latex))
-  if (length(index) == 0) {
-    return(NULL)
-  }
-
-  index <- index[which.max(nchar(unicode_latex$latex[index]))]
-  list(rtf = unicode_to_rtf(unicode_latex$int[index]), length = nchar(unicode_latex$latex[index]))
 }
 
 match_control_symbol <- function(text) {
@@ -282,25 +309,24 @@ is_control_word_with_number <- function(text) {
 #' values (a surrogate pair).
 #'
 #' @param x An integer value of a Unicode character.
-#' @param fallback The character that is displayed by programs without Unicode.
 #'
 #' @noRd
-unicode_to_rtf <- function(x, fallback = "*") {
+unicode_to_rtf <- function(x) {
   if (x > 65535) {
     x <- x - 65536
     x <- c(55296 + x %/% 1024, 56320 + x %% 1024)
   }
   x <- ifelse(x >= 32768, x - 65536, x)
-  paste0("\\uc1\\u", format(x, scientific = FALSE, trim = TRUE), fallback, collapse = "")
+  # Programs without Unicode display the character at the end
+  paste0("\\uc1\\u", format(x, scientific = FALSE, trim = TRUE), "*", collapse = "")
 }
 
 #' Escape Characters that are not ASCII
 #'
 #' @param text A character string in UTF-8.
-#' @inheritParams unicode_to_rtf
 #'
 #' @noRd
-escape_unicode <- function(text, fallback = "?") {
+escape_unicode <- function(text) {
   x <- utf8ToInt(text)
   index <- which(x > 127)
   if (length(index) == 0) {
@@ -308,6 +334,36 @@ escape_unicode <- function(text, fallback = "?") {
   }
 
   char <- intToUtf8(x, multiple = TRUE)
-  char[index] <- vapply(x[index], unicode_to_rtf, character(1), fallback = fallback)
+  char[index] <- vapply(x[index], unicode_to_rtf, character(1))
   paste(char, collapse = "")
+}
+
+#' Insert Page Numbers
+#'
+#' @param pages The RTF code of each page of the document.
+#'
+#' @return `pages` with numbers instead of the control words that `encode_text()` writes for
+#'   `\pagenumber_hardcoding` and `\totalpage`.
+#'
+#' @noRd
+insert_page_numbers <- function(pages) {
+  # The search for the names is faster than for the patterns
+  index <- grep("\\\\(pgnhardcoding|totalpage)", pages, perl = TRUE)
+
+  # Two backslashes are displayed as one, so the second one does not start a control word
+  skip <- "\\\\\\\\(*SKIP)(*FAIL)|"
+  name <- "\\\\(?:pgnhardcoding|totalpage)(?![A-Za-z])"
+
+  # A number directly after a control word is a part of it, so there is a space between them
+  word <- paste0("(?!", name, ")(\\\\[a-z]+(?:-?[0-9]+)?)(?=", name, ")")
+  pages[index] <- gsub(paste0(skip, word), "\\1 ", pages[index], perl = TRUE)
+
+  for (i in index) {
+    pages[i] <- gsub(paste0(skip, "\\\\pgnhardcoding(?![A-Za-z])"), i, pages[i], perl = TRUE)
+  }
+  pages[index] <- gsub(
+    paste0(skip, "\\\\totalpage(?![A-Za-z])"), length(pages), pages[index],
+    perl = TRUE
+  )
+  pages
 }

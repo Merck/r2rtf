@@ -202,6 +202,12 @@ test_that("lines of cells with line breaks, wide characters, and formats", {
   expect_equal(plan("abcd abcd abcd abcd abcd \u4e2d", 0.8, text_font = 9), 5)
   expect_equal(plan("\u4e2d\u6587abcd\u4e2d abcd", 0.8, text_font = 9), 3)
 
+  # LaTeX commands count as one character
+  text <- "\\alpha\\beta \\geq 5 \\pm 3 \\dagger"
+  expect_equal(plan(c(text, rtf_rich_text(paste0("{.emph ", text, "}"))), 1.1), c(1, 1))
+  text <- paste(rep("\\alpha\\beta\\gamma\\delta", 8), collapse = " ")
+  expect_equal(plan(text, 1), plan(paste(rep("\u03b1\u03b2\u03b3\u03b4", 8), collapse = " "), 1))
+
   text <- rtf_rich_text("{.strong ALT} {.emph 3.2 x ULN}")
   expect_equal(plan(text, 1.1), 1)
 
