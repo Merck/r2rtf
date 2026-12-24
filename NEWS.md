@@ -93,6 +93,9 @@
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
 - The value `"-----"` removes the row of its variable if there is more than one `page_by`
   variable (pharmaverse/rtflite#267).
+- The first record of a group with the label `"-----"` is displayed if
+  `pageby_row = "first_row"`. Before, it was removed from the table
+  (pharmaverse/rtflite#267).
 - All `page_by` rows are repeated in the next page if there are three or more `page_by`
   variables (pharmaverse/rtflite#267).
 - `page_by` section rows are now always on the same page as their first data

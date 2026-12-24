@@ -86,3 +86,45 @@ test_that("the header of three page_by variables is repeated", {
     c("id", "A", "B1", "C1", "1", "2", "id", "A", "B2", "C2", "3", "4")
   )
 })
+
+test_that("'-----' does not remove a record if pageby_row = 'first_row'", {
+  first_row <- function(x, ...) rtf_body(x, pageby_row = "first_row", ...)
+
+  x <- data.frame(a = rep(c("-----", "A2"), each = 3), id = letters[1:6])
+  expect_equal(cells(first_row(x, page_by = "a")), c("id", letters[1:6]))
+  expect_equal(pageby_data_row(x["a"], "a"), c(1:3, 5:6))
+
+  # A group without a page_by row can have one record
+  expect_equal(cells(first_row(x[3:6, ], page_by = "a")), c("id", letters[3:6]))
+  expect_error(first_row(x[1:4, ], page_by = "a"), "only have one record")
+
+  # The record is the page_by row of the first variable
+  x <- data.frame(a = "A1", b = rep(c("-----", "B2"), each = 3), id = letters[1:6])
+  expect_equal(pageby_data_row(x[1:2], c("a", "b")), c(2:3, 5:6))
+
+  # The rows of rows_per_page
+  x <- data.frame(a = rep(c("-----", "A2"), each = 3), id = letters[1:6])
+  info <- rtf_encode(first_row(x, page_by = "a", rows_per_page = 3), verbose = TRUE)$info
+  expect_equal(as.vector(table(info$page[!info$pageby])), c(3, 2))
+})
+
+test_that("all records are displayed", {
+  set.seed(1)
+  for (k in 1:40) {
+    n <- sample(2:4, 6, replace = TRUE)
+    x <- data.frame(
+      s = rep(c("S1", "S2"), c(sum(n[1:3]), sum(n[4:6]))),
+      # Each subline has one group without a page_by row
+      a = rep(c(sample(c("-----", "A1", "A2")), sample(c("-----", "A1", "A2"))), n),
+      b = rep(paste0("B", 1:6), n)
+    )
+    x$id <- sprintf("id%02d", seq_len(nrow(x)))
+    arg <- list(
+      tbl = rtf_page(x, nrow = sample(8:15, 1)), pageby_header = FALSE,
+      subline_by = "s", page_by = "a", group_by = if (k %% 3 == 0) "b",
+      pageby_row = c("column", "first_row")[k %% 2 + 1], new_page = k %% 5 == 0
+    )
+    cell <- cells(do.call(rtf_body, arg))
+    expect_equal(cell[grepl("^id[0-9]", cell)], x$id)
+  }
+})

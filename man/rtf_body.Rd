@@ -189,7 +189,8 @@ by sections. Default is FALSE.}
 \item{pageby_header}{A boolean value to display \code{pageby} header at the beginning of each page.
 Default is \code{TRUE}. If the value is \code{FALSE}, the \code{pageby} header is displayed in the first page of the \code{pageby}
 group. The special \code{pageby} value \code{"-----"} is to avoid displaying a \code{pageby} header for this group.
-It can be used in each variable of \code{page_by}.}
+It can be used in each variable of \code{page_by}. If \code{pageby_row = "first_row"}, the first record of the group stays in
+the table body.}
 
 \item{pageby_row}{A character vector of location of page_by variable. Possible input are 'column'
 or 'first_row'.}

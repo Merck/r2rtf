@@ -37,7 +37,8 @@
 #' @param pageby_header A boolean value to display `pageby` header at the beginning of each page.
 #' Default is `TRUE`. If the value is `FALSE`, the `pageby` header is displayed in the first page of the `pageby`
 #' group. The special `pageby` value `"-----"` is to avoid displaying a `pageby` header for this group.
-#' It can be used in each variable of `page_by`.
+#' It can be used in each variable of `page_by`. If `pageby_row = "first_row"`, the first record of the group stays in
+#' the table body.
 #' @param pageby_row A character vector of location of page_by variable. Possible input are 'column'
 #' or 'first_row'.
 #' @param subline_by Column names in a character vector to subline by table in sections.
@@ -203,9 +204,8 @@ rtf_body <- function(tbl,
   }
 
   if (pageby_row == "first_row" && !is.null(page_by)) {
-    if (any(group_row(group_id(tbl[c(subline_by, page_by)]))$nrow <= 1)) {
-      stop("first_row can not be used if a group only have one record")
-    }
+    # Check that each group has a row below its first row
+    pageby_data_row(tbl[c(subline_by, page_by)], page_by = page_by)
   }
 
   if (!is.null(by_var)) {
@@ -357,7 +357,7 @@ rtf_body <- function(tbl,
 
     # The first row of each section is a section row, not a row in the table body
     if (!is.null(page_by) && pageby_row == "first_row") {
-      section <- section[duplicated(group_id(as.list(tbl)[c(subline_by, page_by)]))]
+      section <- section[pageby_data_row(as.list(tbl)[c(subline_by, page_by)], page_by = page_by)]
     }
 
     attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)

@@ -66,9 +66,9 @@ rtf_pageby <- function(tbl,
 
     # re-arrange source data columns
     if (pageby_row == "first_row") {
-      first_row_index <- unlist(lapply(db, function(x) attr(x, "row")$row_start))
+      data_row <- pageby_data_row(as.list(tbl)[c(attr(tbl, "rtf_by_subline")$by_var, by)], page_by = by)
 
-      tbl0 <- rtf_subset(tbl, row = -first_row_index)
+      tbl0 <- rtf_subset(tbl, row = data_row)
       for (i in 1:length(by)) {
         by_i <- by[1:i]
 
@@ -82,8 +82,8 @@ rtf_pageby <- function(tbl,
         attr(db[[i]], "row") <- row
       }
 
-      db_table <- rtf_subset(tbl, row = -first_row_index, col = -index_var)
-      id <- id[-first_row_index]
+      db_table <- rtf_subset(tbl, row = data_row, col = -index_var)
+      id <- id[data_row]
     }
 
     if (pageby_row == "column") {
@@ -95,7 +95,7 @@ rtf_pageby <- function(tbl,
       db_table <- rtf_subset(db_table, col = -index_subline)
 
       if (pageby_row == "first_row") {
-        attr(db_table, "rtf_by_subline")$id <- attr(db_table, "rtf_by_subline")$id[-first_row_index]
+        attr(db_table, "rtf_by_subline")$id <- attr(db_table, "rtf_by_subline")$id[data_row]
         db <- lapply(db, function(x) rtf_subset(x, col = -index_subline))
       }
     }
@@ -113,4 +113,31 @@ rtf_pageby <- function(tbl,
   }
 
   tbl
+}
+
+#' Rows of the Table Body if `pageby_row = "first_row"`
+#'
+#' The first row of a group is displayed as its page by row, and not in the table body. A
+#' group with the label "-----" does not have a page by row, so all its rows stay in the
+#' table body.
+#'
+#' @param tbl A data frame with the columns of `subline_by` and `page_by`.
+#' @param page_by The names of the `page_by` columns.
+#'
+#' @return The index of the rows. A group without rows gives an error.
+#'
+#' @noRd
+pageby_data_row <- function(tbl, page_by) {
+  tbl <- lapply(tbl, as.character)
+  is_label <- rep(FALSE, length(tbl[[1]]))
+  for (by in page_by) {
+    id <- group_id(tbl[seq_len(match(by, names(tbl)))])
+    is_label <- is_label | (!duplicated(id) & !tbl[[by]] %in% "-----")
+  }
+
+  if (any(tapply(!is_label, id, sum) < 1)) {
+    stop("first_row can not be used if a group only have one record")
+  }
+
+  which(!is_label)
 }
