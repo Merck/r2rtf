@@ -83,6 +83,34 @@ test_that("files with special characters in the name are written", {
   expect_true(file.exists(file))
 })
 
+test_that("only the output file is written", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  directory <- tempfile("output")
+  dir.create(file.path(directory, "directory"), recursive = TRUE)
+  existing <- file.path(directory, c("table.html", "table.pdf", "table.docx"))
+  for (file in existing) writeLines("existing", file)
+  x <- data.frame(a = 1) |>
+    rtf_body() |>
+    rtf_encode()
+
+  write_html(x, file.path(directory, "table.htm"))
+  write_pdf(x, file.path(directory, "table"))
+  write_docx(x, file.path(directory, "table.doc"))
+  expect_setequal(
+    list.files(directory),
+    c("directory", "table.html", "table.pdf", "table.docx", "table.htm", "table", "table.doc")
+  )
+  expect_equal(vapply(existing, readLines, character(1), USE.NAMES = FALSE), rep("existing", 3))
+  expect_match(readLines(file.path(directory, "table.htm"), n = 1), "<!DOCTYPE html>", fixed = TRUE)
+  expect_equal(readChar(file.path(directory, "table"), 5, useBytes = TRUE), "%PDF-")
+
+  expect_error(write_pdf(x, file.path(directory, "directory")), "Can't write file")
+  expect_equal(list.files(file.path(directory, "directory")), character(0))
+})
+
 test_that("figures are part of the HTML file", {
   skip_on_cran()
   skip_on_os("windows")

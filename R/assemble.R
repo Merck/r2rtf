@@ -56,7 +56,8 @@ assemble_rtf <- function(input,
   }
 
   # assemble RTF
-  rtf <- lapply(input, function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
+  # Names of the files would be part of the names of the fonts
+  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
 
   # Fonts of all files
   font <- unlist(lapply(rtf, `[[`, "font"))
@@ -111,7 +112,7 @@ check_assemble_files <- function(input, output, extension) {
   }
 
   if (length(input) == 0) stop("`input` has no files", call. = FALSE)
-  missing_input <- input[!file.exists(input)]
+  missing_input <- input[!file.exists(input) | dir.exists(input)]
   if (length(missing_input) > 0) {
     stop("`input` has files that do not exist: ", paste(missing_input, collapse = ", "), call. = FALSE)
   }
@@ -240,6 +241,10 @@ assemble_docx <- function(input,
     paste0("INCLUDETEXT \"", gsub("/", "\\\\\\\\", input), "\""),
     paste0("INCLUDETEXT \"", gsub("\\", "\\\\", input, fixed = "TRUE"), "\"")
   )
+  # officer writes the text of a field as XML code
+  field <- gsub("&", "&amp;", field, fixed = TRUE)
+  field <- gsub("<", "&lt;", field, fixed = TRUE)
+  field <- gsub(">", "&gt;", field, fixed = TRUE)
 
   docx <- officer::read_docx()
 

@@ -148,7 +148,8 @@ write_docx <- function(rtf, file) {
 #' @description
 #' The write_html function writes an RTF encoding string to an .html file
 #' by first writing to a temporary RTF file and then converting it to HTML
-#' using LibreOffice. Figures are inside the HTML file.
+#' using LibreOffice. Figures are inside the HTML file. A PNG figure keeps the exact
+#' picture. LibreOffice compresses a JPEG figure again, which can reduce its quality.
 #'
 #' @section Specification:
 #' \if{latex}{

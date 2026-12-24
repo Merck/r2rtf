@@ -86,6 +86,42 @@ test_that("missing input files are an error, and no file is written", {
   expect_false(dir.exists(directory))
 })
 
+test_that("a directory is not an input file", {
+  file <- create("plain.rtf", "T1")
+  directory <- tempfile("input")
+  dir.create(directory)
+  output <- file.path(directory, c("all.rtf", "all.docx"))
+
+  expect_silent(expect_error(assemble_rtf(c(file, directory), output[1]), paste0("`input` .*", basename(directory), "$")))
+  expect_silent(expect_error(assemble_docx(c(file, directory), output[2]), paste0("`input` .*", basename(directory), "$")))
+  expect_equal(list.files(directory), character(0))
+})
+
+test_that("names of the input files have no effect", {
+  file <- c(create("plain.rtf", "T1"), create("i18n.rtf", "T2", use_i18n = TRUE))
+  expected <- assemble(file)
+  expect_silent(expect_equal(assemble(c(t1 = file[1], t2 = file[2])), expected))
+  expect_silent(expect_equal(assemble(c(t1 = file[1], file[2])), expected))
+})
+
+test_that("the path of an input file of assemble_docx() can have special characters", {
+  skip_if_not_installed("officer")
+  skip_if_not_installed("systemfonts")
+
+  # Windows does not allow < and > in the name of a file
+  name <- if (.Platform$OS.type == "windows") "R&D &amp;" else "R&D &amp; <a>"
+  directory <- file.path(tempfile("input"), name)
+  dir.create(directory, recursive = TRUE)
+  file <- file.path(directory, "t.rtf")
+  file.copy(create("plain.rtf", "T1"), file)
+  output <- tempfile(fileext = ".docx")
+  assemble_docx(c(t1 = file), output)
+
+  body <- officer::docx_body_xml(officer::read_docx(output))
+  field <- xml2::xml_text(xml2::xml_find_all(body, "//w:instrText"))
+  expect_match(field[2], paste0(name, "\\\\t.rtf\""), fixed = TRUE)
+})
+
 test_that("the extension of the output file is checked", {
   file <- create("plain.rtf", "T1")
   directory <- tempfile("output")
