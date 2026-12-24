@@ -184,4 +184,6 @@ test_that("the first row of the table has the border of the page if there is no 
 
   tbl$g[1:20] <- "-----"
   expect_equal(top(tbl, pageby_row = "first_row"), 1)
+  tbl$x <- "a"
+  expect_equal(top(rtf_page(tbl, nrow = 15, border_first = c("double", "single")), pageby_row = "first_row"), 1)
 })
