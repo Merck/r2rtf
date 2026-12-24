@@ -106,8 +106,9 @@
 #' @param as_table A logical value to display it as a table.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. For a footnote or
 #'                         source, the default is FALSE in a table, and TRUE in a paragraph.
-#' @param text_convert A logical value to convert LaTeX commands, such as `"\\alpha"`, and the
-#'                     shortcuts `^`, `_`, `>=`, and `<=`. Only complete names of commands are
+#' @param text_convert A logical value to convert LaTeX commands, such as `"\\alpha"` and
+#'                     `"\\bar{x}"`, and the shortcuts `^`, `_`, `>=`, and `<=`. If it is `FALSE`,
+#'                     a line break is displayed as a space. Only complete names of commands are
 #'                     converted, so write `"{\\dagger}a"` for a symbol before a letter. Units can
 #'                     follow the micro sign, as in `"\\mug/mL"`. RTF control words for characters and
 #'                     paragraphs, such as `"\\line"`, are always used. Other backslashes and braces

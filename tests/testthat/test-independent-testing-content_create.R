@@ -324,6 +324,67 @@ test_that("lines of a footnote table are separate rows if they have different at
   }
 })
 
+test_that("a format ends at the end of the line in a footnote table", {
+  # The lines of the cell without the format of the cell
+  cell <- function(name, text, ..., start = "\\fs18{\\f0 ") {
+    x <- component(name, text, ..., as_table = TRUE)
+    x <- regmatches(x, regexpr("\\\\fs[0-9]+\\{.*(?=\\}\\\\cell)", x, perl = TRUE))
+    expect_true(startsWith(x, start))
+    strsplit(substring(x, nchar(start) + 1), "\\line ", fixed = TRUE)[[1]]
+  }
+  for (name in c("rtf_footnote", "rtf_source")) {
+    x <- cell(name, c("BSA (m^2)", "H_0: x", "\\b bold", "\\fs12 a \\ul b", "CI^a"))
+    expect_equal(x, c(
+      "BSA (m\\super 2)\\nosupersub", "H\\sub 0: x\\nosupersub", "\\b bold\\b0", "\\fs12 a \\ul b\\fs18\\ulnone",
+      "CI\\super a"
+    ))
+
+    # Text without a format, and formats that end in the line
+    text <- c(
+      "a", "\\uc1\\u8805*", "{\\super a} \\\\b \\{\\b0 b\\}", "\\tab \\chpgn  \\endash a", "",
+      "\\b a\\b0  b", "x\\super 2\\nosupersub  y", "\\uld a\\ulnone  b", "\\fs12 a\\fs18  b", "\\cf2 a\\cf0  b", "c"
+    )
+    expect_equal(cell(name, text, text_convert = FALSE), text)
+  }
+
+  # The formats are compared with those of the footnote
+  text <- c("\\b a\\b0  b", "\\b0 a\\b  b", "\\sub a", "c")
+  x <- cell("rtf_footnote", text, text_format = "b^", start = "\\fs18{\\f0\\b\\super ")
+  expect_equal(x, c("\\b a\\b0  b\\b", "\\b0 a\\b  b", "\\sub a\\super", "c"))
+  text <- c("\\cf2 a\\cf0  b", "\\f3 a\\f0  b", "\\fs12 a\\fs18  b", "c")
+  x <- cell("rtf_footnote", text, text_color = "red", text_font = 4, start = "\\fs18{\\f3\\cf552 ")
+  expect_equal(x, c("\\cf2 a\\cf0  b\\cf552", "\\f3 a\\f0  b\\f3", "\\fs12 a\\fs18  b", "c"))
+})
+
+test_that("a format of several lines is not changed in a footnote table", {
+  # `end` has the control words after a line, with the index of the line as name
+  expect_lines <- function(line, end = character(), start = "\\fs18{\\f0") {
+    expected <- line
+    i <- as.integer(names(end))
+    expected[i] <- paste0(line[i], end)
+    expect_equal(join_lines(line, start), paste(expected, collapse = "\\line "))
+  }
+  # The format is switched off in a line below
+  expect_lines(c("\\i a", "b\\i0  c"))
+  expect_lines(c("a\\super 2", "b", "c\\nosupersub  d"))
+  expect_lines(c("\\ul a", "b\\ulnone  c"))
+  expect_lines(c("\\b a", "b\\plain  c", "d"), end = c("2" = "\\fs18\\f0"))
+  expect_lines(c("\\fs12 a", "b", "\\fs18 c"))
+  expect_lines(c("\\b0 a", "b\\b c"), start = "\\b")
+  # Other formats of these lines end
+  expect_lines(c("\\b a\\super 2", "b\\b0  c", "d"), end = c("1" = "\\nosupersub"))
+  expect_lines(c("\\i a", "b\\i0  c\\super 2", "d"), end = c("2" = "\\nosupersub"))
+  # It is switched on first, or in a group
+  expect_lines(c("a\\super 2", "b\\super 3\\nosupersub ", "c"), end = c("1" = "\\nosupersub"))
+  expect_lines(c("\\b a", "{\\b0 b}", "c"), end = c("1" = "\\b0"))
+  expect_lines(c("\\b a", "\\i0 b"), end = c("1" = "\\b0"))
+  expect_lines(c("\\b0 a", "b\\b0 c"), end = c("1" = "\\b"), start = "\\b")
+  # Not all programs switch it off
+  expect_lines(c("a\\super 2\\super0  b", "c"), end = c("1" = "\\nosupersub"))
+  expect_lines(c("\\charscalex80 a", "b"), end = c("1" = "\\charscalex100"))
+  expect_lines("\\b a")
+})
+
 test_that("the pages have the same rows if the lines of a footnote are rows", {
   page <- function(...) {
     x <- data.frame(a = 1:30) |>
