@@ -89,8 +89,8 @@ assemble_rtf <- function(input,
   other_section <- substring_from(body, end)
 
   # Each file starts on a new page. A word processor can write another type for its first section
-  type <- "\\\\\\\\(*SKIP)(*FAIL)|\\\\sbk(none|col|even|odd)(?![a-z]) ?"
-  section[-1] <- gsub(type, "", section[-1], perl = TRUE)
+  type <- "\\\\\\\\(*SKIP)(*FAIL)|\\\\sbk(none|col|even|odd)(?![a-z])"
+  section[-1] <- gsub(type, "\\\\sbkpage", section[-1], perl = TRUE)
   section[-1] <- vapply(section[-1], separate_table, character(1), USE.NAMES = FALSE)
 
   # A section without a page header has the header of the section before it. An empty paragraph is

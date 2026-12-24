@@ -221,7 +221,8 @@ The differences between both packages that remain are listed in
   display the sections.
   - A file without a page header or page footer has an empty one of 1 point if another file has one,
     so its page breaks stay the same (pharmaverse/rtflite#411).
-  - Each file starts on a new page, also if it was opened and saved in LibreOffice
+  - Each file starts on a new page, also if it was opened and saved in LibreOffice. The fonts of
+    all files must have the same numbers, for example if all files were saved in LibreOffice
     (pharmaverse/rtflite#412).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
