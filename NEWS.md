@@ -368,6 +368,9 @@
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
 - `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
   that did not exist (pharmaverse/rtflite#301).
+- `write_html()` writes all lines of a title, subline, footnote, or source if they have different
+  values of an argument, such as `text_justification = c("l", "c")`. Before, only the first line was
+  in the HTML file.
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).

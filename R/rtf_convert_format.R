@@ -67,13 +67,15 @@ rtf_convert_format <- function(input,
       max_twip <- attr(x, "max_twip")
       if (!is.null(max_twip)) max_twip <- rtf_number(max_twip)
 
+      row_start <- paste0("\\trowd\\trgaph108\\trleft0\\trqc\\cellx", max_twip, "\n")
+      row_end <- "\n\\intbl\\row\\pard"
       x_cell <- gsub("\\\\par", "\\\\cell", x[index])
-      x_cell <- paste0(
-        "\\trowd\\trgaph108\\trleft0\\trqc\\cellx", max_twip, "\n",
-        x_cell, "\n\\intbl\\row\\pard"
+      # Several paragraphs in one line are several rows
+      x_cell <- gsub(
+        "\\cell}{\\celld", paste0("\\cell}", row_end, "\n", row_start, "{\\celld"), x_cell,
+        fixed = TRUE
       )
-
-      x[index] <- x_cell
+      x[index] <- paste0(row_start, x_cell, row_end)
 
       write_rtf(x, input_convert[i])
     }
