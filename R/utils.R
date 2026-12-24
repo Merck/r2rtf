@@ -16,18 +16,6 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#' Default value for `NULL`
-#'
-#' `%||%` is part of base R only since R 4.4.0. This internal definition keeps
-#' the package working on every R version allowed by `Depends` in `DESCRIPTION`.
-#'
-#' @param x,y If `x` is `NULL`, return `y`; otherwise return `x`.
-#'
-#' @noRd
-`%||%` <- function(x, y) {
-  if (is.null(x)) y else x
-}
-
 #' Update unicode_latex data frame
 #'
 #' Updates the `unicode_latex` mapping table by downloading and
