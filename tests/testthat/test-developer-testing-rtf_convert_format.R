@@ -57,6 +57,16 @@ test_that("Convert to PDF if libreoffice is available", {
     output
   )
   expect_true(file.exists(output))
+
+  # A file without difference is not written again. The time of the conversion is not compared
+  old <- file.info(output)$mtime - 60
+  Sys.setFileTime(output, old)
+  expect_warning(rtf_convert_format(input = file, output_dir = directory), NA)
+  expect_equal(file.info(output)$mtime, old)
+
+  writeLines(gsub("Sepal", "Other", readLines(file)), file)
+  expect_warning(rtf_convert_format(input = file, output_dir = directory), NA)
+  expect_gt(file.info(output)$mtime, old)
 })
 
 test_that("Convert several files", {

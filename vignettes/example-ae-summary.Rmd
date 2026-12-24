@@ -42,8 +42,10 @@ ae_t1 <- r2rtf_adae %>%
     n_ae = n_distinct(USUBJID),
     pct = n_ae / unique(n_subj) * 100
   ) %>%
-  dplyr::filter(n_ae > 5) %>%
-  # only show AE terms with at least 5 subjects in one treatment group.
+  # only show AE terms with more than 5 subjects in one or more treatment groups.
+  group_by(AEDECOD) %>%
+  dplyr::filter(any(n_ae > 5)) %>%
+  ungroup() %>%
   pivot_longer(cols = c(n_ae, pct), names_to = "var", values_to = "value") %>%
   unite(temp, TRTA, var) %>%
   pivot_wider(names_from = temp, values_from = value, values_fill = 0) %>%
