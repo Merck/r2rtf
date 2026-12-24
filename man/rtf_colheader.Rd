@@ -33,7 +33,7 @@ rtf_colheader(
   text_space = 1,
   text_space_before = 15,
   text_space_after = 15,
-  text_hyphenation = TRUE,
+  text_hyphenation = FALSE,
   text_convert = TRUE
 )
 }
@@ -49,7 +49,8 @@ Default is NULL for equal column width.}
 \item{border_left}{Left border type. To vary left border by column, use
 character vector with length of vector equal to number of columns displayed
 e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
 \item{border_right}{Right border type. To vary right border by column, use
 character vector with length of vector equal to number of columns displayed
@@ -92,10 +93,11 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
 
 \item{cell_justification}{Justification type for cell.
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input are "l", "c", and "r".}
 
 \item{cell_vertical_justification}{Vertical justification type for cell.
-All possible input can be found in \code{r2rtf:::vertical_justification()$type}.}
+All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
+The name "center" is the same as "middle".}
 
 \item{cell_nrow}{Number of rows required in each cell.}
 
@@ -127,7 +129,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. Default is "c" for center justification.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
@@ -135,15 +139,21 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.}
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.
+Default is FALSE. To vary it by column, use a logical vector with one
+value for each column.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 }
 \value{
 The same data frame \code{tbl} with additional attributes for table column header.

@@ -22,7 +22,8 @@
 #' @param border_left Left border type. To vary left border by column, use
 #'                    character vector with length of vector equal to number of columns displayed
 #'                    e.g. c("single","single","single"). All possible input can be found in
-#'                    `r2rtf:::border_type()$name`.
+#'                    `r2rtf:::border_type()$name`. The names "dotted", "dashed", "small-dash",
+#'                    "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
 #' @param border_right Right border type. To vary right border by column, use
 #'                     character vector with length of vector equal to number of columns displayed
 #'                     e.g. c("single","single","single"). All possible input can be found in
@@ -54,15 +55,18 @@
 #'                            All possible input can be found in `grDevices::colors()`.
 #' @param border_width Border width in twips. Default is 15 for 0.0104 inch.
 #' @param cell_justification Justification type for cell.
-#'                           All possible input can be found in `r2rtf:::justification()$type`.
+#'                           All possible input are "l", "c", and "r".
 #' @param cell_vertical_justification Vertical justification type for cell.
 #'                           All possible input can be found in `r2rtf:::vertical_justification()$type`.
+#'                                    The name "center" is the same as "middle".
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
 #' @param cell_nrow Number of rows required in each cell.
 #' @param text_justification Justification type for text. Default is "c" for center justification.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.
+#'                           The type "d" is the same as "j" (justified). It does not align numbers
+#'                           at the decimal point.
 #' @param text_font Text font type. Default is 1 for Times New Roman. To vary text font type
 #'                  by column, use numeric vector with length of vector equal to number of
 #'                  columns displayed e.g. c(1,2,3).All possible input can be found
@@ -87,11 +91,15 @@
 #' @param text_indent_left  A value of text left indent. The unit is twip.
 #' @param text_indent_right A value of text right indent. The unit is twip.
 #' @param text_indent_reference The reference start point of text indent. Accept `table` or `page_margin`
-#' @param text_space Line space between paragraph in twips. Default is 0.
+#' @param text_space Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.
-#' @param text_convert A logical value to convert special characters.
+#' @param text_convert A logical value to convert LaTeX commands, such as `"\\alpha"`, and the
+#'                     shortcuts `^`, `_`, `>=`, and `<=`. RTF control words for characters and
+#'                     paragraphs, such as `"\\line"`, are always used. Other backslashes and braces
+#'                     are displayed as they are. Write `"\\_"` or `"\\^"` in a string
+#'                     (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -148,18 +156,15 @@ rtf_footnote <- function(tbl,
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
-  # Define proper justification reference
-  if (text_justification == "l" & (!as_table)) {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r" & (!as_table)) {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
-  }
-
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
+  }
+
+  # Define proper justification reference
+  if (!as_table) {
+    text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+    text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
   }
 
   # Get use_i18n from page attributes
@@ -214,6 +219,7 @@ rtf_footnote <- function(tbl,
 
   attr(footnote, "as_table") <- as_table
   attr(footnote, "col_rel_width") <- 1
+  if (!as_table) footnote <- set_indent_reference(footnote, tbl, text_indent_reference)
   attr(tbl, "rtf_footnote") <- footnote
 
   tbl

@@ -204,6 +204,8 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   if (!is.null(dim(tbl))) {
     width <- matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE) - padding
     n_row <- rtf_nline_matrix(tbl, attr(tbl, "strwidth"), size = width)
+    # The line space is a multiple of the height of a line
+    n_row <- ceiling(pmax(n_row, 1) * max(1, attr(tbl, "text_space")))
   } else {
     width <- width - padding
     n_row <- rtf_nline_vector(tbl, attr(tbl, "strwidth"), size = width)
