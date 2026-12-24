@@ -77,10 +77,14 @@ rtf_source <- function(tbl,
                        as_table = FALSE,
                        text_hyphenation = !as_table) {
   # Check argument type
+  check_not_null(source)
   check_args(source, type = "character")
   check_args(as_table, type = "logical", length = 1)
   if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
+  # A figure has no table, so the borders are not used
+  if (!as_table) check_value(text_indent_reference)
+  if (as_table && is.data.frame(tbl)) check_value(border_width)
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)

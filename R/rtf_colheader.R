@@ -157,6 +157,7 @@ rtf_colheader <- function(tbl,
   if (attr(colheader, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
   # Define border attributes
+  check_value(border_width)
   colheader <- obj_rtf_border(colheader,
     border_left,
     border_right,

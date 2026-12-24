@@ -232,14 +232,15 @@ test_that("NULL and missing values are an error with the name of the argument", 
   body <- rtf_body(tbl)
   call <- function(f, arg, value) {
     arg <- stats::setNames(list(value), arg)
-    switch(f,
-      rtf_body = do.call(rtf_body, c(list(tbl), arg)),
-      rtf_page = do.call(rtf_page, c(list(tbl), arg)),
-      rtf_page_header = do.call(rtf_page_header, c(list(tbl), arg)),
-      rtf_page_footer = do.call(rtf_page_footer, c(list(tbl, "Text"), arg)),
-      rtf_colheader = do.call(rtf_colheader, c(list(tbl, "G | X"), arg)),
-      do.call(f, c(list(body, "Text"), arg))
+    input <- switch(f,
+      rtf_body = list(tbl, page_by = "g"),
+      rtf_page = list(tbl),
+      rtf_colheader = list(tbl, "G | X"),
+      rtf_footnote = ,
+      rtf_source = list(body, "Text", as_table = names(arg) == "border_width"),
+      list(tbl, "Text")
     )
+    do.call(f, c(input, arg))
   }
   text <- c(
     "text_font", "text_font_size", "text_indent_first", "text_indent_left", "text_indent_right",
@@ -254,22 +255,46 @@ test_that("NULL and missing values are an error with the name of the argument", 
     rtf_source = c(text, "text_indent_reference", "border_width"),
     rtf_page_header = c(text, "text_indent_reference"),
     rtf_page_footer = c(text, "text_indent_reference"),
-    rtf_page = c("orientation", "nrow", "use_color")
+    rtf_page = c("orientation", "width", "height", "margin", "nrow", "col_width", "use_color")
   )
   for (f in names(value)) {
     for (arg in value[[f]]) {
       expect_error(call(f, arg, NULL), paste0("`", arg, "` can not be NULL"), fixed = TRUE)
       # A missing value has the type of the default value
-      default <- eval(formals(f)[[arg]], list(orientation = "portrait"))
+      default <- formals(f)[[arg]]
+      default <- eval(default, list(orientation = "portrait", width = 8.5, set_margin = set_margin))
       default[1] <- NA
       expect_error(call(f, arg, default), paste0("`", arg, "`"), fixed = TRUE)
     }
   }
   expect_error(rtf_page(tbl, use_i18n = NA), "`use_i18n` has missing values")
 
-  # NULL is no variable, but a vector without names of variables is an error
-  for (arg in c("page_by", "subline_by", "group_by")) {
-    expect_error(call("rtf_body", arg, character()), paste0("`", arg, "` must be NULL, or name columns"), fixed = TRUE)
-    expect_equal(rtf_encode(call("rtf_body", arg, NULL)), rtf_encode(body))
+  # The text
+  expect_error(rtf_footnote(body, NULL), "`footnote` can not be NULL")
+  expect_error(rtf_source(body, NULL), "`source` can not be NULL")
+  expect_error(rtf_subline(body, NULL), "`text` can not be NULL")
+  expect_error(rtf_page_header(body, NULL), "`text` can not be NULL")
+  expect_error(rtf_page_footer(body, NULL), "`text` can not be NULL")
+})
+
+test_that("NULL and values without length are accepted if the argument is not used", {
+  tbl <- data.frame(g = c("A", "A"), x = 1:2)
+  body <- rtf_body(tbl)
+
+  for (value in list(NULL, character())) {
+    expect_equal(rtf_encode(rtf_body(tbl, group_by = value, page_by = value, subline_by = value)), rtf_encode(body))
+    expect_equal(rtf_encode(rtf_body(tbl, page_by = "g", group_by = value)), rtf_encode(rtf_body(tbl, page_by = "g")))
   }
+  expect_equal(rtf_encode(rtf_body(tbl, pageby_header = NULL)), rtf_encode(body))
+  expect_equal(rtf_encode(rtf_source(body, "S", border_width = NULL)), rtf_encode(rtf_source(body, "S")))
+  expect_equal(rtf_encode(rtf_footnote(body, "F", text_indent_reference = NULL)), rtf_encode(rtf_footnote(body, "F")))
+
+  # A figure has no rows
+  figure <- structure(list("00"), fig_format = "png")
+  encode <- function(...) {
+    rtf_page(figure, ...) |>
+      rtf_figure() |>
+      rtf_encode(doc_type = "figure")
+  }
+  expect_equal(encode(nrow = NULL), encode())
 })

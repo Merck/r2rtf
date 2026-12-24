@@ -297,6 +297,8 @@
   (pharmaverse/rtflite#264).
 - `border_color_first` of `rtf_page()` does not remove the color of the first row of
   `rtf_body()` if there is a column header.
+- `group_by`, `page_by`, and `subline_by` of `rtf_body()` can be `character()`, which is the same
+  as `NULL`. Before, it was an error, except for `group_by` with `page_by`.
 - `border_first` and `border_last` of `rtf_body()` can be `NULL`, which is the same as `border_top`
   and `border_bottom`. Before, it could stop with "incorrect number of subscripts on matrix".
 - `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid

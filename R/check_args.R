@@ -195,6 +195,10 @@ check_missing <- function(arg, name = deparse(substitute(arg))) {
 #' @noRd
 check_value <- function(arg, name = deparse(substitute(arg))) {
   force(name)
-  if (is.null(arg)) stop("`", name, "` can not be NULL", call. = FALSE)
+  check_not_null(arg, name)
   check_missing(arg, name)
+}
+
+check_not_null <- function(arg, name = deparse(substitute(arg))) {
+  if (is.null(arg)) stop("`", name, "` can not be NULL", call. = FALSE)
 }
