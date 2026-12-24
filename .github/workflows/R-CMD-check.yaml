@@ -49,3 +49,13 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      # R CMD check runs the tests in a copy of the package. Run them in the
+      # repository to find tests that change or delete a committed snapshot.
+      - name: Check that the tests do not change the snapshots
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        run: |
+          R CMD INSTALL .
+          Rscript -e 'testthat::test_local(".", load_package = "installed")'
+          git status --short tests
+          test -z "$(git status --porcelain tests)"

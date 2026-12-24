@@ -58,7 +58,7 @@ test_that("Test if page_dict attribute is created for tbl", {
   y <- as_rtf_pageby(x)
 
   expect_equal(names(attributes(y)), "info")
-  if (interactive()) expect_snapshot_output(y)
+  expect_snapshot_output(y)
 })
 
 
@@ -72,7 +72,7 @@ test_that("Test for more than one page_by var", {
 
   y <- as_rtf_pageby(x)
   expect_equal(names(attributes(y)), c("names", "info"))
-  if (interactive()) expect_snapshot_output(y)
+  expect_snapshot_output(y)
 })
 
 
@@ -86,7 +86,7 @@ test_that("Test if new_page is FALSE and group_by is NOT NULL", {
 
   expect_equal(names(attributes(y)), "info")
 
-  if (interactive()) expect_snapshot_output(y)
+  expect_snapshot_output(y)
 })
 
 test_that("Test whether lines with '-----' were removed correctly", {
