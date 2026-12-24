@@ -25,6 +25,7 @@
 #' @param background_color Text background color.
 #' @param text_convert A logical value to convert special characters. Write `"\\_"` or `"\\^"` in a string (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
 #' @param use_i18n Not used. Characters that are not ASCII are always converted.
+#' @param is_encoded A logical value. If it is `TRUE`, `text` is RTF code and is not converted.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -48,7 +49,8 @@ rtf_text <- function(text,
                      color = NULL,
                      background_color = NULL,
                      text_convert = TRUE,
-                     use_i18n = FALSE) {
+                     use_i18n = FALSE,
+                     is_encoded = FALSE) {
   ## Text with a background color is black by default
   if (!is.null(background_color)) {
     color <- color %||% ""
@@ -111,7 +113,7 @@ rtf_text <- function(text,
   ### Convert Latex Character, and escape special characters
   text <- as.matrix(text)
   text_convert <- matrix(text_convert, nrow = nrow(text), ncol = ncol(text))
-  text_vector <- encode_text(text, text_convert)
+  text_vector <- if (is_encoded) text else encode_text(text, text_convert)
 
   end <- "}"
 

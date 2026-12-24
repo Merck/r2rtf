@@ -102,4 +102,15 @@ Add RTF Page Header Information
 \details{
 All arguments for text have one value, or one value for each paragraph. Any other number of
 values is an error.
+
+The page header and page footer are written once for a document, and displayed on each page.
+\verb{\\\\pagenumber_hardcoding} is a field with the number of the page, and \verb{\\\\totalpage} is the number of
+pages. In a document from \code{assemble_rtf()}, they are the page and the pages of the file, so the
+numbers start again. \verb{\\\\pagenumber} in the title of this file, and in the files after it, continues
+with these numbers. LibreOffice also counts a blank page between two pages with odd numbers, so
+\verb{\\\\pagefield} can be higher than the number of pages. Use only one kind of numbers in the files:
+\verb{\\\\pagenumber} and \verb{\\\\pagefield}, or \verb{\\\\pagenumber_hardcoding} and \verb{\\\\totalpage}.
+
+A list of tables in \code{rtf_encode()} has one page header and one page footer. Use \code{assemble_rtf()} if
+the tables need different ones.
 }

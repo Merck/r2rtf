@@ -103,9 +103,9 @@ test_that("files with different fonts and colors are combined", {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
     expect_equal(lengths(gregexpr("TITLE-", x)), 3)
-    expect_equal(lengths(gregexpr("{\\fonttbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("SimSun", x)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\fonttbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("SimSun", x))), 1)
     expect_lt(regexpr("colortbl", x), regexpr("sectd", x))
   }
 })
@@ -196,7 +196,46 @@ test_that("assemble_docx() creates the directory, and uses the page direction of
   output <- file.path(tempfile("output"), "new", "all.docx")
   expect_equal(assemble_docx(c(file, file, file), output, landscape = c(FALSE, TRUE, FALSE)), output)
   size <- xml2::xml_find_all(officer::docx_body_xml(officer::read_docx(output)), "//w:pgSz")
-  expect_equal(xml2::xml_attr(size, "orient")[1:3], c("portrait", "landscape", "portrait"))
+  expect_equal(xml2::xml_attr(size, "orient"), c("portrait", "landscape", "portrait"))
+})
+
+test_that("each file is one section of assemble_docx() with its own page size", {
+  skip_if_not_installed("officer")
+  skip_if_not_installed("systemfonts")
+
+  # Width, height, direction, and type of the sections
+  section <- function(input, landscape) {
+    output <- assemble_docx(input, tempfile(fileext = ".docx"), landscape = landscape)
+    x <- officer::docx_body_xml(officer::read_docx(output))
+    x <- xml2::xml_find_all(x, "//w:sectPr")
+    value <- function(path) xml2::xml_text(xml2::xml_find_first(x, path))
+    # There is space for the text and for the margins of 1417 twips (2.5 cm)
+    for (side in c("left", "right", "top", "bottom")) {
+      expect_equal(value(paste0("w:pgMar/@w:", side)), rep("1417", length(input)))
+    }
+    paste(value("w:pgSz/@w:w"), value("w:pgSz/@w:h"), value("w:pgSz/@w:orient"), value("w:type/@w:val"))
+  }
+  letter <- c(portrait = "12240 15840 portrait nextPage", landscape = "15840 12240 landscape nextPage")
+  a4 <- c(portrait = "11909 16834 portrait nextPage", landscape = "16834 11909 landscape nextPage")
+
+  portrait <- create("portrait.rtf", "T1")
+  landscape <- create("landscape.rtf", "T1", orientation = "landscape")
+  file_a4 <- create("a4.rtf", "T1", width = 8.27, height = 11.69)
+  # The files of assemble_rtf() have the page size in another control word
+  assembled <- file.path(tempdir(), "assembled.rtf")
+  assemble_rtf(c(file_a4, landscape), assembled)
+  other <- tempfile(fileext = ".rtf")
+  writeLines("{\\rtf1 Text}", other)
+
+  expect_equal(
+    section(c(portrait, landscape, file_a4, assembled, other), c(FALSE, TRUE, FALSE, FALSE, FALSE)),
+    unname(c(letter, a4["portrait"], a4["portrait"], letter["portrait"]))
+  )
+  # The last section is landscape
+  expect_equal(section(c(portrait, landscape), c(FALSE, TRUE)), unname(letter))
+  expect_equal(section(landscape, TRUE), unname(letter["landscape"]))
+  # `landscape` is the direction, also if the file has the other direction
+  expect_equal(section(c(landscape, file_a4), c(FALSE, TRUE)), unname(c(letter["portrait"], a4["landscape"])))
 })
 
 test_that("files of rtflite with other color tables are combined", {
@@ -234,7 +273,7 @@ test_that("files of rtflite with other color tables are combined", {
   for (file in list(c(one, two), c(r2rtf, one, two), c(one, r2rtf), c(plain, two, plain, one, two))) {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
     expect_equal(used_color(x), unlist(lapply(file[file != plain], function(f) used_color(read(f)))))
   }
 
@@ -271,6 +310,76 @@ test_that("a file of rtflite::assemble_rtf() has no page setup of the document i
   expect_match(x, "\\sectd\\pgwsxn15840\\pghsxn12240\\lndscpsxn", fixed = TRUE)
 })
 
+test_that("color numbers of a file without a color table are the default color", {
+  # Black does not need a color table. In another table, its number can be another color
+  black <- create("black.rtf", "T1", color = "black")
+  red <- create("red.rtf", "T1", color = "red")
+  color <- function(...) unlist(regmatches(x <- assemble(...), gregexpr("\\\\cf[0-9]+", x)))
+  expect_equal(unique(color(black, black)), "\\cf24")
+  expect_equal(unique(color(red, black)), c("\\cf552", "\\cf24"))
+
+  small <- tempfile(fileext = ".rtf")
+  x <- paste(readLines(red), collapse = "\n")
+  x <- sub("\\{\\\\colortbl[^}]*\\}", "{\\\\colortbl;\\\\red255\\\\green0\\\\blue0;}", x)
+  writeLines(gsub("\\cf552", "\\cf1", x, fixed = TRUE), small)
+  expect_equal(unique(color(small, black)), c("\\cf1", "\\cf0"))
+  expect_equal(unique(color(black, small, red)), c("\\cf0", "\\cf1"))
+})
+
+test_that("a file with an incomplete group is an error", {
+  file <- create("plain.rtf", "T1")
+  x <- paste(readLines(file), collapse = "\n")
+  change <- function(x) {
+    path <- tempfile("changed", fileext = ".rtf")
+    writeLines(x, path)
+    path
+  }
+
+  cut <- change(sub("\\\\cell.*", "", x))
+  expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
+  expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  expect_error(assemble(change(c(x, "{x}"))), "braces after the end")
+  expect_error(assemble(change(sub("T1", "T1}", x, fixed = TRUE))), "braces after the end")
+  # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
+  expect_equal(assemble(change(c(x, "1", "39")), file), assemble(file, file))
+})
+
+test_that("a file of an earlier version can have characters that are not ASCII", {
+  x <- paste(readLines(create("plain.rtf", "T1")), collapse = "\n")
+  file <- tempfile(fileext = ".rtf")
+  # Replace the title by bytes, and return the title in the result
+  title <- function(...) {
+    part <- strsplit(x, "T1", fixed = TRUE)[[1]]
+    writeBin(c(charToRaw(part[1]), as.raw(c(...)), charToRaw(part[2])), file)
+    expect_silent(y <- strsplit(assemble(file, file), "\n")[[1]])
+    y <- sub(".*\\{\\\\f0 (.*)\\}\\\\par\\}$", "\\1", grep("(u233|'e9|'c1)", y, value = TRUE))
+    expect_equal(y[1], y[2])
+    y[1]
+  }
+  expect_equal(title(0x61, 0xC3, 0xA9), "a\\uc1\\u233*")
+  # A byte that is not UTF-8 has the character set of the font
+  expect_equal(title(0x61, 0xE9), "a\\'e9")
+  expect_equal(title(0xC1, 0xC3, 0xA9), "\\'c1\\'c3\\'a9")
+
+  # A single backslash before the character is displayed
+  for (n in 1:4) {
+    backslash <- strrep("\\", n + n %% 2)
+    expect_equal(title(rep(0x5C, n), 0xC3, 0xA9), paste0(backslash, "\\uc1\\u233*"))
+    expect_equal(title(rep(0x5C, n), 0xE9), paste0(backslash, "\\'e9"))
+  }
+
+  # A byte order mark is not displayed
+  writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), charToRaw(x)), file)
+  expect_equal(assemble(file, file), assemble(rep(create("plain.rtf", "T1"), 2)))
+})
+
+test_that("a displayed brace is not the start of a group", {
+  x <- readLines(create("plain.rtf", "T1"))
+  file <- tempfile(fileext = ".rtf")
+  writeLines(sub("T1", "\\{\\header x\\}", x, fixed = TRUE), file)
+  expect_match(assemble(file, file), "{\\f0 \\{\\header x\\}}", fixed = TRUE)
+})
+
 test_that("a file with more than 1,000,000 characters is complete", {
   file <- create("large.rtf", "T1", color = "red")
   x <- readLines(file)
@@ -302,4 +411,27 @@ test_that("files that cannot be combined are an error", {
   text <- tempfile("text", fileext = ".rtf")
   writeLines("text", text)
   expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
+})
+
+test_that("the page size of an RTF file is the first width and height", {
+  size <- function(...) {
+    file <- tempfile(fileext = ".rtf")
+    writeLines(c("{\\rtf1", ..., "}"), file)
+    expect_silent(rtf_page_size(file))
+  }
+  a4 <- c(11906, 16838)
+  letter <- c(12240, 15840)
+
+  expect_equal(size("\\paperw11906\\paperh16838", "\\sectd\\pgwsxn12240\\pghsxn15840"), a4)
+  # Other programs write the height first, or other control words between them
+  expect_equal(size("\\pghsxn16838\\pgwsxn11906\\sbkpage"), a4)
+  expect_equal(size("\\paperw11906 \\margl1440", "\\paperh16838"), a4)
+  expect_equal(size("The text \\\\paperw1\\\\paperh1", "\\paperw11906\\paperh16838"), a4)
+
+  expect_equal(size("Text"), letter)
+  expect_equal(size("\\paperw11906"), letter)
+  expect_equal(size("\\paperw0\\paperh0"), letter)
+
+  # A line of a large picture
+  expect_equal(size("\\paperw11906\\paperh16838", strrep("a", 1.1e7)), a4)
 })

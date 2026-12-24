@@ -48,8 +48,8 @@ rtf_encode_figure <- function(tbl) {
     attr(tbl, "rtf_footnote") <- footnote
   }
   ## get rtf code for page, margin, header, footnote, source, new_page
-  page_rtftext <- as_rtf_page(tbl)
-  margin_rtftext <- as_rtf_margin(tbl)
+  n_page <- length(tbl)
+  page_setup <- as_rtf_page_setup(tbl, n_page)
   header_rtftext <- as_rtf_title(tbl)
   subline_rtftext <- as_rtf_subline(tbl)
   footnote_rtftext <- as_rtf_footnote(tbl)
@@ -82,7 +82,6 @@ rtf_encode_figure <- function(tbl) {
     sep = "\n"
   )
 
-  n_page <- length(tbl)
   # Page Title Display Location
   if (page$page_title == "first") {
     if (!is.null(header_rtftext)) header_rtftext <- c(header_rtftext, rep("", n_page - 1))
@@ -111,8 +110,8 @@ rtf_encode_figure <- function(tbl) {
   )
 
   rtf_feature <- paste(
-    page_rtftext,
-    margin_rtftext,
+    page_setup$page,
+    page_setup$margin,
     header_rtftext,
     subline_rtftext,
     rtf_fig,

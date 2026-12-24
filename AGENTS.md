@@ -129,5 +129,5 @@ the functions and arguments of both packages.
 
 - Attributes of a data frame are lost by many functions, for example of dplyr. Change the data
   before the first `rtf_*()` function.
-- Text widths depend on the graphics device, so page breaks can depend on it as well. Use
+- Text widths must not depend on the open graphics device, because page breaks depend on them. Use
   `with_graphics_device()` to measure text.

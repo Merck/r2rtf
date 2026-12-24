@@ -42,8 +42,9 @@ rtf_colheader(
 
 \item{colheader}{A character string that uses " | " to separate column names. If it is NULL
 or "", there is no customized column header, and \code{rtf_body()} creates one from
-the names of the columns. Use \code{rtf_body(as_colheader = FALSE)} for a table
-without column header. A customized column header replaces the one of
+the names of the columns, with the other arguments of the last call without text.
+They are not used if there is a customized column header. Use
+\code{rtf_body(as_colheader = FALSE)} for a table without column header. A customized column header replaces the one of
 \code{rtf_body()}, also if \code{rtf_colheader()} is called after \code{rtf_body()}.}
 
 \item{col_rel_width}{A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.

@@ -44,14 +44,21 @@
   `\cellxInf` (pharmaverse/rtflite#346).
 - A missing value in the text of a title, subtitle, subline, footnote, source, page header, or
   page footer is an error. Before, the text `NA` was displayed (pharmaverse/rtflite#346).
-- `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix. The message
-  has the name of the column. Before, R code such as `c("a", "b")` was displayed for a list, and the
-  values of a data frame were in the wrong rows. Convert the column to text first, for
-  example with `vapply(tbl$x, toString, "")` for a list (pharmaverse/rtflite#347).
+- `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix with several
+  columns. The message has the name of the column. Before, R code such as `c("a", "b")` was
+  displayed for a list, and the values of a data frame were in the wrong rows. Convert the column to
+  text first, for example with `vapply(tbl$x, toString, "")` for a list (pharmaverse/rtflite#347).
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
+- `assemble_rtf()` stops if the end of an input file is missing, for example because the program
+  that wrote it was stopped, or if a brace has no pair. The message has the name of the file
+  (pharmaverse/rtflite#386).
+- `rtf_encode()` stops if the tables of a list have different page headers or different page
+  footers, also if only the format is different, because a document has one of each. Use
+  `assemble_rtf()` for them. Before, LibreOffice displayed the first one on all pages
+  (pharmaverse/rtflite#349).
 - `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` stop if the text does not
   start with `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the
   values of the table as text (pharmaverse/rtflite#304).
@@ -69,6 +76,10 @@
   widths (pharmaverse/rtflite#300).
 - `rtf_colheader()` after `rtf_body()` replaces the default column header with the names of the
   columns. Before, it added a row below it (pharmaverse/rtflite#300).
+- `rtf_colheader()` without text uses its other arguments for the default column header, for
+  example `rtf_colheader(text_format = "b")`. Before, they were ignored (pharmaverse/rtflite#385).
+- The lines of `subline_by` with several columns are in the order of the argument. Before, they
+  were in the order of the columns of the table (pharmaverse/rtflite#382).
 - Each line of a footnote or source in the table is a row if the lines have different values of
   an argument, such as `text_format = c("b", "i")`. Before, all lines had the first value of
   each argument except `text_convert` (pharmaverse/rtflite#299).
@@ -84,6 +95,14 @@
   - The width of a text is the sum of the widths of its characters. Before, a hyphen had the
     width of a minus sign, font sizes were rounded to whole points, and there was kerning,
     which Word does not use. Now, r2rtf and rtflite measure almost the same width.
+  - An apostrophe and a grave accent have their own width. Before, they had the width of a
+    typographic quote, so `Barrett's oesophagus` was too wide (pharmaverse/rtflite#384). The
+    symbols U+00A4, U+00AF, U+00B1, U+00B5, U+00B7, and U+00F7, for example in `mean ± SD`, have
+    the width of the fonts in Word.
+  - A word that does not fit in its cell, such as a subject identifier in a narrow column, is
+    counted with the lines that fill the width of the cell. Before, it was one line, so a page
+    could have too many rows. `nrow` of `rtf_page()` can be too small now if the column header has
+    such words (pharmaverse/rtflite#356).
   - The width does not depend on the operating system, an open graphics device, such as the plot
     pane of RStudio, and `getOption("device")`.
   - The width of characters that are not in Latin-1 does not depend on the R version and the
@@ -93,7 +112,7 @@
     (pharmaverse/rtflite#288).
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
-    fonts.
+    fonts. A tab has no width in all fonts.
   - Each line of a text with line breaks is counted with its own width. Before, all of its lines
     had the average character width of the longest line, and the indentation of the first line.
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
@@ -162,6 +181,12 @@
 - `rtf_rich_text()` writes attributes in the same order as rtflite: font, font size, formats,
   text color, and background color. A style without attributes writes `{\uc1 text}`
   (pharmaverse/rtflite#313).
+- The page header and page footer are written once for a document, and not for each page.
+  `\pagenumber_hardcoding` is a field in them. Before, LibreOffice displayed the number of the
+  first page on all pages, also in the files of `write_pdf()` and `write_docx()`. In a document from
+  `assemble_rtf()`, the page numbers start again in a file with this field, so `\pagenumber` in the
+  files after it is not the page of the document. With `verbose = TRUE`, `page` and `margin` of
+  `rtf_encode()` have one value for each page (pharmaverse/rtflite#349).
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
@@ -223,6 +248,9 @@
 - Find LibreOffice with the name `soffice` or any version number. The option
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
+- `assemble_rtf()` displays characters that are not ASCII in files of earlier versions, for example
+  `café`, if the file is in UTF-8. LibreOffice displays other characters in the single file
+  (pharmaverse/rtflite#386).
 - `assemble_rtf()` combines files of rtflite, also if they have different color tables or landscape
   pages. If an input file is not an RTF document of r2rtf or rtflite, the message has its name
   (pharmaverse/rtflite#339).
@@ -264,6 +292,8 @@
 - `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
   such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
+- `group_by` can be used with `page_by` or `subline_by` if the table displays only one column.
+  Before, it was an error (pharmaverse/rtflite#383).
 - The value `"-----"` removes the row of its variable if there is more than one `page_by`
   variable (pharmaverse/rtflite#267).
 - The first record of a group with the label `"-----"` is displayed if
@@ -339,11 +369,18 @@
 - `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
   that did not exist (pharmaverse/rtflite#301).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
+- `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
+  (pharmaverse/rtflite#386).
+- `write_docx()`, `write_html()`, and `write_pdf()` can run at the same time in the processes of
+  `parallel::mclapply()` (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
+- `assemble_docx()` uses the page size of each input file. Before, all pages were A4. Each file
+  starts on the next page instead of the next odd page, and there is no empty page after the last
+  file (pharmaverse/rtflite#340).
 - `col_rel_width` with a wrong number of values, or with values that are not positive,
   is an error (pharmaverse/rtflite#271).
 - `|` in the name of a column does not split the cell of the default column header
