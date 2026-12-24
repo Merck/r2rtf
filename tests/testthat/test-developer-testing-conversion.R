@@ -34,7 +34,7 @@ test_that("escaped underscore and caret are printed literally", {
   expected <- c(
     "SITE_0011",
     "x^2",
-    "SITE_0011{\\super a}, \\uc1\\u8805*  1",
+    "SITE_0011{\\super a}, \\uc1\\u8805* 1",
     "HAMD\\sub {17}",
     "a_b\\sub c"
   )
@@ -69,6 +69,7 @@ test_that("escaped underscore and caret work with other conversions", {
   # Non-ASCII characters
   expect_equal(convert(c("caf\u00e9\\_1", "caf\u00e9\\^1"), use_i18n = TRUE), c("caf\\uc1\\u233?_1", "caf\\uc1\\u233?^1"))
 
-  # Text is not changed if text_convert = FALSE
-  expect_match(rtf_text("a\\_b\\^c", text_convert = FALSE), "a\\_b\\^c", fixed = TRUE)
+  # With text_convert = FALSE, `\_` is an RTF control word (a hyphen without line break).
+  # `\^` has no meaning in RTF, so it is displayed as typed
+  expect_match(rtf_text("a\\_b\\^c", text_convert = FALSE), "a\\_b\\\\^c", fixed = TRUE)
 })

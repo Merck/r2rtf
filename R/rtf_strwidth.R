@@ -110,13 +110,26 @@ rtf_strwidth <- function(tbl) {
       grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
     }
 
-    x$width <- with_graphics_device(graphics::strwidth(
-      x$text,
-      units = "inches",
-      cex = x$cex[1],
-      font = x$font[1],
-      family = as.character(x$family[1])
-    ))
+    strwidth <- function(text) {
+      suppressWarnings(with_graphics_device(graphics::strwidth(
+        text,
+        units = "inches",
+        cex = x$cex[1],
+        font = x$font[1],
+        family = as.character(x$family[1])
+      )))
+    }
+
+    # The PDF device does not have all characters, for example Chinese ones. R 4.3
+    # uses dots for them, but this is an error in R 4.5 and later. Replace the
+    # characters here to get the same width.
+    x$width <- tryCatch(
+      strwidth(x$text),
+      error = function(e) {
+        text <- iconv(enc2utf8(x$text), "UTF-8", "latin1", sub = ".")
+        strwidth(iconv(text, "latin1", "UTF-8"))
+      }
+    )
     x
   })
   db <- do.call(rbind, db_list)

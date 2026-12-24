@@ -71,7 +71,11 @@ at the decimal point.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_convert}{A logical value to convert special characters. Write \code{"\\\\_"} or \code{"\\\\^"} in a string (for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 }
 \description{
 Add RTF Page Header Information

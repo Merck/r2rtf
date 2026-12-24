@@ -24,7 +24,7 @@
 #' @param color Text color.
 #' @param background_color Text background color.
 #' @param text_convert A logical value to convert special characters. Write `"\\_"` or `"\\^"` in a string (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
-#' @param use_i18n A logical value to enable UTF-8 to RTF conversion for non-ASCII characters.
+#' @param use_i18n Not used. Characters that are not ASCII are always converted.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -33,7 +33,7 @@
 #'    \item Validate if input font type is valid using \code{font_type()}.
 #'    \item Validate if input font format is valid using \code{font_format()}.
 #'    \item Validate if input table color is valid using \code{color_table()}.
-#'    \item Convert latex character to Unicode using \code{convert()}.
+#'    \item Convert LaTeX commands and escape special characters using \code{encode_text()}.
 #'    \item Add left curly bracket to start of code and right curly bracket to the end of code.
 #'    \item Combine all components into a single code string.
 #'  }
@@ -106,10 +106,10 @@ rtf_text <- function(text,
     text_color <- paste0(text_color, "\\chshdng0", "\\chcbpat", bg_color, "\\cb", bg_color)
   }
 
-  ### Convert Latex Character
+  ### Convert Latex Character, and escape special characters
   text <- as.matrix(text)
   text_convert <- matrix(text_convert, nrow = nrow(text), ncol = ncol(text))
-  text_vector <- ifelse(text_convert, convert(text, use_i18n = use_i18n), text)
+  text_vector <- encode_text(text, text_convert)
 
   end <- "}"
 

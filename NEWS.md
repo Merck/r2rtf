@@ -13,6 +13,18 @@
 - `rtf_footnote("")` does not add an empty row to the table
   (pharmaverse/rtflite#272).
 
+## Changes in output
+
+- Backslashes and braces in text are displayed, unless they are part of a LaTeX
+  command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
+  such as `BMI }25` removed the rest of the table, and the text after a backslash was
+  hidden. Use `\\\\` in an R string for a backslash before a name that is a command
+  (pharmaverse/rtflite#262).
+- Characters that are not ASCII, such as `°`, `é`, and `≥`, are displayed correctly
+  in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
+  (pharmaverse/rtflite#261).
+- `>=` and `<=` do not add a space after the symbol (pharmaverse/rtflite#263).
+
 ## New features
 
 - Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
@@ -25,6 +37,7 @@
   rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
 - `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
   `text_justification` for each line (pharmaverse/rtflite#272).
+- Convert `\times` and `\div`. (pharmaverse/rtflite#263).
 
 ## Bug fixes
 
@@ -49,6 +62,14 @@
 - The font SimSun (`text_font = 11`) is defined in the font table if it is used
   without `use_i18n = TRUE` (pharmaverse/rtflite#272).
 - `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
+- LaTeX commands that start with the name of another command, such as `\langle` and
+  `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
+  are not changed (pharmaverse/rtflite#263).
+- Text with characters such as Chinese ones does not stop with "conversion failure" in
+  recent R versions (pharmaverse/rtflite#261).
+- `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
+  such as emoji (pharmaverse/rtflite#261).
+- Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
 
 # r2rtf 1.3.1
 
