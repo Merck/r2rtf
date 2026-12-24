@@ -77,6 +77,15 @@ obj_rtf_text <- function(text,
   check_args(text_hyphenation, type = c("logical"))
   check_args(text_convert, type = c("logical"))
 
+  check_value(text_font)
+  check_value(text_font_size)
+  check_value(text_indent_first)
+  check_value(text_indent_left)
+  check_value(text_indent_right)
+  check_value(text_space_before)
+  check_value(text_space_after)
+  check_value(text_convert)
+
   match_arg(text_font, font_type()$type, several.ok = TRUE)
 
   # Validate argument value
@@ -100,11 +109,6 @@ obj_rtf_text <- function(text,
   check_size(text_space_after, text)
   check_size(text_hyphenation, text)
 
-  check_missing(text_space_before)
-  check_missing(text_space_after)
-  check_missing(text_indent_first)
-  check_missing(text_indent_left)
-  check_missing(text_indent_right)
   check_missing(text_hyphenation)
 
   # One value for each cell of a table, or for each line of text

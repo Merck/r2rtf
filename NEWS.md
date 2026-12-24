@@ -49,6 +49,10 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#296).
 - `cell_nrow` must be a positive whole number: one value, or one value for each row in
   `rtf_body()` (pharmaverse/rtflite#296).
+- `NULL` and missing values are an error if an argument needs a value, for example
+  `border_width = NULL`, `text_font = NULL`, or `text_convert = NA`. The message has the name of
+  the argument. Before, the RTF was not valid, the text had another font, or the message was about
+  the code of r2rtf.
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
@@ -306,6 +310,8 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#264).
 - `border_color_first` of `rtf_page()` does not remove the color of the first row of
   `rtf_body()` if there is a column header.
+- `group_by`, `page_by`, and `subline_by` of `rtf_body()` can be `character()`, which is the same
+  as `NULL`. Before, it was an error, except for `group_by` with `page_by`.
 - `border_first` and `border_last` of `rtf_body()` can be `NULL`, which is the same as `border_top`
   and `border_bottom`. Before, it could stop with "incorrect number of subscripts on matrix".
 - `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid

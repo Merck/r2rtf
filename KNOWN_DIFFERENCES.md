@@ -33,7 +33,7 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | --- | --- | --- | --- |
 | Values for each column of a table with `page_by` or `subline_by` | one value for each column of the data. Only `col_rel_width` can leave out the columns that are not displayed | also one value for each displayed column | Vectors in r2rtf are matched to the columns of the data frame ([#298](https://github.com/pharmaverse/rtflite/issues/298)) |
 | Text of a column header | one string with `\|` between the cells. A vector is an error | also a list with one value for each cell, which can contain `\|` | Interface of earlier versions |
-| `NULL` in R, `None` in Python | `border_first` and `border_last` keep the border of the first and last row (`""` removes it), and there is no RTF code for `text_hyphenation` | the default value | `None` is a value that is not set in rtflite |
+| `NULL` in R, `None` in Python | `border_first` and `border_last` keep the border of the first and last row (`""` removes it), and there is no RTF code for `text_hyphenation`. An error for arguments that need a value, such as `text_font` | the default value | `None` is a value that is not set in rtflite |
 | `text_space` of a table | one value | also one value for each column | All cells of a row have the same height |
 | Spaces, indentations, `border_width`, and `nrow` with a fraction, such as 100.5 | accepted, and rounded in the RTF code | an error | The type of a number in R |
 | `""` for `text_justification`, `cell_justification`, and `cell_vertical_justification` | an error | accepted, for no RTF code | rtflite can write a paragraph or cell without this control word |

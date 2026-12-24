@@ -76,16 +76,27 @@ rtf_page <- function(tbl,
                      use_i18n = FALSE) {
   # Check argument type
   # Other default values depend on the orientation, so check it first
+  check_value(orientation)
   check_args(orientation, type = c("character"), length = 1)
   match_arg(orientation, c("portrait", "landscape"))
+  check_value(width)
+  check_value(height)
+  check_value(margin)
   check_args(width, type = c("integer", "numeric"), length = 1)
   check_args(height, type = c("integer", "numeric"), length = 1)
   check_args(margin, type = c("integer", "numeric"), length = 6)
   check_args(nrow, type = c("integer", "numeric"), length = 1)
   check_args(col_width, type = c("integer", "numeric"), length = 1)
   check_args(use_color, type = "logical", length = 1)
-  check_missing(use_color)
+  check_value(use_color)
   check_args(use_i18n, type = "logical", length = 1)
+  check_missing(use_i18n)
+
+  # Figures do not have rows and columns
+  if (is.data.frame(tbl)) {
+    check_value(nrow)
+    check_value(col_width)
+  }
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -178,6 +189,8 @@ rtf_page_header <- function(tbl,
                             text_convert = TRUE,
                             text_indent_reference = "page_margin",
                             text_hyphenation = NULL) {
+  check_not_null(text)
+  check_value(text_indent_reference)
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
@@ -249,6 +262,8 @@ rtf_page_footer <- function(tbl,
                             text_convert = TRUE,
                             text_indent_reference = "page_margin",
                             text_hyphenation = NULL) {
+  check_not_null(text)
+  check_value(text_indent_reference)
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
