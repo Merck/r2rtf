@@ -181,7 +181,9 @@ or 'first_row'.}
 
 \item{subline_by}{Column names in a character vector to subline by table in sections.}
 
-\item{last_row}{Deprecated. This argument has no effect.}
+\item{last_row}{Deprecated, this argument has no effect. A boolean value to indicate whether
+the table contains the last row of the
+final table.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body

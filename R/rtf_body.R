@@ -33,7 +33,9 @@
 #' @param pageby_row A character vector of location of page_by variable. Possible input are 'column'
 #' or 'first_row'.
 #' @param subline_by Column names in a character vector to subline by table in sections.
-#' @param last_row Deprecated. This argument has no effect.
+#' @param last_row Deprecated, this argument has no effect. A boolean value to indicate whether
+#'                 the table contains the last row of the
+#'                 final table.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'
@@ -139,11 +141,11 @@ rtf_body <- function(tbl,
   check_args(pageby_row, type = c("character"))
 
   check_text_space(text_space)
-
-  check_args(last_row, type = c("logical"))
   if (!missing(last_row) && !isTRUE(last_row)) {
     warning("`last_row` of `rtf_body()` is deprecated, because it has no effect", call. = FALSE)
   }
+
+  check_args(last_row, type = c("logical"))
 
   # Check valid value
   match_arg(group_by, names(tbl), several.ok = TRUE)
