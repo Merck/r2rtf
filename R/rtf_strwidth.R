@@ -199,7 +199,8 @@ text_width <- function(text, width) {
     # Em dash and ellipsis
     code_width[code %in% c(0x2014, 0x2026)] <- if (all(width == 0.6)) 0.6 else 1
     code_width[is_wide(code)] <- 1
-    code_width[is_combining(code)] <- 0
+    code_width[is_halfwidth(code)] <- 0.5
+    code_width[is_invisible(code)] <- 0
   }
   code_width[is_break] <- 0
 
@@ -210,26 +211,52 @@ text_width <- function(text, width) {
   as.vector(tapply(line_width, id, max))[index]
 }
 
-# Chinese, Japanese, and Korean characters with the width of the font size. A line can
-# end after each of them
+# Characters with the East Asian width "wide" or "fullwidth" in Unicode 15.1, for example
+# Chinese, Japanese, and Korean characters. Their width is the font size
+wide_character <- strsplit(paste(
+  "1100-115F 231A-231B 2329-232A 23E9-23EC 23F0 23F3 25FD-25FE 2614-2615 2648-2653 267F",
+  "2693 26A1 26AA-26AB 26BD-26BE 26C4-26C5 26CE 26D4 26EA 26F2-26F3 26F5 26FA 26FD 2705",
+  "270A-270B 2728 274C 274E 2753-2755 2757 2795-2797 27B0 27BF 2B1B-2B1C 2B50 2B55",
+  "2E80-303E 3041-3247 3250-4DBF 4E00-A4C6 A960-A97C AC00-D7A3 F900-FAFF FE10-FE19",
+  "FE30-FE6B FF01-FF60 FFE0-FFE6 16FE0-1B2FB 1F004 1F0CF 1F18E 1F191-1F19A 1F200-1F320",
+  "1F32D-1F335 1F337-1F37C 1F37E-1F393 1F3A0-1F3CA 1F3CF-1F3D3 1F3E0-1F3F0 1F3F4",
+  "1F3F8-1F43E 1F440 1F442-1F4FC 1F4FF-1F53D 1F54B-1F54E 1F550-1F567 1F57A 1F595-1F596",
+  "1F5A4 1F5FB-1F64F 1F680-1F6C5 1F6CC 1F6D0-1F6D2 1F6D5-1F6DF 1F6EB-1F6EC 1F6F4-1F6FC",
+  "1F7E0-1F7F0 1F90C-1F93A 1F93C-1F945 1F947-1F9FF 1FA70-1FAF8 20000-3FFFD"
+), " ")[[1]]
+wide_character <- list(
+  start = strtoi(sub("-.*", "", wide_character), 16),
+  end = strtoi(sub(".*-", "", wide_character), 16)
+)
+
 is_wide <- function(code) {
-  start <- c(0x1100, 0x2E80, 0x3041, 0xA000, 0xAC00, 0xF900, 0xFE30, 0xFF01, 0xFFE0, 0x1F300, 0x20000)
-  end <- c(0x115F, 0x303E, 0x9FFF, 0xA4CF, 0xD7A3, 0xFAFF, 0xFE6F, 0xFF60, 0xFFE6, 0x1FAFF, 0x3FFFD)
-  i <- findInterval(code, start)
-  i > 0 & code <= end[pmax(i, 1)]
+  i <- findInterval(code, wide_character$start)
+  i > 0 & code <= wide_character$end[pmax(i, 1)]
 }
 
-# Characters that are displayed above or below other characters, or not at all
-is_combining <- function(code) {
-  (code >= 0x300 & code <= 0x36F) | (code >= 0x200B & code <= 0x200D) | code == 0xFEFF
+# Characters with the East Asian width "halfwidth", for example half-width Katakana
+is_halfwidth <- function(code) {
+  (code >= 0xFF61 & code <= 0xFFDC) | (code >= 0xFFE8 & code <= 0xFFEE)
+}
+
+# Characters above U+00FF that are displayed on another character, or not at all
+is_invisible <- function(code) {
+  result <- code > 0xFF
+  text <- intToUtf8(code[result], multiple = TRUE)
+  result[result] <- grepl("[\\p{Mn}\\p{Me}\\p{Cf}]", text, perl = TRUE)
+  result
 }
 
 # Number of wide characters in each text
 count_wide <- function(text) {
+  count_character(text, is_wide)
+}
+
+count_character <- function(text, is_type) {
   n <- numeric(length(text))
   for (i in grep("[^ -~]", text, useBytes = TRUE)) {
     code <- utf8ToInt(enc2utf8(text[i]))
-    if (!anyNA(code)) n[i] <- sum(is_wide(code))
+    if (!anyNA(code)) n[i] <- sum(is_type(code))
   }
   n
 }

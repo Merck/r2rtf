@@ -111,42 +111,55 @@ part_width <- function(part, strwidth) {
   n / max(1, n) * strwidth
 }
 
-# Number of lines of each text. A text is divided at its spaces, or before and after any
-# Chinese, Japanese, or Korean character
+# Number of lines of each text. The average width of the characters gives the number of
+# characters in a line, and the text is divided like in strwrap()
 count_line <- function(text, strwidth, size) {
   # Ignore rounding errors if a text exactly fills a line
   index <- which(strwidth / size - 1e-6 > 1)
   line <- rep(1, length(text))
 
-  n_wide <- count_wide(text)
-  width <- floor((nchar(text) + n_wide) / strwidth * size + 1e-6)
-  line[index] <- as.numeric(unlist(Map(function(x, width, is_wide) {
-    if (is_wide) count_line_wide(x, width) else max(1, length(strwrap(x, width = width)))
-  }, text[index], width[index], n_wide[index] > 0)))
+  width <- floor((nchar(text) + count_wide(text)) / strwidth * size + 1e-6)
+  is_divided <- count_character(text, function(x) is_wide(x) | is_halfwidth(x)) > 0
+  line[index] <- as.numeric(unlist(Map(function(x, width, is_divided) {
+    if (is_divided) count_line_wide(x, width) else max(1, length(strwrap(x, width = width)))
+  }, text[index], width[index], is_divided[index])))
   line
 }
 
-# Number of lines of a text with wide characters, which have two columns each
+# Like strwrap(), but a line can also end before and after each wide or half-width
+# character. Wide characters count as two characters
 count_line_wide <- function(text, width) {
-  code <- utf8ToInt(enc2utf8(text))
-  wide <- is_wide(code)
-  space <- code == 32
-  # Words are the characters between spaces, and each wide character
-  word <- cumsum(wide | space | c(FALSE, (wide | space)[-length(code)]))
-  n <- as.vector(tapply(ifelse(wide, 2, 1), word, sum))
-  is_space <- as.vector(tapply(space, word, any))
+  word <- strsplit(sub("[ \t]$", "", enc2utf8(text)), "[ \t]")[[1]]
+  # strwrap() keeps an additional space at the end of a sentence
+  is_end <- grepl("[.?!][)\"']?$", word)
+  word <- word[nzchar(word) | c(FALSE, is_end[-length(word)])]
 
-  line <- 1
-  used <- 0
-  for (i in seq_along(n)) {
-    if (used + n[i] > width && used > 0 && !is_space[i]) {
-      line <- line + 1
-      used <- 0
+  # Parts of each word, with the space after them. A line of strwrap() has fewer characters
+  # than its width, but a line can be filled with single characters
+  part <- lapply(word, function(x) {
+    code <- utf8ToInt(x)
+    if (length(code) == 0) {
+      return(cbind(length = 0, space = 1, limit = 1))
     }
-    # There is no space at the start of a line
-    if (used > 0 || !is_space[i]) used <- used + n[i]
+    single <- is_wide(code) | is_halfwidth(code)
+    id <- cumsum(single | c(FALSE, single[-length(code)]))
+    length <- as.vector(tapply(1 + is_wide(code), id, sum))
+    is_single <- single[!duplicated(id)]
+    cbind(length = length, space = c(rep(0, length(length) - 1), 1), limit = 1 - is_single)
+  })
+  part <- do.call(rbind, part)
+
+  line <- 0
+  used <- 0
+  for (i in seq_len(nrow(part))) {
+    if (used > 0 && used + part[i, "length"] + part[i, "limit"] > width) {
+      used <- 0
+      if (part[i, "length"] == 0) next
+    }
+    if (used == 0) line <- line + 1
+    used <- used + part[i, "length"] + part[i, "space"]
   }
-  line
+  max(1, line)
 }
 
 # Text that is displayed, without the groups of `rtf_rich_text()` and `rtf_text()`, and

@@ -80,7 +80,10 @@ test_that("the width of text does not depend on the characters of the graphics d
   expect_equal(width("\u03b1\u03b2 \u2265"), width("nn n"))
   expect_equal(width("\u4e2d\u6587"), 2)
   expect_equal(width("a\u4e2d\n\u6587"), width("a") + 1)
-  expect_equal(width("e\u0301"), width("e"))
+  expect_equal(width("\uff76\uff80"), 1)
+  expect_equal(width("\U0001f600"), 1)
+  # Combining marks, and characters that are not displayed
+  expect_equal(width("e\u0301\u200b\u2060\ufeff"), width("e"))
   expect_equal(width("caf\u00e9", text_font = 9), 4 * 0.6)
   expect_equal(width("\u4e2d", text_font = 9), 1)
   expect_equal(width("\u2014"), 1)
@@ -140,7 +143,7 @@ test_that("control words for characters are measured as the character", {
   text <- "a \u2265 \u4e2d\u6587 \U0001f600 \u00e9"
   expect_equal(decode_unicode(encode_text(text)), text)
   expect_equal(width(rtf_rich_text("{.strong \u4e2d\u6587}")), width("\u4e2d\u6587"))
-  expect_equal(decode_unicode(factor(c("\\uc1\\u233?", "b"))), factor(c("\u00e9", "b")))
+  expect_equal(as.character(decode_unicode(factor(c("\\uc1\\u233?", "b")))), c("\u00e9", "b"))
 
   text <- c("\\uc1 a", "\\u8805", NA)
   expect_equal(decode_unicode(text), text)
