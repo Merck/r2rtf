@@ -164,6 +164,9 @@ test_that("text in a group is measured with the formats of the group", {
   expect_equal(rich("{.code assessment}"), width(text, text_font = 9))
   expect_equal(rich("{.all assessment}"), width(text, text_format = "bi", text_font = 4, text_font_size = 6))
 
+  # A font number that r2rtf does not have
+  expect_equal(width("{\\f11 assessment}", text_font = 9), width(text, text_font = 9))
+
   # Groups add their formats to those of the cell and of the group around them
   expect_equal(rich("{.big assessment}", text_format = "i"), width(text, text_format = "i", text_font_size = 12))
   expect_equal(

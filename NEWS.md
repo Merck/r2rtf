@@ -107,7 +107,7 @@
 
 - Text with an unknown encoding, for example from `read.csv()`, is displayed in the locale `C`.
   Before, `é` was displayed as `<c3><a9>`. Bytes that are not UTF-8 are read as Windows-1252 in
-  all R versions, and can be used in cells with line breaks and rich text.
+  all R versions, and can be used in cells with line breaks.
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

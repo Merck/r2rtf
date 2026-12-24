@@ -293,6 +293,8 @@ format_part <- function(text) {
   bold <- grepl("\\\\b(?![a-z])", token[group], perl = TRUE)
   italic <- grepl("\\i", token[group], fixed = TRUE)
   group_font <- number("f") + 1
+  # The width of a font that is not in font_type() is not known
+  group_font[!group_font %in% font_type()$type] <- NA
   group_size <- number("fs") / 2
 
   # Inner groups are after the outer groups
