@@ -354,6 +354,11 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
     return(NULL)
   }
 
+  # The footnote of a figure is always a paragraph, also if `as_table` was TRUE
+  if (isTRUE(attr(text, "default_hyphenation"))) {
+    attr(text, "text_hyphenation") <- !attr(text, "as_table")
+  }
+
   if (attr(text, "as_table")) {
     if (attr(text, "by_row") %||% needs_row(text)) {
       text_matrix <- matrix(text, ncol = 1)

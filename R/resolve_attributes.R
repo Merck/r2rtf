@@ -27,7 +27,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Update the space beside the table in the indentation of titles, sublines, footnotes, and sources.
+#'    \item Update the space beside the table in the indentation of page headers, page footers, titles, sublines, footnotes, and sources.
 #'    \item Remove the automatic column header if there is a header from `rtf_colheader()`.
 #'    \item Use the column widths of the body for column headers without widths.
 #'    \item Set the page attribute use_color to TRUE if a component or its text has a color.

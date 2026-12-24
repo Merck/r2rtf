@@ -175,17 +175,17 @@ check_table_body <- function(tbl, name) {
   }
 }
 
-#' Remove a footnote without text
+#' Remove a footnote or source without text
 #'
-#' An empty string is the default value of `rtf_footnote()`. It would add an
-#' empty row to the table.
+#' An empty string is the default value of `rtf_footnote()` and `rtf_source()`. It would add an
+#' empty row to the table, or an empty paragraph.
 #'
 #' @param tbl A data frame.
 #'
 #' @noRd
 remove_empty_footnote <- function(tbl) {
-  if (identical(as.vector(attr(tbl, "rtf_footnote")), "")) {
-    attr(tbl, "rtf_footnote") <- NULL
+  for (name in c("rtf_footnote", "rtf_source")) {
+    if (identical(as.vector(attr(tbl, name)), "")) attr(tbl, name) <- NULL
   }
   tbl
 }

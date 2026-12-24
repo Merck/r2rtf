@@ -10,8 +10,8 @@
   (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
 - `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
   (pharmaverse/rtflite#258).
-- `rtf_footnote("")` does not add an empty row to the table
-  (pharmaverse/rtflite#272).
+- `rtf_footnote("")` and `rtf_source("")` do not add an empty row to the table, or an empty
+  paragraph (pharmaverse/rtflite#272).
 - Missing values in a `page_by` or `subline_by` column are an error. Before, the rows were
   displayed in the group above them (pharmaverse/rtflite#267).
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
@@ -225,8 +225,8 @@
   (pharmaverse/rtflite#291).
 - `\totalpage` and `\pagenumber_hardcoding` are only replaced if they are page numbers.
   Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
-  directly after a control word, as in `\tab\totalpage`, is displayed. Before, it was a part
-  of the control word (pharmaverse/rtflite#292).
+  directly after a control word, as in `\tab\totalpage` and `\tab-\totalpage`, is displayed.
+  Before, it was a part of the control word (pharmaverse/rtflite#292).
 - `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
   (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
@@ -290,6 +290,8 @@
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last
   (pharmaverse/rtflite#264).
+- `border_color_first` of `rtf_page()` does not remove the color of the first row of
+  `rtf_body()` if there is a column header.
 - `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid
   code `\brdrcfNA`, and do not remove border colors of `rtf_body()`
   (pharmaverse/rtflite#264).

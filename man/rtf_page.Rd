@@ -43,10 +43,10 @@ All possible input can be found in \code{r2rtf:::border_type()$name}.}
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_last}{Last bottom border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{col_width}{A numeric value of total column width in inch. Default is \code{width - ifelse(orientation == "portrait", 2.25, 2.5)}}
 

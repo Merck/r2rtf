@@ -96,3 +96,39 @@ test_that("an empty string is no color", {
   expect_equal(rtf_rich_text("{.a text}", theme), "{\\b text}")
   expect_error(body(text_color = "garbage"), "or \"\" for no color; got \"garbage\"", fixed = TRUE)
 })
+
+test_that("the footnote of a figure is a paragraph with hyphenation", {
+  figure <- rtf_figure(list(as.raw(1)), fig_format = "png")
+  encode <- function(...) hyphenation_figure(rtf_footnote(figure, "Footnote", ...))
+  hyphenation_figure <- function(x) utils::tail(code(rtf_encode(x, doc_type = "figure"), "\\\\hyphpar0?"), 1)
+  expect_equal(encode(), "\\hyphpar")
+  expect_equal(encode(as_table = TRUE), "\\hyphpar")
+  expect_equal(encode(text_hyphenation = FALSE), "\\hyphpar0")
+})
+
+test_that("a cell without a first or last color has the color of its top or bottom border", {
+  color <- function(x, side) {
+    x <- rtf_encode(x)$body
+    code(x, paste0("(?<=\\\\clbrdr", side, "\\\\brdrs\\\\brdrw15)(\\\\brdrcf[0-9]+)?"))
+  }
+  # The page color is above the column header, and not above the first row
+  x <- rtf_body(rtf_colheader(rtf_page(df, border_color_first = "red", border_first = "double"), "A | B"), border_color_top = "gold")
+  expect_equal(color(x, "t"), rep("\\brdrcf142", 2))
+  x <- rtf_body(df, border_color_bottom = "red", border_color_last = c("", "blue"))
+  expect_equal(color(rtf_footnote(x, "Footnote"), "b")[1:2], c("\\brdrcf552", "\\brdrcf26"))
+  expect_equal(rtf_encode(rtf_body(rtf_page(df, border_color_first = "", border_color_last = ""))), rtf_encode(rtf_body(df)))
+})
+
+test_that("invalid values of the new arguments are errors", {
+  expect_error(rtf_body(df, text_hyphenation = NA), "`text_hyphenation` has missing values")
+  for (fun in list(rtf_footnote, rtf_source)) {
+    expect_error(fun(df, "Text", as_table = c(TRUE, FALSE)), "`as_table`")
+    expect_error(fun(df, "Text", as_table = NA), "`as_table` must be TRUE or FALSE")
+    expect_error(fun(df, "Text", as_table = NULL), "`as_table` must be TRUE or FALSE")
+  }
+})
+
+test_that("a source without text is not displayed", {
+  expect_equal(rtf_encode(rtf_source(rtf_body(df), "")), rtf_encode(rtf_body(df)))
+  expect_equal(rtf_encode(rtf_source(rtf_body(df), "", as_table = TRUE)), rtf_encode(rtf_body(df)))
+})

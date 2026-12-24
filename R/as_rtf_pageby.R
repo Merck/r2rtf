@@ -157,11 +157,11 @@ as_rtf_pageby <- function(tbl) {
     attr(cell_tbl, "border_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_last")[page_dict_last$index, ]
   }
   if ((!is.null(attr(cell_tbl, "border_color_first"))) & pageby_column) {
-    attr(cell_tbl, "border_color_top")[page_dict_first$index, ] <- attr(cell_tbl, "border_color_first")[page_dict_first$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "top", "first", page_dict_first$index)
   }
 
   if (!is.null(attr(cell_tbl, "border_color_last"))) {
-    attr(cell_tbl, "border_color_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_color_last")[page_dict_last$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "bottom", "last", page_dict_last$index)
   }
 
 

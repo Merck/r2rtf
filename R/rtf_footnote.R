@@ -170,7 +170,8 @@ rtf_footnote <- function(tbl,
                          text_hyphenation = !as_table) {
   # Check argument type
   check_args(footnote, type = "character")
-  check_args(as_table, type = "logical")
+  check_args(as_table, type = "logical", length = 1)
+  if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
@@ -231,6 +232,7 @@ rtf_footnote <- function(tbl,
   }
 
   attr(footnote, "as_table") <- as_table
+  attr(footnote, "default_hyphenation") <- missing(text_hyphenation)
   attr(footnote, "col_rel_width") <- 1
   check_cell_nrow(cell_nrow)
   attr(footnote, "cell_nrow") <- cell_nrow

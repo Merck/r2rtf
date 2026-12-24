@@ -7,7 +7,7 @@ differences that are intended. Any other difference is a bug in one of the packa
 The list compares the development versions of both packages: r2rtf after 1.3.1, and
 rtflite after 2.6.0.
 
-rtflite has the same information for its users in the article
+rtflite describes the differences for its users in the article
 [Coming from r2rtf](https://github.com/pharmaverse/rtflite/blob/main/docs/articles/r2rtf.md).
 Its tests compare the RTF of both packages, and read the differences in the output from
 [`known_differences.py`](https://github.com/pharmaverse/rtflite/blob/main/tests/known_differences.py).
@@ -17,7 +17,10 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
 | Names of the functions | `rtf_title()`, `rtf_body()`, and others | `RTFTitle`, `RTFBody`, and others. The article has a table of all names | A document is an object in rtflite |
-| Names of the first arguments | `title`, `colheader`, `footnote`, `source`, `file`, `input`, `output` | `text`, `file_path`, `input_files`, `output_file` | Each rtflite component has the same names |
+| Names of the first arguments | `title`, `colheader`, `footnote`, `source`, `file`, `input`, `output` | `text`, `file_path` (`file_paths` of `rtf_read_figure()`), `input_files`, `output_file` | Each rtflite component has the same names |
+| RTF code as an argument | `rtf` of `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` | not needed | These functions are methods of the document |
+| `utf8Tortf()` | available | not available | All text is converted. The function is kept for programs that use it |
+| `get_string_width()` | not available | available | |
 | Location of titles, footnotes, and sources | `page_title`, `page_footnote`, and `page_source` of `rtf_encode()` | the same names in `RTFPage` | A document is an object in rtflite |
 | `doc_type` and `verbose` of `rtf_encode()`, `fig_format` of `rtf_figure()`, `use_i18n` of `rtf_page()` | available | not needed | rtflite knows the type of the document and the files, and writes the font SimSun if it is used |
 | `landscape` of `assemble_rtf()`, `last_row` of `rtf_body()` | deprecated, without effect | `last_row` without effect | Each file keeps its page direction |
@@ -30,8 +33,10 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
 | Values for each column of a table with `page_by` or `subline_by` | one value for each column of the data. Only `col_rel_width` can leave out the columns that are not displayed | also one value for each displayed column | Vectors in r2rtf are matched to the columns of the data frame ([#298](https://github.com/pharmaverse/rtflite/issues/298)) |
+| Text of a column header | one string with `\|` between the cells. A vector is an error | also a list with one value for each cell, which can contain `\|` | Interface of earlier versions |
+| `NULL` in R, `None` in Python | no border for `border_first` and `border_last` of `rtf_page()`, and no RTF code for `text_hyphenation` | the default value | `None` is a value that is not set in rtflite |
 | `text_space` of a table | one value | also one value for each column | All cells of a row have the same height |
-| Spaces, indentations, and `border_width` with a fraction, such as 100.5 | accepted and rounded | an error | The type of a number in R |
+| Spaces, indentations, `border_width`, and `nrow` with a fraction, such as 100.5 | accepted, and rounded in the RTF code | an error | The type of a number in R |
 | `""` for `text_justification`, `cell_justification`, and `cell_vertical_justification` | an error | accepted, for no RTF code | rtflite can write a paragraph or cell without this control word |
 | `text_indent_reference = "page"` | an error | the same as `"page_margin"` | Earlier name in rtflite |
 
@@ -40,6 +45,7 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
 | Logical values | `TRUE`, `FALSE` | `True`, `False` | Text of the language |
+| `NaN` and infinite numbers | `NaN`, `Inf` | an empty cell, `inf` | Text of the language |
 | Large numbers | `1e+05` | `100000` | Text of the language. Format numbers before `rtf_body()` |
 
 ## Output
@@ -48,7 +54,10 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | --- | --- | --- | --- |
 | Color table | all colors of `grDevices::colors()`, if the document has a color. The number in `\cf` is the position of the color | the colors of the document. All colors with `RTFPage(use_color=True)` | Size of the file |
 | Page header and page footer | for each page. `\pagenumber_hardcoding` is the number of the page | once for the document. `\pagenumber_hardcoding` is a field with the page number | A header that is written once needs a field for the number of the page |
-| List of tables | the page setup is written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
+| List of tables: page setup | written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
+| List of tables: title, footnote, and source | each table can have its own title. The title is on all pages, the footnote and source are on the last page, and other locations are an error | one title, footnote, and source for the document, in all locations | The components belong to the table in r2rtf, and to the document in rtflite |
+| Footnote and source of a figure with `as_table = TRUE` | a paragraph for the footnote, and a table row for the source | an error | `as_table = TRUE` is the default of `rtf_footnote()` |
+| `assemble_rtf()` | a section starts with `\sect\sectd` after an empty paragraph | the empty paragraph ends with `\sect` | The files are displayed in the same way |
 | `rtf_colheader("")` | the default header with the names of the columns | `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
 | Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
 | Width of symbols, such as `≥`, which is used for page breaks | the width of "n" | the width in the font, if it has the symbol | The width in r2rtf does not depend on the R version |

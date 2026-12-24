@@ -31,9 +31,9 @@
 #' @param border_last  Last bottom border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_color_first First top border color type of the whole table. Default is NULL for black.
-#'                         All possible input can be found in `grDevices::colors()`.
+#'                         All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_color_last Last bottom border color type of the whole table. Default is NULL for black.
-#'                            All possible input can be found in `grDevices::colors()`.
+#'                            All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param col_width A numeric value of total column width in inch. Default is `width - ifelse(orientation == "portrait", 2.25, 2.5)`
 #' @param use_color A logical value to use color in the output.
 #' @param use_i18n A logical value to enable internationalization fonts (e.g., SimSun for Chinese). Default is FALSE.
@@ -104,6 +104,8 @@ rtf_page <- function(tbl,
   match_arg(border_last, border_type()$name)
   match_color(border_color_first)
   match_color(border_color_last)
+  if (identical(border_color_first, "")) border_color_first <- NULL
+  if (identical(border_color_last, "")) border_color_last <- NULL
   stopifnot(nrow > 0)
   stopifnot(col_width > 0)
 

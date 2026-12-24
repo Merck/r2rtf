@@ -254,7 +254,7 @@ In example of `intro-ae4.rtf`, if we want to remove the top border of `"Adverse 
 we can change default value `"single"` to `""` in `border_top` argument as shown below.
 
 All possible border type inputs can be found in `r2rtf:::border_type()`.
-There are 26 different border types and we only display the first six here.
+There are `r nrow(r2rtf:::border_type())` different border types and we only display the first six here.
 
 ```{r}
 head(r2rtf:::border_type())

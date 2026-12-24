@@ -59,7 +59,8 @@
 #' not NULL, `nrow` does not split pages, and there is a warning for pages with more lines than `nrow`.
 #' It is not supported in a list of tables.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation. Default is
-#' FALSE. To vary it by column, use a logical vector with one value for each column.
+#' FALSE. To vary it by column, use a logical vector with one value for each column. The text of `subline_by` always
+#' has hyphenation.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'

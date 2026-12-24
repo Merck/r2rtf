@@ -110,10 +110,10 @@ equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_last}{Last bottom border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
@@ -220,7 +220,8 @@ not NULL, \code{nrow} does not split pages, and there is a warning for pages wit
 It is not supported in a list of tables.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. Default is
-FALSE. To vary it by column, use a logical vector with one value for each column.}
+FALSE. To vary it by column, use a logical vector with one value for each column. The text of \code{subline_by} always
+has hyphenation.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body

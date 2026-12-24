@@ -105,6 +105,7 @@ obj_rtf_text <- function(text,
   check_missing(text_indent_first)
   check_missing(text_indent_left)
   check_missing(text_indent_right)
+  check_missing(text_hyphenation)
 
   # One value for each cell of a table, or for each line of text
   foo <- function(x, name = deparse(substitute(x))) {

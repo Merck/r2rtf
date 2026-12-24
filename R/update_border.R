@@ -262,3 +262,13 @@ resolve_border_color <- function(tbl) {
 
   tbl
 }
+
+# Use the color of the first or last border for some rows. An empty string is no color, so these
+# cells keep the color of the top or bottom border
+update_border_color <- function(tbl, side, position, row) {
+  name <- paste0("border_color_", side)
+  color <- attr(tbl, paste0("border_color_", position))[row, , drop = FALSE]
+  old <- attr(tbl, name)[row, , drop = FALSE]
+  attr(tbl, name)[row, ] <- ifelse(color == "", old, color)
+  tbl
+}

@@ -108,11 +108,11 @@ as_rtf_table <- function(tbl) {
   }
 
   if (!is.null(attr(cell_tbl, "border_color_first"))) {
-    attr(cell_tbl, "border_color_top")[page_dict_first$index, ] <- attr(cell_tbl, "border_color_first")[page_dict_first$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "top", "first", page_dict_first$index)
   }
 
   if (!is.null(attr(cell_tbl, "border_color_last"))) {
-    attr(cell_tbl, "border_color_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_color_last")[page_dict_last$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "bottom", "last", page_dict_last$index)
   }
 
   # RTF encode
@@ -132,7 +132,10 @@ as_rtf_no_row <- function(tbl) {
   tbl <- rtf_nrow(tbl)
   rtf_nrow <- attr(tbl, "rtf_nrow_meta")
   total <- page_total(rtf_nrow, attr(tbl, "page"), first = TRUE, last = TRUE)
-  if (total < 0) stop_page_total(rtf_nrow, total, n_row = 0)
+  if (total < 0) {
+    if (is.null(attr(tbl, "rtf_row_page"))) stop_page_total(rtf_nrow, total, n_row = 0)
+    warning("Page 1 defined by rows_per_page has more lines than nrow in rtf_page", call. = FALSE)
+  }
 
   # Page 2 if there is no space below the other tables of a list, like in paginate()
   used_line <- attr(tbl, "rtf_used_line") %||% 0

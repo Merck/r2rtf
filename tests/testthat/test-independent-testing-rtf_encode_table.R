@@ -485,4 +485,6 @@ test_that("a table without rows displays its column header, title, footnote, and
 
   x <- rtf_footnote(rtf_title(rtf_body(rtf_page(tbl[0, ], nrow = 2)), "Title"), "Footnote")
   expect_error(rtf_encode(x), "at least 3 lines are required for title (1), column header (1), footnote (1)", fixed = TRUE)
+  # rows_per_page gives a warning, as for tables with rows
+  expect_warning(rtf_encode(rtf_body(x, rows_per_page = 1)), "has more lines than nrow")
 })
