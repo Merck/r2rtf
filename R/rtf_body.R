@@ -181,6 +181,15 @@ rtf_body <- function(tbl,
   check_args(last_row, type = c("logical"))
   check_args(rows_per_page, type = c("integer", "numeric"))
 
+  # Convert tbl to a data frame, each column is a character
+  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+
+  # Values of a group and names of columns are compared, so they need the same encoding
+  tbl <- as_utf8(tbl)
+  group_by <- as_utf8(group_by)
+  page_by <- as_utf8(page_by)
+  subline_by <- as_utf8(subline_by)
+
   # Check valid value
   check_columns(group_by, tbl)
   check_columns(page_by, tbl)
@@ -192,9 +201,6 @@ rtf_body <- function(tbl,
       stop("rows_per_page must be positive whole numbers")
     }
   }
-
-  # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
   # Sort data in proper order if subline_by, page_by or group_by is used.
   by_var <- c(subline_by, page_by, group_by)

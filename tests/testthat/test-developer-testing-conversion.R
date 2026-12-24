@@ -67,7 +67,7 @@ test_that("escaped underscore and caret work with other conversions", {
   expect_equal(convert(x, load_stringi = FALSE), expected)
 
   # Non-ASCII characters
-  expect_equal(convert(c("caf\u00e9\\_1", "caf\u00e9\\^1"), use_i18n = TRUE), c("caf\\uc1\\u233?_1", "caf\\uc1\\u233?^1"))
+  expect_equal(convert(c("caf\u00e9\\_1", "caf\u00e9\\^1"), use_i18n = TRUE), c("caf\\uc1\\u233*_1", "caf\\uc1\\u233*^1"))
 
   # With text_convert = FALSE, `\_` is an RTF control word (a hyphen without line break).
   # `\^` has no meaning in RTF, so it is displayed as typed

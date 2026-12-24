@@ -80,15 +80,9 @@ as_rtf_font <- function(tbl = NULL) {
 #'
 #' @noRd
 uses_font <- function(tbl, font) {
-  parts <- c(
-    list(tbl),
-    attr(tbl, "rtf_colheader"),
-    lapply(
-      c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source"),
-      function(x) attr(tbl, x)
-    )
-  )
-  any(font %in% unlist(lapply(parts, attr, which = "text_font")))
+  code <- font_type()$rtf_code[font]
+  font %in% unlist(lapply(text_parts(tbl), attr, which = "text_font")) ||
+    has_control_word(tbl, paste0("\\", code, "(?![0-9])"))
 }
 
 #' Create RTF Color Encode

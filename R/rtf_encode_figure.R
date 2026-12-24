@@ -122,10 +122,7 @@ rtf_encode_figure <- function(tbl) {
   )
 
   ## Post Processing for page numbers (per page basis)
-  for (i in seq_len(n_page)) {
-    rtf_feature[i] <- gsub("\\pgnhardcoding", i, rtf_feature[i], fixed = TRUE)
-    rtf_feature[i] <- gsub("\\totalpage", n_page, rtf_feature[i], fixed = TRUE)
-  }
+  rtf_feature <- insert_page_numbers(rtf_feature)
 
   rtf_feature <- paste(rtf_feature, collapse = "\n")
 
