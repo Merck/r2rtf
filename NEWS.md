@@ -12,7 +12,6 @@
   (pharmaverse/rtflite#258).
 - `rtf_footnote("")` does not add an empty row to the table
   (pharmaverse/rtflite#272).
-
 - Missing values in a `page_by` or `subline_by` column are an error. Before, the rows were
   displayed in the group above them (pharmaverse/rtflite#267).
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
@@ -24,8 +23,7 @@
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
   page. This changes page breaks of tables with rows of more than one line, with
   `subline_by`, or with a title, footnote, or source in the first page only. Page breaks of
-  other tables do not change (pharmaverse/rtflite#266).
-
+  other tables only change if a page had more lines than `nrow` (pharmaverse/rtflite#266).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
   command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
   such as `BMI }25` removed the rest of the table, and the text after a backslash was
@@ -98,6 +96,9 @@
   (pharmaverse/rtflite#267).
 - All `page_by` rows are repeated in the next page if there are three or more `page_by`
   variables (pharmaverse/rtflite#267).
+- LaTeX commands, such as `\alpha`, are converted to the correct character in R 3.5
+  and 3.6. Before, another character was displayed, or `rtf_encode()` stopped with an error
+  (pharmaverse/rtflite#257).
 - `page_by` section rows are now always on the same page as their first data
   row. Making room for footnotes and data source on the last page no longer
   separates them, moves rows from earlier pages, or stops with the error
