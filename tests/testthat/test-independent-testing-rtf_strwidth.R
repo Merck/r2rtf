@@ -199,3 +199,38 @@ test_that("bytes that are not UTF-8, and Unicode control words without a charact
   expect_equal(decode_unicode("a \\uc1\\u0* b"), "a  b")
   expect_silent(decode_unicode("\\uc1\\u99999999999*"))
 })
+
+test_that("LaTeX commands are measured as their character", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth"))
+
+  text <- c(
+    "\\alpha" = "\u03b1",
+    "x \\geq 5" = "x \u2265 5",
+    "\\alpha\\beta_1" = "\u03b1\u03b2_1",
+    "\\mathbb{R} \\sqrt[3]" = "\u211d \u221b",
+    "5 \\mug/mL" = "5 \u03bcg/mL",
+    "\\\\\\alpha" = "\\\\\u03b1"
+  )
+  expect_equal(decode_unicode(names(text)), unname(text))
+  expect_equal(width(names(text)), width(unname(text)))
+  expect_equal(
+    width(rtf_rich_text("{.strong \\alpha x}")),
+    width(rtf_rich_text("{.strong \u03b1 x}"))
+  )
+
+  # Text that is not converted
+  text <- c("\\\\alpha", "C:\\summary\\input.sas", "\\daggerText", "\\lang1033 a", "\\museum", "\\{a", NA)
+  expect_equal(decode_unicode(text), text)
+  expect_equal(displayed_text(obj_rtf_text("\\alpha", text_convert = FALSE))[1], "\\alpha")
+  x <- obj_rtf_text(data.frame(a = "\\alpha", b = "\\alpha"), text_convert = c(TRUE, FALSE))
+  expect_equal(as.vector(displayed_text(x)), c("\u03b1", "\\alpha"))
+
+  # The same commands are converted as in the document
+  parts <- c(
+    unicode_latex$latex, rep(c("\\", "\\\\", "\\mu", "g", "a", " ", "1", "\\lang", "\\u8", "\\b "), each = 70)
+  )
+  set.seed(1)
+  text <- replicate(500, paste(sample(parts, 4), collapse = ""))
+  encode <- function(x) gsub("\\\\?[{}]", "", encode_text(x))
+  expect_equal(encode(decode_unicode(text)), encode(text))
+})

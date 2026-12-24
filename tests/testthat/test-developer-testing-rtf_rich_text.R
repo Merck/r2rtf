@@ -87,12 +87,19 @@ test_that("rtf_rich_text reports wrong tags and braces", {
   expect_error(rtf_rich_text("{.emph a"), "must match")
   expect_error(rtf_rich_text("a", list(.a = list(size = 1))), "not supported")
   expect_error(rtf_rich_text("a", list(.a = list(text_convert = FALSE))), "not supported")
-  expect_error(rtf_rich_text("a", list(.a = list(font_size = NA_real_))), "`font_size`")
-  expect_error(rtf_rich_text("a", list(.a = list(font_size = 0.2))), "`font_size`")
-  expect_error(rtf_rich_text("a", list(.a = list(font = 12))), "`font`")
-  expect_error(rtf_rich_text("a", list(.a = list(format = "bx"))), "`format`")
-  expect_error(rtf_rich_text("a", list(.a = list(color = "blu"))), "`color`")
-  expect_error(rtf_rich_text("a", list(.a = list(background_color = 1))), "`background_color`")
+  expect_error(rtf_rich_text("a", list(.a = list(font_size = NA_real_))), "theme$.a$font_size", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(font_size = 0.2))), "theme$.a$font_size", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(font = 12))), "theme$.a$font", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(format = "bx"))), "theme$.a$format", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(color = "blu"))), "theme$.a$color", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(background_color = 1))), "theme$.a$background_color", fixed = TRUE)
+
+  # A style has a name for each value, so values are not used by position
+  for (style in list(10, "b", list("b"), list(format = "b", 3), list(format = "b", format = "i"))) {
+    expect_error(rtf_rich_text("a", list(.a = style)), "`theme$.a` must be a list with a different name", fixed = TRUE)
+  }
+  expect_error(rtf_rich_text("a", list(.emph = list(), .a = list(size = 1))), "`theme$.a` has attributes", fixed = TRUE)
+  expect_equal(rtf_rich_text("{.a x} {.b y}", list(.a = c(format = "b"), .b = NULL)), "{\\b x} {\\uc1 y}")
 
   # Names of the theme
   expect_error(rtf_rich_text("a", list(a = list(format = "b"))), "`theme` must have names .* got \"a\"")
@@ -153,6 +160,11 @@ test_that("colors and fonts of rtf_rich_text are defined in the document", {
     }
     text <- rtf_rich_text("{.cn b}", theme)
     expect_match(do.call(start, stats::setNames(list(text), name)), "{\\f10\\fnil\\fcharset134\\fprq2 SimSun", fixed = TRUE)
+  }
+
+  # Control words of the user
+  for (word in c("\\cf2", "\\cb2", "\\chcbpat2", "\\chcfpat2", "\\highlight2")) {
+    expect_match(start(sprintf("{%s a}", word)), "\\colortbl", fixed = TRUE)
   }
 
   # Text without a color, and control words that are displayed

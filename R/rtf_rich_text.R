@@ -23,7 +23,12 @@
 #'
 #' A tag starts with a dot and a letter, and can have letters, digits, `_`, and `-`. There
 #' must be a space after it. Tags can be nested. If a text has a tag, each brace must have a
-#' closing brace. Write `\\{` or `\\}` in a string to display a brace that has none.
+#' closing brace. Write `\\{` or `\\}` in a string to display a brace that has none, and for
+#' braces directly after a tag, as in `{.emph \\{1, 2\\}}`. Without the backslashes, they
+#' are a part of the format, and are not displayed.
+#'
+#' A tag must end in the same cell. In [rtf_colheader()], write a tag for each cell, as in
+#' `{.strong A} | {.strong B}`, and not `{.strong A | B}`.
 #'
 #' LaTeX commands, the shortcuts `^`, `_`, `>=`, and `<=`, and other special characters are
 #' not changed by this function. They are converted by the component that displays the text,
@@ -33,7 +38,7 @@
 #'   are allowed.
 #' @param theme A named list with the styles of tags. They are added to the default tags
 #'   `.emph` (italic) and `.strong` (bold), and replace a default tag with the same name.
-#'   Each style is a list with any of `font`, `font_size`, `format`, `color`, and
+#'   Each style is a named list with any of `font`, `font_size`, `format`, `color`, and
 #'   `background_color`. The values are those of the `text_*` arguments of [rtf_body()].
 #'   Other attributes are those of the text around the tag, for example of the table cell.
 #'
@@ -89,12 +94,7 @@ rtf_rich_text <- function(text, theme = NULL) {
   style <- list(.emph = list(format = "i"), .strong = list(format = "b"))
   style[tag] <- theme
 
-  # Bulletproof the styles requested within the `theme` argument
-  bad_style <- setdiff(unlist(lapply(style, names)), names(formals(rtf_style)))
-  if (length(bad_style) > 0) {
-    stop("`theme` has styles which are not supported (", paste(bad_style, collapse = ", "), ").", call. = FALSE)
-  }
-  style <- vapply(style, function(x) do.call(rtf_style, as.list(x)), character(1))
+  style <- vapply(names(style), function(x) rtf_style(style[[x]], paste0("theme$", x)), character(1))
 
   has_tag <- grep("{.", text, fixed = TRUE)
   text[has_tag] <- vapply(text[has_tag], replace_tags, character(1), style = style)
@@ -104,37 +104,62 @@ rtf_rich_text <- function(text, theme = NULL) {
 # The name of a tag
 rich_text_tag <- "\\.[A-Za-z][A-Za-z0-9_-]*"
 
-#' Create the RTF Code for Attributes of a Text
+#' Create the RTF Code for a Style of a Theme
 #'
-#' @inheritParams rtf_text
+#' @param style A list or a named vector with the attributes, or `NULL`.
+#' @param name The name of the style that is displayed in an error message.
 #'
 #' @return A character string with control words.
 #'
 #' @noRd
-rtf_style <- function(font = NULL,
-                      font_size = NULL,
-                      format = NULL,
-                      color = NULL,
-                      background_color = NULL) {
+rtf_style <- function(style, name) {
+  style <- as.list(style)
+  attribute <- names(style)
+  if (length(attribute) != length(style) || anyDuplicated(attribute) || any(attribute %in% c("", NA))) {
+    stop("`", name, "` must be a list with a different name for each value, such as ",
+      "`list(format = \"b\")`",
+      call. = FALSE
+    )
+  }
+
+  # Bulletproof the styles requested within the `theme` argument
+  bad_style <- setdiff(attribute, c("font", "font_size", "format", "color", "background_color"))
+  if (length(bad_style) > 0) {
+    stop("`", name, "` has attributes which are not supported (", paste(bad_style, collapse = ", "), ")",
+      call. = FALSE
+    )
+  }
+
   font_type <- font_type()
   font_format <- font_format()
   col_tb <- color_table()
 
-  check_args(font, type = c("integer", "numeric"), length = 1)
-  check_args(font_size, type = c("integer", "numeric"), length = 1)
-  check_args(format, type = "character", length = 1)
-  check_args(color, type = "character", length = 1)
-  check_args(background_color, type = "character", length = 1)
+  # The name of an attribute in an error message, for example `theme$.emph$format`
+  label <- function(attribute) paste0(name, "$", attribute)
 
-  format <- unlist(strsplit(as.character(format), ""))
-  match_arg(font, font_type$type)
-  match_arg(format, font_format$type, several.ok = TRUE)
-  match_color(color)
-  match_color(background_color)
+  # `$` would also find `font_size`
+  font <- style[["font"]]
+  check_args(font, type = c("integer", "numeric"), length = 1, name = label("font"))
+  match_arg(font, font_type$type, name = label("font"))
+
+  font_size <- style$font_size
+  check_args(font_size, type = c("integer", "numeric"), length = 1, name = label("font_size"))
   # RTF has font sizes in half points
   if (!is.null(font_size) && !(is.finite(font_size) && font_size >= 0.5)) {
-    stop("`font_size` must be at least 0.5; got ", font_size, call. = FALSE)
+    stop("`", label("font_size"), "` must be at least 0.5; got ", font_size, call. = FALSE)
   }
+
+  check_args(style$format, type = "character", length = 1, name = label("format"))
+  format <- unlist(strsplit(as.character(style$format), ""))
+  match_arg(format, font_format$type, several.ok = TRUE, name = label("format"))
+
+  color <- style$color
+  check_args(color, type = "character", length = 1, name = label("color"))
+  match_color(color, name = label("color"))
+
+  background_color <- style$background_color
+  check_args(background_color, type = "character", length = 1, name = label("background_color"))
+  match_color(background_color, name = label("background_color"))
 
   color <- col_tb$type[match(color, col_tb$color)]
   background_color <- col_tb$type[match(background_color, col_tb$color)]

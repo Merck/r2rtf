@@ -19,8 +19,9 @@
   that are required (pharmaverse/rtflite#266).
 - `rtf_rich_text()` stops if there is no space after a tag, as in `{.emph}` and
   `{.strong, a}`, or if a text with a tag has a brace without a pair. It also stops if
-  `text` is not text, or if a name or value of `theme` is not valid. The message has the
-  name of the argument (pharmaverse/rtflite#313).
+  `text` is not text, or if a name or value of `theme` is not valid. The values of a style
+  need a name, so `list(.big = 10)` is an error. The message has the name of the argument or
+  the style (pharmaverse/rtflite#313).
 
 ## Changes in output
 
@@ -42,6 +43,8 @@
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
     font, font size, and bold and italic format. Control words such as `\uc1\u8805*` have the
     width of their character (pharmaverse/rtflite#291).
+  - LaTeX commands, such as `\alpha`, have the width of their character if `text_convert` is
+    `TRUE`. Before, their name was measured (pharmaverse/rtflite#291).
 - A figure is written inside its centered paragraph. Before, it was in front of it, and
   LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
@@ -74,6 +77,10 @@
 - `rtf_rich_text()` only writes the attributes of the theme. Font and font size are
   those of the text around it. Before, text in a table was always displayed in
   12 point (pharmaverse/rtflite#270).
+- Color control words that are typed in a text, such as `{\cf1 text}`, are displayed in this
+  color, because the document has a color table. Before, it only had one if an argument was a
+  color, and the text was black. The number is the position in `grDevices::colors()`, so
+  `\cf1` is white, and `\cf26` is blue (pharmaverse/rtflite#291).
 - `rtf_rich_text()` only replaces the tags, and the component that displays the text converts
   LaTeX commands and shortcuts, if `text_convert` is `TRUE`. Before, text was converted
   twice, so the underscore of `{.emph SITE\_01}` was a subscript (pharmaverse/rtflite#291).
@@ -133,8 +140,9 @@
   color or font argument. Before, the document had no color table
   (pharmaverse/rtflite#291).
 - `\totalpage` and `\pagenumber_hardcoding` are only replaced if they are page numbers.
-  Before, displayed text such as `\\totalpage` and `\totalpages` lost its name
-  (pharmaverse/rtflite#292).
+  Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
+  directly after a control word, as in `\tab\totalpage`, is displayed. Before, it was a part
+  of the control word (pharmaverse/rtflite#292).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

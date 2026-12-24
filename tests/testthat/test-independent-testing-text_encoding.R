@@ -157,7 +157,14 @@ test_that("page numbers are only inserted for control words", {
     "dir C:\\totalpages" = "dir C:\\\\totalpages",
     "\\\\pgnhardcoding" = "\\\\pgnhardcoding",
     "a\\\\\\totalpage" = "a\\\\3",
-    "\\totalpage\\totalpage" = "33"
+    "\\totalpage\\totalpage" = "33",
+    # A number directly after a control word is not a part of it
+    "\\tab\\pagenumber_hardcoding" = "\\tab 2",
+    "{\\b\\totalpage}" = "{\\b 3}",
+    "\\fs18\\totalpage\\totalpage" = "\\fs18 33",
+    "\\tab \\totalpage" = "\\tab 3",
+    "\\\\tab\\totalpage" = "\\\\tab3",
+    "\\alpha\\totalpage" = "\\uc1\\u945*3"
   )
   pages <- insert_page_numbers(rep(paste(encode_text(names(text)), collapse = "|"), 3))
   expect_equal(pages[2], paste(text, collapse = "|"))
@@ -288,6 +295,19 @@ test_that("text without a declared encoding is UTF-8 or Windows-1252 in every lo
 
     expect_equal(lapply(text[1:2], encode), document)
   }
+})
+
+test_that("text without a declared encoding is Windows-1252 in a Latin-1 session", {
+  locale <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", locale))
+  # The name of the locale in Linux and macOS
+  for (x in c("en_US.ISO-8859-1", "en_US.ISO8859-1")) suppressWarnings(Sys.setlocale("LC_CTYPE", x))
+  skip_if_not(l10n_info()$`Latin-1`)
+
+  # These bytes are control characters in Latin-1
+  text <- c("\x93a\x94 \x80 \x96", "caf\xe9")
+  Encoding(text) <- "unknown"
+  expect_equal(as_utf8(text), c("\u201ca\u201d \u20ac \u2013", "caf\u00e9"))
 })
 
 test_that("values of a group can have different encodings", {

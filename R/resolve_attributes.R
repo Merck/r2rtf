@@ -107,7 +107,7 @@ uses_color <- function(tbl) {
   color <- unlist(lapply(text_parts(tbl), function(x) attributes(x)[color]))
 
   !all(color %in% c("black", "")) ||
-    has_control_word(tbl, "\\\\(cf|cb|chcbpat|highlight)0*[1-9]")
+    has_control_word(tbl, "\\\\(cf|cb|chcbpat|chcfpat|highlight)0*[1-9]")
 }
 
 # All parts of a table with text

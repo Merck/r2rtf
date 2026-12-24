@@ -17,8 +17,7 @@
 
 
 # Encoding of text values. The rules are the same as in the Python package
-# rtflite (src/rtflite/text_conversion/encoder.py), with one addition: `\\intbl` and the
-# control words for tab stops are not displayed.
+# rtflite (src/rtflite/text_conversion/encoder.py).
 
 # RTF control words that are useful in a text value. Words that define the
 # structure of a document or table are not included, because r2rtf writes those.
@@ -60,13 +59,16 @@ text_shortcuts <- c(
 )
 
 # Units that can follow the micro sign without a space, as in `\\mug/mL`
-micro_unit <- "^\\\\mu(g|[lL]|m|mol|M|s|U|IU|A|V|W|F|H|J|N|Pa|Gy|Sv|Bq|Ci|kat|[eE]q|[oO]sm)(?![A-Za-z])"
+micro_unit <- paste0(
+  "\\\\mu(?=(?:g|[lL]|m|mol|M|s|U|IU|A|V|W|F|H|J|N|Pa|Gy|Sv|Bq|Ci|kat|[eE]q|[oO]sm)",
+  "(?![A-Za-z]))"
+)
 
 #' Convert Text to UTF-8
 #'
 #' Text that is read from a file often has no declared encoding. Its bytes are UTF-8 if
 #' they are valid. Other bytes have the encoding of the session, or Windows-1252 if this is
-#' not possible, for example in a UTF-8 or C locale.
+#' not possible, for example in a UTF-8 or C locale, or gives control characters.
 #'
 #' This is called for the text of each component, because functions such as `gsub()` and
 #' `strsplit()` stop if the text is not valid in the locale of the session.
@@ -101,7 +103,10 @@ as_utf8 <- function(text) {
   invalid <- which(!validUTF8(value))
   native <- iconv(value[invalid], "", "UTF-8")
   windows <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
-  value[invalid] <- ifelse(is.na(native), windows, native)
+  # In a Latin-1 session, all bytes are valid, but quotes and dashes of Windows-1252 are
+  # control characters (U+0080 to U+009F)
+  control <- grepl("\\xC2[\\x80-\\x9F]", native, perl = TRUE, useBytes = TRUE)
+  value[invalid] <- ifelse(is.na(native) | control, windows, native)
 
   Encoding(value) <- "UTF-8"
   text[index] <- value
@@ -253,7 +258,7 @@ match_shortcut <- function(text) {
   # Only complete names are converted, because a name can be part of a path, as in C:\input
   candidate <- c(
     command, sub("[[{].*$", "", command),
-    if (grepl(micro_unit, text, perl = TRUE)) "\\mu"
+    if (grepl(paste0("^", micro_unit), text, perl = TRUE)) "\\mu"
   )
   for (name in unique(candidate)) {
     int <- unicode_latex$int[match(name, unicode_latex$latex)]
@@ -340,13 +345,23 @@ escape_unicode <- function(text) {
 #'
 #' @noRd
 insert_page_numbers <- function(pages) {
+  # The search for the names is faster than for the patterns
+  index <- grep("\\\\(pgnhardcoding|totalpage)", pages, perl = TRUE)
+
   # Two backslashes are displayed as one, so the second one does not start a control word
-  pattern <- "\\\\\\\\(*SKIP)(*FAIL)|\\\\%s(?![A-Za-z])"
-  # The search for the name is faster than for the pattern
-  for (i in grep("\\pgnhardcoding", pages, fixed = TRUE)) {
-    pages[i] <- gsub(sprintf(pattern, "pgnhardcoding"), i, pages[i], perl = TRUE)
+  skip <- "\\\\\\\\(*SKIP)(*FAIL)|"
+  name <- "\\\\(?:pgnhardcoding|totalpage)(?![A-Za-z])"
+
+  # A number directly after a control word is a part of it, so there is a space between them
+  word <- paste0("(?!", name, ")(\\\\[a-z]+(?:-?[0-9]+)?)(?=", name, ")")
+  pages[index] <- gsub(paste0(skip, word), "\\1 ", pages[index], perl = TRUE)
+
+  for (i in index) {
+    pages[i] <- gsub(paste0(skip, "\\\\pgnhardcoding(?![A-Za-z])"), i, pages[i], perl = TRUE)
   }
-  index <- grep("\\totalpage", pages, fixed = TRUE)
-  pages[index] <- gsub(sprintf(pattern, "totalpage"), length(pages), pages[index], perl = TRUE)
+  pages[index] <- gsub(
+    paste0(skip, "\\\\totalpage(?![A-Za-z])"), length(pages), pages[index],
+    perl = TRUE
+  )
   pages
 }
