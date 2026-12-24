@@ -82,3 +82,28 @@ test_that("assemble_docx() uses the page direction of each file if one is missin
   size <- xml2::xml_find_all(officer::docx_body_xml(officer::read_docx(output)), "//w:pgSz")
   expect_false("landscape" %in% xml2::xml_attr(size, "orient"))
 })
+
+test_that("files that cannot be combined are an error", {
+  output <- tempfile(fileext = ".rtf")
+  file <- create("plain.rtf", "T1")
+  change <- function(from, to, ...) {
+    x <- readLines(create("changed.rtf", "T2", ...))
+    x <- sub(from, to, x, fixed = TRUE)
+    changed <- tempfile(fileext = ".rtf")
+    writeLines(x, changed)
+    changed
+  }
+
+  # The last word of the name is the same
+  other <- change("Times New Roman Greek;", "Arial Greek;")
+  expect_error(assemble_rtf(c(file, other), output), "fonts have different numbers")
+
+  color <- create("color.rtf", "T1", color = "red")
+  other <- change("\\red240\\green248\\blue255;", "\\red1\\green2\\blue3;", color = "red")
+  expect_error(assemble_rtf(c(color, other), output), "color tables")
+
+  text <- tempfile(fileext = ".rtf")
+  writeLines("text", text)
+  expect_error(assemble_rtf(text, output), "not an RTF document of r2rtf")
+  expect_error(suppressWarnings(assemble_rtf(file.path(tempdir(), "missing.rtf"), output)), "No input files")
+})

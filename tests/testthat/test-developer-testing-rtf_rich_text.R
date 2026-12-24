@@ -56,6 +56,8 @@ test_that("rtf_rich_text reports wrong tags and braces", {
   expect_error(rtf_rich_text("{.blah a}"), "not available in the theme \\(.blah\\)")
   expect_error(rtf_rich_text("{.emph a"), "must match")
   expect_error(rtf_rich_text("a", list(.a = list(size = 1))), "not supported")
+  expect_error(rtf_rich_text("a", list(.a = list(text_convert = FALSE))), "not supported")
+  expect_error(rtf_rich_text("a", list(.a = list(font_size = NA_real_))))
 })
 
 test_that("rtf_rich_text has the font size of the table cell", {

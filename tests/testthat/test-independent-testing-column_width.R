@@ -15,6 +15,13 @@ test_that("col_rel_width is validated", {
   expect_error(rtf_colheader(df, "a | b | c", col_rel_width = 1:2), "`col_rel_width`")
 })
 
+test_that("the default is an equal width, and errors show the values as given", {
+  expect_equal(cellx(rtf_body(df, col_rel_width = NULL)), rep("3000 6000 9000", 3))
+  x <- data.frame(a = 1, b = 2)
+  expect_error(rtf_body(x, page_by = "a", col_rel_width = -5), "must be positive; got -5")
+  expect_error(rtf_body(x, page_by = c("a", "b"), col_rel_width = numeric()), "got 0 values")
+})
+
 test_that("one value is used for all columns", {
   expect_equal(cellx(rtf_body(df, col_rel_width = 2)), rep("3000 6000 9000", 3))
 })

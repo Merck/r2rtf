@@ -61,7 +61,7 @@ rtf_rich_text <- function(
   theme_arg <- theme
   names(theme_arg) <- NULL
   unique_styles <- unique(names(unlist(theme_arg)))
-  bad_style <- unique_styles[!(unique_styles %in% names(formals(rtf_text)))]
+  bad_style <- unique_styles[!(unique_styles %in% names(formals(rtf_style)))]
   if (length(bad_style) > 0) {
     stop(
       "Theme lists have styles which are not supported (",
@@ -70,7 +70,7 @@ rtf_rich_text <- function(
     )
   }
 
-  style <- vapply(theme, function(x) do.call(rtf_style, x[names(x) %in% names(formals(rtf_style))]), character(1))
+  style <- vapply(theme, function(x) do.call(rtf_style, x), character(1))
 
   vapply(as.character(text), function(x) {
     if (is.na(x)) {
@@ -99,7 +99,7 @@ rtf_style <- function(font = NULL,
 
   stopifnot(
     font %in% font_type$type,
-    is.null(font_size) || is.numeric(font_size),
+    is.null(font_size) || (is.numeric(font_size) && is.finite(font_size) && font_size > 0),
     format %in% font_format$type,
     color %in% col_tb$color,
     background_color %in% col_tb$color

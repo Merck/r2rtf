@@ -23,7 +23,7 @@
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      A single value is used for all columns. The width of
 #'                      columns in `subline_by` and `page_by` can be left out.
-#'                      Default is NULL for equal column width.
+#'                      The default is an equal width for all columns.
 #' @param text_convert A logical value to convert special characters.
 #' @param group_by A character vector of variable names in `tbl`.
 #' @param page_by Column names in a character vector to group by table in sections.
@@ -195,10 +195,10 @@ rtf_body <- function(tbl,
   }
 
   # The width of columns that are only displayed as labels is not required
-  labels <- list(NULL, subline_by, c(subline_by, page_by))
-  for (label in labels) {
+  if (is.null(col_rel_width)) col_rel_width <- rep(1, ncol(tbl))
+  for (label in list(subline_by, c(subline_by, page_by))) {
     is_column <- !names(tbl) %in% label
-    if (length(col_rel_width) != ncol(tbl) && length(col_rel_width) == sum(is_column)) {
+    if (length(col_rel_width) > 1 && length(col_rel_width) == sum(is_column)) {
       width <- rep(1, ncol(tbl))
       width[is_column] <- col_rel_width
       col_rel_width <- width

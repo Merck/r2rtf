@@ -5,15 +5,17 @@ with_path <- function(path, code) {
   force(code)
 }
 
-create_program <- function(directory, name, version) {
+create_program <- function(directory, name, version, warning = "") {
   file <- file.path(directory, name)
-  writeLines(c("#!/bin/sh", paste0("echo \"LibreOffice ", version, ".1.2\"")), file)
+  writeLines(c("#!/bin/sh", paste0("echo \"", warning, "\" >&2"), paste0("echo \"LibreOffice ", version, ".1.2\"")), file)
   Sys.chmod(file, "755")
 }
 
 test_that("LibreOffice is found by its names", {
   skip_on_os("windows")
 
+  old <- options(r2rtf.libreoffice = NULL)
+  on.exit(options(old))
   directory <- tempfile("program")
   dir.create(directory)
 
@@ -25,6 +27,9 @@ test_that("LibreOffice is found by its names", {
 
   create_program(directory, "libreoffice7.6", "7.6")
   create_program(directory, "libreoffice25.2", "25.2")
+  expect_equal(with_path(directory, find_libreoffice()), "libreoffice25.2")
+
+  create_program(directory, "libreoffice25.2", "25.2", warning = "Warning: GTK 1.2 is old")
   expect_equal(with_path(directory, find_libreoffice()), "libreoffice25.2")
 
   create_program(directory, "libreoffice25.2", "7.0")

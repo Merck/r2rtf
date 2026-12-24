@@ -54,9 +54,12 @@
 #' }
 #' @export
 rtf_read_figure <- function(file) {
+  # Check the format before the files are read
+  format <- check_fig_format(tools::file_ext(file), file)
+
   out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
 
-  attr(out, "fig_format") <- check_fig_format(tools::file_ext(file), file)
+  attr(out, "fig_format") <- format
 
   out
 }

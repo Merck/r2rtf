@@ -43,10 +43,8 @@ test_that("Write function test for dataset input", {
 
 test_that("write_docx creates DOCX file from RTF encoding", {
   skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
-  skip_if_not(
-    nzchar(Sys.which("libreoffice")) ||
-      nzchar(Sys.which("libreoffice24.8")) ||
-      nzchar(Sys.which("libreoffice7.6")),
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
     "LibreOffice is not installed"
   )
 
@@ -69,10 +67,8 @@ test_that("write_docx creates DOCX file from RTF encoding", {
 
 test_that("write_docx creates output directory if needed", {
   skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
-  skip_if_not(
-    nzchar(Sys.which("libreoffice")) ||
-      nzchar(Sys.which("libreoffice24.8")) ||
-      nzchar(Sys.which("libreoffice7.6")),
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
     "LibreOffice is not installed"
   )
 
@@ -97,10 +93,8 @@ test_that("write_docx creates output directory if needed", {
 
 test_that("write_docx fails gracefully when LibreOffice is not available", {
   skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
-  skip_if(
-    nzchar(Sys.which("libreoffice")) ||
-      nzchar(Sys.which("libreoffice24.8")) ||
-      nzchar(Sys.which("libreoffice7.6")),
+  skip_if_not(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
     "Skip if LibreOffice IS installed"
   )
 
@@ -116,10 +110,8 @@ test_that("write_docx fails gracefully when LibreOffice is not available", {
 
 test_that("write_html creates HTML file from RTF encoding", {
   skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
-  skip_if_not(
-    nzchar(Sys.which("libreoffice")) ||
-      nzchar(Sys.which("libreoffice24.8")) ||
-      nzchar(Sys.which("libreoffice7.6")),
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
     "LibreOffice is not installed"
   )
 
@@ -142,10 +134,8 @@ test_that("write_html creates HTML file from RTF encoding", {
 
 test_that("write_html creates output directory if needed", {
   skip_on_os("windows") # rtf_convert_format only supports Unix/Linux/macOS
-  skip_if_not(
-    nzchar(Sys.which("libreoffice")) ||
-      nzchar(Sys.which("libreoffice24.8")) ||
-      nzchar(Sys.which("libreoffice7.6")),
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
     "LibreOffice is not installed"
   )
 

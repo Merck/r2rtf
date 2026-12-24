@@ -78,7 +78,7 @@ assemble_rtf <- function(input,
   font <- font[!duplicated(names(font))]
   font <- font[order(as.integer(names(font)))]
   for (i in seq_along(rtf)) {
-    font_name <- function(x) sub("^.* ([^;]*);.*$", "\\1", x)
+    font_name <- function(x) sub("^[^ ]* ([^;]*);.*$", "\\1", x)
     x <- rtf[[i]]$font
     if (any(font_name(x) != font_name(font[names(x)]))) {
       stop("The fonts have different numbers in ", input[i], call. = FALSE)

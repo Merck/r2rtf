@@ -198,6 +198,8 @@ find_libreoffice <- function() {
 
   # Libreoffice version require to be >= 7.1
   version <- suppressWarnings(system2(sys_cmd[1], "--version", stdout = TRUE, stderr = TRUE, env = libreoffice_env))
+  # Other lines can be warnings that also have numbers
+  version <- grep("LibreOffice [0-9]", version, value = TRUE)
   version <- unlist(regmatches(version, regexpr("[0-9]+[.][0-9]+", version)))
   if (length(version) > 0 && numeric_version(version[1]) < "7.1") {
     stop("libreoffice version must be >= 7.1.")
