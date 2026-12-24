@@ -23,7 +23,7 @@
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      A single value is used for all columns. The width of
 #'                      columns in `subline_by` and `page_by` can be left out.
-#'                      The default is an equal width for all columns.
+#'                      Default is NULL for equal column width.
 #' @param text_convert A logical value to convert special characters.
 #' @param group_by A character vector of variable names in `tbl`.
 #' @param page_by Column names in a character vector to group by table in sections.
