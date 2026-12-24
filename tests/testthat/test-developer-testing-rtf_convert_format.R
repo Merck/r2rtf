@@ -92,6 +92,29 @@ test_that("A file without difference is not written again", {
   expect_equal(file_content(output, "pdf"), charToRaw("a\n"))
 })
 
+test_that("The time of the conversion is not part of the content of a PDF file", {
+  # The structure of the files of LibreOffice 24.2 and 26.2
+  file <- tempfile(fileext = ".pdf")
+  on.exit(unlink(file), add = TRUE)
+  content <- function(time, text = "text", metadata = TRUE) {
+    if (metadata) {
+      metadata <- paste0("<xmp:CreateDate>", time, "</xmp:CreateDate>\n<xmp:ModifyDate>", time, "</xmp:ModifyDate>\n")
+    } else {
+      metadata <- ""
+    }
+    pdf <- paste0("%PDF-1.7\n", metadata, text, "\n<</Creator<FEFF>/CreationDate(D:", time, ")>>\n/ID [<", time, ">]")
+    # A PDF file also has bytes that are not text
+    writeBin(c(as.raw(c(0, 255)), charToRaw(pdf)), file)
+    file_content(file, "pdf")
+  }
+
+  for (metadata in c(TRUE, FALSE)) {
+    x <- content("20261224180243", metadata = metadata)
+    expect_equal(content("20261224180244", metadata = metadata), x)
+    expect_false(identical(content("20261224180243", "other", metadata), x))
+  }
+})
+
 test_that("Convert several files", {
   skip_on_cran()
   skip_on_os(c("windows", "mac", "solaris"))
