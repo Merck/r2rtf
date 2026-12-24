@@ -420,3 +420,69 @@ test_that("Test pagenumber_hardcoding survives without extra spaces", {
   expect_false(grepl("\\\\totalpage ", encoded$body, fixed = TRUE))
   expect_false(grepl("\\\\pgnhardcoding", encoded$body, fixed = TRUE))
 })
+
+test_that("a table without rows displays its column header, title, footnote, and source", {
+  tbl <- data.frame(g = "G", id = "1", x = "a", stringsAsFactors = FALSE)
+  # RTF code of the table rows, without the row of data
+  row <- function(...) {
+    row <- strsplit(paste(rtf_encode(...)$body, collapse = "\n"), "\\intbl\\row\\pard", fixed = TRUE)[[1]]
+    row[-length(row)]
+  }
+  bottom <- function(row) unique(regmatches(row, gregexpr("clbrdrb\\\\[a-z]+", row))[[1]])
+  text <- function(row) {
+    unlist(regmatches(row, gregexpr("(?<=\\\\f0 )[^}]*(?=\\}\\\\cell)", row, perl = TRUE)))
+  }
+
+  expect_equal(nrow(rtf_body(tbl[0, ])), 0)
+  x <- row(rtf_body(tbl[0, ]))
+  expect_equal(text(x), c("g", "id", "x"))
+  # The column header has the last border of the page
+  expect_equal(bottom(x), "clbrdrb\\brdrdb")
+  expect_equal(x, sub("clbrdrb\\brdrw15", "clbrdrb\\brdrdb\\brdrw15", row(rtf_body(tbl))[1], fixed = TRUE) |>
+    gsub(pattern = "clbrdrb\\brdrw15", replacement = "clbrdrb\\brdrdb\\brdrw15", fixed = TRUE))
+
+  # A footnote below the column header. The column header has the last border of the body
+  x <- row(rtf_footnote(rtf_body(tbl[0, ], border_last = c("dash", "dot", "dot"), border_color_last = "red"), "Footnote"))
+  expect_equal(text(x), c("g", "id", "x", "Footnote"))
+  expect_equal(bottom(x[1]), c("clbrdrb\\brdrdash", "clbrdrb\\brdrdot"))
+  expect_equal(bottom(x[2]), "clbrdrb\\brdrdb")
+
+  # Columns of page_by and subline_by are not displayed
+  expect_equal(text(row(rtf_body(tbl[0, ], page_by = "g"))), c("id", "x"))
+  expect_equal(text(row(rtf_body(tbl[0, ], page_by = "g", pageby_row = "first_row", new_page = TRUE))), c("id", "x"))
+  expect_equal(text(row(rtf_body(tbl[0, ], subline_by = "g", page_by = "id", border_last = "dash"))), "x")
+  expect_equal(text(row(rtf_body(tbl[0, ], group_by = "g", rows_per_page = 2))), c("g", "id", "x"))
+
+  # Attributes that are created from the data have no values
+  x <- rtf_body(tbl[0, ],
+    text_format = matrix("b", 0, 3), text_color = character(),
+    text_font_size = ifelse(tbl$x[0] == "a", 9, 8), border_width = ifelse(tbl$x[0] == "a", 15, 30), cell_nrow = integer()
+  )
+  expect_equal(text(row(x)), c("g", "id", "x"))
+
+  # They have the default value
+  default <- rtf_encode(rtf_footnote(rtf_body(tbl[0, ]), "Footnote"))
+  no_value <- ifelse(tbl$x[0] == "a", 1, 2)
+  for (arg in grep("^(text|border|cell)_", names(formals(rtf_body)), value = TRUE)) {
+    for (value in list(no_value, character(), matrix("a", 0, 3))) {
+      x <- do.call(rtf_body, c(list(tbl[0, ]), stats::setNames(list(value), arg)))
+      expect_equal(rtf_encode(rtf_footnote(x, "Footnote")), default)
+    }
+  }
+  expect_error(rtf_body(tbl, text_format = logical()), "`text_format`")
+  expect_error(rtf_body(data.frame()), "`tbl` has no columns")
+
+  # The names of rtflite, and a color table
+  x <- rtf_footnote(rtf_body(tbl[0, ], border_last = "dashed", border_color_last = "red"), "Footnote")
+  expect_equal(bottom(row(x)[1]), "clbrdrb\\brdrdash")
+  expect_match(row(x)[1], "clbrdrb\\brdrdash\\brdrw15\\brdrcf552", fixed = TRUE)
+  expect_match(rtf_encode(x)$start, "colortbl", fixed = TRUE)
+
+  # Without column header
+  x <- rtf_encode(rtf_title(rtf_body(tbl[0, ], as_colheader = FALSE), "Title"))$body
+  expect_match(x, "Title", fixed = TRUE)
+  expect_no_match(x, "\\cell", fixed = TRUE)
+
+  x <- rtf_footnote(rtf_title(rtf_body(rtf_page(tbl[0, ], nrow = 2)), "Title"), "Footnote")
+  expect_error(rtf_encode(x), "at least 3 lines are required for title (1), column header (1), footnote (1)", fixed = TRUE)
+})

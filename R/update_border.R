@@ -46,7 +46,9 @@ update_border_first <- function(tbl) {
   colheader <- attr(tbl, "rtf_colheader")
   pageby <- attr(tbl, "rtf_pageby_table")
 
-  if (is.null(colheader)) {
+  if (nrow(tbl) == 0 && is.null(colheader)) {
+    row_first <- "null"
+  } else if (is.null(colheader)) {
     row_first <- "body"
   } else {
     row_first <- "colheader"
@@ -142,6 +144,12 @@ update_border_last <- function(tbl, one_page = FALSE) {
     source <- update_border_text(source, page)
   }
 
+  # The column header is the last row of a table without rows
+  if (nrow(tbl) == 0) {
+    attr(tbl, "rtf_colheader") <- update_border_no_row(tbl, if (row_last == "body") page)
+    row_last <- "colheader"
+  }
+
   if (row_last == "body") {
     attributes(tbl)$border_last[nrow(tbl), ] <- matrix(page$border_last, nrow = 1, ncol = ncol(tbl))
 
@@ -187,6 +195,40 @@ update_border_text <- function(text, page) {
   }
   attr(text, "by_row") <- by_row
   text
+}
+
+#' Column Headers of a Table Without Rows, with the Border Below the Table
+#'
+#' @param tbl A data frame.
+#' @param page The page attributes, if the last border of the page is below the column header.
+#' If it is `NULL`, the border is the last border of the table body.
+#'
+#' @noRd
+update_border_no_row <- function(tbl, page) {
+  colheader <- attr(tbl, "rtf_colheader")
+  n <- length(colheader)
+  if (n == 0) {
+    return(colheader)
+  }
+
+  # Columns of page_by and subline_by are not displayed
+  hidden <- c(attr(tbl, "rtf_pageby")$by_var, attr(tbl, "rtf_by_subline")$by_var)
+  update <- function(x) {
+    if (is.null(x)) {
+      return(NULL)
+    }
+    if (length(x) > 1) x <- x[!names(tbl) %in% hidden]
+    # A header with other columns has the border of the first column
+    if (length(x) != ncol(colheader[[n]])) x <- x[1]
+    matrix(x, nrow = 1, ncol = ncol(colheader[[n]]))
+  }
+
+  border <- attr(tbl, "border_no_row")
+  bottom <- update(page$border_last %||% border$last)
+  color <- update(if (is.null(page$border_last)) border$color_last else page$border_color_last)
+  if (!is.null(bottom)) attr(colheader[[n]], "border_bottom") <- bottom
+  if (!is.null(color)) attr(colheader[[n]], "border_color_bottom") <- color
+  colheader
 }
 
 #' Create the Border Colors that are Set by the Page Attributes

@@ -388,3 +388,59 @@ test_that("a list with one table is the same as the table", {
   tbl <- rtf_footnote(rtf_title(list_table(1, 12), "Title"), "Footnote")
   expect_equal(rtf_encode(list(tbl), page_title = "first"), rtf_encode(tbl, page_title = "first"))
 })
+
+test_that("a list can have tables without rows", {
+  empty <- function(i, ...) {
+    tbl <- list_table(i, 1, ...)
+    names <- names(tbl)
+    page <- attr(tbl, "page")
+    rtf_body(rtf_page(as.data.frame(tbl)[0, ], nrow = page$nrow), ...)
+  }
+  line <- function(...) list_line(list_pages(list(...)))
+
+  expect_equal(line(list_table(1, 3), empty(2), list_table(3, 2)), 4 + 1 + 3)
+  # The column header does not fit in the first page
+  expect_equal(line(list_table(1, 8), empty(2)), 10)
+  expect_equal(line(list_table(1, 9), empty(2)), c(10, 1))
+
+  # A table without rows and column header is not displayed, but its title and footnote
+  first <- rtf_footnote(rtf_title(empty(1, as_colheader = FALSE), "Title 1"), "Footnote")
+  last <- empty(3, as_colheader = FALSE)
+  expect_equal(
+    rtf_encode(list(first, list_table(2, 12), last)),
+    rtf_encode(rtf_footnote(rtf_title(list_table(2, 12), "Title 1"), "Footnote"))
+  )
+  expect_equal(rtf_encode(list(last, last)), rtf_encode(last))
+
+  # A subline without rows is no line
+  data <- data.frame(g = "G", x = 1:20)
+  x <- rtf_body(rtf_page(data[0, ], nrow = 10), subline_by = "g")
+  expect_equal(expect_silent(line(x, rtf_body(rtf_page(data, nrow = 10)))), c(10, 10, 4))
+  expect_equal(line(rtf_body(rtf_page(data[1:2, ], nrow = 10)), x, rtf_body(rtf_page(data, nrow = 10)))[1], 3)
+
+  # The next table keeps the components that the table without rows does not have
+  one <- data.frame(id = 1:2) |>
+    rtf_page(col_width = 4, border_last = "single", use_i18n = TRUE) |>
+    rtf_page_header("Header") |>
+    rtf_page_footer("Footer") |>
+    rtf_title("Title") |>
+    rtf_body() |>
+    rtf_footnote("Footnote") |>
+    rtf_source("Source")
+  empty_table <- rtf_body(data[0, ], as_colheader = FALSE)
+  expect_equal(rtf_encode(list(empty_table, one)), rtf_encode(one))
+  expect_match(rtf_encode(list(rtf_footnote(empty_table, "First"), one))$body, "First", fixed = TRUE)
+
+  # The document has a color table for the border color of the first table
+  border <- rtf_body(rtf_page(data[0, ], border_color_first = "red"), as_colheader = FALSE)
+  x <- rtf_encode(list(border, empty_table, list_table(1, 2)))
+  expect_match(x$start, "\\colortbl", fixed = TRUE)
+  expect_match(x$body, paste0("\\brdrcf", which(colors() == "red")), fixed = TRUE)
+  expect_false(grepl("colortbl", rtf_encode(list(empty_table, list_table(1, 2)))$start, fixed = TRUE))
+
+  # A table without rtf_body() is an error at each position
+  message <- function(i) paste0("`tbl[[", i, "]]` has no table body; call `rtf_body()` before `rtf_encode()`")
+  expect_error(rtf_encode(list(one, data[0, ])), message(2), fixed = TRUE)
+  expect_error(rtf_encode(list(data[0, ], one)), message(1), fixed = TRUE)
+  expect_error(rtf_encode(list(empty_table, one, data)), message(3), fixed = TRUE)
+})

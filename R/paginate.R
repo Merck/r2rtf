@@ -171,7 +171,7 @@ pageby_dict_move <- function(last_page, total, header, total_all = total) {
 }
 
 # Error if a page has no space for a row of the table body
-stop_page_total <- function(rtf_nrow, total) {
+stop_page_total <- function(rtf_nrow, total, n_row = 1) {
   name <- c(
     title = "title", subline = "subline", subline_by = "subline_by", col_header = "column header",
     pageby = "page_by header", footnote = "footnote", source = "source"
@@ -180,7 +180,8 @@ stop_page_total <- function(rtf_nrow, total) {
   line <- line[line > 0]
   stop(
     "Increase nrow in rtf_page, can not display table body. `nrow` is ", rtf_nrow$page,
-    ", but at least ", rtf_nrow$page + 1 - total, " lines are required for one row of the table and ",
+    ", but at least ", rtf_nrow$page + n_row - total, " lines are required for ",
+    if (n_row == 1) "one row of the table and ",
     paste0(name[names(line)], " (", line, ")", collapse = ", "),
     call. = FALSE
   )

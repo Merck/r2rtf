@@ -126,3 +126,16 @@ as_rtf_table <- function(tbl) {
   attr(rtf, "info") <- page_dict
   rtf
 }
+
+# A table without rows has one page with the column header, title, footnote, and source
+as_rtf_no_row <- function(tbl) {
+  tbl <- rtf_nrow(tbl)
+  rtf_nrow <- attr(tbl, "rtf_nrow_meta")
+  total <- page_total(rtf_nrow, attr(tbl, "page"), first = TRUE, last = TRUE)
+  if (total < 0) stop_page_total(rtf_nrow, total, n_row = 0)
+
+  # Page 2 if there is no space below the other tables of a list, like in paginate()
+  used_line <- attr(tbl, "rtf_used_line") %||% 0
+  page <- if (used_line > total) 2 else 1
+  structure("", info = data.frame(index = 1, nrow = 0, total = total, page = page))
+}

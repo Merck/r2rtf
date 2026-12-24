@@ -17,6 +17,9 @@
 
 #' @title Add Table Body Attributes to the Table
 #'
+#' @details
+#' A table without rows has one page with the column header, title, footnote, and source.
+#'
 #' @param tbl A data frame.
 #' @param text_justification Justification type for text. Default is NULL for center
 #'                           justification, and left justification for the columns in `page_by`
@@ -162,6 +165,17 @@ rtf_body <- function(tbl,
                      rows_per_page = NULL) {
   # Check argument type
   check_args(tbl, type = c("data.frame"))
+  if (ncol(tbl) == 0) stop("`tbl` has no columns", call. = FALSE)
+
+  # Arguments that are created from the data have no values if the table has no rows, for example
+  # `text_format = ifelse(tbl$x == "Total", "b", "")`
+  if (nrow(tbl) == 0) {
+    default <- formals(rtf_body)
+    for (arg in grep("^(text|border|cell)_", names(default), value = TRUE)) {
+      value <- get(arg, inherits = FALSE)
+      if (!is.null(value) && length(value) == 0) assign(arg, default[[arg]])
+    }
+  }
 
   check_args(col_rel_width, type = c("integer", "numeric"))
   check_args(as_colheader, type = c("logical"))
@@ -194,7 +208,6 @@ rtf_body <- function(tbl,
   check_columns(group_by, tbl)
   check_columns(page_by, tbl)
   check_columns(subline_by, tbl)
-  if (nrow(tbl) == 0) stop("`tbl` has no rows", call. = FALSE)
   match_arg(pageby_row, c("first_row", "column"))
   if (!is.null(rows_per_page)) {
     if (length(rows_per_page) == 0 || !all(is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0)) {
@@ -245,6 +258,13 @@ rtf_body <- function(tbl,
     }
   }
   col_rel_width <- check_col_rel_width(col_rel_width, ncol(tbl))
+
+  if (all(names(tbl) %in% c(subline_by, page_by))) {
+    stop("`page_by` and `subline_by` contain all columns of `tbl`. ",
+      "At least one other column is required for the table body",
+      call. = FALSE
+    )
+  }
 
   # Redefine value to character
   for (i in 1:ncol(tbl)) {
@@ -348,6 +368,13 @@ rtf_body <- function(tbl,
     cell_nrow = cell_nrow
   )
   if (attr(tbl, "use_color")) attr(tbl, "page")$use_color <- TRUE
+
+  # The column header is the last row of a table without rows
+  if (nrow(tbl) == 0) {
+    attr(tbl, "border_no_row") <- list(
+      last = replace_alias(border_last, border_alias()), color_last = border_color_last
+    )
+  }
 
   # Add Additional Attributions
   attr(tbl, "col_rel_width") <- col_rel_width

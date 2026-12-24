@@ -158,6 +158,8 @@ as_cell_matrix <- function(x, n_row, n_col) {
   if (is.null(x) || identical(dim(x), c(n_row, n_col))) {
     return(x)
   }
+  # A table without rows has attributes without values
+  if (n_row == 0) x <- x[0]
   matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
 }
 

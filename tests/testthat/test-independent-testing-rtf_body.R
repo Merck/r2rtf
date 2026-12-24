@@ -472,7 +472,7 @@ test_that("rows_per_page works with page_by, subline_by and group_by", {
 
   # Repeated records are displayed again in the first row of each page
   group <- rtf_encode(rtf_body(rows_data[-1], group_by = "trt", rows_per_page = c(5, 6)), verbose = TRUE)
-  expect_equal(lengths(regmatches(group$body, gregexpr("{\\f0 b}", group$body, fixed = TRUE))), c(1, 1), ignore_attr = TRUE)
+  expect_equal(as.vector(lengths(regmatches(group$body, gregexpr("{\\f0 b}", group$body, fixed = TRUE)))), c(1, 1))
 })
 
 test_that("rows_per_page is not changed by nrow and footnotes", {

@@ -81,6 +81,8 @@
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
     fonts.
+  - Each line of a text with line breaks is counted with its own width. Before, all of its lines
+    had the average character width of the longest line, and the indentation of the first line.
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
     font, font size, and bold and italic format. Control words such as `\uc1\u8805*` have the
     width of their character (pharmaverse/rtflite#291).
@@ -154,6 +156,10 @@
 
 ## New features
 
+- `rtf_body()` accepts a table without rows. The document has one page with the column header,
+  title, footnote, and source. In a list of tables, a table without rows and column header is not
+  displayed. The next table has its title, unless it has another one, and if it is the first table,
+  also its footnote, source, page header, and page footer.
 - Add `write_pdf()`, which converts encoded RTF to a PDF file with LibreOffice, as
   `write_docx()` and `write_html()` do for their formats (pharmaverse/rtflite#280).
 - Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
@@ -212,6 +218,8 @@
   Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
   directly after a control word, as in `\tab\totalpage`, is displayed. Before, it was a part
   of the control word (pharmaverse/rtflite#292).
+- `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
+  (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

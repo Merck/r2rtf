@@ -73,7 +73,6 @@ test_that("messages name the argument and show the value", {
       paste0("`", arg, "` must name columns of `tbl`; not found: zzz")
     )
   }
-  expect_error(rtf_body(df[0, ]), "`tbl` has no rows")
   expect_error(rtf_colheader(df, c("A | B", "C | D")), "`colheader` must be a single string")
 })
 
@@ -217,4 +216,13 @@ test_that("SimSun is defined if only a later table of a list uses it", {
   expect_match(x$start, "SimSun")
   x <- rtf_encode(list(rtf_body(df), rtf_body(df)))
   expect_no_match(x$start, "SimSun")
+})
+
+test_that("page_by and subline_by can not contain all columns", {
+  x <- data.frame(a = c("x", "y"), b = c("1", "1"))
+  message <- "`page_by` and `subline_by` contain all columns of `tbl`"
+  expect_error(rtf_body(x, page_by = c("a", "b")), message)
+  expect_error(rtf_body(x["a"], subline_by = "a"), message)
+  expect_error(rtf_body(x, subline_by = "a", page_by = "b"), message)
+  expect_error(rtf_body(x, group_by = c("a", "b")), NA)
 })

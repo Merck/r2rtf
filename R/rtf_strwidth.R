@@ -21,6 +21,8 @@
 #' Calculate string width in inches based on font (Times New Roman, Arial, etc.), font size, font style (bold, italic, bold-italic etc.), and text indent.
 #'
 #' @param tbl A data frame
+#' @param by_line A logical value to return a list with the width of each line of the texts with
+#' line breaks. Empty lines at the end are left out. The other texts are `NULL`.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -44,7 +46,12 @@
 #'   r2rtf:::rtf_strwidth()
 #'
 #' @noRd
-rtf_strwidth <- function(tbl) {
+rtf_strwidth <- function(tbl, by_line = FALSE) {
+  # A table without rows
+  if (length(tbl) > 0 && NROW(tbl) == 0) {
+    return(if (by_line) list() else matrix(numeric(), nrow = 0, ncol = ncol(tbl)))
+  }
+
   # Text matrix
   if (!is.null(dim(tbl))) {
     text <- apply(tbl, 2, as.character)
@@ -66,19 +73,25 @@ rtf_strwidth <- function(tbl) {
   )
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
-  width <- font_width(db)
+  text_indent <- rep_len(text_indent, nrow(db))
 
-  # The parts of a text with formats, such as "{\\b text}", have their own font
-  is_format <- which(text != db$text)
-  if (length(is_format) > 0) {
-    value <- unique(text[is_format])
-    part <- format_part(value)
+  # Lines of a text with line breaks, or parts of a text with formats, such as "{\\b text}",
+  # which have their own font. Only the first line has the indentation
+  has_break <- has_line_break(db$text)
+  index <- which(has_break | (!by_line & text != db$text))
+  if (!by_line) {
+    index <- index[text[index] != db$text[index] | text_indent[index] != 0]
+  }
+  line_width <- vector("list", nrow(db))
+  if (length(index) > 0) {
+    value <- unique(text[index])
+    part <- text_part(value)
     part <- part[!part$text %in% c("", "\n"), ]
 
     # Repeat the parts for all cells with the same text
     row <- split(seq_len(nrow(part)), factor(part$id, levels = seq_along(value)))
-    row <- row[match(text[is_format], value)]
-    cell <- rep(is_format, lengths(row))
+    row <- row[match(text[index], value)]
+    cell <- rep(index, lengths(row))
     part <- part[unlist(row), ]
 
     part$size <- ifelse(is.na(part$size), db$size[cell], part$size)
@@ -86,16 +99,24 @@ rtf_strwidth <- function(tbl) {
     part$is_bold <- part$is_bold | db$is_bold[cell]
     part$is_italic <- part$is_italic | db$is_italic[cell]
 
-    # The width of a cell is the width of its widest line
+    # The width of a line is the sum of the widths of its parts
     line <- paste(cell, part$line)
-    line_width <- as.vector(rowsum(font_width(part), line, reorder = FALSE))
-    cell_width <- tapply(line_width, cell[!duplicated(line)], max)
-    width[is_format] <- 0
-    width[as.integer(names(cell_width))] <- cell_width
+    first <- !duplicated(line)
+    total <- as.vector(rowsum(font_width(part), line, reorder = FALSE))
+    group <- factor(cell[first], index)
+    line_width[index] <- Map(function(width, line, indent) {
+      width <- replace(numeric(max(1, line)), line, width)
+      width[1] <- width[1] + indent
+      width
+    }, split(total, group), split(part$line[first], group), text_indent[index])
+  }
+  if (by_line) {
+    return(line_width)
   }
 
-  # Add indent space
-  width <- width + text_indent
+  width <- font_width(db) + text_indent
+  # The width of a cell is the width of its widest line
+  width[index] <- vapply(line_width[index], max, numeric(1))
   width[is.na(width)] <- 0
 
   if (!is.null(dim(tbl))) {
@@ -103,6 +124,26 @@ rtf_strwidth <- function(tbl) {
   }
 
   width
+}
+
+# The parts of texts with formats or line breaks, like format_part(), with the number of the
+# line in its text
+text_part <- function(text) {
+  is_format <- grepl("{\\", text, fixed = TRUE)
+  part <- list()
+  if (any(is_format)) {
+    part[[1]] <- format_part(text[is_format])
+    part[[1]]$line <- part[[1]]$line - part[[1]]$line[match(part[[1]]$id, part[[1]]$id)] + 1
+    part[[1]]$id <- which(is_format)[part[[1]]$id]
+  }
+  if (!all(is_format)) {
+    line <- regmatches(text[!is_format], find_line_break(text[!is_format]), invert = TRUE)
+    part[[2]] <- data.frame(
+      id = rep(which(!is_format), lengths(line)), line = sequence(lengths(line)), text = unlist(line),
+      is_bold = FALSE, is_italic = FALSE, font = NA_real_, size = NA_real_, stringsAsFactors = FALSE
+    )
+  }
+  do.call(rbind, part)
 }
 
 # Width in inches of the texts in a data frame with the columns `text`, `font` (the number in
