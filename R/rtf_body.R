@@ -168,6 +168,17 @@ rtf_body <- function(tbl,
                      text_hyphenation = FALSE) {
   # Check argument type
   check_args(tbl, type = c("data.frame"))
+  if (ncol(tbl) == 0) stop("`tbl` has no columns", call. = FALSE)
+
+  # Arguments that are created from the data have no values if the table has no rows, for example
+  # `text_format = ifelse(tbl$x == "Total", "b", "")`
+  if (nrow(tbl) == 0) {
+    default <- formals(rtf_body)
+    for (arg in grep("^(text|border|cell)_", names(default), value = TRUE)) {
+      value <- get(arg, inherits = FALSE)
+      if (!is.null(value) && length(value) == 0) assign(arg, default[[arg]])
+    }
+  }
 
   check_args(col_rel_width, type = c("integer", "numeric"))
   check_args(as_colheader, type = c("logical"))
@@ -363,7 +374,9 @@ rtf_body <- function(tbl,
 
   # The column header is the last row of a table without rows
   if (nrow(tbl) == 0) {
-    attr(tbl, "border_no_row") <- list(last = border_last, color_last = border_color_last)
+    attr(tbl, "border_no_row") <- list(
+      last = replace_alias(border_last, border_alias()), color_last = border_color_last
+    )
   }
 
   # Add Additional Attributions

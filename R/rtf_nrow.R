@@ -94,7 +94,7 @@ has_line_break <- function(text) {
 # Two backslashes are displayed as one, so the second one is not part of a control word.
 # The replacement has the same number of characters
 mask_backslash <- function(text) {
-  gsub("\\\\\\\\", "00", as.character(text))
+  gsub("\\\\\\\\", "||", as.character(text))
 }
 
 # Lines of one text
@@ -599,7 +599,7 @@ rtf_nrow <- function(tbl) {
 #' @noRd
 nrow_subline_by <- function(tbl) {
   subline <- attr(tbl, "rtf_by_subline_row")
-  if (is.null(attr(tbl, "rtf_by_subline")$by_var) || is.null(subline)) {
+  if (is.null(attr(tbl, "rtf_by_subline")$by_var) || is.null(subline) || nrow(subline) == 0) {
     return(0)
   }
 

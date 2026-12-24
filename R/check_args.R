@@ -59,8 +59,7 @@ check_args <- function(arg, type, length = NULL, dim = NULL,
   check <- list()
   message <- list()
 
-  # ifelse() returns logical() for the data of a table without rows
-  if (!is.null(type) && !identical(arg, logical())) {
+  if (!is.null(type)) {
     check[["type"]] <- any(class(arg) %in% type) & (!is.null(class(arg)))
     message[["type"]] <- paste0("The argument type did not match: ", paste(type, collapse = "/"), "; got ", class(arg)[1])
     if (is.atomic(arg)) {

@@ -411,4 +411,29 @@ test_that("a list can have tables without rows", {
     rtf_encode(rtf_footnote(rtf_title(list_table(2, 12), "Title 1"), "Footnote"))
   )
   expect_equal(rtf_encode(list(last, last)), rtf_encode(last))
+
+  # A subline without rows is no line
+  data <- data.frame(g = "G", x = 1:20)
+  x <- rtf_body(rtf_page(data[0, ], nrow = 10), subline_by = "g")
+  expect_equal(expect_silent(line(x, rtf_body(rtf_page(data, nrow = 10)))), c(10, 10, 4))
+  expect_equal(line(rtf_body(rtf_page(data[1:2, ], nrow = 10)), x, rtf_body(rtf_page(data, nrow = 10)))[1], 3)
+
+  # The next table keeps the components that the table without rows does not have
+  one <- data.frame(id = 1:2) |>
+    rtf_page(col_width = 4, border_last = "single", use_i18n = TRUE) |>
+    rtf_page_header("Header") |>
+    rtf_page_footer("Footer") |>
+    rtf_title("Title") |>
+    rtf_body() |>
+    rtf_footnote("Footnote") |>
+    rtf_source("Source")
+  empty_table <- rtf_body(data[0, ], as_colheader = FALSE)
+  expect_equal(rtf_encode(list(empty_table, one)), rtf_encode(one))
+  expect_match(rtf_encode(list(rtf_footnote(empty_table, "First"), one))$body, "First", fixed = TRUE)
+
+  # A table without rtf_body() is an error at each position
+  message <- function(i) paste0("`tbl[[", i, "]]` has no table body; call `rtf_body()` before `rtf_encode()`")
+  expect_error(rtf_encode(list(one, data[0, ])), message(2), fixed = TRUE)
+  expect_error(rtf_encode(list(data[0, ], one)), message(1), fixed = TRUE)
+  expect_error(rtf_encode(list(empty_table, one, data)), message(3), fixed = TRUE)
 })
