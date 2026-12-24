@@ -275,21 +275,30 @@ test_that("a word that is longer than a line has several lines", {
     x <- rtf_body(data.frame(x = text, stringsAsFactors = FALSE), text_font = 9)
     rtf_nline_vector(text, as.vector(rtf_strwidth(x)), size)
   }
-  # A line of 1 inch has 13 characters of Courier New in 9 point
-  long <- strrep("a", 27)
-  expect_equal(line(strrep("a", c(13, 14, 26, 27))), c(1, 2, 2, 3))
+  # A line of 1 inch has 13 characters of Courier New in 9 point, and a word with 14 characters
+  # fits between the cell margins
+  expect_equal(line(strrep("a", c(13, 14, 15, 28, 29))), c(1, 1, 2, 2, 3))
   # The next word continues on the last line. A long word starts on a new line
-  expect_equal(line(paste(long, strrep("b", c(10, 13)))), c(3, 4))
+  long <- strrep("a", 30)
+  expect_equal(line(paste(long, strrep("b", c(9, 10, 14)))), c(3, 4, 4))
   expect_equal(line(paste("b", long)), 4)
   expect_equal(line(paste(long, long, "b")), 6)
   expect_equal(line(paste0(long, "\n", "b b\\line ", long)), 7)
-  # Also in a text with East Asian characters, and in a cell that is narrower than a character
+  # Also in a text with East Asian characters, which count as two characters
   expect_equal(line(paste0("\u4e2d", long)), 4)
-  expect_equal(line("abc", 0.01), 3)
+  # A cell that is narrower than a character
+  expect_equal(line(c("abc", "\u4e2d\u6587"), 0.01), c(3, 2))
 
   # The words of other texts are divided as in strwrap()
   text <- c("one two three four five six", "a  b", "Sentence.  Next one is here", strrep("ab ", 20))
   expect_equal(line(text), lengths(strwrap(text, 13, simplify = FALSE)))
+})
+
+test_that("a number that fits in its cell is one line", {
+  # The cell is 0.17 inch wider than the number, and its margins are 0.15 inch
+  tbl <- as.data.frame(stats::setNames(rep(list(rep("12.5", 60)), 16), paste0("v", 1:16)))
+  info <- rtf_encode(rtf_body(tbl), verbose = TRUE)$info
+  expect_equal(as.vector(table(info$page)), c(39, 21))
 })
 
 test_that("pages have fewer rows if a column has long words", {

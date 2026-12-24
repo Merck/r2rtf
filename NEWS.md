@@ -79,9 +79,10 @@
     typographic quote, so `Barrett's oesophagus` was too wide (pharmaverse/rtflite#384). The
     symbols U+00A4, U+00AF, U+00B1, U+00B5, U+00B7, and U+00F7, for example in `mean ± SD`, have
     the width of the fonts in Word.
-  - A word that is longer than a line, such as a subject identifier in a narrow column, is
-    counted with the lines that it needs. Before, it was one line, so a page could have too many
-    rows (pharmaverse/rtflite#356).
+  - A word that does not fit in its cell, such as a subject identifier in a narrow column, is
+    counted with the lines that fill the width of the cell. Before, it was one line, so a page
+    could have too many rows. `nrow` of `rtf_page()` can be too small now if the column header has
+    such words (pharmaverse/rtflite#356).
   - The width does not depend on the operating system, an open graphics device, such as the plot
     pane of RStudio, and `getOption("device")`.
   - The width of characters that are not in Latin-1 does not depend on the R version and the
