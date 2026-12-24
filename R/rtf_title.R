@@ -112,7 +112,7 @@ rtf_title <- function(tbl,
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  attr(tbl, "rtf_title") <- text
+  attr(tbl, "rtf_title") <- set_indent_reference(text, tbl, text_indent_reference)
 
   tbl
 }
@@ -196,7 +196,7 @@ rtf_subline <- function(tbl,
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  attr(tbl, "rtf_subline") <- text
+  attr(tbl, "rtf_subline") <- set_indent_reference(text, tbl, text_indent_reference)
 
   tbl
 }

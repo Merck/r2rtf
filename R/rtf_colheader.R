@@ -23,6 +23,8 @@
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
+#'                         Default is FALSE. To vary it by column, use a logical vector with one
+#'                         value for each column.
 #' @inheritParams rtf_footnote
 #'
 #' @section Specification:
@@ -78,7 +80,7 @@ rtf_colheader <- function(tbl,
                           text_space = 1,
                           text_space_before = 15,
                           text_space_after = 15,
-                          text_hyphenation = TRUE,
+                          text_hyphenation = FALSE,
                           text_convert = TRUE) {
   # Check argument type
   check_args(tbl, type = c("data.frame"))
@@ -92,6 +94,7 @@ rtf_colheader <- function(tbl,
   }
   if (anyNA(colheader)) stop("`colheader` must not be a missing value", call. = FALSE)
   check_args(col_rel_width, type = c("integer", "numeric"))
+  check_text_space(text_space)
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -112,6 +115,9 @@ rtf_colheader <- function(tbl,
   # Split input by "|".
   colheader <- data.frame(t(trimws(unlist(strsplit(colheader, "|", fixed = TRUE)))))
 
+  # One value, or one for each column
+  check_args(text_hyphenation, type = "logical", length = c(1, ncol(colheader)))
+
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
 
@@ -126,7 +132,7 @@ rtf_colheader <- function(tbl,
     text_indent_first,
     text_indent_left,
     text_indent_right,
-    text_space = 1,
+    text_space,
     text_space_before,
     text_space_after,
     text_new_page = FALSE,

@@ -91,7 +91,7 @@
 #' @param text_indent_left  A value of text left indent. The unit is twip.
 #' @param text_indent_right A value of text right indent. The unit is twip.
 #' @param text_indent_reference The reference start point of text indent. Accept `table` or `page_margin`
-#' @param text_space Line space between paragraph in twips. Default is 0.
+#' @param text_space Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.
@@ -156,15 +156,15 @@ rtf_footnote <- function(tbl,
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
+  # Set Default Page Attributes
+  if (is.null(attr(tbl, "page"))) {
+    tbl <- rtf_page(tbl)
+  }
+
   # Define proper justification reference
   if (!as_table) {
     text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
     text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
-  }
-
-  # Set Default Page Attributes
-  if (is.null(attr(tbl, "page"))) {
-    tbl <- rtf_page(tbl)
   }
 
   # Get use_i18n from page attributes
@@ -219,6 +219,7 @@ rtf_footnote <- function(tbl,
 
   attr(footnote, "as_table") <- as_table
   attr(footnote, "col_rel_width") <- 1
+  if (!as_table) footnote <- set_indent_reference(footnote, tbl, text_indent_reference)
   attr(tbl, "rtf_footnote") <- footnote
 
   tbl

@@ -162,7 +162,7 @@ at the decimal point.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
@@ -190,7 +190,8 @@ or 'first_row'.}
 
 \item{subline_by}{Column names in a character vector to subline by table in sections.}
 
-\item{last_row}{A boolean value to indicate whether the table contains the last row of the
+\item{last_row}{Deprecated, this argument has no effect. A boolean value to indicate whether
+the table contains the last row of the
 final table.}
 
 \item{rows_per_page}{A numeric vector of the number of table body rows in each page. For example,
@@ -251,8 +252,7 @@ data(r2rtf_tbl1)
 r2rtf_tbl1 \%>\%
   rtf_body(
     col_rel_width = c(3, 1, 3, 1, 3, 1, 3, 5),
-    text_justification = c("l", rep("c", 7)),
-    last_row = FALSE
+    text_justification = c("l", rep("c", 7))
   ) \%>\%
   attributes()
 

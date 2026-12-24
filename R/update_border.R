@@ -41,6 +41,7 @@
 #'
 #' @noRd
 update_border_first <- function(tbl) {
+  tbl <- resolve_border_color(tbl)
   page <- attr(tbl, "page")
   colheader <- attr(tbl, "rtf_colheader")
   pageby <- attr(tbl, "rtf_pageby_table")
@@ -114,6 +115,7 @@ update_border_first <- function(tbl) {
 #'
 #' @noRd
 update_border_last <- function(tbl) {
+  tbl <- resolve_border_color(tbl)
   page <- attr(tbl, "page")
   pageby <- attr(tbl, "rtf_pageby_table")
   footnote <- attr(tbl, "rtf_footnote")
@@ -185,6 +187,38 @@ update_border_last <- function(tbl) {
   attr(tbl, "rtf_pageby_table") <- pageby
   attr(tbl, "rtf_footnote") <- footnote
   attr(tbl, "rtf_source") <- source
+
+  tbl
+}
+
+#' Create the Border Colors that are Set by the Page Attributes
+#'
+#' `update_border_first()` and `update_border_last()` write the colors of
+#' `rtf_page()` in some cells of these matrices. All other cells have no color.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+resolve_border_color <- function(tbl) {
+  page <- attr(tbl, "page")
+  name <- c(
+    if (!is.null(page$border_color_first)) c("border_color_first", "border_color_top"),
+    if (!is.null(page$border_color_last)) c("border_color_last", "border_color_bottom")
+  )
+
+  create <- function(x) {
+    for (i in name) {
+      if (is.null(attr(x, i))) attr(x, i) <- matrix("", nrow = nrow(x), ncol = ncol(x))
+    }
+    x
+  }
+
+  if (is.data.frame(tbl)) {
+    tbl <- create(tbl)
+    if (!is.null(attr(tbl, "rtf_pageby_table"))) {
+      attr(tbl, "rtf_pageby_table") <- create(attr(tbl, "rtf_pageby_table"))
+    }
+  }
 
   tbl
 }

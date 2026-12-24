@@ -114,17 +114,6 @@ obj_rtf_border <- function(tbl,
     stop("border_color_bottom can not be NULL if border_color_last is used")
   }
 
-  if (!is.null(attr(tbl, "page")$border_color_first)) {
-    border_color_first <- ""
-    border_color_top <- ""
-  }
-
-  if (!is.null(attr(tbl, "page")$border_color_last)) {
-    border_color_last <- ""
-    border_color_bottom <- ""
-  }
-
-
   # Transfer vector to matrix by row
   n_row <- nrow(tbl)
   n_col <- ncol(tbl)

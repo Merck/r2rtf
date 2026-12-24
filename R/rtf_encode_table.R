@@ -39,6 +39,8 @@
 #'
 #' @noRd
 rtf_encode_table <- function(tbl, verbose = FALSE) {
+  tbl <- resolve_attributes(tbl)
+
   # Update First and Last Border
   tbl_1 <- update_border_first(tbl)
   tbl_1 <- update_border_last(tbl_1)

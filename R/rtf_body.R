@@ -32,7 +32,8 @@
 #' @param pageby_row A character vector of location of page_by variable. Possible input are 'column'
 #' or 'first_row'.
 #' @param subline_by Column names in a character vector to subline by table in sections.
-#' @param last_row A boolean value to indicate whether the table contains the last row of the
+#' @param last_row Deprecated, this argument has no effect. A boolean value to indicate whether
+#'                 the table contains the last row of the
 #'                 final table.
 #' @param rows_per_page A numeric vector of the number of table body rows in each page. For example,
 #' `c(5, 6)` displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
@@ -88,8 +89,7 @@
 #' r2rtf_tbl1 %>%
 #'   rtf_body(
 #'     col_rel_width = c(3, 1, 3, 1, 3, 1, 3, 5),
-#'     text_justification = c("l", rep("c", 7)),
-#'     last_row = FALSE
+#'     text_justification = c("l", rep("c", 7))
 #'   ) %>%
 #'   attributes()
 #'
@@ -153,6 +153,11 @@ rtf_body <- function(tbl,
   check_args(new_page, type = c("logical"))
   check_args(pageby_header, type = c("logical"))
   check_args(pageby_row, type = c("character"))
+
+  check_text_space(text_space)
+  if (identical(last_row, FALSE)) {
+    warning("`last_row` of `rtf_body()` is deprecated, because it has no effect", call. = FALSE)
+  }
 
   check_args(last_row, type = c("logical"))
   check_args(rows_per_page, type = c("integer", "numeric"))
@@ -274,7 +279,7 @@ rtf_body <- function(tbl,
     text_indent_first,
     text_indent_left,
     text_indent_right,
-    text_space = 1,
+    text_space,
     text_space_before,
     text_space_after,
     text_new_page = FALSE,

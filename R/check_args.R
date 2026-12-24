@@ -86,3 +86,18 @@ check_args <- function(arg, type, length = NULL, dim = NULL,
     return(NULL)
   }
 }
+
+#' Check the Line Space of a Table
+#'
+#' @param text_space The line space.
+#'
+#' @noRd
+check_text_space <- function(text_space) {
+  valid <- spacing()$type
+  if (!is.numeric(text_space) || length(text_space) != 1 || !text_space %in% valid) {
+    stop("`text_space` must be one of ", paste(valid, collapse = ", "),
+      "; got ", paste(text_space, collapse = ", "),
+      call. = FALSE
+    )
+  }
+}
