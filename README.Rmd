@@ -62,7 +62,7 @@ The R package r2rtf provides flexibility to enable features below:
   - Flexible and detail control of table structure.
 - Format control in cell, row, column and table level for:
   - Border Type: single, double, dash, dot, etc.
-  - Alignment: left, right, center, decimal.
+  - Alignment: left, right, center, justified.
   - Column width.
   - Text appearance: **bold**, *italics*, ~~strikethrough~~, underline and any combinations.
   - Font size.

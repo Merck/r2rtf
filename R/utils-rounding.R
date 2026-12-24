@@ -48,7 +48,7 @@ round_ties_away <- function(x, digits = 0) {
 
 #' Format numeric values with fixed decimal places
 #'
-#' Applies [round_ties_away()] and then retains the requested number of
+#' Applies `round_ties_away()` and then retains the requested number of
 #' decimal places with fixed-point formatting.
 #'
 #' @noRd

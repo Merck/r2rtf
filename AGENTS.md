@@ -30,8 +30,13 @@ Intended differences are listed in `KNOWN_DIFFERENCES.md`.
 ## Setup
 
 ```r
+install.packages("pak")
 pak::local_install_dev_deps()
+pak::pak(c("devtools", "roxygen2", "styler"))
 ```
+
+The first two commands install the packages that are named in `DESCRIPTION`. The last one
+installs the packages for the checks below.
 
 Optional: LibreOffice 7.1 or later for `write_docx()`, `write_html()`, and `write_pdf()`.
 Without it, the tests of these functions are skipped.
@@ -46,7 +51,8 @@ devtools::check()
 ```
 
 The working tree must only have your own changes afterwards. Look at `git status`. If a
-snapshot file changed and you did not intend it, restore the file.
+snapshot file changed and you did not intend it, restore the file. Do the same with
+`DESCRIPTION` if `devtools::document()` only changed the version of roxygen2.
 
 ## How a table is created
 
