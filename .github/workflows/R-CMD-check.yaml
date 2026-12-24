@@ -45,6 +45,14 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      # Without LibreOffice, the tests of write_docx() and write_html() are skipped
+      - name: Install LibreOffice
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
+          libreoffice --version
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
