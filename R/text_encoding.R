@@ -50,6 +50,11 @@ rtf_control_words_with_switch <- strsplit(paste(
   "shad embo impr hyphpar"
 ), " ")[[1]]
 
+# The other words never have a number. The placeholders for page numbers are not RTF
+rtf_control_words_without_number <- setdiff(
+  rtf_control_words, c(rtf_control_words_with_switch, "pgnhardcoding", "totalpage")
+)
+
 # RTF control words that change the display of the text after them
 rtf_format_words <- c(setdiff(rtf_control_words_with_switch, "hyphpar"), strsplit(paste(
   "plain ulnone super sub nosupersub f fs cf cb highlight chshdng chcbpat chcfpat",
@@ -369,6 +374,10 @@ match_control_word <- function(text) {
 
   name <- sub("^\\\\([a-z]+).*$", "\\1", word)
   if (name %in% rtf_control_words || is_control_word_with_number(text)) {
+    if (name %in% rtf_control_words_without_number && grepl("[0-9]", word)) {
+      # The number is text. Without the space, programs read it as a part of the control word
+      return(list(rtf = paste0("\\", name, " "), length = nchar(name) + 1))
+    }
     if (name == "u") {
       # The character that is displayed by programs without Unicode
       word <- regmatches(text, regexpr("^\\\\u-?[0-9]+( |[*?])?", text))

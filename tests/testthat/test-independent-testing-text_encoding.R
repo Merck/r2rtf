@@ -103,6 +103,38 @@ test_that("shortcuts are converted", {
   expect_equal(encode_text("\\alpha {^a} x_1 >= 2", FALSE), "\\\\alpha \\{^a\\} x_1 >= 2")
 })
 
+test_that("a number after a control word without a parameter is text", {
+  text <- c(
+    "LS mean\\line-0.53" = "LS mean\\line -0.53",
+    "Drug A\\line10 mg" = "Drug A\\line 10 mg",
+    "18\\endash64 years" = "18\\endash 64 years",
+    "10\\super9/L" = "10\\super 9/L",
+    "{\\sub0}" = "{\\sub 0}",
+    "Week\\tab12" = "Week\\tab 12",
+    # These are not changed
+    "\\line 10 \\line -1" = "\\line 10 \\line -1",
+    "\\\\line10" = "\\\\line10",
+    "\\b1 a\\b0 b\\ul0  c" = "\\b1 a\\b0 b\\ul0  c",
+    "\\fs18\\u945*\\hyphpar0 a" = "\\fs18\\u945*\\hyphpar0 a"
+  )
+  expect_equal(encode_text(names(text)), unname(text))
+  expect_equal(encode_text(names(text), FALSE), unname(text))
+
+  # The number of a page can be before or after the text
+  pages <- insert_page_numbers(rep(encode_text("\\line1\\totalpage\\line\\totalpage1"), 3))
+  expect_equal(pages[1], "\\line 13\\line 31")
+})
+
+test_that("only words that can be switched off have a number", {
+  word <- setdiff(rtf_control_words, c("pgnhardcoding", "totalpage"))
+  has_space <- endsWith(encode_text(paste0("\\", word, "0")), " 0")
+  # The control words of RTF 1.9.1 with the value 0 for off
+  expect_setequal(word[!has_space], c(
+    "b", "i", "ul", "uld", "uldb", "ulw", "ulth", "uldash", "uldashd", "uldashdd", "ulwave",
+    "strike", "striked", "caps", "scaps", "outl", "shad", "embo", "impr", "hyphpar"
+  ))
+})
+
 test_that("the table of LaTeX commands is valid", {
   expect_type(unicode_latex$latex, "character")
   expect_match(unicode_latex$latex, "^\\\\([A-Za-z]+|[|:])(\\{[^{}]+\\}|\\[[^][]+\\])?$")
@@ -227,7 +259,8 @@ test_that("many values have the same result as each value alone", {
   parts <- c(
     strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
     "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
-    "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding"
+    "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding",
+    "\\super9", "\\tab-1"
   )
   set.seed(1)
   generated <- replicate(2000, paste(sample(parts, sample(8, 1), replace = TRUE), collapse = ""))
