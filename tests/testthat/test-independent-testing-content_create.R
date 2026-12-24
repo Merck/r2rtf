@@ -228,3 +228,140 @@ test_that("Test for function as_rtf_subline() when subline exists", {
 #   expect_true(grepl("\\geq", as_rtf_source(sc), fixed = TRUE))
 #   expect_true(grepl("^a", as_rtf_source(sc), fixed = TRUE))
 # })
+
+# RTF code of the lines of a component
+line_df <- data.frame(a = "1", b = "x")
+component <- function(name, text, ...) {
+  x <- do.call(name, list(line_df, text, ...))
+  encode <- list(
+    rtf_title = as_rtf_title, rtf_subline = as_rtf_subline,
+    rtf_footnote = as_rtf_footnote, rtf_source = as_rtf_source
+  )[[name]]
+  encode(resolve_attributes(x))
+}
+
+test_that("lines of text are separate paragraphs if they have different paragraph attributes", {
+  # The same output as in rtflite
+  expect_equal(
+    component("rtf_title", c("T1", "T2"), text_space_before = c(100, 200)),
+    paste0(
+      "{\\pard\\hyphpar\\sb100\\sa180\\fi0\\li0\\ri0\\qc\\fs24{\\f0 T1}\\par}",
+      "{\\pard\\hyphpar\\sb200\\sa180\\fi0\\li0\\ri0\\qc\\fs24{\\f0 T2}\\par}"
+    )
+  )
+
+  args <- list(
+    text_justification = c("l", "r"), text_indent_first = 1:2, text_indent_left = 1:2,
+    text_indent_right = 1:2, text_space = 1:2, text_space_before = 1:2, text_space_after = 1:2,
+    text_hyphenation = c(TRUE, FALSE)
+  )
+  code <- c(
+    text_justification = "\\\\q[lr]", text_indent_first = "\\\\fi[12]", text_indent_left = "\\\\li[12]",
+    text_indent_right = "\\\\ri[12]", text_space = "\\\\sl480", text_space_before = "\\\\sb[12]\\\\",
+    text_space_after = "\\\\sa[12]\\\\", text_hyphenation = "\\\\hyphpar0?\\\\"
+  )
+  for (name in c("rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
+    as_paragraph <- if (name %in% c("rtf_footnote", "rtf_source")) list(as_table = FALSE)
+    for (arg in names(args)) {
+      if (arg == "text_hyphenation" && !is.null(as_paragraph)) next
+      x <- do.call(component, c(list(name, c("T1", "T2")), args[arg], as_paragraph))
+      expect_equal(lengths(regmatches(x, gregexpr("\\par}", x, fixed = TRUE))), 2, info = paste(name, arg))
+      found <- regmatches(x, gregexpr(code[[arg]], x))[[1]]
+      expect_length(unique(found), if (arg == "text_space") 1 else 2)
+    }
+    # The format of the text does not need a paragraph
+    format <- list(text_format = c("b", "i"), text_font_size = 9:10)
+    x <- do.call(component, c(list(name, c("T1", "T2")), format, as_paragraph))
+    expect_match(x, "\\fs18{\\f0\\b T1}\\line\\fs20{\\f0\\i T2}\\par}", fixed = TRUE)
+  }
+})
+
+test_that("lines of a footnote table are separate rows if they have different attributes", {
+  row <- function(text, format, border = "") {
+    paste0(
+      "\\trowd\\trgaph108\\trleft0\\trqc\n",
+      "\\clbrdrl\\brdrs\\brdrw15\\clbrdrt\\brdrw15\\clbrdrr\\brdrs\\brdrw15\\clbrdrb", border, "\\brdrw15\\clvertalt\\cellx9000\n",
+      "\\pard\\hyphpar0\\sb15\\sa15\\fi0\\li0\\ri0", format, " ", text, "}\\cell\n\\intbl\\row\\pard"
+    )
+  }
+  # The same output as in rtflite
+  for (name in c("rtf_footnote", "rtf_source")) {
+    expect_equal(
+      component(name, c("F1", "F2"), text_justification = c("l", "r"), as_table = TRUE),
+      paste(row("F1", "\\ql\\fs18{\\f0"), row("F2", "\\qr\\fs18{\\f0", "\\brdrs"), sep = "\n")
+    )
+  }
+  expect_equal(
+    component("rtf_footnote", c("F1", "F2"), text_format = c("b", "i")),
+    paste(row("F1", "\\ql\\fs18{\\f0\\b"), row("F2", "\\ql\\fs18{\\f0\\i", "\\brdrs"), sep = "\n")
+  )
+  # Without different values, the lines are in one cell
+  for (justification in list("l", c("l", "l"))) {
+    expect_equal(
+      component("rtf_footnote", c("F1", "F2"), text_justification = justification),
+      row("F1\\line F2", "\\ql\\fs18{\\f0", "\\brdrs")
+    )
+  }
+
+  args <- list(
+    text_font = 1:2, text_font_size = 8:9, text_color = c("red", "blue"),
+    text_background_color = c("red", "blue"), text_indent_first = 0:1, text_indent_left = 0:1,
+    text_indent_right = 0:1, text_space = 1:2, text_space_before = 1:2, text_space_after = 1:2,
+    text_convert = c(TRUE, FALSE), border_left = c("single", "dash"), border_right = c("single", "dash"),
+    border_top = c("single", "dash"), border_bottom = c("single", "dash"), border_color_left = c("red", "blue"),
+    border_color_right = c("red", "blue"), border_color_top = c("red", "blue"),
+    border_color_bottom = c("red", "blue"), border_width = 1:2, cell_height = 1:2,
+    cell_justification = c("l", "r"), cell_vertical_justification = c("top", "bottom")
+  )
+  for (arg in names(args)) {
+    x <- do.call(component, c(list("rtf_footnote", c("F1", "F2")), args[arg]))
+    y <- lapply(1:2, function(i) {
+      do.call(component, c(list("rtf_footnote", c("F1", "F2")[i]), lapply(args[arg], `[`, i)))
+    })
+    # The bottom border is below the last line, if there is only one value
+    if (arg != "border_bottom") y[[1]] <- sub("clbrdrb\\\\brdrs", "clbrdrb", y[[1]])
+    expect_equal(x, paste(y, collapse = "\n"), info = arg)
+  }
+})
+
+test_that("the pages have the same rows if the lines of a footnote are rows", {
+  page <- function(...) {
+    x <- data.frame(a = 1:30) |>
+      rtf_page(nrow = 12) |>
+      rtf_body() |>
+      rtf_footnote(c("F1", "F2", "F3"), ...) |>
+      rtf_encode(page_footnote = "all", verbose = TRUE)
+    x$info$page
+  }
+  expect_equal(page(text_format = c("b", "", "")), page())
+})
+
+test_that("the border of the page is below the last line of a footnote", {
+  border <- function(...) {
+    x <- line_df |>
+      rtf_page(border_last = "single", border_color_last = "red") |>
+      rtf_body(as_colheader = FALSE) |>
+      rtf_footnote(c("F1", "F2", "F3"), ...) |>
+      rtf_encode(verbose = TRUE)
+    regmatches(x$footnote, gregexpr("(?<=clbrdrb).*(?=.brdrw)", x$footnote, perl = TRUE))[[1]]
+  }
+  expect_equal(border(), "\\brdrs")
+  expect_equal(border(border_bottom = "dash"), "\\brdrs")
+  expect_equal(border(text_format = c("b", "", "")), c("", "", "\\brdrs"))
+  expect_equal(border(border_bottom = c("dash", "single", "dash")), c("\\brdrdash", "\\brdrs", "\\brdrs"))
+  # These lines are rows, also if the borders are the same with the border of the page
+  expect_equal(border(border_bottom = c("single", "single", "double")), rep("\\brdrs", 3))
+})
+
+test_that("the last border color of the page is only below the last line of a footnote", {
+  color <- function(...) {
+    x <- data.frame(a = "1") |>
+      rtf_page(border_color_last = "red") |>
+      rtf_body() |>
+      rtf_footnote(c("F1", "F2"), border_bottom = c("dash", "double"), ...) |>
+      rtf_encode(verbose = TRUE)
+    regmatches(x$footnote, gregexpr("(?<=clbrdrb).*(?=.clvertalt)", x$footnote, perl = TRUE))[[1]]
+  }
+  expect_equal(color(), c("\\brdrdash\\brdrw15", "\\brdrdb\\brdrw15\\brdrcf552"))
+  expect_equal(color(border_color_bottom = "blue"), c("\\brdrdash\\brdrw15\\brdrcf26", "\\brdrdb\\brdrw15\\brdrcf552"))
+})

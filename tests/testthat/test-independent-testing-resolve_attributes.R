@@ -23,16 +23,15 @@ test_that("the output does not depend on the order of the calls", {
   for (i in seq_along(components)) {
     expect_identical(build(append(components, "page", after = i)), expected)
   }
-  # Reversed, but with the column header before the body
-  expect_identical(build(rev(components)[c(1, 2, 4, 3, 5, 6, 7)]), build(components))
+  # rtf_colheader() at every position
+  for (i in 0:7) {
+    expect_identical(build(append(setdiff(names(steps), "colheader"), "colheader", after = i)), expected)
+  }
+  expect_identical(build(rev(components)), build(components))
 
   set.seed(1)
   for (i in 1:20) {
-    order <- sample(names(steps))
-    # The column header is created by rtf_body(), if there is none
-    if (match("colheader", order) < match("body", order)) {
-      expect_identical(build(order), expected)
-    }
+    expect_identical(build(sample(names(steps))), expected)
   }
 })
 
@@ -169,7 +168,8 @@ test_that("line space is used for the number of rows", {
   }
   expect_equal(pages(1), 2)
   expect_equal(pages(2), 4)
-  for (value in list("1", TRUE, 1:2)) {
+  expect_error(rtf_body(data.frame(a = 1), text_space = 1:2), "`text_space` must have length 1; got length 2")
+  for (value in list("1", TRUE)) {
     expect_error(rtf_body(data.frame(a = 1), text_space = value), "`text_space` must be one of")
   }
   expect_error(rtf_body(data.frame(a = 1), text_space = 3), "`text_space` must be one of 1, 2, 1.5; got 3")

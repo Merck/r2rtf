@@ -170,10 +170,10 @@ as_rtf_pageby <- function(tbl) {
   first_label <- NULL
   if (!pageby_column && is.null(attr(tbl, "rtf_colheader")) && !is.null(page$border_first)) {
     first_border <- function(x) {
-      attr(x, "border_top")[1, ] <- rep_len(page$border_first, ncol(x))
+      attr(x, "border_top")[1, ] <- page$border_first
       if (!is.null(page$border_color_first)) {
         attr(x, "border_color_top") <- attr(x, "border_color_top") %||% matrix("", nrow(x), ncol(x))
-        attr(x, "border_color_top")[1, ] <- rep_len(page$border_color_first, ncol(x))
+        attr(x, "border_color_top")[1, ] <- page$border_color_first
       }
       x
     }

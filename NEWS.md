@@ -17,11 +17,43 @@
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
   between the title, column header, footnote, and source. The message has the number of lines
   that are required (pharmaverse/rtflite#266).
+- An argument with a wrong number of values is an error that names the argument. Before, the
+  values were repeated or dropped, so the format of a column could change from row to row
+  (pharmaverse/rtflite#298).
+  - An argument for the text or the borders of a table has one value, one value for each
+    column, or one value for each cell. A matrix has one row, or the dimension of the table.
+  - `cell_height` and `cell_justification` have one value, or one value for each row.
+  - An argument for a title, subline, footnote, source, page header, or page footer has one
+    value, or one value for each line of text.
+  - `border_first`, `border_last`, `border_color_first`, and `border_color_last` of
+    `rtf_page()` have one value.
+- `fig_width` and `fig_height` of `rtf_figure()` must be numbers, with one value or one value
+  for each figure. Before, the values were repeated (pharmaverse/rtflite#303).
+- `rtf_encode(doc_type = "figure")` stops if the input is a table. Before, it wrote pictures
+  that are not valid (pharmaverse/rtflite#303).
+- `text_indent_reference` of a footnote or source is also checked if it is displayed as a table
+  (pharmaverse/rtflite#296).
 - `cell_nrow` must be a positive whole number: one value, or one value for each row in
   `rtf_body()` (pharmaverse/rtflite#296).
 
 ## Changes in output
 
+- A column header from `rtf_colheader()` without `col_rel_width` has the column widths of
+  `rtf_body()`, if it has one cell for each column that is displayed. Before, its columns had
+  the same width, so they were not aligned with the table. Use `col_rel_width = 1` for equal
+  widths (pharmaverse/rtflite#300).
+- `rtf_colheader()` after `rtf_body()` replaces the default column header with the names of the
+  columns. Before, it added a row below it (pharmaverse/rtflite#300).
+- Each line of a footnote or source in the table is a row if the lines have different values of
+  an argument, such as `text_format = c("b", "i")`. Before, all lines had the first value of
+  each argument except `text_convert` (pharmaverse/rtflite#299).
+- Each line of a title, subline, footnote, or source is a paragraph if the lines have different
+  values of an indentation or space, or of `text_hyphenation`. Before, only
+  `text_justification` could be different, and the first value of the others was used
+  (pharmaverse/rtflite#299).
+- `text_space_before`, `text_space_after`, `border_width`, and `cell_vertical_justification`
+  with one value for each column are used for the columns. Before, the values were used in the
+  wrong cells if the table had more than one row (pharmaverse/rtflite#298).
 - The number of lines of a cell is planned with the width of the displayed text. This changes
   page breaks of tables with such text:
   - The width of a text is the sum of the widths of its characters. Before, a hyphen had the
@@ -106,6 +138,11 @@
 - The `page_by` label `"-----"` can be used in groups that are not next to each other.
 - `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
   `text_justification` for each line (pharmaverse/rtflite#272).
+- Arguments for the borders and cells of a footnote or source can have one value for each line
+  (pharmaverse/rtflite#299).
+- `border_color_first` and `border_color_last` of `rtf_body()` can be used without
+  `border_color_top` and `border_color_bottom`. The borders of the other rows are black
+  (pharmaverse/rtflite#296).
 - Convert `\times` and `\div` (pharmaverse/rtflite#263).
 - `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
@@ -170,8 +207,13 @@
   `could not find function "%||%"` (pharmaverse/rtflite#257).
 - Error messages for invalid arguments show the name of the argument and the value
   (pharmaverse/rtflite#272).
+- `text_space`, `text_indent_first`, `text_indent_left`, `text_indent_right`, and `use_color` are
+  checked when a function is called. Before, some invalid values were an error of
+  `rtf_encode()` that did not name the argument (pharmaverse/rtflite#296).
+- The error message for a table without `rtf_body()`, or for a figure without `rtf_figure()`,
+  names the function that is missing (pharmaverse/rtflite#296, pharmaverse/rtflite#303).
 - Titles are not repeated if `text_space_before` or `text_space_after` has several
-  values. The first value is used (pharmaverse/rtflite#272).
+  values (pharmaverse/rtflite#272).
 - Values in twips, such as `text_space_before = 100.5`, are rounded. Before, `.5` was
   displayed in the document (pharmaverse/rtflite#272).
 - The font SimSun (`text_font = 11`) is defined in the font table if it is used
@@ -188,8 +230,7 @@
 - The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last
-  (pharmaverse/rtflite#264). The exception is `rtf_colheader()` after `rtf_body()`,
-  which adds a row to the default column header.
+  (pharmaverse/rtflite#264).
 - `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid
   code `\brdrcfNA`, and do not remove border colors of `rtf_body()`
   (pharmaverse/rtflite#264).

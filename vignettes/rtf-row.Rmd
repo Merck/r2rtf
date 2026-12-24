@@ -99,7 +99,7 @@ For other border, it is controlled by a matrix.
 rtf_db %>% attr("border_top")
 ```
 
-User can use single value, vector, and matrix to control the border type. Specifically, a vector is transferred to a matrix by row. Therefore, it is useful to set columns type by using vector. 
+User can use single value, vector, and matrix to control the border type. Specifically, a vector with one value for each column is transferred to a matrix by row. Therefore, it is useful to set columns type by using vector. Any other number of values is an error, unless the vector has one value for each cell. 
 
 ```{r}
 matrix(r2rtf:::border_type()$name[1:5], nrow = 6, ncol = 5, byrow = TRUE)

@@ -28,6 +28,8 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item Update the space beside the table in the indentation of titles, sublines, footnotes, and sources.
+#'    \item Remove the automatic column header if there is a header from `rtf_colheader()`.
+#'    \item Use the column widths of the body for column headers without widths.
 #'    \item Set the page attribute use_color to TRUE if a component has a color.
 #'    \item Use the page attribute use_i18n for all components.
 #'  }
@@ -37,21 +39,12 @@
 #' @noRd
 resolve_attributes <- function(tbl) {
   for (name in c("rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
-    text <- attr(tbl, name)
-    reference <- attr(text, "text_indent_reference")
-    if (!is.null(reference)) {
-      space <- footnote_source_space(tbl, reference)
-      change <- space - attr(text, "text_indent_space")
-      justification <- attr(text, "text_justification")
-
-      left <- justification == "l"
-      right <- justification == "r"
-      attr(text, "text_indent_left")[left] <- attr(text, "text_indent_left")[left] + change
-      attr(text, "text_indent_right")[right] <- attr(text, "text_indent_right")[right] + change
-      attr(text, "text_indent_space") <- space
-      attr(tbl, name) <- text
+    if (!is.null(attr(attr(tbl, name), "text_indent_reference"))) {
+      attr(tbl, name) <- update_indent_space(attr(tbl, name), tbl)
     }
   }
+
+  attr(tbl, "rtf_colheader") <- resolve_colheader(tbl)
 
   if (uses_color(tbl)) {
     attr(tbl, "page")$use_color <- TRUE
@@ -89,8 +82,53 @@ resolve_attributes <- function(tbl) {
 #' @noRd
 set_indent_reference <- function(text, tbl, text_indent_reference) {
   attr(text, "text_indent_reference") <- text_indent_reference
-  attr(text, "text_indent_space") <- footnote_source_space(tbl, text_indent_reference)
+  attr(text, "text_indent_space") <- 0
+  update_indent_space(text, tbl)
+}
+
+#' Update the Space Beside the Table in the Indentation
+#'
+#' The space is added on the side of the page that a line of text is aligned with.
+#'
+#' @inheritParams set_indent_reference
+#'
+#' @noRd
+update_indent_space <- function(text, tbl) {
+  space <- footnote_source_space(tbl, attr(text, "text_indent_reference"))
+  change <- space - attr(text, "text_indent_space")
+
+  left <- attr(text, "text_justification") == "l"
+  right <- attr(text, "text_justification") == "r"
+  attr(text, "text_indent_left")[left] <- attr(text, "text_indent_left")[left] + change
+  attr(text, "text_indent_right")[right] <- attr(text, "text_indent_right")[right] + change
+  attr(text, "text_indent_space") <- space
   text
+}
+
+#' Column Headers to be Displayed, with Their Column Widths
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+resolve_colheader <- function(tbl) {
+  colheader <- attr(tbl, "rtf_colheader")
+  colheader <- remove_automatic_colheader(colheader) %||% colheader
+
+  # Columns of page_by and subline_by are not displayed
+  hidden <- c(attr(tbl, "rtf_pageby")$by_var, attr(tbl, "rtf_by_subline")$by_var)
+  width <- attr(tbl, "col_rel_width")[!names(tbl) %in% hidden]
+  for (i in seq_along(colheader)) {
+    if (isTRUE(attr(colheader[[i]], "default_width")) && ncol(colheader[[i]]) == length(width)) {
+      attr(colheader[[i]], "col_rel_width") <- width
+    }
+  }
+  colheader
+}
+
+# rtf_body() creates a header with the names of the columns. NULL if there is no other header
+remove_automatic_colheader <- function(colheader) {
+  is_automatic <- vapply(colheader, function(x) isTRUE(attr(x, "automatic")), logical(1))
+  if (!all(is_automatic)) colheader[!is_automatic]
 }
 
 #' Check if Any Component of a Table Uses a Color

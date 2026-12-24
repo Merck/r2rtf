@@ -81,6 +81,8 @@ rtf_page <- function(tbl,
   check_args(margin, type = c("integer", "numeric"), length = 6)
   check_args(nrow, type = c("integer", "numeric"), length = 1)
   check_args(col_width, type = c("integer", "numeric"), length = 1)
+  check_args(use_color, type = "logical", length = 1)
+  check_missing(use_color)
   check_args(use_i18n, type = "logical", length = 1)
 
   # Convert tbl to a data frame, each column is a character
@@ -94,12 +96,12 @@ rtf_page <- function(tbl,
   stopifnot(width > 0)
   stopifnot(height > 0)
   stopifnot(all(margin > 0))
-  check_args(border_first, type = "character")
-  check_args(border_last, type = "character")
-  check_args(border_color_first, type = "character")
-  check_args(border_color_last, type = "character")
-  match_arg(border_first, border_type()$name, several.ok = TRUE)
-  match_arg(border_last, border_type()$name, several.ok = TRUE)
+  check_args(border_first, type = "character", length = 1)
+  check_args(border_last, type = "character", length = 1)
+  check_args(border_color_first, type = "character", length = 1)
+  check_args(border_color_last, type = "character", length = 1)
+  match_arg(border_first, border_type()$name)
+  match_arg(border_last, border_type()$name)
   match_color(border_color_first)
   match_color(border_color_last)
   stopifnot(nrow > 0)
@@ -143,8 +145,12 @@ rtf_page <- function(tbl,
 
 #' Add RTF Page Header Information
 #'
-#' @param text A character string.
+#' @param text A character vector. Each value is a separate paragraph.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each paragraph. Any other number of
+#' values is an error.
 #'
 #' @return the same data frame \code{tbl} with additional attributes for page header
 #'
@@ -204,8 +210,12 @@ rtf_page_header <- function(tbl,
 
 #' Add RTF Page Footer Information
 #'
-#' @param text A character string.
+#' @param text A character vector. Each value is a separate paragraph.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each paragraph. Any other number of
+#' values is an error.
 #'
 #' @return the same data frame \code{tbl} with additional attributes for page footer
 #'

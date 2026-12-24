@@ -21,13 +21,22 @@
 #' @param colheader A character string that uses " | " to separate column names. If it is NULL
 #'                  or "", there is no customized column header, and `rtf_body()` creates one from
 #'                  the names of the columns. Use `rtf_body(as_colheader = FALSE)` for a table
-#'                  without column header.
+#'                  without column header. A customized column header replaces the one of
+#'                  `rtf_body()`, also if `rtf_colheader()` is called after `rtf_body()`.
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
-#'                      Default is NULL for equal column width.
+#'                      Default is NULL. Then a header with one cell for each column that is
+#'                      displayed in the table has the column widths of `rtf_body()`, and any other
+#'                      header has equal column width. Columns in `page_by` and `subline_by` are
+#'                      not displayed as columns.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #'                         Default is FALSE. To vary it by column, use a logical vector with one
 #'                         value for each column.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text and borders have one value, or one value for each column of the header.
+#' `cell_height`, `cell_justification`, and `text_space` have one value. Any other number of values
+#' is an error.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -96,7 +105,6 @@ rtf_colheader <- function(tbl,
   }
   if (anyNA(colheader)) stop("`colheader` must not be a missing value", call. = FALSE)
   check_args(col_rel_width, type = c("integer", "numeric"))
-  check_text_space(text_space)
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -121,9 +129,6 @@ rtf_colheader <- function(tbl,
     cells <- unlist(strsplit(colheader, "|", fixed = TRUE))
   }
   colheader <- data.frame(t(trimws(cells)), stringsAsFactors = FALSE)
-
-  # One value, or one for each column
-  check_args(text_hyphenation, type = "logical", length = c(1, ncol(colheader)))
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
@@ -172,15 +177,11 @@ rtf_colheader <- function(tbl,
 
   if (attr(colheader, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  # Set default value for column relative width
-  if (is.null(col_rel_width)) {
-    col_rel_width <- rep(1, ncol(colheader))
-  }
-
-  col_rel_width <- check_col_rel_width(col_rel_width, ncol(colheader))
+  # rtf_encode() replaces the default widths by those of the body, if the columns are the same
+  attr(colheader, "default_width") <- is.null(col_rel_width)
 
   # Define column relative width attribute
-  attr(colheader, "col_rel_width") <- col_rel_width
+  attr(colheader, "col_rel_width") <- check_col_rel_width(col_rel_width %||% 1, ncol(colheader))
 
   # Define a list for column header
   if (is.null(attr(tbl, "rtf_colheader"))) {

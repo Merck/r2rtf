@@ -135,19 +135,11 @@ update_border_last <- function(tbl, one_page = FALSE) {
   }
 
   if (row_last == "footnote") {
-    attributes(footnote)$border_bottom <- page$border_last
-
-    if (!is.null(page$border_color_last)) {
-      attributes(footnote)$border_color_bottom <- page$border_color_last
-    }
+    footnote <- update_border_text(footnote, page)
   }
 
   if (row_last == "source") {
-    attributes(source)$border_bottom <- page$border_last
-
-    if (!is.null(page$border_color_last)) {
-      attributes(source)$border_color_bottom <- page$border_color_last
-    }
+    source <- update_border_text(source, page)
   }
 
   if (row_last == "body") {
@@ -172,6 +164,29 @@ update_border_last <- function(tbl, one_page = FALSE) {
   attr(tbl, "rtf_source") <- source
 
   tbl
+}
+
+#' Update the Bottom Border of a Footnote or Source in the Table
+#'
+#' If the lines are rows of the table, they keep the borders between them.
+#'
+#' @param text A text object.
+#' @param page The page attributes.
+#'
+#' @noRd
+update_border_text <- function(text, page) {
+  by_row <- needs_row(text)
+  n <- length(text)
+
+  # One value of `border_bottom` is only the border below the last line
+  border <- attr(text, "border_bottom")
+  attr(text, "border_bottom") <- if (by_row && length(border) > 1) replace(border, n, page$border_last) else page$border_last
+  if (!is.null(page$border_color_last)) {
+    color <- rep_len(attr(text, "border_color_bottom") %||% "", n)
+    attr(text, "border_color_bottom") <- if (by_row) replace(color, n, page$border_color_last) else page$border_color_last
+  }
+  attr(text, "by_row") <- by_row
+  text
 }
 
 #' Create the Border Colors that are Set by the Page Attributes

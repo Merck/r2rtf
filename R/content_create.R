@@ -237,11 +237,7 @@ as_rtf_title <- function(tbl) {
     return(NULL)
   }
 
-  if (length(unique(attr(title, "text_justification"))) > 1) {
-    paste0(as_rtf_paragraph(title, combine = FALSE), collapse = "")
-  } else {
-    as_rtf_paragraph(title, combine = TRUE)
-  }
+  as_rtf_line(title)
 }
 
 #' Create Table Subline RTF Encode
@@ -266,11 +262,50 @@ as_rtf_subline <- function(tbl) {
     return(NULL)
   }
 
-  if (length(unique(attr(subline, "text_justification"))) > 1) {
-    paste0(as_rtf_paragraph(subline, combine = FALSE), collapse = "")
+  as_rtf_line(subline)
+}
+
+#' Create Lines of Text RTF Encode
+#'
+#' The lines are one paragraph with line breaks. If they have different attributes of a
+#' paragraph, each line is a paragraph.
+#'
+#' @param text A text object.
+#'
+#' @noRd
+as_rtf_line <- function(text) {
+  if (has_same_attributes(text, paragraph_attributes())) {
+    as_rtf_paragraph(text, combine = TRUE)
   } else {
-    as_rtf_paragraph(subline, combine = TRUE)
+    paste(as_rtf_paragraph(text, combine = FALSE), collapse = "")
   }
+}
+
+# Attributes that belong to a paragraph, and not to the text in it
+paragraph_attributes <- function() {
+  c(
+    "text_justification", "text_indent_first", "text_indent_left", "text_indent_right",
+    "text_space", "text_space_before", "text_space_after", "text_hyphenation"
+  )
+}
+
+# Check if all lines of a text have the same value of each attribute
+has_same_attributes <- function(text, name) {
+  all(vapply(attributes(text)[name], function(x) length(unique(as.vector(x))) < 2, logical(1)))
+}
+
+# Check if each line of a footnote or source in the table needs its own row. The lines of one
+# cell have the same attributes, and the indentation is only used for the first line
+needs_row <- function(text) {
+  indent <- unlist(attributes(text)[c("text_indent_first", "text_indent_left", "text_indent_right")])
+  name <- c(
+    paragraph_attributes(),
+    "text_font", "text_format", "text_font_size", "text_color", "text_background_color",
+    "text_convert", "border_left", "border_right", "border_top", "border_bottom",
+    "border_color_left", "border_color_right", "border_color_top", "border_color_bottom",
+    "border_width", "cell_height", "cell_justification", "cell_vertical_justification"
+  )
+  any(indent != 0) || !has_same_attributes(text, name)
 }
 
 #' Create Column Header RTF Encode
@@ -327,19 +362,15 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
   }
 
   if (attr(text, "as_table")) {
-    indent <- unlist(c(
-      attr(text, "text_indent_first"),
-      attr(text, "text_indent_left"),
-      attr(text, "text_indent_right")
-    ))
-
-    if (any(indent != 0)) {
+    if (attr(text, "by_row") %||% needs_row(text)) {
       text_matrix <- matrix(text, ncol = 1)
       attributes(text_matrix) <- append(attributes(text_matrix), attributes(text))
 
-      # handle border bottom to only display the last one
-      border_bottom <- matrix("", nrow = nrow(text_matrix), ncol = 1)
-      border_bottom[nrow(border_bottom), 1] <- tail(unlist(attr(text_matrix, "border_bottom")), 1)
+      # A single value is the border below the last line
+      border_bottom <- attr(text_matrix, "border_bottom")
+      if (length(border_bottom) == 1) {
+        border_bottom <- c(rep("", nrow(text_matrix) - 1), border_bottom)
+      }
       attr(text_matrix, "border_bottom") <- border_bottom
 
       encode <- rtf_table_content(text_matrix,
@@ -362,11 +393,7 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
     }
     paste(encode, collapse = "\n")
   } else {
-    if (length(unique(attr(text, "text_justification"))) > 1) {
-      paste0(as_rtf_paragraph(text, combine = FALSE), collapse = "")
-    } else {
-      as_rtf_paragraph(text, combine = TRUE)
-    }
+    as_rtf_line(text)
   }
 }
 

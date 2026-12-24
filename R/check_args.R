@@ -87,19 +87,78 @@ check_args <- function(arg, type, length = NULL, dim = NULL,
   }
 }
 
-#' Check the Line Space of a Table
+#' Check the Line Space
 #'
 #' @param text_space The line space.
+#' @param several.ok A logical value to accept more than one value.
 #'
 #' @noRd
-check_text_space <- function(text_space) {
+check_text_space <- function(text_space, several.ok = FALSE) {
   valid <- spacing()$type
-  if (!is.numeric(text_space) || length(text_space) != 1 || !text_space %in% valid) {
+  if (length(text_space) != 1 && !several.ok) {
+    stop("`text_space` must have length 1; got length ", length(text_space), call. = FALSE)
+  }
+  if (!is.numeric(text_space) || !all(text_space %in% valid)) {
     stop("`text_space` must be one of ", paste(valid, collapse = ", "),
       "; got ", paste(text_space, collapse = ", "),
       call. = FALSE
     )
   }
+}
+
+#' Check the Number of Values of an Attribute
+#'
+#' An attribute of a table has one value, one value for each column, or one value for each
+#' cell. The values of a vector are in the order of the rows. All other attributes have one
+#' value, or one value for each unit, such as a line of text.
+#'
+#' @param arg An argument to be checked.
+#' @param x A table, or a vector such as the lines of a text.
+#' @param unit What one value belongs to.
+#' @param name The name of the argument that is displayed in the error message.
+#'
+#' @noRd
+check_size <- function(arg, x, unit = if (is.null(dim(x))) "line of text" else "column",
+                       name = deparse(substitute(arg))) {
+  force(name)
+  # An empty text has no lines, so its attributes can have any length. See `text_value()`
+  if (is.null(arg) || length(arg) == 1 || identical(as.vector(x), "")) {
+    return(NULL)
+  }
+
+  n_row <- NROW(x)
+  n <- if (unit == "column") ncol(x) else n_row
+  valid <- length(arg) == n
+  if (unit == "column") {
+    valid <- if (is.null(dim(arg))) {
+      length(arg) %in% c(n, n_row * n)
+    } else {
+      ncol(arg) == n && nrow(arg) %in% c(1, n_row)
+    }
+  }
+
+  if (!valid) {
+    stop("`", name, "` must have length 1",
+      if (n > 1) paste0(" or ", n, " (one value for each ", unit, ")"),
+      if (unit == "column" && n_row > 1) paste0(", or one value for each cell (", n_row, " x ", n, ")"),
+      "; got ",
+      if (is.null(dim(arg))) paste("length", length(arg)) else paste("a", paste(dim(arg), collapse = " x "), "matrix"),
+      call. = FALSE
+    )
+  }
+}
+
+#' Expand an Attribute of a Table to a Matrix with One Value for Each Cell
+#'
+#' @param x An attribute that is checked by `check_size()`.
+#' @param n_row,n_col The dimension of the table.
+#'
+#' @noRd
+as_cell_matrix <- function(x, n_row, n_col) {
+  if (is.null(x) || identical(dim(x), c(n_row, n_col))) {
+    return(x)
+  }
+  matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
 }
 
 #' Check the Number of Lines of the Rows
@@ -110,14 +169,18 @@ check_text_space <- function(text_space) {
 #' @noRd
 check_cell_nrow <- function(cell_nrow, n_row = 1) {
   check_args(cell_nrow, type = c("integer", "numeric"))
-
   if (!all(is.finite(cell_nrow) & cell_nrow >= 1 & cell_nrow %% 1 == 0)) {
     stop("`cell_nrow` must be a positive whole number", call. = FALSE)
   }
-  if (!is.null(cell_nrow) && !length(cell_nrow) %in% c(1, n_row)) {
-    stop("`cell_nrow` must have length 1", if (n_row > 1) paste0(" or ", n_row, " (one value for each row)"),
-      "; got length ", length(cell_nrow),
-      call. = FALSE
-    )
-  }
+  check_size(cell_nrow, numeric(n_row), unit = "row")
+}
+
+# The values of an attribute for the lines of a text. An empty text has the first value
+text_value <- function(x, text) {
+  if (length(x) > 1 && identical(as.vector(text), "")) x[1] else x
+}
+
+# Check that a number is not missing, because it is written in the RTF code
+check_missing <- function(arg, name = deparse(substitute(arg))) {
+  if (anyNA(arg)) stop("`", name, "` has missing values", call. = FALSE)
 }

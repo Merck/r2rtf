@@ -53,12 +53,9 @@ rtf_table_content <- function(tbl,
   border_color_top <- attr(tbl, "border_color_top")
   border_color_bottom <- attr(tbl, "border_color_bottom")
 
-  border_width <- attr(tbl, "border_width")
-
   col_rel_width <- attr(tbl, "col_rel_width")
   cell_height <- attr(tbl, "cell_height")
   cell_justification <- attr(tbl, "cell_justification")
-  cell_vertical_justification <- attr(tbl, "cell_vertical_justification")
 
   text_font <- attr(tbl, "text_font")
   text_format <- attr(tbl, "text_format")
@@ -67,8 +64,6 @@ rtf_table_content <- function(tbl,
   text_justification <- attr(tbl, "text_justification")
   text_font_size <- attr(tbl, "text_font_size")
   text_space <- attr(tbl, "text_space")
-  text_space_before <- attr(tbl, "text_space_before")
-  text_space_after <- attr(tbl, "text_space_after")
 
   text_indent_first <- attr(tbl, "text_indent_first")
   text_indent_left <- attr(tbl, "text_indent_left")
@@ -86,13 +81,11 @@ rtf_table_content <- function(tbl,
     tbl[, i] <- ifelse(is.na(tbl[, i]), "", as.character(tbl[, i]))
   }
 
-  ## Transfer vector to matrix by row
-  foo <- function(x) {
-    if ((is.null(dim(x))) & (!is.null(x))) {
-      x <- matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
-    }
-    x
-  }
+  # These attributes are not stored as a matrix
+  border_width <- as_cell_matrix(attr(tbl, "border_width"), n_row, n_col)
+  cell_vertical_justification <- as_cell_matrix(attr(tbl, "cell_vertical_justification"), n_row, n_col)
+  text_space_before <- as_cell_matrix(attr(tbl, "text_space_before"), n_row, n_col)
+  text_space_after <- as_cell_matrix(attr(tbl, "text_space_after"), n_row, n_col)
 
   # Encoding RTF Cell Justification
   justification <- justification()
@@ -163,7 +156,7 @@ rtf_table_content <- function(tbl,
   # Cell Size
   # Round the positions instead of the widths, so the last one is the table width
   cell_size <- round(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
-  cell_size <- foo(cell_size)
+  cell_size <- as_cell_matrix(cell_size, n_row, n_col)
 
   # Combine Cell Attributes of cell justification, cell border type, cell border width, cell border color, cell background color and cell size.
   border_top_left <- matrix(paste0(border_left_rtf, border_top_rtf, text_background_color_rtf, cell_vertical_justification, "\\cellx", cell_size), nrow = n_row, ncol = n_col)

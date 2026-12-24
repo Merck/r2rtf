@@ -106,33 +106,24 @@ obj_rtf_border <- function(tbl,
   match_arg(cell_justification, c("l", "c", "r"), several.ok = TRUE)
   match_arg(cell_vertical_justification, vertical_justification()$type, several.ok = TRUE)
 
-  if (is.null(border_color_top) & !is.null(border_color_first)) {
-    stop("border_color_top can not be NULL if border_color_first is used")
-  }
+  # All cells of a row have the same height and justification
+  row <- if (is.null(dim(tbl))) "line of text" else "row"
+  check_size(border_width, tbl)
+  check_size(cell_height, tbl, unit = row)
+  check_size(cell_justification, tbl, unit = row)
+  check_size(cell_vertical_justification, tbl)
 
-  if (is.null(border_color_bottom) & !is.null(border_color_last)) {
-    stop("border_color_bottom can not be NULL if border_color_last is used")
-  }
+  # The borders of the other rows are black, which does not need a color
+  if (!is.null(border_color_first)) border_color_top <- border_color_top %||% ""
+  if (!is.null(border_color_last)) border_color_bottom <- border_color_bottom %||% ""
 
-  # Transfer vector to matrix by row
+  # One value for each cell of a table. Lines of text can also have a single value
   n_row <- nrow(tbl)
   n_col <- ncol(tbl)
 
-  foo <- function(x) {
-    if (is.null(n_row) | is.null(n_col)) {
-      stopifnot(length(x) %in% c(0, 1))
-      return(x)
-    }
-
-    if ((is.null(dim(x))) & (!is.null(x))) {
-      if (!length(x) %in% c(1, n_col, n_col * n_row)) {
-        warning("The input is not a single value, with length equal to number of columns or a matrix with same dimension of the table.")
-      }
-
-      stopifnot(length(x) %in% c(1, n_col) | all(dim(x) == c(n_row, n_col)))
-      x <- matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
-    }
-    x
+  foo <- function(x, name = deparse(substitute(x))) {
+    check_size(x, tbl, name = name)
+    if (is.null(dim(tbl))) text_value(x, tbl) else as_cell_matrix(x, n_row, n_col)
   }
 
   border_top <- foo(border_top)
@@ -172,11 +163,11 @@ obj_rtf_border <- function(tbl,
   attr(tbl, "border_color_first") <- border_color_first
   attr(tbl, "border_color_last") <- border_color_last
 
-  attr(tbl, "border_width") <- border_width
+  attr(tbl, "border_width") <- text_value(border_width, tbl)
 
-  attr(tbl, "cell_height") <- cell_height
-  attr(tbl, "cell_justification") <- cell_justification
-  attr(tbl, "cell_vertical_justification") <- cell_vertical_justification
+  attr(tbl, "cell_height") <- text_value(cell_height, tbl)
+  attr(tbl, "cell_justification") <- text_value(cell_justification, tbl)
+  attr(tbl, "cell_vertical_justification") <- text_value(cell_vertical_justification, tbl)
   attr(tbl, "cell_nrow") <- cell_nrow
 
   # Register Color Use

@@ -106,6 +106,7 @@ test_that("a title is written once if the spacing has several values", {
     body_rtf()
   expect_equal(count(x, "T1"), 1)
   expect_equal(count(x, "\\sb100"), 1)
+  expect_equal(count(x, "\\sb200"), 1)
 })
 
 test_that("twips are integers", {
@@ -160,10 +161,46 @@ test_that("missing values and empty input are reported", {
   expect_error(rtf_encode(list(1, 2)), "list of data frames")
   expect_error(rtf_page(df, border_first = 1), "`border_first`: The argument type did not match: character; got numeric 1")
   expect_error(rtf_body(df, cell_vertical_justification = 1), "`cell_vertical_justification`: The argument type")
-  expect_error(
-    rtf_body(df, border_color_last = "red"),
-    "border_color_bottom can not be NULL if border_color_last is used"
+})
+
+test_that("the type of all arguments is checked when a function is called", {
+  text <- list(
+    rtf_title = "T", rtf_subline = "T", rtf_colheader = "A | B", rtf_footnote = "T",
+    rtf_source = "T", rtf_page_header = "T", rtf_page_footer = "T", rtf_body = NULL
   )
+  for (name in names(text)) {
+    call <- function(arg, x) do.call(name, c(list(df), if (!is.null(text[[name]])) text[[name]], setNames(list(x), arg)))
+    expect_error(call("text_space", 3), "`text_space` must be one of 1, 2, 1.5; got 3")
+    expect_error(call("text_space", "a"), "`text_space` must be one of 1, 2, 1.5; got a")
+    for (arg in c("text_indent_first", "text_indent_left", "text_indent_right")) {
+      expect_error(call(arg, "a"), paste0("`", arg, "`: The argument type did not match: integer/numeric; got character \"a\""))
+    }
+  }
+  for (name in c("rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
+    expect_error(do.call(name, list(df, "T", text_indent_reference = "garbage")), "`text_indent_reference` must be one of")
+  }
+  expect_error(rtf_source(df, "T", text_indent_reference = "garbage", as_table = TRUE), "`text_indent_reference` must be one of")
+  expect_error(rtf_page(df, use_color = "yes"), "`use_color`: The argument type did not match: logical; got character \"yes\"")
+})
+
+test_that("a table without rtf_body() is an error", {
+  message <- " has no table body; call `rtf_body\\(\\)` before `rtf_encode\\(\\)`"
+  expect_error(rtf_encode(df), paste0("`tbl`", message))
+  expect_error(df |> rtf_title("T") |> rtf_colheader("A | B") |> rtf_encode(), paste0("`tbl`", message))
+  expect_error(rtf_encode(list(rtf_body(df), df)), paste0("`tbl\\[\\[2\\]\\]`", message))
+})
+
+test_that("border_color_first and border_color_last do not need another color", {
+  color <- function(...) {
+    x <- data.frame(a = 1:3) |>
+      rtf_page(border_first = NULL, border_last = NULL) |>
+      rtf_body(..., border_top = "single", border_bottom = "single", as_colheader = FALSE) |>
+      body_rtf()
+    row <- strsplit(x, "\\trowd", fixed = TRUE)[[1]][-1]
+    lapply(row, function(x) regmatches(x, gregexpr("clbrdr[tb].brdrs.brdrw15.brdrcf[0-9]+", x))[[1]])
+  }
+  expect_equal(color(border_color_first = "red"), list("clbrdrt\\brdrs\\brdrw15\\brdrcf552", character(), character()))
+  expect_equal(color(border_color_last = "red"), list(character(), character(), "clbrdrb\\brdrs\\brdrw15\\brdrcf552"))
 })
 
 test_that("a title is written once for each argument with several values", {

@@ -108,6 +108,10 @@ rtf_encode <- function(tbl,
   match_arg(page_source, c("all", "first", "last"))
 
   if (doc_type == "table") {
+    if (!is.null(attr(tbl, "fig_format"))) {
+      stop("`tbl` is a figure; use `doc_type = \"figure\"`", call. = FALSE)
+    }
+
     if (any(class(tbl) %in% "list")) {
       if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
         stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
@@ -120,6 +124,7 @@ rtf_encode <- function(tbl,
         ))
       }
       for (i in seq_along(tbl)) {
+        check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))
         tbl[[i]] <- remove_empty_footnote(tbl[[i]])
         attr(tbl[[i]], "page")$page_title <- page_title
         attr(tbl[[i]], "page")$page_footnote <- page_footnote
@@ -129,6 +134,7 @@ rtf_encode <- function(tbl,
     }
 
     if (any(class(tbl) %in% "data.frame")) {
+      check_table_body(tbl, "tbl")
       tbl <- remove_empty_footnote(tbl)
       attr(tbl, "page")$page_title <- page_title
       attr(tbl, "page")$page_footnote <- page_footnote
@@ -139,6 +145,13 @@ rtf_encode <- function(tbl,
   }
 
   if (doc_type == "figure") {
+    if (is.data.frame(tbl) || (is.list(tbl) && any(vapply(tbl, is.data.frame, logical(1))))) {
+      stop("`tbl` is a table; use `doc_type = \"table\"`", call. = FALSE)
+    }
+    if (is.null(attr(tbl, "fig_format")) || is.null(attr(tbl, "fig_width"))) {
+      stop("`tbl` is not a figure; call `rtf_read_figure()` and `rtf_figure()` before `rtf_encode()`", call. = FALSE)
+    }
+
     tbl <- remove_empty_footnote(tbl)
     attr(tbl, "page")$page_title <- page_title
     attr(tbl, "page")$page_footnote <- page_footnote
@@ -147,6 +160,18 @@ rtf_encode <- function(tbl,
   }
 
   stop("`tbl` must be a data frame, or a list of data frames; got ", class(tbl)[1], call. = FALSE)
+}
+
+#' Check that a table has the attributes of rtf_body()
+#'
+#' @param tbl A data frame.
+#' @param name The name of the table that is displayed in the error message.
+#'
+#' @noRd
+check_table_body <- function(tbl, name) {
+  if (is.null(attr(tbl, "col_rel_width"))) {
+    stop("`", name, "` has no table body; call `rtf_body()` before `rtf_encode()`", call. = FALSE)
+  }
 }
 
 #' Remove a footnote without text

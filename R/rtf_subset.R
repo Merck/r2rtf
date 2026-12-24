@@ -68,16 +68,22 @@ rtf_subset <- function(tbl,
   )]
   attr_matrix <- attr_matrix[!is.na(names(attr_matrix))]
 
-  # collect scale attributes
-  attr_scale <- attributes(tbl)[c(
-    "border_width", "cell_height", "cell_justification",
-    "text_space_before", "text_space_after"
+  # collect attributes with one value, or one for each cell
+  attr_cell <- attributes(tbl)[c(
+    "border_width", "cell_vertical_justification", "text_space_before", "text_space_after"
   )]
+  attr_cell <- lapply(attr_cell, function(x) {
+    if (length(x) > 1) as_cell_matrix(x, nrow(tbl), ncol(tbl))[row, col, drop = FALSE] else x
+  })
+
+  # collect attributes with one value, or one for each row
+  attr_row <- attributes(tbl)[c("cell_height", "cell_justification", "cell_nrow")]
+  attr_row <- lapply(attr_row, function(x) if (length(x) > 1) x[row] else x)
 
   # collect all other attributes
   attr_other <- attr_all[!attr_all %in% c(
-    names(attr_matrix), names(attr_scale),
-    "col_rel_width", "cell_nrow", "names", "row.names", "class"
+    names(attr_matrix), names(attr_cell), names(attr_row),
+    "col_rel_width", "names", "row.names", "class"
   )]
 
 
@@ -91,11 +97,10 @@ rtf_subset <- function(tbl,
     lapply(attr_matrix, function(x) if (!is.null(x)) x[row, col, drop = FALSE])
   )
 
-  attributes(tbl_sub) <- append(attributes(tbl_sub), attr_scale)
+  attributes(tbl_sub) <- append(attributes(tbl_sub), c(attr_cell, attr_row))
   attributes(tbl_sub) <- append(attributes(tbl_sub), attributes(tbl)[attr_other])
 
   attr(tbl_sub, "col_rel_width") <- attr(tbl, "col_rel_width")[col]
-  attr(tbl_sub, "cell_nrow") <- attr(tbl, "cell_nrow")[row]
 
   tbl_sub
 }
