@@ -42,6 +42,7 @@
 - An infinite number, such as `text_indent_left = Inf`, `col_width = Inf`, or `nrow = Inf`, is an
   error that names the argument. Before, it could be written in the RTF code, for example as
   `\cellxInf` (pharmaverse/rtflite#346).
+- A `border_width` that is rounded to 0, such as 0.4, is an error. Before, the RTF was not valid.
 - A missing value in the text of a title, subtitle, subline, footnote, source, page header, or
   page footer is an error. Before, the text `NA` was displayed (pharmaverse/rtflite#346).
 - `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix with several
@@ -243,8 +244,8 @@
   (pharmaverse/rtflite#270).
 - `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it
   replaced them (pharmaverse/rtflite#313).
-- `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
-  case. Other formats are an error (pharmaverse/rtflite#259).
+- `rtf_read_figure()` accepts files with the extensions `.jpg`, `.jpe`, and `.jfif`, and
+  extensions in upper case. Other formats are an error (pharmaverse/rtflite#259).
 - Find LibreOffice with the name `soffice` or any version number. The option
   `r2rtf.libreoffice` sets its path (pharmaverse/rtflite#260).
 - `write_rtf()` creates the directory of the file (pharmaverse/rtflite#260).
@@ -366,6 +367,9 @@
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `write_rtf()`, `write_docx()`, `write_html()`, `write_pdf()`, and `rtf_read_figure()` have clear
+  error messages for a wrong `file`, for example a directory, a missing value, or a figure that
+  does not exist.
 - `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
   that did not exist (pharmaverse/rtflite#301).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).

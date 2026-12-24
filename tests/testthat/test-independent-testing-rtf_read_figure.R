@@ -11,3 +11,27 @@ test_that("Test outputs", {
 
   expect_snapshot_rtf(a)
 })
+
+test_that("extensions of JPEG files are accepted", {
+  file <- tempfile(fileext = c(".jpg", ".JPE", ".jfif"))
+  for (i in file) file.copy("fig/fig3.jpeg", i)
+  a <- rtf_read_figure(file)
+  expect_equal(attr(a, "fig_format"), rep("jpeg", 3))
+  expect_equal(a[[3]], rtf_read_figure("fig/fig3.jpeg")[[1]])
+})
+
+test_that("a wrong path is an error that names the argument", {
+  directory <- file.path(tempfile("output"), "a.png")
+  dir.create(directory, recursive = TRUE)
+
+  expect_error(rtf_read_figure(NULL), "`file` can not be NULL", fixed = TRUE)
+  expect_error(rtf_read_figure(NA_character_), "`file` has missing values", fixed = TRUE)
+  expect_error(rtf_read_figure(1), "`file`: The argument type did not match: character", fixed = TRUE)
+  expect_error(rtf_read_figure(character(0)), "`file` has no file names", fixed = TRUE)
+  expect_error(
+    rtf_read_figure(c("fig/fig2.png", "no.png", directory)),
+    paste0("`file` has files that do not exist: no.png, ", directory),
+    fixed = TRUE
+  )
+  expect_error(rtf_read_figure("a.txt"), "Unsupported figure format: a.txt", fixed = TRUE)
+})

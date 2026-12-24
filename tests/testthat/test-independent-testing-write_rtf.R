@@ -195,6 +195,22 @@ test_that("objects that are not RTF code are an error", {
   expect_false(dir.exists(directory))
 })
 
+test_that("a wrong path is an error that names the argument", {
+  directory <- tempfile("output")
+  dir.create(directory)
+  x <- rtf_encode(rtf_body(data.frame(a = 1)))
+
+  for (write in list(write_rtf, write_docx, write_html, write_pdf)) {
+    expect_error(write(x, NULL), "`file` can not be NULL", fixed = TRUE)
+    expect_error(write(x, NA), "`file`: The argument type did not match: character", fixed = TRUE)
+    expect_error(write(x, NA_character_), "`file` has missing values", fixed = TRUE)
+    expect_error(write(x, file.path(directory, c("a", "b"))), "`file` must be the path of one file; got 2", fixed = TRUE)
+    expect_error(write(x, directory), paste0("Can't write file: ", directory, " is a directory"), fixed = TRUE)
+  }
+  expect_error(write_pdf(x, ""), "`file` must be the path of a file", fixed = TRUE)
+  expect_equal(list.files(directory), character(0))
+})
+
 test_that("the lines of an RTF file can be written", {
   file <- tempfile(c("table", "copy"), fileext = ".rtf")
   figure <- rtf_read_figure(test_path("fig", "fig2.png")) |> rtf_figure()

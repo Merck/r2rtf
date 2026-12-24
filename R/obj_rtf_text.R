@@ -90,7 +90,14 @@ obj_rtf_text <- function(text,
 
   # Validate argument value
   if (!is.null(text_format)) {
-    match_arg(unlist(strsplit(text_format, "")), font_format()$type, several.ok = TRUE, name = "text_format")
+    type <- font_format()$type
+    valid <- vapply(strsplit(text_format, ""), function(x) all(x %in% type), logical(1))
+    if (!all(valid)) {
+      stop("`text_format` must be one of ", show_values(type, max = 20), ", or several of these letters; got ",
+        show_values(unique(text_format[!valid])),
+        call. = FALSE
+      )
+    }
   }
 
   match_color(text_color)

@@ -107,6 +107,12 @@ test_that("only the output file is written", {
   expect_match(readLines(file.path(directory, "table.htm"), n = 1), "<!DOCTYPE html>", fixed = TRUE)
   expect_equal(readChar(file.path(directory, "table"), 5, useBytes = TRUE), "%PDF-")
 
+  # The path is returned as given, also if the file exists
+  old <- setwd(directory)
+  on.exit(setwd(old), add = TRUE)
+  expect_equal(write_pdf(x, "table"), "table")
+  setwd(old)
+
   expect_error(write_pdf(x, file.path(directory, "directory")), "Can't write file")
   expect_equal(list.files(file.path(directory, "directory")), character(0))
 })

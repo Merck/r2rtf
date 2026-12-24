@@ -54,8 +54,16 @@
 #' }
 #' @export
 rtf_read_figure <- function(file) {
+  check_args(file, type = "character")
+  check_value(file)
+  if (length(file) == 0) stop("`file` has no file names", call. = FALSE)
   # Check the format before the files are read
   format <- check_fig_format(tools::file_ext(file), file)
+
+  missing_file <- file[!file.exists(file) | dir.exists(file)]
+  if (length(missing_file) > 0) {
+    stop("`file` has files that do not exist: ", paste(missing_file, collapse = ", "), call. = FALSE)
+  }
 
   out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
 
@@ -74,7 +82,7 @@ rtf_read_figure <- function(file) {
 #' @noRd
 check_fig_format <- function(x, name = x) {
   format <- tolower(x)
-  format[format == "jpg"] <- "jpeg"
+  format[format %in% c("jpg", "jpe", "jfif")] <- "jpeg"
 
   valid <- fig_format()$type
   invalid <- !format %in% valid
