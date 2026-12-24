@@ -133,7 +133,12 @@ check_assemble_files <- function(input, output, extension) {
 # the R session
 read_rtf_file <- function(file) {
   x <- as_utf8(paste(readLines(file, warn = FALSE), collapse = "\n"))
-  if (grepl("[^\x01-\x7F]", x, perl = TRUE)) escape_unicode(x) else x
+  if (!grepl("[^\\x01-\\x7F]", x, perl = TRUE)) {
+    return(x)
+  }
+  # A single backslash before such a character would escape the one of the control word
+  x <- gsub("(?<!\\\\)((?:\\\\\\\\)*\\\\)(?=[^\\x01-\\x7F])", "\\1\\\\", x, perl = TRUE)
+  escape_unicode(x)
 }
 
 #' Split an RTF Document into Parts
@@ -156,7 +161,7 @@ read_rtf_parts <- function(x, file) {
     stop("`input` has a file with a group that is not complete. Is the end of the file missing? ", file, call. = FALSE)
   }
   if (end < length(brace$depth)) {
-    stop("`input` has a file with braces after the end of the document. Has a brace no pair? ", file, call. = FALSE)
+    stop("`input` has a file with braces after the end of the document. Is there a brace without a pair? ", file, call. = FALSE)
   }
   # Ignore other text after the document
   x <- substr(x, 1, brace$position[end])
@@ -300,13 +305,18 @@ separate_table <- function(x) {
 #'
 #' @noRd
 rtf_group <- function(x, start, brace = find_brace(x)) {
-  position <- regexpr(start, x, fixed = TRUE)
-  if (position < 0) {
+  position <- gregexpr(start, x, fixed = TRUE)[[1]]
+  if (position[1] < 0) {
     return(NULL)
   }
+  # The brace of a displayed text, such as "\\{\\header", is not the start of a group
   first <- match(position, brace$position)
+  first <- first[!is.na(first)][1]
+  if (is.na(first)) {
+    return(NULL)
+  }
   last <- which(brace$depth < brace$depth[first] & seq_along(brace$depth) > first)[1]
-  substr(x, position, brace$position[last])
+  substr(x, brace$position[first], brace$position[last])
 }
 
 # Position of the braces that start and end groups, and the number of open groups after each one

@@ -357,6 +357,20 @@ test_that("a file of an earlier version can have characters that are not ASCII",
     writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), text), file)
     if (length(byte) == 2) expect_equal(assemble(file, file), y)
   }
+
+  # A single backslash before the character is displayed
+  for (n in 1:4) {
+    writeBin(charToRaw(sub("T1", paste0(strrep("\\", n), "\u00e9"), paste(x, collapse = "\n"), fixed = TRUE)), file)
+    displayed <- paste0("{\\f0 ", strrep("\\", n + n %% 2), "\\uc1\\u233*}")
+    expect_match(assemble(file, file), displayed, fixed = TRUE)
+  }
+})
+
+test_that("a displayed brace is not the start of a group", {
+  x <- readLines(create("plain.rtf", "T1"))
+  file <- tempfile(fileext = ".rtf")
+  writeLines(sub("T1", "\\{\\header x\\}", x, fixed = TRUE), file)
+  expect_match(assemble(file, file), "{\\f0 \\{\\header x\\}}", fixed = TRUE)
 })
 
 test_that("a file with more than 1,000,000 characters is complete", {
