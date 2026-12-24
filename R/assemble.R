@@ -82,14 +82,15 @@ assemble_rtf <- function(input,
   }
 
   # A section without a page header has the header of the section before it. A file from
-  # assemble_rtf() can have more than one section
+  # assemble_rtf() can have more than one section. An empty paragraph is as small as the one of the
+  # section break, because a page can be full
   body <- vapply(rtf, `[[`, character(1), "body")
   first_section <- sub("\\\\sect\\}.*", "", body)
   for (name in c("footer", "header")) {
     in_file <- grepl(paste0("{\\", name), body, fixed = TRUE)
     in_first_section <- grepl(paste0("{\\", name), first_section, fixed = TRUE)
     empty <- !in_first_section & cumsum(in_file) - in_file > 0
-    body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
+    body[empty] <- paste0("{\\", name, "\\pard\\fs2\\par}\n", body[empty])
   }
 
   # The section break is in a small paragraph, so it does not need a new page

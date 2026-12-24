@@ -219,6 +219,9 @@ The differences between both packages that remain are listed in
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
   starts with a table has empty lines of 1 point before it, because LibreOffice needs them to
   display the sections.
+- In `assemble_rtf()`, the empty page header or page footer of a file without one, after a file that
+  has one, has a height of 1 point. Before, it had 12 points, so a nearly full page became two pages,
+  for example with a title on one page and its figure on the next page (pharmaverse/rtflite#411).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).

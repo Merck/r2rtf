@@ -17,6 +17,16 @@ assemble <- function(...) {
 
 sections <- function(x) strsplit(x, "\\sectd", fixed = TRUE)[[1]][-1]
 
+# The width of each page in LibreOffice
+page_width <- function(...) {
+  output <- tempfile(fileext = ".rtf")
+  assemble_rtf(c(...), output)
+  pdf <- rtf_convert_format(output, output_dir = tempdir())
+  on.exit(unlink(c(output, pdf)))
+  box <- grepRaw("/MediaBox *\\[ *0 0 [0-9]+", readBin(pdf, "raw", file.size(pdf)), all = TRUE, value = TRUE)
+  as.numeric(sub(".* ", "", vapply(box, rawToChar, character(1))))
+}
+
 is_closed_at_end <- function(x) {
   brace <- regmatches(x, gregexpr("[{}]", x))[[1]]
   depth <- cumsum(ifelse(brace == "{", 1, -1))
@@ -44,14 +54,45 @@ test_that("a file without a header does not have the header of the file before i
     create("plain.rtf", "T1"), create("header.rtf", "T2", header = "HEADER"), create("plain.rtf", "T1")
   ))
   expect_equal(grepl("{\\header", x, fixed = TRUE), c(FALSE, TRUE, TRUE))
-  expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
+  expect_equal(grepl("{\\header\\pard\\fs2\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
 
   # The second file has a header, but not in its first section
   assembled <- file.path(tempdir(), "assembled.rtf")
   assemble_rtf(c(create("plain.rtf", "T1"), create("header.rtf", "T2", header = "HEADER")), assembled)
   x <- sections(assemble(create("header.rtf", "T2", header = "HEADER"), assembled))
   expect_equal(grepl("HEADER", x), c(TRUE, FALSE, TRUE))
-  expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, TRUE, FALSE))
+  expect_equal(grepl("{\\header\\pard\\fs2\\par}", x, fixed = TRUE), c(FALSE, TRUE, FALSE))
+})
+
+test_that("a figure that fits below its title stays on this page after a file with a page header", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  none <- create("none.rtf", "T1")
+  text <- data.frame(a = "x") |>
+    rtf_page_header("Header") |>
+    rtf_page_footer("Footer") |>
+    rtf_body() |>
+    rtf_encode() |>
+    write_rtf(file.path(tempdir(), "text.rtf"))
+  # The height is between the largest one alone, and the one below or above an empty line of 12 points
+  figure <- function(orientation, width, height) {
+    rtf_read_figure(test_path("fig", "fig2.png")) |>
+      rtf_page(orientation = orientation) |>
+      rtf_title("Figure") |>
+      rtf_figure(fig_width = width, fig_height = height) |>
+      rtf_encode(doc_type = "figure") |>
+      write_rtf(file.path(tempdir(), paste0(orientation, ".rtf")))
+  }
+  landscape <- figure("landscape", 8, 4.56)
+  portrait <- figure("portrait", 6, 7.31)
+
+  expect_equal(page_width(landscape), 792)
+  expect_equal(page_width(portrait), 612)
+  for (first in c(none, text)) {
+    expect_equal(page_width(first, landscape, portrait, landscape), c(612, 792, 612, 792))
+  }
 })
 
 test_that("a section that starts with a table has the small paragraphs that LibreOffice needs", {
