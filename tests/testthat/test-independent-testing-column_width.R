@@ -53,3 +53,58 @@ test_that("the last column ends at the width of the table", {
   x <- cellx(rtf_body(as.data.frame(matrix(1, 1, 7))))
   expect_equal(x, rep("1286 2571 3857 5143 6429 7714 9000", 2))
 })
+
+test_that("a column header without widths has the widths of the body", {
+  width <- c(3, 1, 1)
+  same <- rep("5400 7200 9000", 3)
+  expect_equal(cellx(df |> rtf_colheader("A | B | C") |> rtf_body(col_rel_width = width)), same)
+  expect_equal(cellx(df |> rtf_body(col_rel_width = width) |> rtf_colheader("A | B | C")), same)
+
+  # Widths of the header are used, also a single value
+  x <- df |>
+    rtf_colheader("A | B | C", col_rel_width = 1) |>
+    rtf_body(col_rel_width = width)
+  expect_equal(cellx(x)[1], "3000 6000 9000")
+  # A header with another number of cells has equal widths
+  x <- df |>
+    rtf_colheader("A | B") |>
+    rtf_colheader("A | B | C") |>
+    rtf_body(col_rel_width = width)
+  expect_equal(cellx(x), c("4500 9000", same))
+
+  # Each table of a list has its own widths
+  x <- list(
+    df |> rtf_colheader("A | B | C") |> rtf_body(col_rel_width = width),
+    df |> rtf_body(col_rel_width = rev(width)) |> rtf_colheader("A | B | C")
+  )
+  expect_equal(cellx(x), rep(c("5400 7200 9000", "1800 3600 9000"), each = 3))
+})
+
+test_that("a column header has the widths of the columns that are displayed", {
+  for (by in c("page_by", "subline_by")) {
+    x <- df[c(1, 1), ] |> rtf_colheader("B | C")
+    x <- do.call(rtf_body, c(list(x, col_rel_width = c(5, 3, 1)), setNames(list("a"), by)))
+    expect_equal(setdiff(cellx(x), "9000"), "6750 9000")
+    x <- df[c(1, 1), ] |> rtf_colheader("A | B | C")
+    x <- do.call(rtf_body, c(list(x, col_rel_width = c(5, 3, 1)), setNames(list("a"), by)))
+    expect_equal(setdiff(cellx(x), "9000"), c("3000 6000 9000", "6750 9000"))
+  }
+})
+
+test_that("the default column header is replaced by a header of rtf_colheader()", {
+  header <- function(tbl) {
+    x <- rtf_encode(tbl)$body
+    text <- regmatches(x, gregexpr("(?<=\\{\\\\f0 )[^}]*", x, perl = TRUE))[[1]]
+    paste(text[grepl("[a-z]", text, ignore.case = TRUE)], collapse = "")
+  }
+  tbl <- rtf_body(df)
+  expect_equal(header(tbl), "abc")
+  expect_equal(header(rtf_colheader(tbl, "A | B | C")), "ABC")
+  expect_equal(header(tbl |> rtf_colheader("D | E") |> rtf_colheader("A | B | C")), "DEABC")
+  expect_equal(header(list(tbl, rtf_colheader(tbl, "A | B | C"))), "abcABC")
+  # The last call of rtf_body() defines the default column header
+  expect_equal(header(rtf_body(rtf_colheader(tbl, "A | B | C"))), "ABC")
+  expect_equal(header(rtf_body(tbl, page_by = "a")), "bc")
+  expect_equal(header(rtf_body(tbl, as_colheader = FALSE)), "")
+  expect_equal(cellx(rtf_body(tbl, col_rel_width = c(3, 1, 1))), rep("5400 7200 9000", 3))
+})

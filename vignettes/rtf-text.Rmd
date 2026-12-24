@@ -131,7 +131,7 @@ knitr::include_graphics("pdf/text-font-size-1.pdf")
 ### Text Format
 
 ```{r}
-res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(text,
+res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(rep(text[1], 7),
   format = c("b", "i", "bi", "^", "_", "u", "s")
 ))
 r2rtf:::write_rtf_para(res, "rtf/text-format-1.rtf")
@@ -144,7 +144,7 @@ knitr::include_graphics("pdf/text-format-1.pdf")
 ### Text Font Type
 
 ```{r}
-res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(text,
+res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(rep(text[1], 10),
   font = 1:10
 ))
 r2rtf:::write_rtf_para(res, "rtf/text-font-type.rtf")

@@ -17,8 +17,15 @@
 
 #' @title Add Data Source Attributes to the Table
 #'
-#' @param source A character string.
+#' @param source A character vector. Each value is a separate line.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text and borders have one value, or one value for each line of the source.
+#' Any other number of values is an error. The lines are one paragraph. If they have different
+#' values of `text_justification`, an indentation, or a space, each line is a paragraph. If
+#' `as_table = TRUE`, the lines are displayed in one table cell. If the lines have an indentation,
+#' or different values of an argument, each line is a row of the table.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -71,6 +78,7 @@ rtf_source <- function(tbl,
   # Check argument type
   check_args(source, type = "character")
   check_args(as_table, type = "logical")
+  check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -78,12 +86,6 @@ rtf_source <- function(tbl,
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
-  }
-
-  # Define proper justification reference
-  if (!as_table) {
-    text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
-    text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
   }
 
   # Get use_i18n from page attributes

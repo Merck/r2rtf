@@ -63,14 +63,17 @@ test_that("Check argument values, test if error message will show correctly", {
   expect_error(obj_rtf_border(tbl = testdat, border_color_bottom = "redd"))
   expect_error(obj_rtf_border(tbl = testdat, cell_justification = "leftt"))
   expect_error(obj_rtf_border(tbl = testdat, border_width = -1))
-  expect_error(obj_rtf_border(
-    tbl = testdat, border_color_top = NULL,
-    border_color_first = "red"
-  ))
-  expect_error(obj_rtf_border(
-    tbl = testdat, border_color_bottom = NULL,
-    border_color_last = "red"
-  ))
+})
+
+test_that("border_color_first and border_color_last do not need the color of the other rows", {
+  a <- obj_rtf_border(tbl = testdat, border_color_top = NULL, border_color_first = "red")
+  expect_true(all(attr(a, "border_color_top") == ""))
+  expect_true(all(attr(a, "border_color_first") == "red"))
+  expect_null(attr(a, "border_color_bottom"))
+  a <- obj_rtf_border(tbl = testdat, border_color_bottom = NULL, border_color_last = "red")
+  expect_true(all(attr(a, "border_color_bottom") == ""))
+  expect_true(all(attr(a, "border_color_last") == "red"))
+  expect_null(attr(a, "border_color_top"))
 })
 
 test_that("Test if attributes are assigned correctly", {

@@ -21,10 +21,15 @@
 #' Add title, subtitle, and other attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param title Title in a character string.
-#' @param subtitle Subtitle in a character string.
+#' @param title Title in a character vector. Each value is a separate line.
+#' @param subtitle Subtitle in a character vector. Each value is a separate line after the title.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each line of text. Any other number of
+#' values is an error. The lines are one paragraph. If they have different values of
+#' `text_justification`, `text_hyphenation`, an indentation, or a space, each line is a paragraph.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -79,9 +84,6 @@ rtf_title <- function(tbl,
     tbl <- rtf_page(tbl)
   }
 
-  text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
-  text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
-
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
 
@@ -124,9 +126,14 @@ rtf_title <- function(tbl,
 #' Add subline attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param text A character vector of subline
+#' @param text A character vector of subline. Each value is a separate line.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each line of text. Any other number of
+#' values is an error. The lines are one paragraph. If they have different values of
+#' `text_justification`, `text_hyphenation`, an indentation, or a space, each line is a paragraph.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -167,9 +174,6 @@ rtf_subline <- function(tbl,
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
   }
-
-  text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
-  text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE

@@ -63,7 +63,8 @@ snapshot file changed and you did not intend it, restore the file.
 
 1. Change the signature and the `@param` text together. Parameters of several functions
    are described in `R/rtf_footnote.R` and inherited.
-2. Check the value with `check_args()` and `match_arg()`.
+2. Check the value with `check_args()` and `match_arg()`, and the number of values with
+   `check_size()`.
 3. Store it as an attribute, and use it in the `as_rtf_*()` function.
 4. If the attribute has one value for each cell, add it to `rtf_subset()`.
 5. Run `devtools::document()`, add tests, and add an entry to `NEWS.md`.

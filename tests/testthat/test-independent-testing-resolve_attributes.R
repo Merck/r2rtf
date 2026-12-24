@@ -23,16 +23,15 @@ test_that("the output does not depend on the order of the calls", {
   for (i in seq_along(components)) {
     expect_identical(build(append(components, "page", after = i)), expected)
   }
-  # Reversed, but with the column header before the body
-  expect_identical(build(rev(components)[c(1, 2, 4, 3, 5, 6, 7)]), build(components))
+  # rtf_colheader() at every position
+  for (i in 0:7) {
+    expect_identical(build(append(setdiff(names(steps), "colheader"), "colheader", after = i)), expected)
+  }
+  expect_identical(build(rev(components)), build(components))
 
   set.seed(1)
   for (i in 1:20) {
-    order <- sample(names(steps))
-    # The column header is created by rtf_body(), if there is none
-    if (match("colheader", order) < match("body", order)) {
-      expect_identical(build(order), expected)
-    }
+    expect_identical(build(sample(names(steps))), expected)
   }
 })
 

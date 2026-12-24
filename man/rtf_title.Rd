@@ -28,13 +28,13 @@ rtf_title(
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{title}{Title in a character string.}
+\item{title}{Title in a character vector. Each value is a separate line.}
 
-\item{subtitle}{Subtitle in a character string.}
+\item{subtitle}{Subtitle in a character vector. Each value is a separate line after the title.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
-columns displayed e.g. c(1,2,3).All possible input can be found
+columns e.g. c(1,2,3).All possible input can be found
 in \code{r2rtf:::font_type()$type}.
 The width of text, which is used for page breaks, is measured with Times New
 Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
@@ -43,26 +43,26 @@ and Cambria.}
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
 text format by column, use character vector with length of vector equal to
-number of columns displayed e.g. c("i","u","ib"). All possible input
+number of columns e.g. c("i","u","ib"). All possible input
 can be found in \code{r2rtf:::font_format()$type}.}
 
 \item{text_font_size}{Text font size.  To vary text font size by column, use
 numeric vector with length of vector equal to number of columns
-displayed e.g. c(9,20,40).}
+e.g. c(9,20,40).}
 
 \item{text_color}{Text color type. Default is NULL for black. To vary text color by column,
 use character vector with length of vector equal to number of columns
-displayed e.g. c("white","red","blue"). All possible input can be found
+e.g. c("white","red","blue"). All possible input can be found
 in \code{grDevices::colors()}.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
 text color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
+equal to number of columns e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column, use character vector with
-length of vector equal to number of columns displayed e.g. c("c","l","r").
+length of vector equal to number of columns e.g. c("c","l","r").
 All possible input can be found in \code{r2rtf:::justification()$type}.
 The type "d" is the same as "j" (justified). It does not align numbers
 at the decimal point.}
@@ -94,6 +94,11 @@ the same data frame \code{tbl} with additional attributes for table title
 }
 \description{
 Add title, subtitle, and other attributes to the object
+}
+\details{
+All arguments for text have one value, or one value for each line of text. Any other number of
+values is an error. The lines are one paragraph. If they have different values of
+\code{text_justification}, \code{text_hyphenation}, an indentation, or a space, each line is a paragraph.
 }
 \section{Specification}{
 

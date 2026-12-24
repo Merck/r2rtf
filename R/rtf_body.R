@@ -21,11 +21,12 @@
 #' @param text_justification Justification type for text. Default is NULL for center
 #'                           justification, and left justification for the columns in `page_by`
 #'                           and `subline_by`. To vary text justification by column, use character
-#'                           vector with length of vector equal to number of columns displayed
+#'                           vector with length of vector equal to number of columns
 #'                           e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.
 #' @param as_colheader A boolean value to indicate whether to add default column header to the table.
-#'                  Default is TRUE to use data frame column names as column header.
+#'                  Default is TRUE to use data frame column names as column header, if there is no
+#'                  column header from `rtf_colheader()`.
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      A single value is used for all columns. The width of
 #'                      columns in `subline_by` and `page_by` can be left out.
@@ -54,6 +55,13 @@
 #' It is not supported in a list of tables.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
+#'
+#' @details
+#' All arguments for text and borders of cells have one value, one value for each column of `tbl`,
+#' or one value for each cell. The values for each cell are a matrix with the dimension of `tbl`,
+#' or a vector in the order of the rows. The columns in `page_by`, `subline_by`, and `group_by` also
+#' need a value. `cell_height` and `cell_justification` have one value, or one value for each row,
+#' and `text_space` has one value. Any other number of values is an error.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -164,7 +172,6 @@ rtf_body <- function(tbl,
   check_args(pageby_header, type = c("logical"))
   check_args(pageby_row, type = c("character"))
 
-  check_text_space(text_space)
   if (identical(last_row, FALSE)) {
     warning("`last_row` of `rtf_body()` is deprecated, because it has no effect", call. = FALSE)
   }
@@ -270,6 +277,9 @@ rtf_body <- function(tbl,
     text_justification[names(tbl) %in% c(subline_by, page_by)] <- "l"
   }
 
+  # Remove the automatic column header of an earlier call
+  attr(tbl, "rtf_colheader") <- remove_automatic_colheader(attr(tbl, "rtf_colheader"))
+
   ## check whether to add column header or not
   if (as_colheader == TRUE) {
     if (is.null(attr(tbl, "rtf_colheader"))) {
@@ -280,6 +290,8 @@ rtf_body <- function(tbl,
           colheader = structure(paste(col_name, collapse = " | "), cells = col_name),
           col_rel_width = col_rel_width[displayed]
         )
+        # rtf_colheader() can also be called later, and replaces this header
+        attr(attr(tbl, "rtf_colheader")[[1]], "automatic") <- TRUE
       }
     }
   } else {

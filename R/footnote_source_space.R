@@ -37,8 +37,7 @@
 footnote_source_space <- function(tbl,
                                   text_indent_reference = "table") {
   # Input checking
-  match_arg(text_indent_reference, c("table", "page_margin"))
-  check_args(text_indent_reference, "character", length = 1)
+  check_indent_reference(text_indent_reference)
 
   if (text_indent_reference == "page_margin") {
     return(0)
@@ -58,21 +57,8 @@ footnote_source_space <- function(tbl,
   space_adjust
 }
 
-#' Add the space beside the table to the indentation of text
-#'
-#' @param indent A vector of indentation in twips, one value or one for each line.
-#' @param index A logical vector, one value or one for each line. The space is
-#'   added to the lines with the value `TRUE`.
-#' @inheritParams footnote_source_space
-#'
-#' @noRd
-add_indent <- function(indent, index, tbl, text_indent_reference) {
-  # A missing value is reported by obj_rtf_text()
-  if (!any(index, na.rm = TRUE)) {
-    return(indent)
-  }
-
-  space <- footnote_source_space(tbl, text_indent_reference)
-  n <- max(length(indent), length(index))
-  rep_len(indent, n) + ifelse(rep_len(index, n), space, 0)
+# A footnote or source that is a table does not use this argument, but it is also checked
+check_indent_reference <- function(text_indent_reference) {
+  check_args(text_indent_reference, type = "character", length = 1)
+  match_arg(text_indent_reference, c("table", "page_margin"))
 }

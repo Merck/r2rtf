@@ -23,15 +23,15 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item If page attributes are NULL then assign default page attributes using `rtf_page()` function.
-#'    \item Check if input width and height are greater than zero.
+#'    \item Check if input width and height are greater than zero, and have one value or one value for each figure.
 #'    \item Define figure width and height attributes based on the inputs.
 #'    \item Return to `tbl` with figure width and height attributes.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param fig_width the width of figures in inch
-#' @param fig_height the height of figures in inch
+#' @param fig_width the width of figures in inch, one value or one value for each figure
+#' @param fig_height the height of figures in inch, one value or one value for each figure
 #' @param fig_format the figure format defined in `r2rtf:::fig_format()`
 #'
 #' @return the same data frame \code{tbl} with additional attributes for figure body
@@ -60,16 +60,26 @@ rtf_figure <- function(tbl,
     tbl <- rtf_page(tbl)
   }
 
-  # Check argument values
+  # Check argument type and values
+  check_args(fig_width, type = c("integer", "numeric"))
+  check_args(fig_height, type = c("integer", "numeric"))
+  check_args(fig_format, type = "character")
   stopifnot(fig_width > 0)
   stopifnot(fig_height > 0)
 
-  attr(tbl, "fig_width") <- matrix(fig_width, nrow = length(tbl), ncol = 1, byrow = TRUE)
-  attr(tbl, "fig_height") <- matrix(fig_height, nrow = length(tbl), ncol = 1, byrow = TRUE)
+  # One value, or one value for each figure
+  foo <- function(x, name = deparse(substitute(x))) {
+    check_size(x, tbl, unit = "figure", name = name)
+    matrix(x, nrow = length(tbl), ncol = 1)
+  }
+
+  attr(tbl, "fig_width") <- foo(fig_width)
+  attr(tbl, "fig_height") <- foo(fig_height)
 
   if (is.null(attr(tbl, "fig_format"))) {
     if (is.null(fig_format)) stop("fig_format is required")
-    attr(tbl, "fig_format") <- matrix(check_fig_format(fig_format), nrow = length(tbl), ncol = 1, byrow = TRUE)
+    fig_format <- check_fig_format(fig_format)
+    attr(tbl, "fig_format") <- foo(fig_format)
   } else {
     attr(tbl, "fig_format")[] <- check_fig_format(attr(tbl, "fig_format"))
   }
