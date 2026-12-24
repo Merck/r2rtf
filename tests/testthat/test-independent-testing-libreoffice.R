@@ -111,6 +111,44 @@ test_that("only the output file is written", {
   expect_equal(list.files(file.path(directory, "directory")), character(0))
 })
 
+test_that("each paragraph of a text is part of the HTML file", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  text <- function(name) paste0(name, 1:3)
+  tbl <- data.frame(a = "cell") |>
+    rtf_page_header(text("header"), text_justification = c("l", "c", "r")) |>
+    rtf_title(text("title"), text_justification = c("l", "c", "r")) |>
+    rtf_subline(text("subline"), text_indent_left = c(1, 2, 3)) |>
+    rtf_body() |>
+    rtf_footnote(text("footnote"), as_table = FALSE, text_space_before = c(1, 2, 3)) |>
+    rtf_encode()
+  figure <- rtf_read_figure(test_path("fig", "fig2.png")) |>
+    rtf_title(text("title"), text_justification = c("l", "c", "r")) |>
+    rtf_figure() |>
+    rtf_encode(doc_type = "figure")
+
+  file <- tempfile(fileext = ".html")
+  on.exit(unlink(file), add = TRUE)
+  component <- function(x) {
+    write_html(x, file)
+    html <- paste(readLines(file, warn = FALSE), collapse = " ")
+    regmatches(html, gregexpr("(header|title|subline|footnote|cell)[1-3](?=<)", html, perl = TRUE))[[1]]
+  }
+  expect_equal(component(tbl), c(text("header"), text("title"), text("subline"), text("footnote")))
+  expect_equal(component(figure), text("title"))
+
+  # `\par` in a text, and a path with an escaped backslash
+  data.frame(a = "cell") |>
+    rtf_title(c("title1\\par title2", "C:\\params\\title3")) |>
+    rtf_body() |>
+    rtf_encode() |>
+    write_html(file)
+  html <- gsub("<[^>]*>|\\s", "", paste(readLines(file, warn = FALSE), collapse = " "))
+  expect_match(html, "title1title2C:\\params\\title3", fixed = TRUE)
+})
+
 test_that("figures are part of the HTML file", {
   skip_on_cran()
   skip_on_os("windows")

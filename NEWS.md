@@ -380,6 +380,9 @@ The differences between both packages that remain are listed in
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
 - `write_html()` writes figures into the HTML file. Before, each picture was another file
   next to it, and a figure without a title was missing (pharmaverse/rtflite#301).
+- `write_html()` writes all lines of a title, subline, footnote, or source if they have different
+  values of an argument, such as `text_justification = c("l", "c")`, and the text after a `\par`.
+  Before, only the first line was in the HTML file, and `C:\params` was displayed as `C:\cellams`.
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
