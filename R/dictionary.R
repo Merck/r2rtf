@@ -59,7 +59,8 @@ font_type <- function(use_i18n = TRUE) {
       "\\fcharset1", "\\fcharset1", "\\fcharset1", "\\fcharset1",
       "\\fcharset0", "\\fcharset2", "\\fcharset134"
     ),
-    width_group = c(1, 1, 4, 4, 4, 1, 9, 4, 9, 9, 1),
+    # The font that is measured instead: Times (1), Arial (4), or Courier New (9)
+    width_group = c(1, 1, 4, 4, 4, 1, 4, 4, 9, 1, 1),
     stringsAsFactors = FALSE
   )
 

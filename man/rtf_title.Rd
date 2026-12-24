@@ -35,7 +35,10 @@ rtf_title(
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
 columns displayed e.g. c(1,2,3).All possible input can be found
-in \code{r2rtf:::font_type()$type}.}
+in \code{r2rtf:::font_type()$type}.
+The width of text, which is used for page breaks, is measured with Times New
+Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
+and Cambria.}
 
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
