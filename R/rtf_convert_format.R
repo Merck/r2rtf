@@ -82,8 +82,9 @@ rtf_convert_format <- function(input,
   # default filter for HTML files.
   convert_to <- if (format == "html") "html:HTML (StarWriter):EmbedImages" else format
 
-  # LibreOffice cannot run twice with the same profile, for example if it is open
-  profile <- file.path(normalizePath(tempdir()), "libreoffice")
+  # LibreOffice cannot run twice with the same profile, for example if it is open. The processes of
+  # parallel::mclapply() have the same tempdir(), so each call has its own profile
+  profile <- file.path(normalizePath(dirname(tmp_dir[1])), "profile")
   profile <- paste0("file://", utils::URLencode(profile))
 
   # Convert RTF to PDF

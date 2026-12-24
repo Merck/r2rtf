@@ -441,3 +441,8 @@ insert_page_numbers <- function(pages) {
   )
   pages
 }
+
+# The number of the page in a page header or page footer, which is the same text for all pages
+insert_page_field <- function(text) {
+  gsub("\\\\\\\\(*SKIP)(*FAIL)|\\\\pgnhardcoding(?![A-Za-z])", "\\\\chpgn ", text, perl = TRUE)
+}

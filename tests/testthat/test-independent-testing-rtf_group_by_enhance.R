@@ -32,3 +32,14 @@ test_that("Test if no records will be deleted when there are no duplicated recor
 
   expect_equal(dt4, case4)
 })
+
+test_that("group_by works if the table displays one column", {
+  tbl <- data.frame(soc = "Cardiac", term = c("Angina", "Angina", "Flutter"))
+  for (by in c("page_by", "subline_by")) {
+    x <- do.call(rtf_body, c(list(tbl, group_by = "term"), setNames(list("soc"), by)))
+    x <- strsplit(rtf_encode(x)$body, "\\\\trowd")[[1]][-1]
+    expect_equal(lengths(regmatches(x, gregexpr("\\cellx", x, fixed = TRUE))), rep(1, length(x)))
+    text <- sub(".*\\{\\\\f0 ([^}]*)\\}\\\\cell.*", "\\1", x)
+    expect_equal(text[text != "Cardiac"], c("term", "Angina", "", "Flutter"))
+  }
+})

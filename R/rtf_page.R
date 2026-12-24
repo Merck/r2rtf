@@ -169,6 +169,17 @@ rtf_page <- function(tbl,
 #' All arguments for text have one value, or one value for each paragraph. Any other number of
 #' values is an error.
 #'
+#' The page header and page footer are written once for a document, and displayed on each page.
+#' `\\pagenumber_hardcoding` is a field with the number of the page, and `\\totalpage` is the number of
+#' pages. In a document from `assemble_rtf()`, they are the page and the pages of the file, so the
+#' numbers start again. `\\pagenumber` in the title of this file, and in the files after it, continues
+#' with these numbers. LibreOffice also counts a blank page between two pages with odd numbers, so
+#' `\\pagefield` can be higher than the number of pages. Use only one kind of numbers in the files:
+#' `\\pagenumber` and `\\pagefield`, or `\\pagenumber_hardcoding` and `\\totalpage`.
+#'
+#' A list of tables in `rtf_encode()` has one page header and one page footer. Use `assemble_rtf()` if
+#' the tables need different ones.
+#'
 #' @return the same data frame \code{tbl} with additional attributes for page header
 #'
 #' @export
@@ -241,6 +252,17 @@ rtf_page_header <- function(tbl,
 #' @details
 #' All arguments for text have one value, or one value for each paragraph. Any other number of
 #' values is an error.
+#'
+#' The page header and page footer are written once for a document, and displayed on each page.
+#' `\\pagenumber_hardcoding` is a field with the number of the page, and `\\totalpage` is the number of
+#' pages. In a document from `assemble_rtf()`, they are the page and the pages of the file, so the
+#' numbers start again. `\\pagenumber` in the title of this file, and in the files after it, continues
+#' with these numbers. LibreOffice also counts a blank page between two pages with odd numbers, so
+#' `\\pagefield` can be higher than the number of pages. Use only one kind of numbers in the files:
+#' `\\pagenumber` and `\\pagefield`, or `\\pagenumber_hardcoding` and `\\totalpage`.
+#'
+#' A list of tables in `rtf_encode()` has one page header and one page footer. Use `assemble_rtf()` if
+#' the tables need different ones.
 #'
 #' @return the same data frame \code{tbl} with additional attributes for page footer
 #'

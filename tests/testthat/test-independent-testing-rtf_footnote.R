@@ -70,3 +70,18 @@ test_that("footnote justification right and identation right 2, and text_indent_
   )
   expect_equal(attr(attr(x_page, "rtf_footnote"), "text_indent_right"), 2 + 0)
 })
+
+test_that("the text of a footnote in the table is converted one time", {
+  displayed <- function(fun, text, as_table) {
+    x <- strsplit(rtf_encode(fun(rtf_body(data.frame(a = "v")), text, as_table = as_table))$body, "\n")[[1]]
+    sub("^[^{]*(\\{\\\\pard[^{]*)?\\{\\\\f0 (.*)\\}\\\\(cell|par\\})$", "\\2", grep("NUMPAGES", x, value = TRUE))
+  }
+  for (fun in list(rtf_footnote, rtf_source)) {
+    x <- displayed(fun, "Pages: \\pagefield{x} {y} ^{a} \\alpha", as_table = TRUE)
+    expect_equal(x, "Pages: {\\field{\\*\\fldinst NUMPAGES }} {x} \\{y\\} \\super {a} \\uc1\\u945*")
+    expect_equal(x, displayed(fun, "Pages: \\pagefield{x} {y} ^{a} \\alpha", as_table = FALSE))
+
+    x <- displayed(fun, c("Pages: \\pagefield{x}", "{y}"), as_table = TRUE)
+    expect_equal(x, "Pages: {\\field{\\*\\fldinst NUMPAGES }} {x}\\line \\{y\\}")
+  }
+})

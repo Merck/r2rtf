@@ -58,7 +58,7 @@ assemble_rtf <- function(input,
 
   # assemble RTF
   # Names of the files would be part of the names of the fonts
-  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n"), file = x))
+  rtf <- lapply(unname(input), function(x) read_rtf_parts(read_rtf_file(x), file = x))
 
   # Fonts of all files
   font <- unlist(lapply(rtf, `[[`, "font"))
@@ -74,7 +74,9 @@ assemble_rtf <- function(input,
 
   # r2rtf writes all colors, so its color tables are the same. A file of rtflite has its own colors
   color <- unique(unlist(lapply(rtf, `[[`, "color")))
-  if (length(color) > 1) {
+  same_color <- length(color) == 0 || identical(color, rtf_color_table()) ||
+    length(color) == 1 && !any(vapply(rtf, function(x) is.null(x$color), logical(1)))
+  if (!same_color) {
     rtf <- combine_colors(rtf)
     color <- unique(unlist(lapply(rtf, `[[`, "color")))
   }
@@ -127,6 +129,29 @@ check_assemble_files <- function(input, output, extension) {
   }
 }
 
+# RTF code is ASCII. r2rtf 1.3.1 and earlier versions also wrote other characters, in the encoding of
+# the R session
+read_rtf_file <- function(file) {
+  x <- paste(readLines(file, warn = FALSE), collapse = "\n")
+  other <- "[^\\x01-\\x7F]"
+  if (!grepl(other, x, perl = TRUE, useBytes = TRUE)) {
+    return(x)
+  }
+
+  # Without UTF-8, each byte is one character here. Its meaning depends on the font
+  is_utf8 <- validUTF8(x)
+  x <- iconv(x, if (is_utf8) "UTF-8" else "ISO-8859-1", "UTF-8")
+  # A single backslash before such a character would escape the one of the control word
+  x <- gsub(paste0("(?<!\\\\)((?:\\\\\\\\)*\\\\)(?=", other, ")"), "\\1\\\\", x, perl = TRUE)
+  if (is_utf8) {
+    return(escape_unicode(x))
+  }
+  position <- gregexpr(other, x, perl = TRUE)
+  byte <- utf8ToInt(paste(regmatches(x, position)[[1]], collapse = ""))
+  regmatches(x, position) <- list(sprintf("\\'%02x", byte))
+  x
+}
+
 #' Split an RTF Document into Parts
 #'
 #' @param x A character string with an RTF document that r2rtf or rtflite created.
@@ -137,11 +162,22 @@ check_assemble_files <- function(input, output, extension) {
 #'
 #' @noRd
 read_rtf_parts <- function(x, file) {
-  font_table <- rtf_group(x, "{\\fonttbl")
-  color_table <- rtf_group(x, "{\\colortbl")
-  if (is.null(font_table)) {
+  if (!grepl("{\\fonttbl", x, fixed = TRUE)) {
     stop("`input` has a file that is not an RTF document of r2rtf or rtflite: ", file, call. = FALSE)
   }
+
+  brace <- find_brace(x)
+  end <- which(brace$depth == 0)[1]
+  if (is.na(end)) {
+    stop("`input` has a file with a group that is not complete. Is the end of the file missing? ", file, call. = FALSE)
+  }
+  if (end < length(brace$depth)) {
+    stop("`input` has a file with braces after the end of the document. Is there a brace without a pair? ", file, call. = FALSE)
+  }
+  # Ignore other text after the document
+  x <- substr(x, 1, brace$position[end])
+  font_table <- rtf_group(x, "{\\fonttbl", brace)
+  color_table <- rtf_group(x, "{\\colortbl", brace)
 
   font <- regmatches(font_table, gregexpr("\\{\\\\f[0-9]+[^{}]*\\}", font_table))[[1]]
   names(font) <- sub("^\\{\\\\f([0-9]+).*$", "\\1", font)
@@ -182,7 +218,14 @@ read_rtf_parts <- function(x, file) {
 #'
 #' @noRd
 combine_colors <- function(rtf) {
-  index <- which(!vapply(rtf, function(x) is.null(x$color), logical(1)))
+  has_color <- !vapply(rtf, function(x) is.null(x$color), logical(1))
+  # Without a color table, all numbers are the default color, which has the number 0
+  rtf[!has_color] <- lapply(rtf[!has_color], function(x) {
+    x$body <- renumber_colors(x$body, 0)
+    x
+  })
+
+  index <- which(has_color)
   color <- lapply(rtf[index], function(x) {
     # Each color ends with a semicolon. The first one is empty, for the default color
     x <- strsplit(sub("^\\{\\\\colortbl", "", x$color), ";", fixed = TRUE)[[1]]
@@ -190,7 +233,7 @@ combine_colors <- function(rtf) {
   })
 
   all_color <- color[[1]]
-  for (i in seq_along(index)[-1]) {
+  for (i in seq_along(index)) {
     all_color <- c(all_color, setdiff(color[[i]], all_color))
     number <- match(color[[i]], all_color)
     # A color can be more than one time in the table of r2rtf, such as "gray" and "grey"
@@ -211,10 +254,6 @@ combine_colors <- function(rtf) {
 #'
 #' @noRd
 renumber_colors <- function(x, number) {
-  if (all(number == seq_along(number) - 1)) {
-    return(x)
-  }
-
   # Escaped characters are also matched, because `\\cf1` is a backslash and the text "cf1"
   word <- c(
     "brdrcf", "cb", "cbpat", "cf", "cfpat", "chcbpat", "chcfpat", "clcbpat", "clcfpat", "highlight",
@@ -226,8 +265,8 @@ renumber_colors <- function(x, number) {
   name <- sub("[0-9]+$", "", code[is_color])
   old <- as.integer(substring(code[is_color], nchar(name) + 1))
   new <- number[old + 1]
-  # A number without a color in the table does not change
-  new[is.na(new)] <- old[is.na(new)]
+  # A number that is not in the table is the default color
+  new[is.na(new)] <- 0
   code[is_color] <- paste0(name, new)
   regmatches(x, position) <- list(code)
   x
@@ -271,31 +310,47 @@ separate_table <- function(x) {
 #'
 #' @param x A character string with RTF code.
 #' @param start The start of the group.
+#' @param brace The result of `find_brace(x)`.
 #'
 #' @return The RTF code of the first group, or `NULL` if there is none.
 #'
 #' @noRd
-rtf_group <- function(x, start) {
-  position <- regexpr(start, x, fixed = TRUE)
-  if (position < 0) {
+rtf_group <- function(x, start, brace = find_brace(x)) {
+  position <- gregexpr(start, x, fixed = TRUE)[[1]]
+  if (position[1] < 0) {
     return(NULL)
   }
+  # The brace of a displayed text, such as "\\{\\header", is not the start of a group
+  first <- match(position, brace$position)
+  first <- first[!is.na(first)][1]
+  if (is.na(first)) {
+    return(NULL)
+  }
+  last <- which(brace$depth < brace$depth[first] & seq_along(brace$depth) > first)[1]
+  substr(x, brace$position[first], brace$position[last])
+}
 
-  x <- substring_from(x, position)
-  # Braces of the displayed text, such as "\\{", are not part of a group
-  brace <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
-  depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
-  substr(x, 1, brace[which(depth == 0)[1]])
+# Position of the braces that start and end groups, and the number of open groups after each one
+find_brace <- function(x) {
+  # Braces of the displayed text, such as "\\{", are not part of a group. The code points are much
+  # faster than substring() if the text has characters that are not ASCII
+  code <- utf8ToInt(enc2utf8(gsub("\\\\[\\\\{}]", "  ", x)))
+  position <- which(code %in% utf8ToInt("{}"))
+  list(
+    position = position,
+    depth = cumsum(ifelse(code[position] == utf8ToInt("{"), 1, -1))
+  )
 }
 
 #' Assemble Multiple RTF Table Listing and Figure Into One Word Document
 #'
 #' The function assemble multiple RTF table, listing, and figures into
-#' one document as Microsoft Word (i.e., `docx`).
+#' one document as Microsoft Word (i.e., `docx`). Each file is a section with its own page size.
 #'
 #' @param input Character vector of file path. All files must exist.
 #' @param output Character string to the output file path, with the extension `.docx`.
-#' @param landscape Logical vector to determine page direction.
+#' @param landscape Logical vector to determine page direction, with one value or one value for
+#'   each file. If a file has the other direction, the width and height of its page are swapped.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -329,7 +384,8 @@ rtf_group <- function(x, start) {
 #'
 #' assemble_docx(
 #'   input = file,
-#'   output = output
+#'   output = output,
+#'   landscape = c(FALSE, TRUE)
 #' )
 #'
 #' @export
@@ -358,6 +414,21 @@ assemble_docx <- function(input,
   field <- gsub("<", "&lt;", field, fixed = TRUE)
   field <- gsub(">", "&gt;", field, fixed = TRUE)
 
+  # Each file is a section with its own page size, and with the margins of the template of officer
+  margin <- officer::page_mar(
+    bottom = 1417 / 1440, top = 1417 / 1440, right = 1417 / 1440, left = 1417 / 1440,
+    header = 708 / 1440, footer = 708 / 1440, gutter = 0
+  )
+  section <- lapply(seq_along(input), function(i) {
+    size <- rtf_page_size(input[i]) / 1440
+    size <- sort(size, decreasing = landscape[i])
+    officer::prop_section(
+      page_size = officer::page_size(size[1], size[2], orient = if (landscape[i]) "landscape" else "portrait"),
+      page_margins = margin,
+      type = "nextPage"
+    )
+  })
+
   docx <- officer::read_docx()
 
   for (i in seq_along(input)) {
@@ -370,10 +441,11 @@ assemble_docx <- function(input,
         officer::run_word_field(field[i])
       )
     )
-    if (landscape[i]) {
-      docx <- officer::body_end_section_landscape(docx)
+    # The last file uses the last section, which each Word document has
+    if (i < length(input)) {
+      docx <- officer::body_end_block_section(docx, officer::block_section(section[[i]]))
     } else {
-      docx <- officer::body_end_section_portrait(docx)
+      docx <- officer::body_set_default_section(docx, section[[i]])
     }
   }
 
@@ -381,4 +453,30 @@ assemble_docx <- function(input,
   print(docx, target = output)
 
   invisible(output)
+}
+
+#' Page Size of an RTF File
+#'
+#' @param file The path of the file.
+#'
+#' @return The width and the height of the first page in twips. It is the default page of
+#'   `rtf_page()` (Letter), if the file does not have a page size.
+#'
+#' @noRd
+rtf_page_size <- function(file) {
+  x <- readLines(file, warn = FALSE, skipNul = TRUE)
+  # The first value of a control word. Two backslashes are a displayed backslash. A pattern for
+  # the whole line would reach the limit of PCRE for the line of a large picture
+  first_value <- function(word) {
+    pattern <- paste0("(?<!\\\\)(?:\\\\\\\\)*\\\\(?:", word, ")[0-9]+")
+    code <- regmatches(x, regexpr(pattern, x, perl = TRUE, useBytes = TRUE))
+    as.numeric(sub("^.*[a-z]", "", code[1]))
+  }
+
+  # assemble_rtf() writes the page size as a property of a section
+  size <- c(first_value("paperw|pgwsxn"), first_value("paperh|pghsxn"))
+  if (anyNA(size) || any(size == 0)) {
+    return(c(12240, 15840))
+  }
+  size
 }

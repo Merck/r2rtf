@@ -100,14 +100,11 @@ uses_font <- function(tbl, font) {
 #'
 #' @noRd
 as_rtf_color <- function(tbl) {
-  rtf_color <- NULL
+  if (attr(tbl, "page")$use_color) rtf_color_table()
+}
 
-  if (attr(tbl, "page")$use_color) {
-    col_tb <- color_table()
-    rtf_color <- paste(c("{\\colortbl\n;", col_tb$rtf_code, "}"), collapse = "\n")
-  }
-
-  rtf_color
+rtf_color_table <- function() {
+  paste(c("{\\colortbl\n;", color_table()$rtf_code, "}"), collapse = "\n")
 }
 
 
@@ -140,31 +137,50 @@ as_rtf_page <- function(tbl) {
     page_size <- paste0(page_size, "\n")
   }
 
-  # Page Footer
-  if (!is.null(attr(tbl, "rtf_page_footer"))) {
-    encode <- c(
-      "{\\footer",
-      as_rtf_paragraph(attr(tbl, "rtf_page_footer"), combine = FALSE),
-      "}"
-    )
+  # The page header and page footer are the same for all pages, so the number of the page is a field
+  area <- c(as_rtf_page_area(tbl, "header"), as_rtf_page_area(tbl, "footer"))
+  paste(c(insert_page_field(area), page_size), collapse = "\n")
+}
 
-    encode <- paste(encode, collapse = "\n")
-    page_size <- paste(encode, page_size, sep = "\n")
+#' Create Page Header or Page Footer RTF Encode
+#'
+#' @param tbl A data frame.
+#' @param area `"header"` or `"footer"`.
+#'
+#' @return The RTF code, or `NULL` if there is no header or footer.
+#'
+#' @noRd
+as_rtf_page_area <- function(tbl, area) {
+  text <- attr(tbl, paste0("rtf_page_", area))
+  if (is.null(text)) {
+    return(NULL)
   }
 
-  # Page Header
-  if (!is.null(attr(tbl, "rtf_page_header"))) {
-    encode <- c(
-      "{\\header",
-      as_rtf_paragraph(attr(tbl, "rtf_page_header"), combine = FALSE),
-      "}"
-    )
+  paste(c(paste0("{\\", area), as_rtf_paragraph(text, combine = FALSE), "}"), collapse = "\n")
+}
 
-    encode <- paste(encode, collapse = "\n")
-    page_size <- paste(encode, page_size, sep = "\n")
-  }
+#' Create Page Size and Margin RTF Encode for Each Page
+#'
+#' @param tbl A data frame.
+#' @param n_page The number of pages.
+#'
+#' @return A list with the page size and the margins of each page. All pages are in one section, so
+#'   the page header and page footer are only written before the first page.
+#'
+#' @noRd
+as_rtf_page_setup <- function(tbl, n_page) {
+  area <- c(as_rtf_page_area(tbl, "header"), as_rtf_page_area(tbl, "footer"))
+  # The number of the page is a field. It starts again in each file that assemble_rtf() combines
+  restart <- if (any(area != insert_page_field(area))) "\\pgnrestart\\pgnstarts1\n"
 
-  page_size
+  page <- as_rtf_page(tbl)
+  margin <- as_rtf_margin(tbl)
+  attr(tbl, "rtf_page_header") <- NULL
+  attr(tbl, "rtf_page_footer") <- NULL
+  list(
+    page = c(page, rep(as_rtf_page(tbl), n_page - 1)),
+    margin = c(paste0(margin, restart), rep(margin, n_page - 1))
+  )
 }
 
 
@@ -380,8 +396,8 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
 
       text_matrix <- matrix(paste(text_matrix, collapse = "\\line "), nrow = 1, ncol = 1)
 
-      attr(text, "text_convert") <- matrix(FALSE, nrow = 1, ncol = 1)
       attributes(text_matrix) <- append(attributes(text_matrix), lapply(attributes(text), `[`, 1))
+      attr(text_matrix, "is_encoded") <- TRUE
       attr(text_matrix, "col_rel_width") <- 1
 
       encode <- rtf_table_content(text_matrix,
