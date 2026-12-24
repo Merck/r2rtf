@@ -113,9 +113,10 @@ show_values <- function(x, max = 5) {
 #'
 #' @noRd
 match_color <- function(arg, name = deparse(substitute(arg))) {
-  match_arg(arg, grDevices::colors(),
+  # An empty string is no color, for example for some cells of a column
+  match_arg(arg, c(grDevices::colors(), ""),
     several.ok = TRUE, name = name,
-    valid = "a color name in `grDevices::colors()`"
+    valid = "a color name in `grDevices::colors()`, or \"\" for no color"
   )
 }
 

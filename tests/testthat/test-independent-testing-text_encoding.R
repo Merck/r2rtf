@@ -324,3 +324,13 @@ test_that("values of a group can have different encodings", {
     expect_error(do.call(rtf_body, args), NA)
   }
 })
+
+test_that("a hyphen before a page number is not a part of the control word", {
+  number <- function(text) insert_page_numbers(rep(text, 9))[1]
+  expect_equal(number("\\tab-\\totalpage"), "\\tab -9")
+  expect_equal(number("\\fs18-\\totalpage"), "\\fs18 -9")
+  expect_equal(number("a-\\totalpage"), "a-9")
+  expect_equal(number("\\tab -\\totalpage"), "\\tab -9")
+  expect_equal(number("\\\\tab-\\totalpage"), "\\\\tab-9")
+  expect_equal(number("\\totalpage-\\totalpage"), "9-9")
+})

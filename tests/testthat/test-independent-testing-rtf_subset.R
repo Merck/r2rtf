@@ -52,7 +52,7 @@ test_that("Test whether other attributes were passed correctly", {
   expect_true(is.null(attr(tbl_sub, "rtf_pageby$by_var")))
   expect_true(is.null(attr(tbl_sub, "rtf_pageby$id")))
   expect_true(attr(tbl_sub, "last_row"))
-  expect_true(attr(tbl_sub, "text_hyphenation"))
+  expect_false(attr(tbl_sub, "text_hyphenation"))
   expect_false(attr(tbl_sub, "use_color"))
   expect_false(attr(tbl_sub, "text_new_page"))
   expect_equal(attr(tbl_sub, "col_rel_width"), c(2, 3, 4))

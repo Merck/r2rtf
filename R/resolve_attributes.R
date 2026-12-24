@@ -27,7 +27,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Update the space beside the table in the indentation of titles, sublines, footnotes, and sources.
+#'    \item Update the space beside the table in the indentation of page headers, page footers, titles, sublines, footnotes, and sources.
 #'    \item Remove the automatic column header if there is a header from `rtf_colheader()`.
 #'    \item Use the column widths of the body for column headers without widths.
 #'    \item Set the page attribute use_color to TRUE if a component or its text has a color.
@@ -38,7 +38,7 @@
 #'
 #' @noRd
 resolve_attributes <- function(tbl) {
-  for (name in c("rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
+  for (name in c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
     if (!is.null(attr(attr(tbl, name), "text_indent_reference"))) {
       attr(tbl, name) <- update_indent_space(attr(tbl, name), tbl)
     }

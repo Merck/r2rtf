@@ -53,12 +53,12 @@ e.g. c(9,20,40).}
 \item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
 use character vector with length of vector equal to number of columns or lines
 e.g. c("white","red","blue"). All possible input can be found
-in \code{grDevices::colors()}.}
+in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
 text color by column or by line of text, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column or by line of text, use character vector with

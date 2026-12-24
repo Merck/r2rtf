@@ -24,6 +24,8 @@
 #'                    e.g. c("single","single","single"). All possible input can be found in
 #'                    `r2rtf:::border_type()$name`. The names "dotted", "dashed", "small-dash",
 #'                    "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
+#'                    LibreOffice 24.2, which `write_docx()`, `write_html()`, and `write_pdf()` use, does not
+#'                    display "thick", "triple", "wavy", "double-wavy", "striped", and "frame".
 #' @param border_right Right border type. To vary right border by column or by line of a footnote or source, use
 #'                     character vector with length of vector equal to number of columns or lines
 #'                     e.g. c("single","single","single"). All possible input can be found in
@@ -40,19 +42,19 @@
 #' @param border_color_left Left border color type. Default is NULL for black. To vary left
 #'                          border color by column or by line of a footnote or source, use character vector with length of vector
 #'                          equal to number of columns or lines e.g. c("white","red","blue").
-#'                          All possible input can be found in `grDevices::colors()`.
+#'                          All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_color_right Right border color type. Default is NULL for black. To vary right
 #'                           border color by column or by line of a footnote or source, use character vector with length of vector
 #'                           equal to number of columns or lines e.g. c("white","red","blue").
-#'                           All possible input can be found in `grDevices::colors()`.
+#'                           All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_color_top Top border color type. Default is NULL for black. To vary top
 #'                         border color by column or by line of a footnote or source, use character vector with length of vector
 #'                         equal to number of columns or lines e.g. c("white","red","blue").
-#'                         All possible input can be found in `grDevices::colors()`.
+#'                         All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_color_bottom Bottom border color type. Default is NULL for black. To vary bottom
 #'                            border color by column or by line of a footnote or source, use character vector with length of vector
 #'                            equal to number of columns or lines e.g. c("white","red","blue").
-#'                            All possible input can be found in `grDevices::colors()`.
+#'                            All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param border_width Border width in twips. Default is 15 for 0.0104 inch.
 #' @param cell_justification Justification type for cell.
 #'                           All possible input are "l", "c", and "r".
@@ -87,11 +89,11 @@
 #' @param text_color Text color type. Default is NULL for black. To vary text color by column or by line of text,
 #'                   use character vector with length of vector equal to number of columns or lines
 #'                   e.g. c("white","red","blue"). All possible input can be found
-#'                   in `grDevices::colors()`.
+#'                   in `grDevices::colors()`, or `""` for no color.
 #' @param text_background_color Text background color type. Default is NULL for white. To vary
 #'                              text color by column or by line of text, use character vector with length of vector
 #'                              equal to number of columns or lines e.g. c("white","red","blue").
-#'                              All possible input can be found in `grDevices::colors()`.
+#'                              All possible input can be found in `grDevices::colors()`, or `""` for no color.
 #' @param text_indent_first A value of text indent in first line. The unit is twip.
 #' @param text_indent_left  A value of text left indent. The unit is twip.
 #' @param text_indent_right A value of text right indent. The unit is twip.
@@ -100,6 +102,8 @@
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.
+#' @param text_hyphenation A logical value to control whether display text linked with hyphenation. For a footnote or
+#'                         source, the default is FALSE in a table, and TRUE in a paragraph.
 #' @param text_convert A logical value to convert LaTeX commands, such as `"\\alpha"`, and the
 #'                     shortcuts `^`, `_`, `>=`, and `<=`. Only complete names of commands are
 #'                     converted, so write `"{\\dagger}a"` for a symbol before a letter. Units can
@@ -164,10 +168,12 @@ rtf_footnote <- function(tbl,
                          text_space_before = 15,
                          text_space_after = 15,
                          text_convert = TRUE,
-                         as_table = TRUE) {
+                         as_table = TRUE,
+                         text_hyphenation = !as_table) {
   # Check argument type
   check_args(footnote, type = "character")
-  check_args(as_table, type = "logical")
+  check_args(as_table, type = "logical", length = 1)
+  if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
@@ -196,7 +202,7 @@ rtf_footnote <- function(tbl,
     text_space_before,
     text_space_after,
     text_new_page = FALSE,
-    text_hyphenation = TRUE,
+    text_hyphenation = text_hyphenation,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
@@ -228,6 +234,7 @@ rtf_footnote <- function(tbl,
   }
 
   attr(footnote, "as_table") <- as_table
+  attr(footnote, "default_hyphenation") <- missing(text_hyphenation)
   attr(footnote, "col_rel_width") <- 1
   check_cell_nrow(cell_nrow)
   attr(footnote, "cell_nrow") <- cell_nrow

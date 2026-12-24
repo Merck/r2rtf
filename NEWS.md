@@ -10,8 +10,8 @@
   (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
 - `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
   (pharmaverse/rtflite#258).
-- `rtf_footnote("")` does not add an empty row to the table
-  (pharmaverse/rtflite#272).
+- `rtf_footnote("")` and `rtf_source("")` do not add an empty row to the table, or an empty
+  paragraph (pharmaverse/rtflite#272).
 - Missing values in a `page_by` or `subline_by` column are an error. Before, the rows were
   displayed in the group above them (pharmaverse/rtflite#267).
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
@@ -156,6 +156,16 @@
 
 ## New features
 
+- More options have the same names as in rtflite (pharmaverse/rtflite#305):
+  - Borders can be `"thick"`, `"triple"`, `"wavy"`, `"double-wavy"`, `"striped"`, `"embossed"`,
+    `"engraved"`, and `"frame"`. LibreOffice 24.2 only displays `"embossed"` and `"engraved"` of
+    them.
+  - `fig_align` of `rtf_figure()` defines the alignment of the figures.
+  - `text_hyphenation` is available in `rtf_body()`, `rtf_footnote()`, `rtf_source()`,
+    `rtf_page_header()`, and `rtf_page_footer()`.
+  - `text_indent_reference` is available in `rtf_page_header()` and `rtf_page_footer()`.
+  - Colors can be `""` for no color, for example `text_color = c("red", "")` for two columns.
+  - The output with default values does not change.
 - `rtf_body()` accepts a table without rows. The document has one page with the column header,
   title, footnote, and source. In a list of tables, a table without rows and column header is not
   displayed. The next table has its title, unless it has another one, and if it is the first table,
@@ -216,8 +226,8 @@
   (pharmaverse/rtflite#291).
 - `\totalpage` and `\pagenumber_hardcoding` are only replaced if they are page numbers.
   Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
-  directly after a control word, as in `\tab\totalpage`, is displayed. Before, it was a part
-  of the control word (pharmaverse/rtflite#292).
+  directly after a control word, as in `\tab\totalpage` and `\tab-\totalpage`, is displayed.
+  Before, it was a part of the control word (pharmaverse/rtflite#292).
 - `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
   (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
@@ -281,6 +291,8 @@
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last
   (pharmaverse/rtflite#264).
+- `border_color_first` of `rtf_page()` does not remove the color of the first row of
+  `rtf_body()` if there is a column header.
 - `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid
   code `\brdrcfNA`, and do not remove border colors of `rtf_body()`
   (pharmaverse/rtflite#264).

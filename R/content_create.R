@@ -323,8 +323,7 @@ as_rtf_colheader <- function(tbl) {
   rtf_code <- lapply(rtf_colheader, function(x) {
     rtf_table_content(x,
       use_border_bottom = TRUE,
-      col_total_width = attr(tbl, "page")$col_width,
-      hyphenation = attr(x, "text_hyphenation") %||% FALSE
+      col_total_width = attr(tbl, "page")$col_width
     )
   })
 
@@ -353,6 +352,11 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
 
   if (is.null(text)) {
     return(NULL)
+  }
+
+  # The footnote of a figure is always a paragraph, also if `as_table` was TRUE
+  if (isTRUE(attr(text, "default_hyphenation"))) {
+    attr(text, "text_hyphenation") <- !attr(text, "as_table")
   }
 
   if (attr(text, "as_table")) {

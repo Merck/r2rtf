@@ -24,6 +24,8 @@ r2rtf:::border_type()$name
 ```
 
 The border type can be used to define the top, left, right and bottom border types. 
+LibreOffice, which created the PDF below, does not display the types `"thick"`, `"triple"`, `"wavy"`,
+`"double-wavy"`, `"striped"`, and `"frame"`.
 
 This example define different top border line.
 

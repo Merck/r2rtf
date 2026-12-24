@@ -45,7 +45,8 @@ rtf_body(
   pageby_row = "column",
   subline_by = NULL,
   last_row = TRUE,
-  rows_per_page = NULL
+  rows_per_page = NULL,
+  text_hyphenation = FALSE
 )
 }
 \arguments{
@@ -64,7 +65,9 @@ column header from \code{rtf_colheader()}.}
 character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). All possible input can be found in
 \code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
-"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
+LibreOffice 24.2, which \code{write_docx()}, \code{write_html()}, and \code{write_pdf()} use, does not
+display "thick", "triple", "wavy", "double-wavy", "striped", and "frame".}
 
 \item{border_right}{Right border type. To vary right border by column or by line of a footnote or source, use
 character vector with length of vector equal to number of columns or lines
@@ -91,28 +94,28 @@ All possible input can be found in \code{r2rtf:::border_type()$name}.}
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_right}{Right border color type. Default is NULL for black. To vary right
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_top}{Top border color type. Default is NULL for black. To vary top
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_bottom}{Bottom border color type. Default is NULL for black. To vary bottom
 border color by column or by line of a footnote or source, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_last}{Last bottom border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
@@ -150,12 +153,12 @@ e.g. c(9,20,40).}
 \item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
 use character vector with length of vector equal to number of columns or lines
 e.g. c("white","red","blue"). All possible input can be found
-in \code{grDevices::colors()}.}
+in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
 text color by column or by line of text, use character vector with length of vector
 equal to number of columns or lines e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_justification}{Justification type for text. Default is NULL for center
 justification, and left justification for the columns in \code{page_by}
@@ -217,6 +220,10 @@ is used. Section rows of \code{page_by} are not counted, including the first row
 \code{pageby_row = "first_row"}. Default is NULL to define pages by \code{nrow} in \code{rtf_page()}. If the value is
 not NULL, \code{nrow} does not split pages, and there is a warning for pages with more lines than \code{nrow}.
 It is not supported in a list of tables.}
+
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. Default is
+FALSE. To vary it by column, use a logical vector with one value for each column. The text of \code{subline_by} always
+has hyphenation.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body

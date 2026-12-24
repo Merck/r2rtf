@@ -161,8 +161,9 @@ rtf_style <- function(style, name) {
   check_args(background_color, type = "character", length = 1, name = label("background_color"))
   match_color(background_color, name = label("background_color"))
 
-  color <- col_tb$type[match(color, col_tb$color)]
-  background_color <- col_tb$type[match(background_color, col_tb$color)]
+  # An empty string is no color
+  color <- col_tb$type[match(color[color != ""], col_tb$color)]
+  background_color <- col_tb$type[match(background_color[background_color != ""], col_tb$color)]
 
   code <- c(
     font_type$rtf_code[match(font, font_type$type)],

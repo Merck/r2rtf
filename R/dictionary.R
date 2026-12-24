@@ -203,11 +203,14 @@ vertical_justification <- function() {
 border_type <- function() {
   data.frame(
     name = c(
-      "", "single", "double", "dot", "dash", "small dash", "dot dash", "dot dot"
+      "", "single", "double", "dot", "dash", "small dash", "dot dash", "dot dot",
+      "thick", "triple", "wavy", "double-wavy", "striped", "embossed", "engraved", "frame"
     ),
     rtf_code = c(
       "", "\\brdrs", "\\brdrdb", "\\brdrdot", "\\brdrdash",
-      "\\brdrdashsm", "\\brdrdashd", "\\brdrdashdd"
+      "\\brdrdashsm", "\\brdrdashd", "\\brdrdashdd",
+      "\\brdrth", "\\brdrtriple", "\\brdrwavy", "\\brdrwavydb", "\\brdrdashdotstr",
+      "\\brdremboss", "\\brdrengrave", "\\brdrframe"
     ),
     stringsAsFactors = FALSE
   )

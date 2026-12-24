@@ -354,8 +354,9 @@ insert_page_numbers <- function(pages) {
   skip <- "\\\\\\\\(*SKIP)(*FAIL)|"
   name <- "\\\\(?:pgnhardcoding|totalpage)(?![A-Za-z])"
 
-  # A number directly after a control word is a part of it, so there is a space between them
-  word <- paste0("(?!", name, ")(\\\\[a-z]+(?:-?[0-9]+)?)(?=", name, ")")
+  # A number directly after a control word is a part of it, also with a hyphen before it, so there
+  # is a space between them
+  word <- paste0("(?!", name, ")(\\\\[a-z]+(?:-?[0-9]+)?)(?=-?", name, ")")
   pages[index] <- gsub(paste0(skip, word), "\\1 ", pages[index], perl = TRUE)
 
   for (i in index) {

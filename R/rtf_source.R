@@ -74,10 +74,12 @@ rtf_source <- function(tbl,
                        text_space_before = 15,
                        text_space_after = 15,
                        text_convert = TRUE,
-                       as_table = FALSE) {
+                       as_table = FALSE,
+                       text_hyphenation = !as_table) {
   # Check argument type
   check_args(source, type = "character")
-  check_args(as_table, type = "logical")
+  check_args(as_table, type = "logical", length = 1)
+  if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
@@ -106,7 +108,7 @@ rtf_source <- function(tbl,
     text_space_before,
     text_space_after,
     text_new_page = FALSE,
-    text_hyphenation = TRUE,
+    text_hyphenation = text_hyphenation,
     text_convert = text_convert,
     use_i18n = use_i18n
   )

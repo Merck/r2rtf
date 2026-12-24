@@ -13,3 +13,4 @@
 - [ ] `devtools::document()` was run
 - [ ] `NEWS.md` is updated
 - [ ] I checked whether [rtflite](https://github.com/pharmaverse/rtflite) needs the same change
+- [ ] `KNOWN_DIFFERENCES.md` is updated, if the packages are different after this change

@@ -27,13 +27,21 @@
 
 # border type
 
-            name     rtf_code
-    1                        
-    2     single      \\brdrs
-    3     double     \\brdrdb
-    4        dot    \\brdrdot
-    5       dash   \\brdrdash
-    6 small dash \\brdrdashsm
-    7   dot dash  \\brdrdashd
-    8    dot dot \\brdrdashdd
+              name         rtf_code
+    1                              
+    2       single          \\brdrs
+    3       double         \\brdrdb
+    4          dot        \\brdrdot
+    5         dash       \\brdrdash
+    6   small dash     \\brdrdashsm
+    7     dot dash      \\brdrdashd
+    8      dot dot     \\brdrdashdd
+    9        thick         \\brdrth
+    10      triple     \\brdrtriple
+    11        wavy       \\brdrwavy
+    12 double-wavy     \\brdrwavydb
+    13     striped \\brdrdashdotstr
+    14    embossed     \\brdremboss
+    15    engraved    \\brdrengrave
+    16       frame      \\brdrframe
 

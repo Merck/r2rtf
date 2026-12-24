@@ -46,7 +46,7 @@ test_that("abbreviated values are an error that names the argument", {
   expect_error(rtf_title(df, "T", text_justification = "l", text_indent_reference = "tab"), "`text_indent_reference`")
 
   expect_error(rtf_page(df, orientation = "port"), "`orientation`")
-  expect_error(rtf_page(df, border_first = "thick"), "`border_first`")
+  expect_error(rtf_page(df, border_first = "thin"), "`border_first`")
   expect_error(rtf_page(df, border_last = "sing"), "`border_last`")
   expect_error(rtf_page(df, border_color_first = "notacolor"), "`border_color_first`")
   expect_error(rtf_page(df, border_color_last = "notacolor"), "`border_color_last`")

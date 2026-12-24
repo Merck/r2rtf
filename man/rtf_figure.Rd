@@ -4,7 +4,13 @@
 \alias{rtf_figure}
 \title{Add Figure Attributes}
 \usage{
-rtf_figure(tbl, fig_width = 5, fig_height = 5, fig_format = NULL)
+rtf_figure(
+  tbl,
+  fig_width = 5,
+  fig_height = 5,
+  fig_format = NULL,
+  fig_align = "center"
+)
 }
 \arguments{
 \item{tbl}{A data frame.}
@@ -14,6 +20,8 @@ rtf_figure(tbl, fig_width = 5, fig_height = 5, fig_format = NULL)
 \item{fig_height}{the height of figures in inch, one value or one value for each figure}
 
 \item{fig_format}{the figure format defined in \code{r2rtf:::fig_format()}}
+
+\item{fig_align}{the alignment of all figures, \code{"left"}, \code{"center"}, or \code{"right"}}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for figure body
