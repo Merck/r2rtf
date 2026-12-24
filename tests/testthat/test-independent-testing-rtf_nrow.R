@@ -244,9 +244,28 @@ test_that("each line of a text with line breaks is counted with its own width", 
   # Rich text, empty lines, and an indentation of the first line
   text <- c("{\\b aa\nbb} c", "\na\n\n", "no break", "\n")
   width <- rtf_strwidth(rtf_body(data.frame(text, stringsAsFactors = FALSE), text_indent_first = 144), by_line = TRUE)
-  expect_equal(lengths(width), c(2, 2, 0, 0))
+  expect_equal(lengths(width), c(2, 2, 0, 1))
   expect_equal(width[[2]][1], 0.1)
+
+  # Only the first line has the indentation, as in LibreOffice
+  part <- c("a", rep(paste(rep("word", 14), collapse = " "), 2))
+  indent <- function(first, left) {
+    x <- data.frame(x = paste(part, collapse = "\n"), stringsAsFactors = FALSE)
+    x <- rtf_body(rtf_page(x, col_width = 4.3025), text_indent_first = first, text_indent_left = left)
+    title <- attr(rtf_title(x, x[[1]], text_font_size = 9, text_indent_first = first), "rtf_title")
+    c(rtf_encode(x, verbose = TRUE)$info$nrow, nrow_paragraph(title, 4.3025 - left / 1440))
+  }
+  expect_equal(indent(-360, 360), c(5, 5))
+  expect_equal(indent(360, 0), c(3, 3))
+  x <- data.frame(x = c("aa\nbbbb", "aaaa\nbb", "{\\b aaaa}\nbb", "aaaa"), stringsAsFactors = FALSE)
+  width <- as.vector(rtf_strwidth(rtf_body(x, text_font = 9, text_indent_first = 1440)))
+  expect_equal(width, c(1 + 2 * 0.075, 1.3, 1.3, 1.3))
 
   # A backslash after a line break
   expect_equal(rtf_nline_vector(c("a\\line\\\\b", "a\\line b"), 0.1, 1), c(2, 2))
+  # A backslash after the number of a control word
+  font <- function(text) grepl("SimSun", rtf_encode(rtf_body(data.frame(x = text)))$start)
+  expect_true(font("{\\f10\\\\server}"))
+  color <- function(text) grepl("colortbl", rtf_encode(rtf_body(data.frame(x = text)))$start)
+  expect_false(color("\\cf\\\\5"))
 })

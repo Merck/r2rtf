@@ -460,6 +460,24 @@ test_that("a table without rows displays its column header, title, footnote, and
   )
   expect_equal(text(row(x)), c("g", "id", "x"))
 
+  # They have the default value
+  default <- rtf_encode(rtf_footnote(rtf_body(tbl[0, ]), "Footnote"))
+  no_value <- ifelse(tbl$x[0] == "a", 1, 2)
+  for (arg in grep("^(text|border|cell)_", names(formals(rtf_body)), value = TRUE)) {
+    for (value in list(no_value, character(), matrix("a", 0, 3))) {
+      x <- do.call(rtf_body, c(list(tbl[0, ]), stats::setNames(list(value), arg)))
+      expect_equal(rtf_encode(rtf_footnote(x, "Footnote")), default)
+    }
+  }
+  expect_error(rtf_body(tbl, text_format = logical()), "`text_format`")
+  expect_error(rtf_body(data.frame()), "`tbl` has no columns")
+
+  # The names of rtflite, and a color table
+  x <- rtf_footnote(rtf_body(tbl[0, ], border_last = "dashed", border_color_last = "red"), "Footnote")
+  expect_equal(bottom(row(x)[1]), "clbrdrb\\brdrdash")
+  expect_match(row(x)[1], "clbrdrb\\brdrdash\\brdrw15\\brdrcf552", fixed = TRUE)
+  expect_match(rtf_encode(x)$start, "colortbl", fixed = TRUE)
+
   # Without column header
   x <- rtf_encode(rtf_title(rtf_body(tbl[0, ], as_colheader = FALSE), "Title"))$body
   expect_match(x, "Title", fixed = TRUE)

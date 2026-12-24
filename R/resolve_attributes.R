@@ -143,6 +143,8 @@ uses_color <- function(tbl) {
     "border_color_first", "border_color_last"
   )
   color <- unlist(lapply(text_parts(tbl), function(x) attributes(x)[color]))
+  # The border below the column header of a table without rows
+  color <- c(color, attr(tbl, "border_no_row")$color_last)
 
   !all(color %in% c("black", "")) ||
     has_control_word(tbl, "\\\\(cf|cb|chcbpat|chcfpat|highlight)0*[1-9]")

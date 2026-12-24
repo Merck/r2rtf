@@ -73,15 +73,19 @@ rtf_strwidth <- function(tbl, by_line = FALSE) {
   )
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
-  width <- font_width(db)
+  text_indent <- rep_len(text_indent, nrow(db))
 
-  # The parts of a text with formats, such as "{\\b text}", have their own font
-  index <- which(if (by_line) has_line_break(db$text) else text != db$text)
+  # Lines of a text with line breaks, or parts of a text with formats, such as "{\\b text}",
+  # which have their own font. Only the first line has the indentation
+  has_break <- has_line_break(db$text)
+  index <- which(has_break | (!by_line & text != db$text))
+  if (!by_line) {
+    index <- index[text[index] != db$text[index] | text_indent[index] != 0]
+  }
   line_width <- vector("list", nrow(db))
   if (length(index) > 0) {
     value <- unique(text[index])
-    part <- format_part(value)
-    part$line <- part$line - part$line[match(part$id, part$id)] + 1
+    part <- text_part(value)
     part <- part[!part$text %in% c("", "\n"), ]
 
     # Repeat the parts for all cells with the same text
@@ -99,20 +103,20 @@ rtf_strwidth <- function(tbl, by_line = FALSE) {
     line <- paste(cell, part$line)
     first <- !duplicated(line)
     total <- as.vector(rowsum(font_width(part), line, reorder = FALSE))
-    line_width[index] <- Map(function(width, line) {
-      replace(numeric(max(0, line)), line, width)
-    }, split(total, factor(cell[first], index)), split(part$line[first], factor(cell[first], index)))
+    group <- factor(cell[first], index)
+    line_width[index] <- Map(function(width, line, indent) {
+      width <- replace(numeric(max(1, line)), line, width)
+      width[1] <- width[1] + indent
+      width
+    }, split(total, group), split(part$line[first], group), text_indent[index])
   }
   if (by_line) {
-    line_width[index] <- Map(`+`, line_width[index], rep_len(text_indent, nrow(db))[index])
     return(line_width)
   }
 
+  width <- font_width(db) + text_indent
   # The width of a cell is the width of its widest line
-  width[index] <- vapply(line_width[index], function(x) max(0, x), numeric(1))
-
-  # Add indent space
-  width <- width + text_indent
+  width[index] <- vapply(line_width[index], max, numeric(1))
   width[is.na(width)] <- 0
 
   if (!is.null(dim(tbl))) {
@@ -120,6 +124,26 @@ rtf_strwidth <- function(tbl, by_line = FALSE) {
   }
 
   width
+}
+
+# The parts of texts with formats or line breaks, like format_part(), with the number of the
+# line in its text
+text_part <- function(text) {
+  is_format <- grepl("{\\", text, fixed = TRUE)
+  part <- list()
+  if (any(is_format)) {
+    part[[1]] <- format_part(text[is_format])
+    part[[1]]$line <- part[[1]]$line - part[[1]]$line[match(part[[1]]$id, part[[1]]$id)] + 1
+    part[[1]]$id <- which(is_format)[part[[1]]$id]
+  }
+  if (!all(is_format)) {
+    line <- regmatches(text[!is_format], find_line_break(text[!is_format]), invert = TRUE)
+    part[[2]] <- data.frame(
+      id = rep(which(!is_format), lengths(line)), line = sequence(lengths(line)), text = unlist(line),
+      is_bold = FALSE, is_italic = FALSE, font = NA_real_, size = NA_real_, stringsAsFactors = FALSE
+    )
+  }
+  do.call(rbind, part)
 }
 
 # Width in inches of the texts in a data frame with the columns `text`, `font` (the number in

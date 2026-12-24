@@ -116,6 +116,7 @@ rtf_encode <- function(tbl,
       if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
         stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
       }
+      for (i in seq_along(tbl)) check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))
       tbl <- remove_empty_table(tbl)
       # A list with one table is the same as the table
       if (length(tbl) == 1) {
@@ -125,7 +126,6 @@ rtf_encode <- function(tbl,
         ))
       }
       for (i in seq_along(tbl)) {
-        check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))
         tbl[[i]] <- remove_empty_footnote(tbl[[i]])
         attr(tbl[[i]], "page")$page_title <- page_title
         attr(tbl[[i]], "page")$page_footnote <- page_footnote
