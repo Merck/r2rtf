@@ -9,8 +9,9 @@ sections before you update r2rtf in a project with existing tables:
 - Page breaks can move. A page has at most `nrow` lines of `rtf_page()`, unless one row is higher
   than a page, or `rows_per_page` of `rtf_body()` defines the pages. The width of text is also
   measured more exactly.
-- Text is displayed as it is written. Backslashes, braces, and characters that are not ASCII are not
-  lost, and only complete names of LaTeX commands are converted.
+- Backslashes and braces in text are displayed, unless they are part of a command or shortcut, such
+  as `\alpha` or `{^a}`. Only complete names of LaTeX commands are converted. Characters that are not
+  ASCII are displayed correctly in all fonts.
 - A document has one page header and one page footer. Use `assemble_rtf()` for tables with different
   ones.
 
@@ -70,15 +71,16 @@ The differences between both packages that remain are listed in
   displayed, but other values were displayed as R code, such as `c("a", "b")`, or stopped with an
   error of R. Convert the column to text first, for example with `vapply(tbl$x, toString, "")` for a
   list (pharmaverse/rtflite#347).
-- `rtf_read_figure()` stops if the format of a file is not PNG, JPEG, or EMF
-  (pharmaverse/rtflite#259).
+- `rtf_read_figure()` stops if the extension of a file is not `.png`, `.jpg`, `.jpeg`, or `.emf`.
+  Before, the picture in the RTF was not valid (pharmaverse/rtflite#259).
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
 - `assemble_rtf()` stops if the end of an input file is missing, for example because the program
   that wrote it was stopped, or if a brace has no pair. The message has the name of the file.
-  Before, it wrote a file that was not valid without a message (pharmaverse/rtflite#386).
+  Before, it wrote the output file without a message, and this file could be not valid
+  (pharmaverse/rtflite#386).
 - `rtf_encode()` stops if the tables of a list have different page headers or different page
   footers, also if only the format is different, because a document has one of each. Use
   `assemble_rtf()` for them. Before, LibreOffice displayed the first one on all pages
@@ -395,8 +397,8 @@ The differences between both packages that remain are listed in
 - `write_html()` writes figures into the HTML file. Before, each picture was another file
   next to it, and a figure without a title was missing (pharmaverse/rtflite#301).
 - `write_html()` writes all lines of a title if they have different values of
-  `text_justification`, and the text after a `\par` in a title, subline, footnote, or source.
-  Before, only the first line was in the HTML file.
+  `text_justification`, and the text after a `\par` in a title, subline, footnote, or source that is
+  not displayed as a table. Before, only the first line was in the HTML file.
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
