@@ -228,7 +228,7 @@ renumber_colors <- function(x, number) {
   new <- number[old + 1]
   # A number without a color in the table does not change
   new[is.na(new)] <- old[is.na(new)]
-  code[is_color] <- paste0(name, new)
+  code[is_color] <- paste0(name, rtf_number(new))
   regmatches(x, position) <- list(code)
   x
 }

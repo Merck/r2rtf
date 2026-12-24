@@ -63,10 +63,13 @@ rtf_convert_format <- function(input,
       x <- update_cellx(x)
 
       index <- grep("^\\{\\\\pard", x)
+      # A figure has no cells
+      max_twip <- attr(x, "max_twip")
+      if (!is.null(max_twip)) max_twip <- rtf_number(max_twip)
 
       x_cell <- gsub("\\\\par", "\\\\cell", x[index])
       x_cell <- paste0(
-        "\\trowd\\trgaph108\\trleft0\\trqc\\cellx", attr(x, "max_twip"), "\n",
+        "\\trowd\\trgaph108\\trleft0\\trqc\\cellx", max_twip, "\n",
         x_cell, "\n\\intbl\\row\\pard"
       )
 
@@ -213,8 +216,8 @@ update_cellx <- function(x, tolerance = 5) {
 
   cellx_update <- unlist(tapply(cellx_num, cellx_diff, function(x) rep(max(x), length(x))))
 
-  origin <- paste0("\\\\cellx", cellx_num[cellx_num != cellx_update])
-  convert <- paste0("\\\\cellx", cellx_update[cellx_num != cellx_update])
+  origin <- paste0("\\\\cellx", rtf_number(cellx_num[cellx_num != cellx_update]))
+  convert <- paste0("\\\\cellx", rtf_number(cellx_update[cellx_num != cellx_update]))
 
   for (i in seq_along(origin)) {
     x[index] <- gsub(origin[i], convert[i], x[index])

@@ -651,3 +651,79 @@ test_that("border_first and border_last can be NULL, which keeps the borders of 
   expect_match(empty(border_last = NULL), "clbrdrb\\brdrdash", fixed = TRUE)
   expect_false(grepl("clbrdrb\\brdrdash", empty(border_last = ""), fixed = TRUE))
 })
+
+# The text of the cells in column x, without the column header
+cell_text <- function(x, ...) {
+  tbl <- data.frame(id = seq_along(x))
+  tbl$x <- x
+  rtf <- paste(unlist(rtf_encode(rtf_body(tbl, ...))), collapse = "\n")
+  cell <- regmatches(rtf, gregexpr("(?<=\\{\\\\f0 )[^}]*(?=\\}\\\\cell)", rtf, perl = TRUE))[[1]]
+  matrix(cell, ncol = 2, byrow = TRUE)[-1, 2]
+}
+
+test_that("a column that can not be displayed as text is an error with its name", {
+  tbl <- data.frame(id = 1:2)
+  invalid <- list(
+    "a list" = list(c("a", "b"), 1:3),
+    "a list" = list("a", "b"),
+    "a list" = I(list("a", "b")),
+    "a list" = tapply(1:4, c(1, 1, 2, 2), range),
+    "a data frame" = data.frame(p = 1:2, q = 3:4),
+    "a data frame" = data.frame(p = 1:2),
+    "a matrix" = matrix(1:4, nrow = 2),
+    "a matrix" = matrix(1:2, ncol = 1),
+    "an array" = array(1:8, c(2, 2, 2))
+  )
+  for (i in seq_along(invalid)) {
+    tbl$x <- invalid[[i]]
+    message <- paste0(
+      "Column `x` of `tbl` is ", names(invalid)[i], ", which can not be displayed. ",
+      "Convert the column to text first"
+    )
+    expect_error(rtf_body(tbl), message, fixed = TRUE)
+    # R does not keep the dimensions of an array with three dimensions
+    if (length(dim(invalid[[i]])) < 3) expect_error(rtf_body(tbl[0, ]), "Column `x` of `tbl` is ")
+    # Also if the column is a label
+    expect_error(rtf_body(tbl, page_by = "x"), message, fixed = TRUE)
+    # Other functions do not use the columns
+    expect_error(rtf_body(rtf_title(tbl, "Title")), message, fixed = TRUE)
+  }
+
+  # The message has all columns
+  tbl$y <- list(1, 2)
+  expect_error(rtf_body(tbl), "Column `x` of .*\nColumn `y` of ")
+
+  # A function with several values gives a matrix
+  tbl <- stats::aggregate(Sepal.Length ~ Species, iris, function(x) c(mean = mean(x), sd = stats::sd(x)))
+  expect_error(rtf_body(tbl), "Column `Sepal.Length` of `tbl` is a matrix", fixed = TRUE)
+})
+
+test_that("columns of other types are displayed as text", {
+  expect_equal(cell_text(c("a", NA, "c")), c("a", "", "c"))
+  expect_equal(cell_text(factor(c("b", "a", NA))), c("b", "a", ""))
+  expect_equal(cell_text(as.Date(c("2024-01-02", NA))), c("2024-01-02", ""))
+  expect_equal(
+    cell_text(as.POSIXct(c("2024-01-02 03:04:05", NA), tz = "America/New_York")),
+    c("2024-01-02 03:04:05", "")
+  )
+  # A POSIXlt value is a list
+  expect_equal(
+    cell_text(as.POSIXlt(c("2024-01-02 03:04:05", "2024-01-03 03:04:05"), tz = "UTC")),
+    c("2024-01-02 03:04:05", "2024-01-03 03:04:05")
+  )
+  expect_equal(cell_text(as.difftime(c(1, 2.5), units = "hours")), c("1", "2.5"))
+  expect_equal(cell_text(c(TRUE, NA, FALSE)), c("TRUE", "", "FALSE"))
+  expect_equal(cell_text(1:2), c("1", "2"))
+  # The exponent of a number in the data is not changed
+  expect_equal(cell_text(c(1.5, 1e5, NaN, Inf)), c("1.5", "1e+05", "NaN", "Inf"))
+  expect_equal(cell_text(c(1 + 2i, NA)), c("1+2i", ""))
+  expect_equal(cell_text(as.raw(1:2)), c("01", "02"))
+  expect_equal(cell_text(I(c("a", "b"))), c("a", "b"))
+  # Vectors with a class, such as those of the packages hms and haven
+  expect_equal(cell_text(structure(c(3600, 60), units = "secs", class = c("hms", "difftime"))), c("3600", "60"))
+  expect_equal(cell_text(structure(c(1, 2), labels = c(No = 1), class = "haven_labelled")), c("1", "2"))
+  expect_equal(cell_text(numeric_version(c("1.2", "1.10"))), c("1.2", "1.10"))
+  # An array with one dimension
+  expect_equal(cell_text(table(c("a", "b", "b"))), c("1", "2"))
+  expect_equal(cell_text(tapply(1:4, c(1, 1, 2, 2), mean)), c("1.5", "3.5"))
+})

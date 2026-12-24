@@ -176,3 +176,13 @@ test_that("text color checks", {
     "cb479"
   )
 })
+
+test_that("each letter of the format is written once, in the order of its first occurrence", {
+  expect_equal(rtf_text("a", format = "bb"), rtf_text("a", format = "b"))
+  expect_match(rtf_text("a", format = "^_^"), "\\f0\\super\\sub a", fixed = TRUE)
+  expect_match(rtf_text("a", format = "ibib"), "\\f0\\i\\b a", fixed = TRUE)
+  expect_match(rtf_text("a", format = "ubu"), "\\f0\\ul\\b a", fixed = TRUE)
+  # Each value of a vector
+  x <- rtf_text(c("a", "b", "c"), format = c("bb", "bi", ""))
+  expect_equal(as.vector(x), c("\\fs24{\\f0\\b a}", "\\fs24{\\f0\\b\\i b}", "\\fs24{\\f0 c}"))
+})

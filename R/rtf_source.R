@@ -17,7 +17,8 @@
 
 #' @title Add Data Source Attributes to the Table
 #'
-#' @param source A character vector. Each value is a separate line.
+#' @param source A character vector. Each value is a separate line. A missing value is an error.
+#'               There is no source if the vector has no values.
 #' @inheritParams rtf_footnote
 #'
 #' @details
@@ -77,12 +78,19 @@ rtf_source <- function(tbl,
                        as_table = FALSE,
                        text_hyphenation = !as_table) {
   # Check argument type
-  check_not_null(source)
+  check_value(source)
   check_args(source, type = "character")
+  is_empty <- length(source) == 0
+  if (is_empty) source <- ""
   check_args(as_table, type = "logical", length = 1)
   if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
-  if (as_table) check_value(border_width) else check_value(text_indent_reference)
+  if (as_table) {
+    check_value(border_width)
+    check_value(cell_height)
+  } else {
+    check_value(text_indent_reference)
+  }
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -115,8 +123,6 @@ rtf_source <- function(tbl,
     use_i18n = use_i18n
   )
 
-  if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
-
   # Define border object. The arguments are also checked if they are not used
   bordered <- obj_rtf_border(source,
     border_left,
@@ -136,6 +142,14 @@ rtf_source <- function(tbl,
     cell_justification = cell_justification,
     cell_vertical_justification = cell_vertical_justification
   )
+  check_cell_nrow(cell_nrow)
+
+  # Without text, the arguments are checked, but there is no source
+  if (is_empty) {
+    return(tbl)
+  }
+
+  if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
   if (as_table) {
     source <- bordered
     if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -143,7 +157,6 @@ rtf_source <- function(tbl,
 
   attr(source, "as_table") <- as_table
   attr(source, "col_rel_width") <- 1
-  check_cell_nrow(cell_nrow)
   attr(source, "cell_nrow") <- cell_nrow
   if (!as_table) source <- set_indent_reference(source, tbl, text_indent_reference)
   attr(tbl, "rtf_source") <- source

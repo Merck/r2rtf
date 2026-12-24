@@ -20,7 +20,8 @@
 #' @details
 #' A table without rows has one page with the column header, title, footnote, and source.
 #'
-#' @param tbl A data frame.
+#' @param tbl A data frame. The columns are displayed as text. A column that is a list, a data frame,
+#'            or a matrix is an error. Convert it to text first.
 #' @param text_justification Justification type for text. Default is NULL for center
 #'                           justification, and left justification for the columns in `page_by`
 #'                           and `subline_by`. To vary text justification by column, use character
@@ -175,8 +176,10 @@ rtf_body <- function(tbl,
                      rows_per_page = NULL,
                      text_hyphenation = FALSE) {
   # Check argument type
+  check_not_null(tbl)
   check_args(tbl, type = c("data.frame"))
   if (ncol(tbl) == 0) stop("`tbl` has no columns", call. = FALSE)
+  check_column_type(tbl)
 
   # Arguments that are created from the data have no values if the table has no rows, for example
   # `text_format = ifelse(tbl$x == "Total", "b", "")`
@@ -202,6 +205,7 @@ rtf_body <- function(tbl,
   check_value(new_page)
   check_value(pageby_row)
   check_value(border_width)
+  check_value(cell_height)
 
   # A vector without names is no variable
   if (length(group_by) == 0) group_by <- NULL

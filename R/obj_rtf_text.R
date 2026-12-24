@@ -25,7 +25,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    \item Define text attributes based on the input.
 #'    \item Return text with attributes.
 #'  }
@@ -78,12 +78,12 @@ obj_rtf_text <- function(text,
   check_args(text_convert, type = c("logical"))
 
   check_value(text_font)
-  check_value(text_font_size)
-  check_value(text_indent_first)
-  check_value(text_indent_left)
-  check_value(text_indent_right)
-  check_value(text_space_before)
-  check_value(text_space_after)
+  check_number(text_font_size)
+  check_number(text_indent_first, "finite")
+  check_number(text_indent_left, "finite")
+  check_number(text_indent_right, "finite")
+  check_number(text_space_before, "finite")
+  check_number(text_space_after, "finite")
   check_value(text_convert)
 
   match_arg(text_font, font_type()$type, several.ok = TRUE)
@@ -92,8 +92,6 @@ obj_rtf_text <- function(text,
   if (!is.null(text_format)) {
     match_arg(unlist(strsplit(text_format, "")), font_format()$type, several.ok = TRUE, name = "text_format")
   }
-
-  stopifnot(text_font_size > 0)
 
   match_color(text_color)
   match_color(text_background_color)

@@ -130,7 +130,7 @@ as_rtf_page <- function(tbl) {
   page <- attr(tbl, "page")
 
   page_size <- c("\\paperw", "\\paperh")
-  page_size <- paste(paste0(page_size, inch_to_twip(c(page$width, page$height))), collapse = "")
+  page_size <- paste(paste0(page_size, rtf_number(inch_to_twip(c(page$width, page$height)))), collapse = "")
 
   if (page$orientation == "landscape") {
     page_size <- paste0(page_size, "\\landscape\n")
@@ -187,7 +187,7 @@ as_rtf_margin <- function(tbl) {
   page <- attr(tbl, "page")
 
   margin <- c("\\margl", "\\margr", "\\margt", "\\margb", "\\headery", "\\footery")
-  margin <- paste(paste0(margin, inch_to_twip(page$margin)), collapse = "")
+  margin <- paste(paste0(margin, rtf_number(inch_to_twip(page$margin))), collapse = "")
   margin <- paste0(margin, "\n")
 
   margin

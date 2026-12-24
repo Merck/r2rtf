@@ -41,7 +41,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
 #'    \item Set default page attributes and register use_color attribute.
 #'    \item Define column header attributes of \code{tbl} based on the input.
@@ -158,6 +158,7 @@ rtf_colheader <- function(tbl,
 
   # Define border attributes
   check_value(border_width)
+  check_value(cell_height)
   colheader <- obj_rtf_border(colheader,
     border_left,
     border_right,

@@ -24,7 +24,7 @@ test_that("Test if argument types are checked correctly", {
 test_that("Test if function will stop when providing invalid argument values", {
   expect_error(rtf_page(df, width = 0))
   expect_error(rtf_page(df, height = 0))
-  expect_error(rtf_page(df, margin = rep(0, 6)))
+  expect_error(rtf_page(df, margin = rep(-1, 6)))
   expect_error(rtf_page(df, orientation = "ori"))
   expect_error(rtf_page(df, nrow = 0))
   expect_error(rtf_page(df, col_width = 0))

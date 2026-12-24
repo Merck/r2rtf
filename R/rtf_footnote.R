@@ -18,7 +18,8 @@
 #' @title Add Footnote Attributes to Table
 #'
 #' @param tbl A data frame.
-#' @param footnote A vector of character for footnote text. Each value is a separate line.
+#' @param footnote A vector of character for footnote text. Each value is a separate line. A missing value is
+#'                 an error. There is no footnote if the vector has no values.
 #' @param border_left Left border type. To vary left border by column or by line of a footnote or source, use
 #'                    character vector with length of vector equal to number of columns or lines
 #'                    e.g. c("single","single","single"). All possible input can be found in
@@ -85,7 +86,7 @@
 #'                    are permitted as input for e.g. "ub" for bold and underlined text. To vary
 #'                    text format by column or by line of text, use character vector with length of vector equal to
 #'                    number of columns or lines e.g. c("i","u","ib"). All possible input
-#'                    can be found in `r2rtf:::font_format()$type`.
+#'                    can be found in `r2rtf:::font_format()$type`. A letter that is repeated has no effect.
 #' @param text_color Text color type. Default is NULL for black. To vary text color by column or by line of text,
 #'                   use character vector with length of vector equal to number of columns or lines
 #'                   e.g. c("white","red","blue"). All possible input can be found
@@ -171,14 +172,19 @@ rtf_footnote <- function(tbl,
                          as_table = TRUE,
                          text_hyphenation = !as_table) {
   # Check argument type
-  check_not_null(footnote)
+  check_value(footnote)
   check_args(footnote, type = "character")
+  is_empty <- length(footnote) == 0
+  if (is_empty) footnote <- ""
   check_args(as_table, type = "logical", length = 1)
   if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
   # The footnote of a figure is always a paragraph, so its borders are not used
   if (!as_table) check_value(text_indent_reference)
-  if (as_table && is.data.frame(tbl)) check_value(border_width)
+  if (as_table && is.data.frame(tbl)) {
+    check_value(border_width)
+    check_value(cell_height)
+  }
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -211,8 +217,6 @@ rtf_footnote <- function(tbl,
     use_i18n = use_i18n
   )
 
-  if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
-
   # Define border object. The arguments are also checked if they are not used
   bordered <- obj_rtf_border(footnote,
     border_left,
@@ -232,6 +236,14 @@ rtf_footnote <- function(tbl,
     cell_justification = cell_justification,
     cell_vertical_justification = cell_vertical_justification
   )
+  check_cell_nrow(cell_nrow)
+
+  # Without text, the arguments are checked, but there is no footnote
+  if (is_empty) {
+    return(tbl)
+  }
+
+  if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
   if (as_table) {
     footnote <- bordered
     if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -240,7 +252,6 @@ rtf_footnote <- function(tbl,
   attr(footnote, "as_table") <- as_table
   attr(footnote, "default_hyphenation") <- missing(text_hyphenation)
   attr(footnote, "col_rel_width") <- 1
-  check_cell_nrow(cell_nrow)
   attr(footnote, "cell_nrow") <- cell_nrow
   if (!as_table) footnote <- set_indent_reference(footnote, tbl, text_indent_reference)
   attr(tbl, "rtf_footnote") <- footnote

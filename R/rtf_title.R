@@ -21,8 +21,9 @@
 #' Add title, subtitle, and other attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param title Title in a character vector. Each value is a separate line.
-#' @param subtitle Subtitle in a character vector. Each value is a separate line after the title.
+#' @param title Title in a character vector. Each value is a separate line. A missing value is an error.
+#' @param subtitle Subtitle in a character vector. Each value is a separate line after the title. There is no
+#'                 title if both vectors have no values.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
 #'
@@ -34,7 +35,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
 #'    \item Set default page attributes and register use_color attribute.
 #'    \item Define title attributes of \code{tbl} based on the input.
 #'    \item Return \code{tbl}.
@@ -72,6 +73,8 @@ rtf_title <- function(tbl,
   # check argument types
   check_args(title, type = c("character"))
   check_args(subtitle, type = c("character"))
+  check_missing(title)
+  check_missing(subtitle)
   text <- unlist(c(title, subtitle))
   is_empty <- length(text) == 0
   if (is_empty) text <- ""
@@ -129,7 +132,8 @@ rtf_title <- function(tbl,
 #' Add subline attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param text A character vector of subline. Each value is a separate line.
+#' @param text A character vector of subline. Each value is a separate line. A missing value is an error.
+#'             There is no subline if the vector has no values.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
 #'
@@ -168,8 +172,10 @@ rtf_subline <- function(tbl,
                         text_hyphenation = TRUE,
                         text_convert = TRUE) {
   # Input checking
-  check_not_null(text)
+  check_value(text)
   check_args(text, type = c("character"))
+  is_empty <- length(text) == 0
+  if (is_empty) text <- ""
 
   check_value(text_indent_reference)
   check_indent_reference(text_indent_reference)
@@ -203,6 +209,11 @@ rtf_subline <- function(tbl,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
+
+  # Without text, the arguments are checked, but there is no subline
+  if (is_empty) {
+    return(tbl)
+  }
 
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
