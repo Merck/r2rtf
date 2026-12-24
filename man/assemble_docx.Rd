@@ -7,9 +7,9 @@
 assemble_docx(input, output, landscape = FALSE)
 }
 \arguments{
-\item{input}{Character vector of file path.}
+\item{input}{Character vector of file path. All files must exist.}
 
-\item{output}{Character string to the output file path.}
+\item{output}{Character string to the output file path, with the extension \code{.docx}.}
 
 \item{landscape}{Logical vector to determine page direction.}
 }

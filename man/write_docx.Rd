@@ -7,7 +7,8 @@
 write_docx(rtf, file)
 }
 \arguments{
-\item{rtf}{A character rtf encoding string rendered by \code{rtf_encode()}.}
+\item{rtf}{The RTF code from \code{rtf_encode()}, or the lines of an RTF file. Other text
+is an error.}
 
 \item{file}{A character string naming a file to save docx file.}
 }
