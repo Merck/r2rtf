@@ -153,8 +153,11 @@ test_that("each file starts on a new page, also if a word processor saved it", {
   # Sections in a file keep their type, and the first file does not change
   expect_equal(
     regmatches(x, gregexpr("(?<!\\\\)\\\\sbk[a-z]+", x, perl = TRUE))[[1]],
-    paste0("\\sbk", c("none", "none", "none", "col", "even", "odd", "page", "page"))
+    paste0("\\sbk", c("none", "none", "page", "none", "page", "col", "page", "even", "page", "odd", "page", "page"))
   )
+  # The space after the control word is not text
+  file <- saved_file("\\deftab720\\sectd\\cols1\\sbknone 5 subjects\\par")
+  expect_match(assemble(file, file), "\\cols1\\sbkpage 5 subjects\\par", fixed = TRUE)
 })
 
 test_that("groups before a table that are not displayed are not text", {
