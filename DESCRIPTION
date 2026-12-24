@@ -46,7 +46,6 @@ Suggests:
     magrittr,
     officer,
     rmarkdown,
-    stringi,
     testthat,
     tidyr,
     xml2

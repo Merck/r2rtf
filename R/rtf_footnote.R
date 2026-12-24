@@ -91,7 +91,10 @@
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.
-#' @param text_convert A logical value to convert special characters.
+#' @param text_convert A logical value to convert LaTeX commands, such as `\\alpha`, and the
+#'                     shortcuts `^`, `_`, `>=`, and `<=`. RTF control words for characters and
+#'                     paragraphs, such as `\\line`, are always used. Other backslashes and braces
+#'                     are displayed as they are.
 #'
 #' @section Specification:
 #' \if{latex}{

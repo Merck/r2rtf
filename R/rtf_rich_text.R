@@ -128,6 +128,9 @@ rtf_rich_text <- function(
     FUN.VALUE = "character"
   )
 
+  # The complete text is encoded again, so keep literal underscores and carets
+  extracted$replacements <- gsub("([_^])", "\\\\\\1", extracted$replacements)
+
   # Insert `rtf_text()` calls into the original text
   new_text <- text
   for (i in seq_along(extracted$matches)) {

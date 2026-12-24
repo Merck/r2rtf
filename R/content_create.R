@@ -324,13 +324,7 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
         use_border_bottom = TRUE
       )
     } else {
-      if (any(attr(text, "text_convert"))) {
-        # Get use_i18n from text attributes
-        use_i18n <- attr(text, "use_i18n") %||% FALSE
-        text_matrix <- convert(text, use_i18n = use_i18n)
-      } else {
-        text_matrix <- text
-      }
+      text_matrix <- encode_text(text, attr(text, "text_convert"))
 
       text_matrix <- matrix(paste(text_matrix, collapse = "\\line "), nrow = 1, ncol = 1)
 
