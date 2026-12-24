@@ -18,6 +18,12 @@
 #' @title Add Table Body Attributes to the Table
 #'
 #' @param tbl A data frame.
+#' @param text_justification Justification type for text. Default is NULL for center
+#'                           justification, and left justification for the columns in `page_by`
+#'                           and `subline_by`. To vary text justification by column, use character
+#'                           vector with length of vector equal to number of columns displayed
+#'                           e.g. c("c","l","r").
+#'                           All possible input can be found in `r2rtf:::justification()$type`.
 #' @param as_colheader A boolean value to indicate whether to add default column header to the table.
 #'                  Default is TRUE to use data frame column names as column header.
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
@@ -35,12 +41,6 @@
 #' @param subline_by Column names in a character vector to subline by table in sections.
 #' @param last_row A boolean value to indicate whether the table contains the last row of the
 #'                 final table.
-#' @param text_justification Justification type for text. Default is NULL for center
-#'                           justification, and left justification for the columns in `page_by`
-#'                           and `subline_by`. To vary text justification by column, use character
-#'                           vector with length of vector equal to number of columns displayed
-#'                           e.g. c("c","l","r").
-#'                           All possible input can be found in `r2rtf:::justification()$type`.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'

@@ -1,3 +1,5 @@
+^AGENTS\.md$
+^KNOWN_DIFFERENCES\.md$
 ^\.github$
 ^sync_bitbucket\.R$
 ..Rcheck
@@ -46,5 +48,3 @@ lib_paths
 ^CITATION\.cff$
 ^\.claude$
 ^CLAUDE\.md$
-^AGENTS\.md$
-^KNOWN_DIFFERENCES\.md$
