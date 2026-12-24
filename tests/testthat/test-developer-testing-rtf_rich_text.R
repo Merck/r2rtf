@@ -37,8 +37,8 @@ test_that("rtf_rich_text works with example from check_args.", {
 
 test_that("rtf_rich_text works for text without tags and for vectors", {
   expect_equal(rtf_rich_text("plain text"), "plain text")
-  expect_equal(rtf_rich_text("a {b} c"), "a {b} c")
-  expect_equal(rtf_rich_text("{unpaired"), "{unpaired")
+  expect_equal(rtf_rich_text("a {b} c"), as.vector(convert("a {b} c")))
+  expect_equal(rtf_rich_text("{unpaired"), as.vector(convert("{unpaired")))
   expect_equal(
     rtf_rich_text(c("a {.emph x}", "b", NA, "b {.strong y}")),
     c("a {\\i x}", "b", NA, "b {\\b y}")

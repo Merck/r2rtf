@@ -252,7 +252,7 @@ rtf_body <- function(tbl,
       col_name <- names(tbl)[displayed]
       if (any(col_name != "")) {
         tbl <- rtf_colheader(tbl,
-          colheader = structure(col_name, split = FALSE),
+          colheader = structure(paste(col_name, collapse = " | "), cells = col_name),
           col_rel_width = col_rel_width[displayed]
         )
       }

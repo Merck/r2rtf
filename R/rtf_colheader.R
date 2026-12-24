@@ -99,14 +99,16 @@ rtf_colheader <- function(tbl,
     return(tbl)
   }
 
-  # Split input by "|". rtf_body() gives one name for each column, which can have "|".
-  if (is.null(attr(colheader, "split"))) {
-    if (colheader == "") {
-      return(tbl)
-    }
-    colheader <- unlist(strsplit(colheader, "|", fixed = TRUE))
+  if (colheader == "") {
+    return(tbl)
   }
-  colheader <- data.frame(t(trimws(as.vector(colheader))))
+
+  # Split input by "|". rtf_body() also gives the cells, because a column name can have "|".
+  cells <- attr(colheader, "cells")
+  if (is.null(cells)) {
+    cells <- unlist(strsplit(colheader, "|", fixed = TRUE))
+  }
+  colheader <- data.frame(t(trimws(cells)))
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
