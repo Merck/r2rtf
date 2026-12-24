@@ -1,4 +1,16 @@
-# r2rtf (development version)
+# r2rtf 1.4.0
+
+This version writes the same RTF as the Python package
+[rtflite](https://github.com/pharmaverse/rtflite) for the same table. Please read the first two
+sections before you update r2rtf in a project with existing tables:
+
+- Arguments that were ignored, repeated, or misunderstood before are an error now, and the
+  message has the name of the argument.
+- Page breaks can move, because a page never has more lines than `nrow` of `rtf_page()`, and the
+  width of text is measured more exactly.
+
+The differences between both packages that remain are listed in
+[KNOWN_DIFFERENCES.md](https://github.com/elong0527/r2rtf/blob/master/KNOWN_DIFFERENCES.md).
 
 ## Breaking changes
 
