@@ -99,7 +99,7 @@ The table body attributes are more complicated than page attributes. Take `rtf_b
 the user's need to take fully control of table appearance through parameters to customize table size, space, border
 type (e.g., single, double, dash, dot, etc.), color (e.g., 657 different colors named in `color()` function),
 line width, column width, row height, text format (e.g., bold, italics, strikethrough, underline and any combinations),
-font size, text color, alignment (e.g., left, right, center, decimal), etc. Format control can be at the cell, row,
+font size, text color, alignment (e.g., left, right, center, justified), etc. Format control can be at the cell, row,
 column, or table level.
 
 With the help of functions `obj_rtf_text()` and `obj_rtf_border()`, it is straightforward to pass the user inputs to

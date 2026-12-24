@@ -68,6 +68,8 @@ rtf_title <- function(tbl,
   check_args(title, type = c("character"))
   check_args(subtitle, type = c("character"))
   text <- unlist(c(title, subtitle))
+  is_empty <- length(text) == 0
+  if (is_empty) text <- ""
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
@@ -77,15 +79,8 @@ rtf_title <- function(tbl,
     tbl <- rtf_page(tbl)
   }
 
-  text_indent_left <- ifelse(text_justification == "l",
-    text_indent_left + footnote_source_space(tbl, text_indent_reference),
-    text_indent_left
-  )
-
-  text_indent_right <- ifelse(text_justification == "r",
-    text_indent_right + footnote_source_space(tbl, text_indent_reference),
-    text_indent_right
-  )
+  text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+  text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
@@ -108,6 +103,11 @@ rtf_title <- function(tbl,
     text_convert = text_convert,
     use_i18n = use_i18n
   )
+
+  # Without text, the arguments are checked, but there is no title
+  if (is_empty) {
+    return(tbl)
+  }
 
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
@@ -168,13 +168,8 @@ rtf_subline <- function(tbl,
     tbl <- rtf_page(tbl)
   }
 
-  if (text_justification == "l") {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r") {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
-  }
+  text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+  text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE

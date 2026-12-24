@@ -44,7 +44,8 @@ rtf_body(
   pageby_header = TRUE,
   pageby_row = "column",
   subline_by = NULL,
-  last_row = TRUE
+  last_row = TRUE,
+  rows_per_page = NULL
 )
 }
 \arguments{
@@ -59,7 +60,8 @@ Default is TRUE to use data frame column names as column header.}
 \item{border_left}{Left border type. To vary left border by column, use
 character vector with length of vector equal to number of columns displayed
 e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
 \item{border_right}{Right border type. To vary right border by column, use
 character vector with length of vector equal to number of columns displayed
@@ -114,10 +116,11 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
 
 \item{cell_justification}{Justification type for cell.
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input are "l", "c", and "r".}
 
 \item{cell_vertical_justification}{Vertical justification type for cell.
-All possible input can be found in \code{r2rtf:::vertical_justification()$type}.}
+All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
+The name "center" is the same as "middle".}
 
 \item{cell_nrow}{Number of rows required in each cell.}
 
@@ -149,7 +152,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. Default is "c" for center justification.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
@@ -187,6 +192,14 @@ or 'first_row'.}
 
 \item{last_row}{A boolean value to indicate whether the table contains the last row of the
 final table.}
+
+\item{rows_per_page}{A numeric vector of the number of table body rows in each page. For example,
+\code{c(5, 6)} displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
+for all remaining pages. A page also ends at the end of a section if \code{new_page = TRUE} or \code{subline_by}
+is used. Section rows of \code{page_by} are not counted, including the first row of each section if
+\code{pageby_row = "first_row"}. Default is NULL to define pages by \code{nrow} in \code{rtf_page()}. If the value is
+not NULL, \code{nrow} does not split pages, and there is a warning for pages with more lines than \code{nrow}.
+It is not supported in a list of tables.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body
@@ -242,4 +255,10 @@ r2rtf_tbl1 \%>\%
     last_row = FALSE
   ) \%>\%
   attributes()
+
+# Display the first 2 rows in page 1 and the next 4 rows in page 2
+r2rtf_tbl1[1:6, ] \%>\%
+  rtf_body(rows_per_page = c(2, 4)) \%>\%
+  rtf_encode() \%>\%
+  write_rtf(file.path(tempdir(), "rows_per_page.rtf"))
 }

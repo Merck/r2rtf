@@ -22,7 +22,8 @@
 #' @param border_left Left border type. To vary left border by column, use
 #'                    character vector with length of vector equal to number of columns displayed
 #'                    e.g. c("single","single","single"). All possible input can be found in
-#'                    `r2rtf:::border_type()$name`.
+#'                    `r2rtf:::border_type()$name`. The names "dotted", "dashed", "small-dash",
+#'                    "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
 #' @param border_right Right border type. To vary right border by column, use
 #'                     character vector with length of vector equal to number of columns displayed
 #'                     e.g. c("single","single","single"). All possible input can be found in
@@ -54,15 +55,18 @@
 #'                            All possible input can be found in `grDevices::colors()`.
 #' @param border_width Border width in twips. Default is 15 for 0.0104 inch.
 #' @param cell_justification Justification type for cell.
-#'                           All possible input can be found in `r2rtf:::justification()$type`.
+#'                           All possible input are "l", "c", and "r".
 #' @param cell_vertical_justification Vertical justification type for cell.
 #'                           All possible input can be found in `r2rtf:::vertical_justification()$type`.
+#'                                    The name "center" is the same as "middle".
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
 #' @param cell_nrow Number of rows required in each cell.
 #' @param text_justification Justification type for text. Default is "c" for center justification.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.
+#'                           The type "d" is the same as "j" (justified). It does not align numbers
+#'                           at the decimal point.
 #' @param text_font Text font type. Default is 1 for Times New Roman. To vary text font type
 #'                  by column, use numeric vector with length of vector equal to number of
 #'                  columns displayed e.g. c(1,2,3).All possible input can be found
@@ -153,12 +157,9 @@ rtf_footnote <- function(tbl,
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
   # Define proper justification reference
-  if (text_justification == "l" & (!as_table)) {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r" & (!as_table)) {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
+  if (!as_table) {
+    text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+    text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
   }
 
   # Set Default Page Attributes

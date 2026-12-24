@@ -49,7 +49,8 @@ Default is NULL for equal column width.}
 \item{border_left}{Left border type. To vary left border by column, use
 character vector with length of vector equal to number of columns displayed
 e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
 \item{border_right}{Right border type. To vary right border by column, use
 character vector with length of vector equal to number of columns displayed
@@ -92,10 +93,11 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
 
 \item{cell_justification}{Justification type for cell.
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input are "l", "c", and "r".}
 
 \item{cell_vertical_justification}{Vertical justification type for cell.
-All possible input can be found in \code{r2rtf:::vertical_justification()$type}.}
+All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
+The name "center" is the same as "middle".}
 
 \item{cell_nrow}{Number of rows required in each cell.}
 
@@ -127,7 +129,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. Default is "c" for center justification.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
