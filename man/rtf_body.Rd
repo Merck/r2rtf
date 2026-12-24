@@ -146,9 +146,11 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
-To vary text justification by column, use character vector with
-length of vector equal to number of columns displayed e.g. c("c","l","r").
+\item{text_justification}{Justification type for text. Default is NULL for center
+justification, and left justification for the columns in \code{page_by}
+and \code{subline_by}. To vary text justification by column, use character
+vector with length of vector equal to number of columns displayed
+e.g. c("c","l","r").
 All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
@@ -157,7 +159,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 

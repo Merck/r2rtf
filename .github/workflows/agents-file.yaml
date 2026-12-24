@@ -1,0 +1,29 @@
+# The files and directories that are named in AGENTS.md must exist
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+name: agents-file.yaml
+
+permissions: read-all
+
+jobs:
+  agents-file:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check paths in AGENTS.md
+        run: |
+          status=0
+          while read -r path; do
+            if [ ! -e "$path" ]; then
+              echo "::error file=AGENTS.md::$path does not exist"
+              status=1
+            fi
+          done < <(grep -oE '`[^` ]+`' AGENTS.md | tr -d '`' \
+            | grep -E '^(R|tests|man|vignettes|inst|\.github)/[^<>*]*$|^[A-Z_]+(\.md|\.cff)?$' \
+            | grep -vE '^(RTF)$' | sort -u)
+          exit $status

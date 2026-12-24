@@ -59,7 +59,7 @@
 #'                           All possible input can be found in `r2rtf:::vertical_justification()$type`.
 #' @param cell_height Cell height in inches. Default is 0.15 for 0.15 inch.
 #' @param cell_nrow Number of rows required in each cell.
-#' @param text_justification Justification type for text. Default is "c" for center justification.
+#' @param text_justification Justification type for text. The default value is in the usage above.
 #'                           To vary text justification by column, use character vector with
 #'                           length of vector equal to number of columns displayed e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.
@@ -87,7 +87,7 @@
 #' @param text_indent_left  A value of text left indent. The unit is twip.
 #' @param text_indent_right A value of text right indent. The unit is twip.
 #' @param text_indent_reference The reference start point of text indent. Accept `table` or `page_margin`
-#' @param text_space Line space between paragraph in twips. Default is 0.
+#' @param text_space Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.

@@ -21,10 +21,10 @@ rtf_encode(
 \item{page_title}{A character of title displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_footnote}{A character of title displaying location.
+\item{page_footnote}{A character of footnote displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_source}{A character of title displaying location.
+\item{page_source}{A character of data source displaying location.
 Possible values are "first", "last" and "all".}
 
 \item{verbose}{a boolean value to return more details of RTF encoding.}

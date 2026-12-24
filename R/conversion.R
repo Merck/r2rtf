@@ -146,6 +146,8 @@ convert <- function(text,
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
+#' @return A character string with RTF code.
+#'
 #' @export
 #'
 utf8Tortf <- function(text) {

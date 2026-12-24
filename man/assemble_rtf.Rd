@@ -13,6 +13,9 @@ assemble_rtf(input, output, landscape = FALSE)
 
 \item{landscape}{Logical value to determine page direction.}
 }
+\value{
+The path of the output file, invisibly.
+}
 \description{
 The function assemble multiple RTF table, listing, and figures into
 one document as RTF file.

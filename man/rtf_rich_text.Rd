@@ -15,6 +15,9 @@ rtf_rich_text(
 \item{theme}{Named list defining themes for tags. See \code{rtf_text()} for
 details on possible formatting.}
 }
+\value{
+A character string with RTF code.
+}
 \description{
 Text to Formatted RTF Encode
 }

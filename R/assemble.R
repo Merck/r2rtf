@@ -18,6 +18,8 @@
 #' The contents of this section are shown in PDF user manual only.
 #' }
 #'
+#' @return The path of the output file, invisibly.
+#'
 #' @examples
 #'
 #' library(magrittr)
@@ -99,6 +101,8 @@ assemble_rtf <- function(input,
 #' \if{html}{
 #' The contents of this section are shown in PDF user manual only.
 #' }
+#'
+#' @return The path of the output file, invisibly.
 #'
 #' @examplesIf r2rtf:::is_installed("officer") && r2rtf:::is_installed("systemfonts")
 #'

@@ -1,3 +1,10 @@
+# r2rtf (development version)
+
+## Documentation
+
+- Correct default values and units in the help pages, and describe the return value of
+  all functions (pharmaverse/rtflite#273).
+
 # r2rtf 1.3.1
 
 ## What's Changed

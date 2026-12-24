@@ -40,8 +40,10 @@ rtf_colheader(
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{colheader}{A character string that uses " | " to separate column names.
-Default is NULL for a blank column header.}
+\item{colheader}{A character string that uses " | " to separate column names. If it is NULL
+or "", there is no customized column header, and \code{rtf_body()} creates one from
+the names of the columns. Use \code{rtf_body(as_colheader = FALSE)} for a table
+without column header.}
 
 \item{col_rel_width}{A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 Default is NULL for equal column width.}
@@ -124,7 +126,7 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
+\item{text_justification}{Justification type for text. The default value is in the usage above.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
 All possible input can be found in \code{r2rtf:::justification()$type}.}
@@ -135,7 +137,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 

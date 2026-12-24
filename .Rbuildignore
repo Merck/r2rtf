@@ -46,3 +46,5 @@ lib_paths
 ^CITATION\.cff$
 ^\.claude$
 ^CLAUDE\.md$
+^AGENTS\.md$
+^KNOWN_DIFFERENCES\.md$

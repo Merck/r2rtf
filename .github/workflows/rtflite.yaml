@@ -1,0 +1,64 @@
+# Show whether a pull request changes RTF output that the Python package rtflite
+# compares with r2rtf. The result is information only: the job does not fail.
+on:
+  pull_request:
+    paths: ["R/**", "DESCRIPTION", ".github/workflows/rtflite.yaml"]
+
+name: rtflite.yaml
+
+permissions: read-all
+
+jobs:
+  rtflite:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: r2rtf
+
+      - uses: actions/checkout@v4
+        with:
+          repository: pharmaverse/rtflite
+          path: rtflite
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install packages
+        run: |
+          Rscript -e 'install.packages(c("dplyr", "tidyr"))'
+          pip install -e ./rtflite pytest pytest-cov pytest-r-snapshot matplotlib pandas pyarrow
+
+      # Record twice, because the files in rtflite can be from another version
+      - name: Record the output of the base branch
+        working-directory: rtflite
+        run: |
+          git -C ../r2rtf fetch --depth 1 origin "${{ github.base_ref }}"
+          git -C ../r2rtf worktree add ../r2rtf-base FETCH_HEAD
+          R CMD INSTALL ../r2rtf-base
+          pytest -q --no-cov $(grep -rl r_snapshot tests --include="test_*.py") --r-snapshot=record || true
+          git add tests/__r_snapshots__
+
+      - name: Record the output of the pull request
+        working-directory: rtflite
+        run: |
+          R CMD INSTALL ../r2rtf
+          pytest -q --no-cov $(grep -rl r_snapshot tests --include="test_*.py") --r-snapshot=record || true
+          {
+            echo "## RTF output that rtflite compares with r2rtf"
+            if git diff --quiet tests/__r_snapshots__; then
+              echo "No change."
+            else
+              echo "This pull request changes output. Open an issue in rtflite."
+              echo '```'
+              git diff --stat tests/__r_snapshots__
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

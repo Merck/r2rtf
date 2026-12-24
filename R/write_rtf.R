@@ -31,6 +31,8 @@
 #' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
 #' @param file A character string naming a file to save rtf file.
 #'
+#' @return The path of the file, invisibly.
+#'
 #' @export
 write_rtf <- function(rtf, file) {
   write(paste(unlist(rtf), collapse = "\n"), file)
@@ -99,6 +101,8 @@ write_rtf_para <- function(rtf, file) {
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
 #'
+#' @return The path of the file, invisibly.
+#'
 #' @export
 write_docx <- function(rtf, file) {
   # Normalize the output file path
@@ -156,6 +160,8 @@ write_docx <- function(rtf, file) {
 #' to perform the conversion from RTF to HTML format.
 #'
 #' Currently only Unix/Linux/macOS systems are supported.
+#'
+#' @return The path of the file, invisibly.
 #'
 #' @export
 write_html <- function(rtf, file) {

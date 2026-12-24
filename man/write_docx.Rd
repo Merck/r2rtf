@@ -11,6 +11,9 @@ write_docx(rtf, file)
 
 \item{file}{A character string naming a file to save docx file.}
 }
+\value{
+The path of the file, invisibly.
+}
 \description{
 The write_docx function writes an RTF encoding string to a .docx file
 by first writing to a temporary RTF file and then converting it to DOCX

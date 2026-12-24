@@ -37,9 +37,9 @@
 #' @param doc_type The doc_type of input, default is table.
 #' @param page_title A character of title displaying location.
 #'                   Possible values are "first", "last" and "all".
-#' @param page_footnote A character of title displaying location.
+#' @param page_footnote A character of footnote displaying location.
 #'                   Possible values are "first", "last" and "all".
-#' @param page_source A character of title displaying location.
+#' @param page_source A character of data source displaying location.
 #'                   Possible values are "first", "last" and "all".
 #' @param verbose a boolean value to return more details of RTF encoding.
 #'

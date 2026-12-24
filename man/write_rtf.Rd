@@ -11,6 +11,9 @@ write_rtf(rtf, file)
 
 \item{file}{A character string naming a file to save rtf file.}
 }
+\value{
+The path of the file, invisibly.
+}
 \description{
 The write_rtf function writes rtf encoding string to an .rtf file
 }
