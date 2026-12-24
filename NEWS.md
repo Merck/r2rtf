@@ -20,6 +20,17 @@
 
 ## Changes in output
 
+- The number of lines of a cell is planned with the width of the displayed text. This changes
+  page breaks of tables with such text:
+  - The width of characters that are not in Latin-1 does not depend on the R version and the
+    locale. Before, R 4.5 counted Greek text with half of its width, and Chinese text with a
+    quarter (pharmaverse/rtflite#288).
+  - Chinese, Japanese, and Korean text without spaces can have more than one line
+    (pharmaverse/rtflite#288).
+  - The width of text with line breaks in Courier New is the width of its widest line. Before,
+    it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
+    fonts.
+  - The control words of `rtf_rich_text()` have no width (pharmaverse/rtflite#291).
 - A figure is written inside its centered paragraph. Before, it was in front of it, and
   LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a

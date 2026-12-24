@@ -72,3 +72,50 @@ test_that("rows with Courier New are planned with the correct number of lines", 
     rtf_encode(verbose = TRUE)
   expect_equal(unique(x$info$nrow), 2)
 })
+
+test_that("the width of text does not depend on the characters of the graphics device", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth")) * 72 / 9
+
+  # Letters that are not in Latin-1 are as wide as "n", Chinese characters as the font size
+  expect_equal(width("\u03b1\u03b2 \u2265"), width("nn n"))
+  expect_equal(width("\u4e2d\u6587"), 2)
+  expect_equal(width("a\u4e2d\n\u6587"), width("a") + 1)
+  expect_equal(width("e\u0301"), width("e"))
+  expect_equal(width("caf\u00e9", text_font = 9), 4 * 0.6)
+  expect_equal(width("\u4e2d", text_font = 9), 1)
+  expect_equal(width("\u2014"), 1)
+
+  # The functions of the graphics device only get characters of Latin-1
+  text <- "\u03b1 \u4e2d \u00b1 \u2014"
+  text_width(text, 1, function(x) {
+    expect_true(all(utf8ToInt(x) <= 0xFF))
+    nchar(x)
+  })
+})
+
+test_that("the width of text with line breaks is the width of the widest line", {
+  width <- function(text, font = 1) as.vector(attr(obj_rtf_text(text, text_font = font), "strwidth"))
+
+  cell <- "aaa bbb ccc\naaa bbb ccc\naaa bbb"
+  for (font in c(1, 4, 9)) {
+    expect_equal(width(cell, font), width("aaa bbb ccc", font))
+    expect_equal(width("aaa bbb ccc\\line aaa", font), width("aaa bbb ccc", font))
+  }
+  expect_equal(width(cell, 9), 0.825)
+  expect_equal(as.vector(rtf_strwidth(obj_rtf_text("aa\nbb", text_convert = FALSE))), width("aa bb"))
+})
+
+test_that("RTF groups with formats have no width", {
+  width <- function(text) as.vector(attr(obj_rtf_text(text), "strwidth"))
+
+  theme <- list(.alert = list(color = "red", format = "b"), .hl = list(background_color = "yellow"))
+  text <- rtf_rich_text("{.hl ALT} {.alert 3.2 {.hl x} ULN}", theme = theme)
+  expect_equal(width(text), width("ALT 3.2 x ULN"))
+
+  expect_equal(strip_format("a{\\super 1} {\\b b^{2} \\{c\\}}"), "a1 b^{2} \\{c\\}")
+  expect_equal(strip_format(c(x = "{\\i a}", y = "b")), c(x = "a", y = "b"))
+  expect_equal(strip_format(factor(c("{\\i a}", "b"))), c("a", "b"))
+  # Other groups and control words are not removed
+  text <- c("{\\alpha} {\\bfoo a}", "{\\b a", "\\{\\b a\\}", NA)
+  expect_equal(strip_format(text), text)
+})

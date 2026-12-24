@@ -51,6 +51,7 @@ rtf_strwidth <- function(tbl) {
   } else {
     text <- as.character(tbl)
   }
+  text <- displayed_text(tbl, text)
 
   # Font size
   text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
@@ -82,6 +83,7 @@ rtf_strwidth <- function(tbl) {
 
 
   db <- data.frame(
+    size = as.numeric(attr(tbl, "text_font_size")),
     cex = as.numeric(text_cex),
     font = as.numeric(text_format),
     family = as.character(text_family),
@@ -91,7 +93,7 @@ rtf_strwidth <- function(tbl) {
   db$text <- as.character(text)
   db$id <- 1:nrow(db)
 
-  db_dict <- unique(db[, c("cex", "font", "family")])
+  db_dict <- unique(db[, c("size", "cex", "font", "family")])
   db_dict$index <- 1:nrow(db_dict)
   db <- merge(db, db_dict, all = TRUE)
 
@@ -120,23 +122,17 @@ rtf_strwidth <- function(tbl) {
       )))
     }
 
-    # The PDF device does not have all characters, for example Chinese ones. R 4.3
-    # uses dots for them, but this is an error in R 4.5 and later. Replace the
-    # characters here to get the same width.
-    x$width <- tryCatch(
-      strwidth(x$text),
-      error = function(e) {
-        text <- iconv(enc2utf8(x$text), "UTF-8", "latin1", sub = ".")
-        strwidth(iconv(text, "latin1", "UTF-8"))
-      }
-    )
+    size <- x$size[1] / 72
+    if (x$family[1] == "Courier") {
+      # All characters of Courier New have a width of 0.6 of the font size
+      x$width <- text_width(x$text, size, function(text) nchar(text) * size * 0.6, em = NULL)
+    } else {
+      x$width <- text_width(x$text, size, strwidth)
+    }
     x
   })
   db <- do.call(rbind, db_list)
   width <- db$width[order(db$id)]
-
-  # All characters of Courier New have a width of 0.6 of the font size
-  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.6 / 72, width)
 
   # Add indent space
   width <- width + text_indent
@@ -147,4 +143,75 @@ rtf_strwidth <- function(tbl) {
   }
 
   width
+}
+
+#' Width of Texts That Does Not Depend on the R Version and the Locale
+#'
+#' @param text A character vector.
+#' @param size The font size in inches.
+#' @param strwidth A function that returns the width of texts in inches. It only gets
+#' characters of Latin-1.
+#' @param em The code points of characters that are as wide as the font size, in addition to
+#' Chinese, Japanese, and Korean characters. The default is the em dash and the ellipsis.
+#'
+#' @return The width of the widest line of each text in inches.
+#'
+#' @noRd
+text_width <- function(text, size, strwidth, em = c(0x2014, 0x2026)) {
+  # Many cells have the same text
+  value <- unique(text)
+  index <- match(text, value)
+  value <- enc2utf8(value)
+  invalid <- !validUTF8(value)
+  value[invalid] <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
+
+  # Lines of the texts
+  part <- as.list(value)
+  has_break <- has_line_break(value)
+  part[has_break] <- lapply(value[has_break], split_line_break)
+  id <- rep(seq_along(value), lengths(part))
+  line <- unlist(part)
+
+  # The graphics devices do not have characters that are not in Latin-1, and the
+  # replacement depends on the R version and the locale. The width of a letter is about
+  # half of the font size, and the width of a Chinese character is the font size
+  full <- numeric(length(line))
+  for (i in grep("[^ -~]", line, useBytes = TRUE)) {
+    code <- utf8ToInt(line[i])
+    if (anyNA(code)) next
+    code <- code[!is_combining(code)]
+    is_full <- is_wide(code) | code %in% em
+    full[i] <- sum(is_full)
+    code <- code[!is_full]
+    code[!(code < 0x7F | (code >= 0xA0 & code <= 0xFF))] <- utf8ToInt("n")
+    line[i] <- intToUtf8(code)
+  }
+
+  width <- strwidth(line) + full * size
+  if (any(has_break)) width <- as.vector(tapply(width, id, max))
+  width[index]
+}
+
+# Chinese, Japanese, and Korean characters with the width of the font size. A line can
+# end after each of them
+is_wide <- function(code) {
+  start <- c(0x1100, 0x2E80, 0x3041, 0xA000, 0xAC00, 0xF900, 0xFE30, 0xFF01, 0xFFE0, 0x1F300, 0x20000)
+  end <- c(0x115F, 0x303E, 0x9FFF, 0xA4CF, 0xD7A3, 0xFAFF, 0xFE6F, 0xFF60, 0xFFE6, 0x1FAFF, 0x3FFFD)
+  i <- findInterval(code, start)
+  i > 0 & code <= end[pmax(i, 1)]
+}
+
+# Characters that are displayed above or below other characters, or not at all
+is_combining <- function(code) {
+  (code >= 0x300 & code <= 0x36F) | (code >= 0x200B & code <= 0x200D) | code == 0xFEFF
+}
+
+# Number of wide characters in each text
+count_wide <- function(text) {
+  n <- numeric(length(text))
+  for (i in grep("[^ -~]", text, useBytes = TRUE)) {
+    code <- utf8ToInt(enc2utf8(text[i]))
+    if (!anyNA(code)) n[i] <- sum(is_wide(code))
+  }
+  n
 }
