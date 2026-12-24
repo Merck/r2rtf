@@ -181,8 +181,8 @@ character_width <- function(family, font) {
   # The graphics device displays a hyphen as a minus sign, which is wider. A parenthesis has
   # the width of a hyphen in all fonts
   text[text == "-"] <- "("
-  # The currency sign has the width of "n". Not all devices have it
-  text[code == 0xA4] <- "n"
+  # The device displays the grave accent as a typographic quote. The acute accent has its width
+  text[text == "`"] <- "\u00b4"
 
   width <- numeric(0xFF)
   # The width in inches is a multiple of the font size if the font size is one inch
@@ -193,6 +193,18 @@ character_width <- function(family, font) {
     font = font,
     family = family
   )))
+  # The device also displays the apostrophe as a typographic quote, which is wider. Some symbols,
+  # such as U+00B1 and U+00B5, have another width in the fonts of Word than in the fonts of R. The
+  # values are those of the normal, bold, italic, and bold italic font
+  other <- if (family == "Times") {
+    list(
+      "27" = c(180, 278, 214, 278), "A4" = 500, "AF" = 500, "B1" = 549, "B5" = 576,
+      "B7" = c(333, 333, 250, 250), "F7" = 549
+    )
+  } else {
+    list("27" = c(190, 237, 190, 237), "A4" = 556, "AF" = 552, "B5" = 576, "B7" = 333)
+  }
+  width[strtoi(names(other), 16)] <- vapply(other, function(x) rep_len(x, 4)[font], numeric(1)) / 1000
   width
 }
 

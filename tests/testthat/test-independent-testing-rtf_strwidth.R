@@ -237,3 +237,41 @@ test_that("LaTeX commands are measured as their character", {
   encode <- function(x) gsub("\\\\?[{}]", "", encode_text(x))
   expect_equal(encode(decode_unicode(text)), encode(text))
 })
+
+test_that("the width of each ASCII character is the width in the font", {
+  # Names of the characters. The device replaces a hyphen and two quotes
+  name <- readLines(system.file("enc", "ISOLatin1.enc", package = "grDevices"))
+  name <- sub("/", "", unlist(regmatches(name, gregexpr("/[.A-Za-z]+", sub("%.*", "", name)))))[-1]
+  name[c(0x27, 0x2D, 0x60) + 1] <- c("quotesingle", "hyphen", "grave")
+  code <- 0x20:0x7E
+
+  font <- list(
+    Times = paste0("Times-", c("Roman", "Bold", "Italic", "BoldItalic")),
+    ArialMT = paste0("ArialMT", c("", "-Bold", "-Italic", "-BoldItalic"))
+  )
+  for (family in names(font)) {
+    for (face in 1:4) {
+      file <- system.file("afm", paste0(font[[family]][face], ".afm.gz"), package = "grDevices")
+      metric <- grep("^C ", readLines(file), value = TRUE)
+      width <- as.numeric(sub(".*WX +([0-9]+).*", "\\1", metric))
+      names(width) <- sub(".* N +([A-Za-z]+) .*", "\\1", metric)
+      expect_equal(character_width(family, face)[code], unname(width[name[code + 1]]) / 1000)
+    }
+  }
+})
+
+test_that("the width of symbols is the width in the fonts of Word", {
+  # U+00B1, U+00B5, and U+00B7
+  code <- c(0xB1, 0xB5, 0xB7)
+  expect_equal(character_width("Times", 1)[code], c(0.549, 0.576, 0.333))
+  expect_equal(character_width("Times", 4)[code], c(0.549, 0.576, 0.250))
+  expect_equal(character_width("ArialMT", 2)[code], c(0.548, 0.576, 0.333))
+})
+
+test_that("a text with an apostrophe has the width of the displayed text", {
+  tbl <- data.frame(term = rep("Barrett's oesophagus", 10), n = "1") |>
+    rtf_page(nrow = 9, col_width = 2.5) |>
+    rtf_body(as_colheader = FALSE)
+  expect_lt(rtf_strwidth(tbl)[1], 1.05)
+  expect_equal(as.vector(table(rtf_encode(tbl, verbose = TRUE)$info$page)), c(9, 1))
+})
