@@ -26,7 +26,7 @@ count <- function(text) sum(gregexpr(text, rtf, fixed = TRUE)[[1]] > 0)
 stopifnot(
   # Text is converted, also if the default of `stringsAsFactors` is TRUE
   count("a \\uc1\\u945* b\\sub 1 \\uc1\\u8805* {\\super c}") == 60,
-  count("Group \\uc1\\u8805? 1") >= 1,
+  count("Group \\uc1\\u8805* 1") >= 1,
   count("\\uc1\\u946*") >= 1,
   count(" 60}\\cell") == 1,
   count("{\\f0 Footnote}") == 1,
