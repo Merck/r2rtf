@@ -319,9 +319,9 @@ test_that("cell_height is the space of a cell without text", {
   # A word that fits between the cell margins is one line
   tbl$x <- strrep("a", 14)
   expect_equal(body(tbl, cell_height = rep(c(0.35, 0.4), 3)), rep(1:2, 3))
-  # A cell without space for text has the lines of the default value
+  # A cell that is not wider than cell_height has the lines of the default value
   tbl$x <- paste(text, text)
-  expect_equal(body(tbl, cell_height = c(0.15, 0.35, 1.3, 1.35, 1.4, 2)), c(2, 3, 24, 2, 2, 2))
+  expect_equal(body(tbl, cell_height = c(0.15, 0.35, 1.3, 1.35, 1.4, 2)), c(2, 3, 24, 24, 2, 2))
 
   # Column header, page by rows, footnote, and source
   meta <- function(tbl) attr(rtf_nrow(tbl), "rtf_nrow_meta")

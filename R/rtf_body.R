@@ -418,12 +418,14 @@ check_by_value <- function(tbl, subline_by, page_by, group_by, pageby_row) {
   }
 
   if (!is.null(by_var)) {
-    if (length(by_var) != length(unique(by_var))) stop("Variables in subline_by, page_by and group_by can not be overlapped")
+    if (length(by_var) != length(unique(by_var))) {
+      stop("Variables in subline_by, page_by and group_by can not be overlapped", call. = FALSE)
+    }
 
     for (i in seq_along(by_var)) {
       # Rows of a group are next to each other
       if (is.unsorted(as.integer(group_id(tbl[by_var[1:i]], page_by = page_by)))) {
-        stop("Data is not sorted by ", paste(by_var, collapse = ", "))
+        stop("Data is not sorted by ", paste(by_var, collapse = ", "), call. = FALSE)
       }
     }
   }

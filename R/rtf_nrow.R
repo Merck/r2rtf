@@ -516,12 +516,12 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   }
 
   # `cell_height` is the space between the text of neighboring cells. Its default value is 0.15 inch.
-  # The padding has 0.05 inch more, because the number of characters in a line is an estimate. If
-  # there is no space for the text, the lines are counted with the padding of the default value
+  # The padding has 0.05 inch more, because the number of characters in a line is an estimate. If the
+  # cell is not wider than `cell_height`, the lines are counted with the padding of the default value
   cell_padding <- pmax(padding, (attr(tbl, "cell_height") %||% 0) + 0.05)
   text_size <- function(width) {
     size <- width - (indent + cell_padding)
-    ifelse(size > 1e-6, size, width - (indent + padding))
+    ifelse(cell_padding > padding & size + 0.05 > 1e-6, pmax(size, 0.01), width - (indent + padding))
   }
 
   ## actual column width

@@ -81,6 +81,7 @@ resolve_attributes <- function(tbl) {
 #' `rtf_body()` measures the text, and copies the values for `page_by` and `subline_by`. If values
 #' were changed after it, for example with `tbl$n[1] <- "11 (*)"`, these attributes are created again,
 #' so the output is that of a table that has the values from the start. All other tables stay as they are.
+#' The values of `group_by` have no copy, so they are not checked again.
 #'
 #' @param tbl A data frame.
 #'
@@ -98,13 +99,16 @@ update_changed_value <- function(tbl) {
 
   check_column_type(tbl)
   tbl <- as_utf8(tbl)
-  check_by_value(tbl,
-    subline_by = subline_by, page_by = pageby$by_var, group_by = attr(tbl, "rtf_groupby"), pageby_row = pageby_row
+  tryCatch(
+    check_by_value(tbl, subline_by = subline_by, page_by = pageby$by_var, group_by = NULL, pageby_row = pageby_row),
+    error = function(e) {
+      stop(conditionMessage(e), ". The values were changed after `rtf_body()`; change them before `rtf_body()`", call. = FALSE)
+    }
   )
   for (i in seq_len(ncol(tbl))) tbl[[i]] <- as.character(tbl[[i]])
 
   attr(tbl, "strwidth") <- rtf_strwidth(tbl)
-  add_by_attributes(tbl,
+  updated <- add_by_attributes(tbl,
     subline_by = subline_by,
     page_by = pageby$by_var,
     new_page = pageby$new_page,
@@ -112,6 +116,42 @@ update_changed_value <- function(tbl) {
     pageby_row = pageby_row,
     rows_per_page = original$rows_per_page
   )
+  keep_copy_format(updated, tbl)
+}
+
+#' Keep the Attributes of the Copies If the Groups Are the Same
+#'
+#' The copies for `page_by` and `subline_by` can have formats that were changed after `rtf_body()`.
+#'
+#' @param tbl A data frame with new copies.
+#' @param original The data frame with the copies of `rtf_body()`.
+#'
+#' @noRd
+keep_copy_format <- function(tbl, original) {
+  same_group <- function(name) {
+    identical(as.integer(attr(tbl, name)$id), as.integer(attr(original, name)$id))
+  }
+  if (!same_group("rtf_pageby") || !same_group("rtf_by_subline")) {
+    return(tbl)
+  }
+
+  update <- function(new, old) {
+    if (is.null(new) || !identical(dim(new), dim(old)) || !identical(attr(new, "row"), attr(old, "row"))) {
+      return(new)
+    }
+    for (i in seq_along(new)) old[[i]] <- new[[i]]
+    for (name in c("strwidth", "label")) attr(old, name) <- attr(new, name)
+    old
+  }
+  for (name in c("rtf_by_subline_row", "rtf_pageby_table")) {
+    attr(tbl, name) <- update(attr(tbl, name), attr(original, name))
+  }
+  for (name in names(attr(tbl, "rtf_pageby_row"))) {
+    attr(tbl, "rtf_pageby_row")[[name]] <- update(
+      attr(tbl, "rtf_pageby_row")[[name]], attr(original, "rtf_pageby_row")[[name]]
+    )
+  }
+  tbl
 }
 
 #' Record the Reference of the Indentation

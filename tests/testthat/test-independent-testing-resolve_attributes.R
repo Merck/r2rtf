@@ -249,15 +249,39 @@ test_that("values that are changed after rtf_body() are displayed", {
   expect_identical(update_changed_value(x), x)
   attr(attr(x, "rtf_pageby_row")$g, "text_justification")[1, 1] <- "r"
   expect_match(rtf(x), "\\\\qr[^\n]*\\{\\\\f0 A\\}")
+
+  # Formats of the copies stay if the groups are the same, also with other labels
+  bold <- matrix("", nrow = 12, ncol = 3)
+  bold[1, 2] <- "b"
+  attr(attr(x, "rtf_pageby_table"), "text_format") <- bold
+  x$a[1] <- "new"
+  x$g[1:4] <- "AA"
+  expect_match(rtf(x), "\\\\qr[^\n]*\\{\\\\f0 AA\\}")
+  expect_match(rtf(x), "\\{\\\\f0\\\\b new\\}")
+  x$g[4] <- "B"
+  expect_no_match(rtf(x), "\\\\qr|\\\\b new")
+  y <- rtf_body(df, subline_by = "s")
+  attr(attr(y, "rtf_by_subline_row"), "text_format") <- matrix("i", nrow = 2, ncol = 1)
+  y$n[1] <- "11"
+  expect_match(rtf(y), "\\{\\\\f0\\\\i S1\\}")
+})
+
+test_that("values of group_by can be removed after rtf_body()", {
+  df <- data.frame(g = c("A", "A", "B", "B"), a = 1:4, stringsAsFactors = FALSE)
+  x <- rtf_body(df, group_by = "g")
+  expected <- rtf(x)
+  x$g[c(2, 4)] <- ""
+  expect_identical(rtf(x), expected)
 })
 
 test_that("values that are changed after rtf_body() are checked", {
   df <- data.frame(g = c("A", "A", "B"), a = 1:3)
   message <- function(x) tryCatch(rtf(x), error = conditionMessage)
-  for (args in list(list(page_by = "g"), list(subline_by = "g"), list(group_by = "g"))) {
+  after <- ". The values were changed after `rtf_body()`; change them before `rtf_body()`"
+  for (args in list(list(page_by = "g"), list(subline_by = "g"))) {
     x <- do.call(rtf_body, c(list(df), args))
     x$g <- c("A", "B", "A")
-    expect_equal(message(x), "Data is not sorted by g")
+    expect_equal(message(x), paste0("Data is not sorted by g", after))
   }
   x <- rtf_body(df, page_by = "g")
   x$g[1] <- NA
@@ -271,7 +295,7 @@ test_that("values that are changed after rtf_body() are checked", {
 
   x <- rtf_body(data.frame(g = "A", a = 1:4), page_by = "g", pageby_row = "first_row")
   x$g[4] <- "B"
-  expect_equal(message(x), "first_row can not be used if a group only have one record")
+  expect_equal(message(x), paste0("first_row can not be used if a group only have one record", after))
 })
 
 test_that("the number of rows and columns can not be changed after rtf_body()", {
