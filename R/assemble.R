@@ -267,7 +267,7 @@ renumber_colors <- function(x, number) {
   new <- number[old + 1]
   # A number that is not in the table is the default color
   new[is.na(new)] <- 0
-  code[is_color] <- paste0(name, new)
+  code[is_color] <- paste0(name, rtf_number(new))
   regmatches(x, position) <- list(code)
   x
 }

@@ -66,8 +66,8 @@ rtf_encode_figure <- function(tbl) {
 
   rtf_fig <- paste0(
     "{\\pict", fig_format, "\\picwgoal",
-    round(fig_width * 1440), "\\pichgoal",
-    round(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
+    rtf_number(fig_width * 1440), "\\pichgoal",
+    rtf_number(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
   )
 
   # The picture is part of an aligned paragraph. LibreOffice does not align a picture

@@ -126,6 +126,15 @@ test_that("a call without text defines the header with the names of the columns"
   x <- rtf_colheader(rtf_body(tbl, page_by = "g"), text_format = c("b", "i", "u"))
   expect_equal(attr(header(x)[[1]], "text_format")[1, ], c("b", "i"))
 
+  # but not if it has one value for the header
+  x <- rtf_colheader(tbl, cell_height = 0.3, cell_justification = "l", cell_nrow = 2, text_space = 2)
+  x <- rtf_body(x, page_by = "g")
+  expect_equal(attr(header(x)[[1]], "cell_height"), 0.3)
+  for (arg in c("cell_height", "cell_nrow", "text_space")) {
+    x <- do.call(rtf_colheader, c(list(tbl), stats::setNames(list(1:3), arg)))
+    expect_error(rtf_body(x, page_by = "g"), arg)
+  }
+
   # The message has the name of the function, because rtf_body() has the same arguments
   expect_error(
     rtf_body(rtf_colheader(tbl, text_format = c("b", "i")), text_format = c("b", "", "i")),

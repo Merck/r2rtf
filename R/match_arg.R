@@ -54,6 +54,9 @@ match_arg <- function(arg, choices, several.ok = FALSE,
   # following code are from match.arg with minor updates
 
   # update to enable arg and choices to accept numeric and character vectors
+  # with every value of the option `scipen`
+  option <- options(scipen = 100)
+  on.exit(options(option))
   if ("numeric" %in% class(arg)) {
     arg <- as.character(arg)
   }

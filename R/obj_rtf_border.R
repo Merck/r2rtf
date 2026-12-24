@@ -23,7 +23,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    \item Define border attributes based on the input.
 #'    \item Register use_color attribute.
 #'    \item Return \code{tbl} with attributes.
@@ -100,9 +100,10 @@ obj_rtf_border <- function(tbl,
   match_color(border_color_first)
   match_color(border_color_last)
 
-  stopifnot(border_width > 0)
+  # `NULL` is only an error if the text is displayed as a table
+  if (!is.null(border_width)) check_number(border_width)
+  if (!is.null(cell_height)) check_number(cell_height)
 
-  stopifnot(cell_height > 0)
   match_arg(cell_justification, c("l", "c", "r"), several.ok = TRUE)
   match_arg(cell_vertical_justification, vertical_justification()$type, several.ok = TRUE)
 

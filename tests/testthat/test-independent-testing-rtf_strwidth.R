@@ -90,6 +90,7 @@ test_that("the width of text does not depend on the characters of the graphics d
 
   expect_equal(width("\u2014", text_font = 9), 0.6)
   expect_equal(width(c("", NA, "\t", "a")), c(0, 0, 0, width("a")))
+  expect_equal(width(c("\t", "a\tb"), text_font = 9), c(0, 1.2))
 })
 
 test_that("the width of text is the sum of the widths of its characters", {

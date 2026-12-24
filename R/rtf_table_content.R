@@ -93,7 +93,7 @@ rtf_table_content <- function(tbl,
   vertical_justification <- vertical_justification()
   cell_vertical_justification <- factor(cell_vertical_justification, levels = vertical_justification$type, labels = vertical_justification$rtf_code)
 
-  cell_height <- round(inch_to_twip(cell_height) / 2, 0)
+  cell_height <- rtf_number(inch_to_twip(cell_height) / 2)
 
   # rtf code for table begin and end
   row_begin <- paste0("\\trowd\\trgaph", cell_height, "\\trleft0", cell_justification_rtf)
@@ -102,7 +102,7 @@ rtf_table_content <- function(tbl,
   # Encoding RTF Cell Border type and width
   border_lrtb <- c("\\clbrdrl", "\\clbrdrr", "\\clbrdrt", "\\clbrdrb")
   names(border_lrtb) <- c("left", "right", "top", "bottom")
-  border_wid <- paste0("\\brdrw", round(border_width))
+  border_wid <- paste0("\\brdrw", rtf_number(border_width))
 
   ## cell border type
   border_type <- border_type()
@@ -155,7 +155,7 @@ rtf_table_content <- function(tbl,
 
   # Cell Size
   # Round the positions instead of the widths, so the last one is the table width
-  cell_size <- round(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
+  cell_size <- rtf_number(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
   cell_size <- as_cell_matrix(cell_size, n_row, n_col)
 
   # Combine Cell Attributes of cell justification, cell border type, cell border width, cell border color, cell background color and cell size.
