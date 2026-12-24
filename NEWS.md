@@ -32,7 +32,8 @@
 ## Bug fixes
 
 - `write_docx()` and `write_html()` work with spaces, parentheses, and other special
-  characters in the file name, and stop if the file is not created
+  characters in the file name, and if LibreOffice is open. They stop if the file is not
+  created
   (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).

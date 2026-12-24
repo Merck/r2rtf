@@ -80,11 +80,16 @@ rtf_convert_format <- function(input,
     dir.create(tmp_dir)
   }
 
+  # LibreOffice cannot run twice with the same profile, for example if it is open
+  profile <- file.path(normalizePath(tempdir()), "libreoffice")
+  profile <- paste0("file://", utils::URLencode(profile))
+
   # Convert RTF to PDF
   for (i in seq_along(input_convert)) {
     message <- suppressWarnings(system2(
       sys_cmd,
       c(
+        shQuote(paste0("-env:UserInstallation=", profile)),
         "--headless", "--convert-to", format,
         "--outdir", shQuote(tmp_dir), shQuote(path.expand(input_convert[i]))
       ),
