@@ -11,7 +11,7 @@ sections before you update r2rtf in a project with existing tables:
   measured more exactly.
 
 The differences between both packages that remain are listed in
-[KNOWN_DIFFERENCES.md](https://github.com/elong0527/r2rtf/blob/master/KNOWN_DIFFERENCES.md).
+[KNOWN_DIFFERENCES.md](https://github.com/Merck/r2rtf/blob/master/KNOWN_DIFFERENCES.md).
 
 ## Breaking changes
 
