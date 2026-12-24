@@ -4,8 +4,8 @@
 #' one document as RTF file. Each file is a section with its own page size,
 #' orientation, margins, page header, and page footer.
 #'
-#' @param input Character vector of file path.
-#' @param output Character string to the output file path.
+#' @param input Character vector of file path. All files must exist.
+#' @param output Character string to the output file path, with the extension `.rtf`.
 #' @param landscape Deprecated. Each file keeps its own page direction.
 #'
 #' @section Specification:
@@ -47,33 +47,17 @@ assemble_rtf <- function(input,
                          output,
                          landscape = FALSE) {
   # input checking
-  check_args(input, type = "character")
-  check_args(output, type = "character", length = 1)
-
-  # define variables
-  input <- normalizePath(input)
-  n_input <- length(input)
-  missing_input <- input[!file.exists(input)]
-  ext_output <- tolower(tools::file_ext(output))
-
-  # input checking
+  check_assemble_files(input, output, extension = "rtf")
   check_args(landscape, "logical", length = 1)
   if (isTRUE(landscape)) {
     warning("`landscape` of `assemble_rtf()` is deprecated, because each file keeps its page direction",
       call. = FALSE
     )
   }
-  match_arg(ext_output, "rtf")
-
-  # warning missing input
-  if (length(missing_input) > 0) {
-    warning("Missing files: \n", paste(missing_input, collapse = "\n"))
-    input <- input[!input %in% missing_input]
-  }
 
   # assemble RTF
-  if (length(input) == 0) stop("No input files", call. = FALSE)
-  rtf <- lapply(input, function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
+  # Names of the files would be part of the names of the fonts
+  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
 
   # Fonts of all files
   font <- unlist(lapply(rtf, `[[`, "font"))
@@ -110,6 +94,28 @@ assemble_rtf <- function(input,
   )
 
   write_rtf(rtf, output)
+}
+
+#' Check the Files of `assemble_rtf()` and `assemble_docx()`
+#'
+#' @param input Character vector of file path.
+#' @param output Character string to the output file path.
+#' @param extension The extension that the output file must have.
+#'
+#' @noRd
+check_assemble_files <- function(input, output, extension) {
+  check_args(input, type = "character")
+  check_args(output, type = "character", length = 1)
+
+  if (!isTRUE(tolower(tools::file_ext(output)) == extension)) {
+    stop("`output` must have the extension \".", extension, "\"; got ", show_values(output), call. = FALSE)
+  }
+
+  if (length(input) == 0) stop("`input` has no files", call. = FALSE)
+  missing_input <- input[!file.exists(input) | dir.exists(input)]
+  if (length(missing_input) > 0) {
+    stop("`input` has files that do not exist: ", paste(missing_input, collapse = ", "), call. = FALSE)
+  }
 }
 
 #' Split an RTF Document into Parts
@@ -175,8 +181,8 @@ rtf_group <- function(x, start) {
 #' The function assemble multiple RTF table, listing, and figures into
 #' one document as Microsoft Word (i.e., `docx`).
 #'
-#' @param input Character vector of file path.
-#' @param output Character string to the output file path.
+#' @param input Character vector of file path. All files must exist.
+#' @param output Character string to the output file path, with the extension `.docx`.
 #' @param landscape Logical vector to determine page direction.
 #'
 #' @section Specification:
@@ -219,26 +225,12 @@ assemble_docx <- function(input,
                           output,
                           landscape = FALSE) {
   # input checking
-  check_args(input, type = "character")
-  check_args(output, type = "character", length = 1)
+  check_assemble_files(input, output, extension = "docx")
+  check_args(landscape, "logical", length = c(1, length(input)))
 
   # define variables
   input <- normalizePath(input)
-  n_input <- length(input)
-  missing_input <- input[!file.exists(input)]
-  ext_output <- tolower(tools::file_ext(output))
-
-  # input checking
-  check_args(landscape, "logical", length = c(1, n_input))
-  landscape <- rep(landscape, length.out = n_input)
-  match_arg(ext_output, "docx")
-
-  # warning missing input
-  if (length(missing_input) > 0) {
-    warning("Missing files: \n", paste(missing_input, collapse = "\n"))
-    landscape <- landscape[!input %in% missing_input]
-    input <- input[!input %in% missing_input]
-  }
+  landscape <- rep(landscape, length.out = length(input))
 
   # assemble RTF
   if (!requireNamespace("officer")) {
@@ -249,6 +241,10 @@ assemble_docx <- function(input,
     paste0("INCLUDETEXT \"", gsub("/", "\\\\\\\\", input), "\""),
     paste0("INCLUDETEXT \"", gsub("\\", "\\\\", input, fixed = "TRUE"), "\"")
   )
+  # officer writes the text of a field as XML code
+  field <- gsub("&", "&amp;", field, fixed = TRUE)
+  field <- gsub("<", "&lt;", field, fixed = TRUE)
+  field <- gsub(">", "&gt;", field, fixed = TRUE)
 
   docx <- officer::read_docx()
 
@@ -267,9 +263,10 @@ assemble_docx <- function(input,
     } else {
       docx <- officer::body_end_section_portrait(docx)
     }
-
-    print(docx, target = output)
   }
+
+  create_output_dir(output)
+  print(docx, target = output)
 
   invisible(output)
 }

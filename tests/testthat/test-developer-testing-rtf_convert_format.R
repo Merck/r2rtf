@@ -58,3 +58,28 @@ test_that("Convert to PDF if libreoffice is available", {
   )
   expect_true(file.exists(output))
 })
+
+test_that("Convert several files", {
+  skip_on_cran()
+  skip_on_os(c("windows", "mac", "solaris"))
+  skip_if_not(any(nzchar(Sys.which(libreoffice))), "LibreOffice is not installed")
+
+  # The files have the same name in different directories
+  directory <- tempfile(c("rtf_convert", "rtf_convert", "output"))
+  file <- vapply(directory[1:2], create_rtf, character(1), USE.NAMES = FALSE)
+  rtf <- readLines(file[2])
+  writeLines(gsub("Sepal", "Other", rtf), file[2])
+  dir.create(directory[3])
+  on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+
+  output <- file.path(directory[3], c("a.html", "b.html"))
+  convert <- function() {
+    rtf_convert_format(file, output_file = basename(output), output_dir = directory[3], format = "html")
+  }
+  expect_equal(convert(), output)
+  html <- vapply(output, function(x) paste(readLines(x), collapse = "\n"), character(1), USE.NAMES = FALSE)
+  expect_equal(grepl("Sepal", html), c(TRUE, FALSE))
+  expect_equal(grepl("Other", html), c(FALSE, TRUE))
+  expect_false(any(grepl("line-height", html)))
+  expect_equal(list.files(directory[3]), basename(output))
+})

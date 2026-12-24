@@ -45,12 +45,18 @@ rtf_convert_format <- function(input,
   # Check libreoffice dependency
   sys_cmd <- find_libreoffice()
 
-  file_pattern <- paste0("\\.", format, "$")
+  # A new directory for each file, because the files can have the same name
+  tmp_dir <- file.path(tempfile("rtf_convert"), seq_along(input))
+  for (directory in tmp_dir) dir.create(directory, recursive = TRUE)
+  on.exit(unlink(dirname(tmp_dir[1]), recursive = TRUE), add = TRUE)
+
+  # The files that LibreOffice writes, and the files of the user
+  tmp_file <- file.path(tmp_dir, paste0(sub("\\.[^.]*$", "", basename(input)), ".", format))
+  output_path <- file.path(output_dir, if (is.null(output_file)) basename(tmp_file) else output_file)
 
   # Add blank cell for html output
   if (format == "html") {
-    dir.create(file.path(tempdir(), "rtf"), showWarnings = FALSE)
-    input_convert <- file.path(tempdir(), "rtf", basename(input))
+    input_convert <- file.path(tmp_dir, basename(input))
 
     for (i in seq_along(input)) {
       x <- readLines(input[i])
@@ -72,13 +78,9 @@ rtf_convert_format <- function(input,
     input_convert <- input
   }
 
-  # Directory for the converted files
-  tmp_dir <- file.path(tempdir(), "rtf_convert")
-  if (dir.exists(tmp_dir)) {
-    file.remove(list.files(tmp_dir, pattern = file_pattern, full.names = TRUE))
-  } else {
-    dir.create(tmp_dir)
-  }
+  # LibreOffice writes figures to other files, unless they are embedded. The rest is the
+  # default filter for HTML files.
+  convert_to <- if (format == "html") "html:HTML (StarWriter):EmbedImages" else format
 
   # LibreOffice cannot run twice with the same profile, for example if it is open
   profile <- file.path(normalizePath(tempdir()), "libreoffice")
@@ -90,31 +92,31 @@ rtf_convert_format <- function(input,
       sys_cmd,
       c(
         shQuote(paste0("-env:UserInstallation=", profile)),
-        "--headless", "--convert-to", format,
-        "--outdir", shQuote(tmp_dir), shQuote(path.expand(input_convert[i]))
+        "--headless", "--convert-to", shQuote(convert_to),
+        "--outdir", shQuote(tmp_dir[i]), shQuote(path.expand(input_convert[i]))
       ),
       stdout = TRUE, stderr = TRUE, env = libreoffice_env
     ))
 
     # LibreOffice does not always report an error with its exit status
     status <- attr(message, "status")
-    file <- paste0(sub("\\.[^.]*$", "", basename(input_convert[i])), ".", format)
-    if (!is.null(status) || !file.exists(file.path(tmp_dir, file))) {
+    if (!is.null(status) || !file.exists(tmp_file[i])) {
       stop("File conversion error: ", input[i], "\n", paste(message, collapse = "\n"), call. = FALSE)
+    }
+
+    # Fix height for html
+    if (format == "html") {
+      # Read the file first, because old R versions open it for writing before they need the text
+      html <- readLines(tmp_file[i], warn = FALSE)
+      writeLines(gsub("line-height:.*;", "", html), tmp_file[i])
     }
   }
 
-  if ((!overwrite)) {
-    out_file <- list.files(output_dir)
-    tmp_file <- list.files(tmp_dir, pattern = file_pattern)
-    tmp_file <- tmp_file[tmp_file %in% out_file]
-
-    for (i in seq_along(tmp_file)) {
-      out_path <- file.path(output_dir, tmp_file[i])
-      tmp_path <- file.path(tmp_dir, tmp_file[i])
-
-      a <- readLines(out_path, encoding = "UTF-8", warn = FALSE)
-      b <- readLines(tmp_path, encoding = "UTF-8", warn = FALSE)
+  for (i in seq_along(tmp_file)) {
+    # Do not copy a file without difference
+    if (!overwrite && file.exists(output_path[i])) {
+      a <- readLines(output_path[i], encoding = "UTF-8", warn = FALSE)
+      b <- readLines(tmp_file[i], encoding = "UTF-8", warn = FALSE)
 
       if (format == "pdf") {
         a_end <- max(grep("<</Creator", a))
@@ -124,35 +126,13 @@ rtf_convert_format <- function(input,
         b_end <- length(b)
       }
 
-      if (identical(a[1:a_end], b[1:b_end])) file.remove(file.path(tmp_dir, tmp_file[i]))
+      if (identical(a[1:a_end], b[1:b_end])) next
     }
-  }
 
-  # Copy file with difference
-  tmp_file <- list.files(tmp_dir, pattern = file_pattern)
-  copied <- file.copy(file.path(tmp_dir, tmp_file), file.path(output_dir, tmp_file), overwrite = TRUE)
-  if (!all(copied)) {
-    stop("Can't write file: ", paste(file.path(output_dir, tmp_file)[!copied], collapse = ", "), call. = FALSE)
-  }
-
-  # Output path
-  output_path <- file.path(
-    output_dir,
-    paste0(sub("\\.[^.]*$", "", basename(input_convert)), ".", format)
-  )
-
-  # Rename file
-  if (!is.null(output_file)) {
-    renamed <- file.rename(from = output_path, to = file.path(output_dir, output_file))
-    output_path <- file.path(output_dir, output_file)
-    if (!all(renamed)) {
-      stop("Can't write file: ", paste(output_path[!renamed], collapse = ", "), call. = FALSE)
+    # file.copy() would write into a directory
+    if (dir.exists(output_path[i]) || !file.copy(tmp_file[i], output_path[i], overwrite = TRUE)) {
+      stop("Can't write file: ", output_path[i], call. = FALSE)
     }
-  }
-
-  # Fix height for html
-  if (format == "html") {
-    writeLines(gsub("line-height:.*;", "", readLines(output_path, warn = FALSE)), output_path)
   }
 
   invisible(output_path)
