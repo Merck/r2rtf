@@ -83,6 +83,7 @@ text_shortcuts <- c(
 #'
 #' @noRd
 encode_text <- function(text, text_convert = TRUE) {
+  if (is.factor(text)) text <- as.character(text)
   text_convert <- rep_len(as.vector(text_convert), length(text))
 
   for (convert in unique(text_convert)) {
@@ -111,9 +112,6 @@ encode_text_value <- function(text, convert = TRUE) {
   # A reader displays bytes that are not UTF-8 in the code page of the document
   if (!validUTF8(text)) text <- iconv(text, "CP1252", "UTF-8", sub = "byte")
 
-  # Work with ASCII characters: other characters do not have a meaning in markup
-  text <- escape_unicode(text)
-
   output <- character()
   brace <- integer() # Index of the open braces in the output
   group <- logical() # Whether the open braces are a group
@@ -137,10 +135,17 @@ encode_text_value <- function(text, convert = TRUE) {
 
     if (first == "}") {
       is_group <- n > 0 && group[n]
-      if (is_group) output[brace[n]] <- "{"
+      if (is_group) {
+        start <- brace[n]
+        output[start] <- "{"
+        # The start of a group that programs ignore if they do not know it
+        if (output[start + 1] %in% "\\\\*") output[start + 1] <- "\\*"
+      }
       output[i] <- if (is_group) "}" else "\\}"
-      brace <- brace[-n]
-      group <- group[-n]
+      if (n > 0) {
+        brace <- brace[-n]
+        group <- group[-n]
+      }
       text <- substring(text, 2)
       next
     }
@@ -148,7 +153,10 @@ encode_text_value <- function(text, convert = TRUE) {
     if (convert && !is.null(token <- match_shortcut(text))) {
       is_markup <- grepl("^(\\^|_|\\\\[^_^])", text)
       starts_group <- n > 0 && brace[n] == i - 1
-    } else if (first == "\\" && !is.null(token <- match_control_symbol(text, output))) {
+    } else if (startsWith(text, "\\*\\") && n > 0 && brace[n] == i - 1) {
+      # This is only a control symbol if the brace is the start of a group
+      token <- list(rtf = "\\\\*", length = 2)
+    } else if (first == "\\" && !is.null(token <- match_control_symbol(text))) {
       # An escaped character is not markup
     } else if (first == "\\" && !is.null(token <- match_control_word(text))) {
       is_markup <- TRUE
@@ -159,11 +167,10 @@ encode_text_value <- function(text, convert = TRUE) {
     } else if (first == "\\") {
       token <- list(rtf = "\\\\", length = 1)
     } else {
-      # Text until the next character that can start markup. Characters that are
-      # not ASCII are already escaped.
+      # Text until the next character that can start markup
       end <- regexpr("[\\\\{}^_<>\\n]", substring(text, 2), perl = TRUE)
       end <- if (end < 0) nchar(text) else as.integer(end)
-      token <- list(rtf = substr(text, 1, end), length = end)
+      token <- list(rtf = escape_unicode(substr(text, 1, end)), length = end)
     }
 
     if (is_markup && starts_group && n > 0) group[n] <- TRUE
@@ -177,7 +184,6 @@ encode_text_value <- function(text, convert = TRUE) {
 #' Find Markup at the Start of a Text
 #'
 #' @param text A character string.
-#' @param output A character vector of the encoded text before `text`.
 #'
 #' @return A list with the RTF code and the number of characters of the markup, or
 #'   `NULL` if the text does not start with markup.
@@ -231,14 +237,8 @@ match_latex_prefix <- function(text) {
   list(rtf = unicode_to_rtf(unicode_latex$int[index]), length = nchar(unicode_latex$latex[index]))
 }
 
-match_control_symbol <- function(text, output) {
+match_control_symbol <- function(text) {
   symbol <- regmatches(text, regexpr("^\\\\([\\\\{}~_-]|'[0-9A-Fa-f]{2})", text, perl = TRUE))
-
-  # The start of a group that programs ignore if they do not know it
-  if (startsWith(text, "\\*\\") && length(output) > 0 && output[length(output)] == "\\{") {
-    symbol <- "\\*"
-  }
-
   if (length(symbol) > 0) list(rtf = symbol, length = nchar(symbol))
 }
 

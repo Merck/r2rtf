@@ -33,7 +33,7 @@
 #'    \item Validate if input font type is valid using \code{font_type()}.
 #'    \item Validate if input font format is valid using \code{font_format()}.
 #'    \item Validate if input table color is valid using \code{color_table()}.
-#'    \item Convert latex character to Unicode using \code{convert()}.
+#'    \item Convert LaTeX commands and escape special characters using \code{encode_text()}.
 #'    \item Add left curly bracket to start of code and right curly bracket to the end of code.
 #'    \item Combine all components into a single code string.
 #'  }
