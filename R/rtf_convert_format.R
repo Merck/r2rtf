@@ -47,10 +47,14 @@ rtf_convert_format <- function(input,
 
   file_pattern <- paste0("\\.", format, "$")
 
+  # A new directory does not have files of earlier conversions
+  tmp_dir <- tempfile("rtf_convert")
+  dir.create(tmp_dir)
+  on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+
   # Add blank cell for html output
   if (format == "html") {
-    dir.create(file.path(tempdir(), "rtf"), showWarnings = FALSE)
-    input_convert <- file.path(tempdir(), "rtf", basename(input))
+    input_convert <- file.path(tmp_dir, basename(input))
 
     for (i in seq_along(input)) {
       x <- readLines(input[i])
@@ -72,13 +76,9 @@ rtf_convert_format <- function(input,
     input_convert <- input
   }
 
-  # Directory for the converted files
-  tmp_dir <- file.path(tempdir(), "rtf_convert")
-  if (dir.exists(tmp_dir)) {
-    file.remove(list.files(tmp_dir, pattern = file_pattern, full.names = TRUE))
-  } else {
-    dir.create(tmp_dir)
-  }
+  # LibreOffice writes figures to other files, unless they are embedded. The rest is the
+  # default filter for HTML files.
+  convert_to <- if (format == "html") "html:HTML (StarWriter):EmbedImages" else format
 
   # LibreOffice cannot run twice with the same profile, for example if it is open
   profile <- file.path(normalizePath(tempdir()), "libreoffice")
@@ -90,7 +90,7 @@ rtf_convert_format <- function(input,
       sys_cmd,
       c(
         shQuote(paste0("-env:UserInstallation=", profile)),
-        "--headless", "--convert-to", format,
+        "--headless", "--convert-to", shQuote(convert_to),
         "--outdir", shQuote(tmp_dir), shQuote(path.expand(input_convert[i]))
       ),
       stdout = TRUE, stderr = TRUE, env = libreoffice_env
@@ -152,7 +152,9 @@ rtf_convert_format <- function(input,
 
   # Fix height for html
   if (format == "html") {
-    writeLines(gsub("line-height:.*;", "", readLines(output_path, warn = FALSE)), output_path)
+    # Read the file first, because old R versions open it for writing before they need the text
+    html <- readLines(output_path, warn = FALSE)
+    writeLines(gsub("line-height:.*;", "", html), output_path)
   }
 
   invisible(output_path)

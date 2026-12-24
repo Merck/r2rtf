@@ -28,7 +28,8 @@
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param rtf The RTF code from `rtf_encode()`, or the lines of an RTF file. Other text
+#'   is an error.
 #' @param file A character string naming a file to save rtf file. The directory is
 #'   created if it does not exist. As in `write()`, it can also be a connection, such
 #'   as `stdout()`, or `""` to write to the console.
@@ -37,6 +38,8 @@
 #'
 #' @export
 write_rtf <- function(rtf, file) {
+  check_rtf(rtf)
+
   # write() also accepts a connection, "" for the console, and "|command"
   if (is.character(file) && !grepl("^$|^[|]", file)) create_output_dir(file)
   write(paste(unlist(rtf), collapse = "\n"), file)
@@ -44,6 +47,17 @@ write_rtf <- function(rtf, file) {
   invisible(file)
 }
 
+#' Check That an Object Is RTF Code
+#'
+#' @param rtf An object, as in `write_rtf()`.
+#'
+#' @noRd
+check_rtf <- function(rtf) {
+  text <- unlist(rtf)
+  if (!is.character(text) || !isTRUE(startsWith(text[1], "{\\rtf"))) {
+    stop("`rtf` must be RTF code that starts with \"{\\rtf\". Is `rtf_encode()` missing?", call. = FALSE)
+  }
+}
 
 #' Create the Directory of an Output File
 #'
@@ -110,7 +124,8 @@ write_rtf_para <- function(rtf, file) {
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param rtf The RTF code from `rtf_encode()`, or the lines of an RTF file. Other text
+#'   is an error.
 #' @param file A character string naming a file to save docx file.
 #'
 #' @details
@@ -133,7 +148,7 @@ write_docx <- function(rtf, file) {
 #' @description
 #' The write_html function writes an RTF encoding string to an .html file
 #' by first writing to a temporary RTF file and then converting it to HTML
-#' using LibreOffice.
+#' using LibreOffice. Figures are inside the HTML file.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -144,7 +159,8 @@ write_docx <- function(rtf, file) {
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param rtf The RTF code from `rtf_encode()`, or the lines of an RTF file. Other text
+#'   is an error.
 #' @param file A character string naming a file to save html file.
 #'
 #' @details
@@ -178,7 +194,8 @@ write_html <- function(rtf, file) {
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param rtf The RTF code from `rtf_encode()`, or the lines of an RTF file. Other text
+#'   is an error.
 #' @param file A character string naming a file to save pdf file.
 #'
 #' @details
@@ -198,7 +215,8 @@ write_pdf <- function(rtf, file) {
 
 #' Write an RTF Encoding String to a File in Another Format
 #'
-#' @param rtf A character rtf encoding string rendered by `rtf_encode()`.
+#' @param rtf The RTF code from `rtf_encode()`, or the lines of an RTF file. Other text
+#'   is an error.
 #' @param file The path of the file.
 #' @param format The format of the file. See `rtf_convert_format()`.
 #'
@@ -206,6 +224,8 @@ write_pdf <- function(rtf, file) {
 #'
 #' @noRd
 write_converted <- function(rtf, file, format) {
+  check_rtf(rtf)
+
   # Normalize the output file path
   file <- normalizePath(file, mustWork = FALSE)
 

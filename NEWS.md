@@ -17,6 +17,12 @@
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
   between the title, column header, footnote, and source. The message has the number of lines
   that are required (pharmaverse/rtflite#266).
+- `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
+  write a file. The message has the names of the missing files. Before, they gave a warning,
+  and the output did not have the missing tables (pharmaverse/rtflite#302).
+- `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` stop if the text does not
+  start with `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the
+  values of the table as text (pharmaverse/rtflite#304).
 
 ## Changes in output
 
@@ -170,8 +176,11 @@
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
-- `assemble_docx()` uses the correct `landscape` value if an input file is missing
-  (pharmaverse/rtflite#265).
+- `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
+  that did not exist (pharmaverse/rtflite#301).
+- `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
+- `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does
+  (pharmaverse/rtflite#302).
 - `col_rel_width` with a wrong number of values, or with values that are not positive,
   is an error (pharmaverse/rtflite#271).
 - `|` in the name of a column does not split the cell of the default column header

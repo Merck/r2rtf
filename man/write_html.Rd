@@ -7,7 +7,8 @@
 write_html(rtf, file)
 }
 \arguments{
-\item{rtf}{A character rtf encoding string rendered by \code{rtf_encode()}.}
+\item{rtf}{The RTF code from \code{rtf_encode()}, or the lines of an RTF file. Other text
+is an error.}
 
 \item{file}{A character string naming a file to save html file.}
 }
@@ -17,7 +18,7 @@ The path of the file, invisibly.
 \description{
 The write_html function writes an RTF encoding string to an .html file
 by first writing to a temporary RTF file and then converting it to HTML
-using LibreOffice.
+using LibreOffice. Figures are inside the HTML file.
 }
 \details{
 This function requires LibreOffice to be installed on the system.

@@ -1,5 +1,5 @@
 test_that("Write function test for simple text and dataset", {
-  a <- "Just a random Text and Symbols.!@#$%^&*()[],:; \ <>"
+  a <- "{\\rtf1 Just a random Text and Symbols.!@#$%^&*()[],:; \ <>}"
   write_rtf(a, file = file.path(tempdir(), "tabel.rtf"))
   b <- paste(readLines(file.path(tempdir(), "tabel.rtf")), collapse = "\n")
 
@@ -178,8 +178,36 @@ test_that("write_rtf writes to a command", {
   skip_on_os("windows")
 
   file <- tempfile(fileext = ".rtf")
-  write_rtf("abc", paste0("|cat > ", shQuote(file)))
-  expect_equal(readLines(file), "abc")
+  write_rtf("{\\rtf1 abc}", paste0("|cat > ", shQuote(file)))
+  expect_equal(readLines(file), "{\\rtf1 abc}")
+})
+
+test_that("objects that are not RTF code are an error", {
+  directory <- tempfile("output")
+  tbl <- head(iris) |> rtf_body()
+  invalid <- list(tbl, head(letters), rtf_encode(tbl)$body, NULL, character(0), list(tbl, tbl))
+
+  for (write in list(write_rtf, write_docx, write_html, write_pdf)) {
+    for (x in invalid) {
+      expect_error(write(x, file.path(directory, "table")), "`rtf_encode()` missing", fixed = TRUE)
+    }
+  }
+  expect_false(dir.exists(directory))
+})
+
+test_that("the lines of an RTF file can be written", {
+  file <- tempfile(c("table", "copy"), fileext = ".rtf")
+  figure <- rtf_read_figure(test_path("fig", "fig2.png")) |> rtf_figure()
+  tbl <- head(iris) |> rtf_body()
+
+  for (x in list(
+    rtf_encode(tbl), rtf_encode(tbl, verbose = TRUE), rtf_encode(list(tbl, tbl)),
+    rtf_encode(figure, doc_type = "figure")
+  )) {
+    write_rtf(x, file[1])
+    write_rtf(readLines(file[1]), file[2])
+    expect_equal(readLines(file[2]), readLines(file[1]))
+  }
 })
 
 test_that("write_pdf creates a PDF file and its directory", {
