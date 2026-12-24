@@ -167,7 +167,7 @@ rtf_style <- function(style, name) {
 
   code <- c(
     font_type$rtf_code[match(font, font_type$type)],
-    if (length(font_size) > 0) paste0("\\fs", round(font_size * 2, 0)),
+    if (length(font_size) > 0) paste0("\\fs", rtf_number(font_size * 2)),
     font_format$rtf_code[font_format$type %in% format],
     if (length(color) > 0) paste0("\\cf", color),
     if (length(background_color) > 0) {

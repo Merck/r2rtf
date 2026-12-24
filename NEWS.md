@@ -36,9 +36,18 @@
 - `cell_nrow` must be a positive whole number: one value, or one value for each row in
   `rtf_body()` (pharmaverse/rtflite#296).
 - `NULL` and missing values are an error if an argument needs a value, for example
-  `border_width = NULL`, `text_font = NULL`, or `text_convert = NA`. The message has the name of
-  the argument. Before, the RTF was not valid, the text had another font, or the message was about
-  the code of r2rtf.
+  `border_width = NULL`, `cell_height = NULL`, `text_font = NULL`, or `text_convert = NA`. The
+  message has the name of the argument. Before, the RTF was not valid, the text had another font,
+  or the message was about the code of r2rtf.
+- An infinite number, such as `text_indent_left = Inf`, `col_width = Inf`, or `nrow = Inf`, is an
+  error that names the argument. Before, it could be written in the RTF code, for example as
+  `\cellxInf` (pharmaverse/rtflite#346).
+- A missing value in the text of a title, subtitle, subline, footnote, source, page header, or
+  page footer is an error. Before, the text `NA` was displayed (pharmaverse/rtflite#346).
+- `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix with several
+  columns. The message has the name of the column. Before, R code such as `c("a", "b")` was
+  displayed for a list, and the values of a data frame were in the wrong rows. Convert the column to
+  text first, for example with `vapply(tbl$x, toString, "")` for a list (pharmaverse/rtflite#347).
 - `assemble_rtf()` and `assemble_docx()` stop if an input file does not exist, and do not
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
@@ -103,7 +112,7 @@
     (pharmaverse/rtflite#288).
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
-    fonts.
+    fonts. A tab has no width in all fonts.
   - Each line of a text with line breaks is counted with its own width. Before, all of its lines
     had the average character width of the longest line, and the indentation of the first line.
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
@@ -128,6 +137,8 @@
 - `rtf_encode()` stops if a table with one row does not fit in one page with its title in the
   first page and its footnote or source in the last page. Before, the page had more lines than
   `nrow` of `rtf_page()`.
+- Each letter of `text_format` is written once, in the order of its first occurrence. For example,
+  `"bb"` writes `\b`, and not `\b\b` (pharmaverse/rtflite#351).
 - A figure is written inside its centered paragraph. Before, it was in front of it, and
   LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
@@ -222,6 +233,7 @@
 - `border_color_first` and `border_color_last` of `rtf_body()` can be used without
   `border_color_top` and `border_color_bottom`. The borders of the other rows are black
   (pharmaverse/rtflite#296).
+- `margin` of `rtf_page()` can have the value 0 (pharmaverse/rtflite#351).
 - Convert `\times` and `\div` (pharmaverse/rtflite#263).
 - `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
@@ -318,6 +330,13 @@
 - The font SimSun (`text_font = 11`) is defined in the font table if it is used
   without `use_i18n = TRUE` (pharmaverse/rtflite#272).
 - `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
+- The text of `rtf_subline()`, `rtf_footnote()`, `rtf_source()`, `rtf_page_header()`, and
+  `rtf_page_footer()` can be `character()`, which displays nothing, as in `rtf_title()`. Before, it was
+  an error (pharmaverse/rtflite#346).
+- Numbers in the RTF code do not have an exponent. Before, `text_indent_left = 100000` wrote
+  `\li1e+05`, which is not valid (pharmaverse/rtflite#346).
+- The error message for a number that is 0 or negative names the argument and shows the value,
+  for example "`text_font_size` must be a positive number; got 0" (pharmaverse/rtflite#346).
 - LaTeX commands that start with the name of another command, such as `\langle` and
   `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
   are not changed (pharmaverse/rtflite#263).

@@ -202,3 +202,72 @@ check_value <- function(arg, name = deparse(substitute(arg))) {
 check_not_null <- function(arg, name = deparse(substitute(arg))) {
   if (is.null(arg)) stop("`", name, "` can not be NULL", call. = FALSE)
 }
+
+#' Check that a Number Can Be Written in the RTF Code
+#'
+#' `NULL`, missing values, and infinite numbers are always an error.
+#'
+#' @param arg An argument to be checked. Its type is checked by `check_args()`.
+#' @param limit The numbers that are accepted: `"positive"`, `"zero"` for 0 and positive
+#'   numbers, or `"finite"` for all numbers.
+#' @param name The name of the argument in the error message.
+#'
+#' @noRd
+check_number <- function(arg, limit = "positive", name = deparse(substitute(arg))) {
+  force(name)
+  check_value(arg, name)
+
+  valid <- is.finite(arg) & switch(limit,
+    positive = arg > 0,
+    zero = arg >= 0,
+    finite = TRUE
+  )
+  if (!all(valid)) {
+    type <- switch(limit,
+      positive = "a positive number",
+      zero = "0 or a positive number",
+      finite = "a finite number"
+    )
+    stop("`", name, "` must be ", type, "; got ", show_values(unique(arg[!valid])), call. = FALSE)
+  }
+}
+
+#' Check that All Columns of a Table Can Be Displayed as Text
+#'
+#' `as.character()` has one value for each row of an atomic vector. For a list, the values are
+#' R code, and for a data frame, there is one value for each of its columns.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+check_column_type <- function(tbl) {
+  type <- vapply(tbl, function(x) {
+    if (is.data.frame(x)) {
+      return("a data frame")
+    }
+    # Lists and matrices that have one text for each value: date-times, version numbers, dates of the
+    # package clock, and survival times
+    if (inherits(x, c("POSIXlt", "numeric_version", "vctrs_rcrd", "Surv"))) {
+      return("")
+    }
+    # A matrix with one column also has one value for each row, for example from scale()
+    if (length(dim(x)) > 1 && prod(dim(x)[-1]) != 1) {
+      return(if (is.matrix(x)) "a matrix" else "an array")
+    }
+    if (is.atomic(x)) {
+      return("")
+    }
+    if (is.list(x)) "a list" else paste("of the type", typeof(x))
+  }, character(1))
+
+  invalid <- which(type != "")
+  if (length(invalid) > 0) {
+    stop(
+      paste0("Column `", names(tbl)[invalid], "` of `tbl` is ", type[invalid],
+        ", which can not be displayed. Convert the column to text first",
+        collapse = "\n"
+      ),
+      call. = FALSE
+    )
+  }
+}

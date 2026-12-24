@@ -33,6 +33,21 @@ inch_to_twip <- function(inch) {
 }
 
 
+#' Write Numbers in RTF Code
+#'
+#' RTF control words only accept integers. `paste0()` would write 100000 as `1e+05`.
+#'
+#' @param x A numeric vector.
+#'
+#' @return A character vector with the rounded numbers.
+#'
+#' @noRd
+rtf_number <- function(x) {
+  # Without `+ 0`, a small negative number is "-0"
+  sprintf("%.0f", round(x) + 0)
+}
+
+
 #' Calculate Cell Size in Twips
 #'
 #' @param col_rel_width A vector of numbers separated by comma to indicate column relative width ratio.

@@ -24,7 +24,7 @@ test_that("Test if argument types are checked correctly", {
 test_that("Test if function will stop when providing invalid argument values", {
   expect_error(rtf_page(df, width = 0))
   expect_error(rtf_page(df, height = 0))
-  expect_error(rtf_page(df, margin = rep(0, 6)))
+  expect_error(rtf_page(df, margin = rep(-1, 6)))
   expect_error(rtf_page(df, orientation = "ori"))
   expect_error(rtf_page(df, nrow = 0))
   expect_error(rtf_page(df, col_width = 0))
@@ -82,4 +82,10 @@ test_that("Test when color is used", {
   df <- rtf_page(df, border_color_first = "red")
   att_df <- attr(df, "page")
   expect_true(att_df$use_color)
+})
+
+test_that("the message names the argument that the user gave", {
+  expect_error(rtf_page(iris, width = 2), "`width` is too small")
+  expect_error(rtf_page(iris, width = 0), "`width` must be a positive number")
+  expect_error(rtf_page(iris, col_width = 0), "`col_width` must be a positive number")
 })
