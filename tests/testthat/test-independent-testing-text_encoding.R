@@ -109,9 +109,14 @@ test_that("a number after a control word without a parameter is text", {
     "Drug A\\line10 mg" = "Drug A\\line 10 mg",
     "18\\endash64 years" = "18\\endash 64 years",
     "10\\super9/L" = "10\\super 9/L",
-    "{\\sub0}" = "{\\sub 0}",
+    "a\\sub0.5\\sub05\\super-0" = "a\\sub 0.5\\sub 05\\super -0",
     "Week\\tab12" = "Week\\tab 12",
+    # Programs read a hyphen as the start of a number
+    "LS mean\\line-.53" = "LS mean\\line -.53",
+    "\\tab-NA \\b--1" = "\\tab -NA \\b --1",
     # These are not changed
+    "10\\super 9\\super0 .5 H{\\sub0}" = "10\\super 9\\super0 .5 H{\\sub0}",
+    "\\totalpage- \\u8805-1 \\b-1" = "\\totalpage- \\u8805-1 \\b-1",
     "\\line 10 \\line -1" = "\\line 10 \\line -1",
     "\\\\line10" = "\\\\line10",
     "\\b1 a\\b0 b\\ul0  c" = "\\b1 a\\b0 b\\ul0  c",
@@ -128,8 +133,9 @@ test_that("a number after a control word without a parameter is text", {
 test_that("only words that can be switched off have a number", {
   word <- setdiff(rtf_control_words, c("pgnhardcoding", "totalpage"))
   has_space <- endsWith(encode_text(paste0("\\", word, "0")), " 0")
-  # The control words of RTF 1.9.1 with the value 0 for off
+  # The control words of RTF 1.9.1 with the value 0 for off, and two that only some programs switch off
   expect_setequal(word[!has_space], c(
+    "super", "sub",
     "b", "i", "ul", "uld", "uldb", "ulw", "ulth", "uldash", "uldashd", "uldashdd", "ulwave",
     "strike", "striked", "caps", "scaps", "outl", "shad", "embo", "impr", "hyphpar"
   ))
@@ -143,7 +149,10 @@ test_that("a line break is a space without conversion", {
     "C:\\pictures\\\nb" = "C:\\\\pictures\\\\ b",
     # The space ends the control word, like the line end
     "\\b\na\\b0\nb" = "\\b a\\b0 b",
-    "\\b\n{a}" = "\\b \\{a\\}"
+    "\\b\n{a}" = "\\b \\{a\\}",
+    # There is no word at the start and end of a group
+    "10{\n\\super 9\n}" = "10{\n\\super 9\n}",
+    "{\\b a}\n\\{\nb\n\\}" = "{\\b a} \\{ b \\}"
   )
   expect_equal(encode_text(names(text), FALSE), unname(text))
 
@@ -300,7 +309,7 @@ test_that("many values have the same result as each value alone", {
     strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
     "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
     "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding",
-    "\\super9", "\\tab-1", "\\bar{x}", "\\hat{\\beta}"
+    "\\super9", "\\super0", "\\tab-1", ".", "\\bar{x}", "\\hat{\\beta}"
   )
   set.seed(1)
   generated <- replicate(2000, paste(sample(parts, sample(8, 1), replace = TRUE), collapse = ""))

@@ -427,7 +427,8 @@ knitr::include_graphics("pdf/intro-ae12.pdf")
 ## Special Character
 
 In the `r2rtf` package, `'^'` is a character to be converted to rtf code
-`'\\super'` to generate superscript; `'_'` is for subscript.
+`'\\super'` to generate superscript; `'_'` is for subscript. They apply to the rest of the
+text, also after a line break. Use braces to end them, as in `'kg/m{^2} (n)'`.
 
 Similarly, `'<='` is a `r2rtf` package specified character to be converted to
 LaTeX command `'\\leq'` to generate special character $\leq$.
