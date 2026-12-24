@@ -85,13 +85,14 @@ To vary bottom border by column or by line of a footnote or source, use characte
 equal to number of columns or lines e.g. c("single","single","single").
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
-\item{border_first}{First top border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.
-\code{NULL} keeps the top border of the first row, and \code{""} removes it.}
+\item{border_first}{Top border type of the first row of the table body in each page. \code{NULL} is the same as
+\code{border_top}. If there is no column header, the first row of the table has \code{border_first} of \code{rtf_page()}.
+All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
-\item{border_last}{Last bottom border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.
-\code{NULL} keeps the bottom border of the last row, and \code{""} removes it.}
+\item{border_last}{Bottom border type of the last row of the table body in each page. \code{NULL} is the same as
+\code{border_bottom}. The last row of the table has \code{border_last} of \code{rtf_page()}, unless a footnote or source is
+displayed below it as a table.
+All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
 border color by column or by line of a footnote or source, use character vector with length of vector
