@@ -1770,41 +1770,6 @@
     
     
     
-    
-    \paperw12240\paperh15840
-    
-    \margl1800\margr1440\margt2520\margb1800\headery2520\footery1449
-    
-    
-    
-    
-    \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Length}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Width}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Length}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Width}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Species}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    
-    
-    
     {\pard\fs2\par}\page{\pard\fs2\par}
     \paperw12240\paperh15840
     
@@ -1831,6 +1796,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.1}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
@@ -1850,26 +1827,14 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
@@ -1901,6 +1866,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.1}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.2}\cell
@@ -1920,27 +1897,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.1}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     
@@ -1971,6 +1936,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
@@ -1990,27 +1967,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     
@@ -2041,6 +2006,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
@@ -2060,27 +2037,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     
@@ -2111,6 +2076,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
@@ -2144,41 +2121,6 @@
     
     
     
-    
-    \paperw12240\paperh15840
-    
-    \margl1800\margr1440\margt2520\margb1800\headery2520\footery1449
-    
-    
-    
-    
-    \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Length}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Width}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Length}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Width}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Species}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 7}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.7}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
-    \intbl\row\pard
-    
-    
-    
     {\pard\fs2\par}\page{\pard\fs2\par}
     \paperw12240\paperh15840
     
@@ -2205,6 +2147,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 7}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.7}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 6.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.5}\cell
@@ -2224,27 +2178,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 6.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
     \intbl\row\pard
     
@@ -2275,6 +2217,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 6.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.7}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.8}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.5}\cell
@@ -2294,27 +2248,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 6.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.9}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.9}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
     \intbl\row\pard
     
@@ -2340,11 +2282,23 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Species}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx9000
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 6.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.9}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 versicolor}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\brdrcf552\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.7}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.9}\cell
@@ -3015,30 +2969,17 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Species}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.4}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    
     
     
     {\pard\fs2\par}\page{\pard\fs2\par}
@@ -3067,6 +3008,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 2.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
@@ -3074,27 +3027,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.5}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     
@@ -3125,6 +3066,18 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.5}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.8}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.9}\cell
@@ -3132,27 +3085,15 @@
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
-    \intbl\row\pard
-    \trowd\trgaph108\trleft0\trqc
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.8}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
     
@@ -3183,9 +3124,9 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
-    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.1}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.8}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.6}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
@@ -3195,18 +3136,52 @@
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx5400
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrw15\clvertalt\cellx7200
     \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalt\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 4.6}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrs\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.7}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 0.2}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 setosa}\cell
     \intbl\row\pard
+    
+    
+    {\pard\fs2\par}\page{\pard\fs2\par}
+    \paperw12240\paperh15840
+    
+    \margl1800\margr1440\margt2520\margb1800\headery2520\footery1449
+    
+    
+    
+    
     \trowd\trgaph108\trleft0\trqc
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx1800
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx3600
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx5400
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx7200
-    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx9000
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrw15\clvertalb\cellx9000
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Length}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Sepal.Width}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Length}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Petal.Width}\cell
+    \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 Species}\cell
+    \intbl\row\pard
+    \trowd\trgaph108\trleft0\trqc
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx1800
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx3600
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx5400
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx7200
+    \clbrdrl\brdrs\brdrw15\clbrdrt\brdrs\brdrw15\clbrdrr\brdrs\brdrw15\clbrdrb\brdrdb\brdrw15\clvertalt\cellx9000
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 5}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 3.3}\cell
     \pard\hyphpar0\sb15\sa15\fi0\li0\ri0\qc\fs18{\f0 1.4}\cell

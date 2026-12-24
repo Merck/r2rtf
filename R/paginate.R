@@ -56,6 +56,8 @@ page_total <- function(rtf_nrow, page, first = FALSE, last = FALSE) {
 #' @param header A logical vector. Is the row a section row?
 #' @param repeated A vector with one value for each data row: the lines of the section
 #' rows that are repeated if a page starts with this data row and its own section rows.
+#' @param used_line The lines that other tables use on the first page. If the first row does
+#' not fit below them, the pages start with number 2.
 #'
 #' @return A vector with the page number of each row. The page numbers of a section start
 #' with 1e6 times the number of the section.
@@ -66,7 +68,8 @@ paginate <- function(nrow,
                      page,
                      section = NULL,
                      header = rep(FALSE, length(nrow)),
-                     repeated = rep(0, sum(!header))) {
+                     repeated = rep(0, sum(!header)),
+                     used_line = 0) {
   total <- page_total(rtf_nrow, page)
   first <- page_total(rtf_nrow, page, first = TRUE)
   last <- page_total(rtf_nrow, page, last = TRUE)
@@ -93,8 +96,14 @@ paginate <- function(nrow,
   }
 
   number <- rep(1, n)
-  available <- first
+  available <- first - used_line
   used <- start_page(1, 0, available)
+  if (used_line != 0 && used > available) {
+    number[1] <- 2
+    used_line <- 0
+    available <- first
+    used <- start_page(1, 0, available)
+  }
   for (i in seq_len(n)[-1]) {
     if (new_section[i]) {
       available <- total
@@ -118,9 +127,10 @@ paginate <- function(nrow,
   # existing tables
   last_page <- number == number[length(number)]
   only <- all(last_page)
+  if (!only) used_line <- 0
   start <- id[last_page][1]
   used <- sum(nrow[last_page]) + max(0, repeated[start] - reserved)
-  if (used > page_total(rtf_nrow, page, first = only, last = TRUE)) {
+  if (used + used_line > page_total(rtf_nrow, page, first = only, last = TRUE)) {
     number[last_page] <- number[last_page] + pageby_dict_move(
       data.frame(pageby = header, nrow = nrow)[last_page, ],
       total = last + reserved,
