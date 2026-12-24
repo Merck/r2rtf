@@ -103,6 +103,17 @@ test_that("shortcuts are converted", {
   expect_equal(encode_text("\\alpha {^a} x_1 >= 2", FALSE), "\\\\alpha \\{^a\\} x_1 >= 2")
 })
 
+test_that("the table of LaTeX commands is valid", {
+  expect_type(unicode_latex$latex, "character")
+  expect_match(unicode_latex$latex, "^\\\\([A-Za-z]+|[|:])(\\{[^{}]+\\}|\\[[^][]+\\])?$")
+  expect_match(unicode_latex$unicode, "^[0-9A-F]{5}$")
+  expect_equal(strtoi(unicode_latex$unicode, base = 16), unicode_latex$int)
+
+  # The rows are in the order of the characters, and each character is used once
+  expect_true(all(diff(unicode_latex$int) > 0))
+  expect_equal(anyDuplicated(unicode_latex$latex), 0)
+})
+
 test_that("every LaTeX command is converted to its own character", {
   expected <- vapply(unicode_latex$int, unicode_to_rtf, character(1))
   expect_equal(encode_text(unicode_latex$latex), expected)
