@@ -45,6 +45,13 @@ test_that("a file without a header does not have the header of the file before i
   ))
   expect_equal(grepl("{\\header", x, fixed = TRUE), c(FALSE, TRUE, TRUE))
   expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
+
+  # The second file has a header, but not in its first section
+  assembled <- file.path(tempdir(), "assembled.rtf")
+  assemble_rtf(c(create("plain.rtf", "T1"), create("header.rtf", "T2", header = "HEADER")), assembled)
+  x <- sections(assemble(create("header.rtf", "T2", header = "HEADER"), assembled))
+  expect_equal(grepl("HEADER", x), c(TRUE, FALSE, TRUE))
+  expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, TRUE, FALSE))
 })
 
 test_that("a section that starts with a table has the small paragraphs that LibreOffice needs", {

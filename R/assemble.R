@@ -77,11 +77,14 @@ assemble_rtf <- function(input,
     stop("The color tables of the files are different", call. = FALSE)
   }
 
-  # A section without a page header has the header of the section before it
+  # A section without a page header has the header of the section before it. A file from
+  # assemble_rtf() can have more than one section
   body <- vapply(rtf, `[[`, character(1), "body")
+  first_section <- sub("\\\\sect\\}.*", "", body)
   for (name in c("footer", "header")) {
-    index <- grepl(paste0("{\\", name), body, fixed = TRUE)
-    empty <- !index & cumsum(index) > 0
+    in_file <- grepl(paste0("{\\", name), body, fixed = TRUE)
+    in_first_section <- grepl(paste0("{\\", name), first_section, fixed = TRUE)
+    empty <- !in_first_section & cumsum(in_file) - in_file > 0
     body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
   }
 
@@ -145,6 +148,8 @@ read_rtf_parts <- function(x) {
     body <- substring(body, start + nchar(table))
   }
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
+  # A file from assemble_rtf() already starts with a section
+  body <- sub("^\\\\sectd\\s*", "", body)
 
   # Page setup of the document to page setup of a section
   line <- strsplit(body, "\n", fixed = TRUE)[[1]]
