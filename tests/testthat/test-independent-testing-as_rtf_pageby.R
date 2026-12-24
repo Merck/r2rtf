@@ -35,8 +35,8 @@ test_that("Test the pageby rows are the last rows of a page", {
 test_that("Test if border type/color for first/last row are assigned correctly", {
   x <- iris |>
     rtf_body(
-      border_first = c("single", "dash", "dot", "triple", ""),
-      border_last = c("single", "dash", "dot", "triple", ""),
+      border_first = c("single", "dash", "dot", "double", ""),
+      border_last = c("single", "dash", "dot", "double", ""),
       border_color_top = c("black", "gold", "ivory", "blue", "white"),
       border_color_bottom = c("black", "gold", "ivory", "blue", "white"),
       border_color_first = c("azure", "gold", "ivory", "bisque", "white"),

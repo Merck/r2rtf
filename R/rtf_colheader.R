@@ -84,6 +84,12 @@ rtf_colheader <- function(tbl,
   check_args(tbl, type = c("data.frame"))
 
   check_args(colheader, type = c("character"))
+  if (length(colheader) > 1) {
+    stop("`colheader` must be a single string; ",
+      "use one call of `rtf_colheader()` for each row of the column header",
+      call. = FALSE
+    )
+  }
   check_args(col_rel_width, type = c("integer", "numeric"))
 
   # Convert tbl to a data frame, each column is a character

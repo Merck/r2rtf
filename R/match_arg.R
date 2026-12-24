@@ -15,12 +15,15 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#' Argument Verification Using Partial Matching
+#' Argument Verification Using Exact Matching
 #'
 #' Similar to `match.arg()`, match_arg matches `arg` against a table of candidate values as specified by `choices`.
+#' Unlike `match.arg()`, abbreviations are not accepted.
 #'
 #' @details This function resolves errors from `match.arg()` with '' as arg input.
 #' @inheritParams base::match.arg
+#' @param name The name of the argument that is displayed in the error message.
+#' @param valid A description of the valid values that is displayed in the error message.
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
@@ -42,7 +45,11 @@
 #' }
 #'
 #' @noRd
-match_arg <- function(arg, choices, several.ok = FALSE) {
+match_arg <- function(arg, choices, several.ok = FALSE,
+                      name = paste(deparse(substitute(arg)), collapse = " "),
+                      valid = NULL) {
+  force(name)
+
   # following code are from match.arg with minor updates
 
   # update to enable arg and choices to accept numeric and character vectors
@@ -69,20 +76,62 @@ match_arg <- function(arg, choices, several.ok = FALSE) {
       return(arg[1L])
     }
     if (length(arg) > 1L) {
-      stop("'arg' must be of length 1")
+      stop("`", name, "` must be of length 1", call. = FALSE)
     }
   }
 
-  # i <- pmatch(arg, choices, nomatch = 0L, duplicates.ok = TRUE) # replaced by new code to debug
-  i <- charmatch(arg, choices, nomatch = 0L)
+  # Exact matching, because the callers use the value as typed
+  i <- match(arg, choices, nomatch = 0L)
   if (any(i == 0L)) {
-    stop(gettextf("all 'arg' should be one of %s", paste(dQuote(choices),
-      collapse = ", "
-    )), domain = NA)
+    if (is.null(valid)) {
+      valid <- paste("one of", show_values(choices, max = 20))
+    }
+    stop("`", name, "` must be ", valid, "; got ", show_values(unique(arg[i == 0L])), call. = FALSE)
   }
-  i <- i[i > 0L]
-  if (!several.ok && length(i) > 1) {
-    stop("there is more than one match in 'match_arg'")
-  }
+
   choices[i]
+}
+
+#' Show values in an error message
+#'
+#' @param x A vector of values.
+#' @param max The number of values to show.
+#'
+#' @noRd
+show_values <- function(x, max = 5) {
+  n <- length(x)
+  x <- utils::head(as.vector(x), max)
+  if (is.character(x)) x <- ifelse(is.na(x), "NA", paste0("\"", x, "\""))
+  paste0(paste(x, collapse = ", "), if (n > max) ", ...")
+}
+
+#' Check that values are names of colors
+#'
+#' @param arg An argument to be checked.
+#' @param name The name of the argument that is displayed in the error message.
+#'
+#' @noRd
+match_color <- function(arg, name = deparse(substitute(arg))) {
+  match_arg(arg, grDevices::colors(),
+    several.ok = TRUE, name = name,
+    valid = "a color name in `grDevices::colors()`"
+  )
+}
+
+#' Check that values are columns of a table
+#'
+#' @param arg An argument to be checked.
+#' @param tbl A data frame.
+#' @param name The name of the argument that is displayed in the error message.
+#'
+#' @noRd
+check_columns <- function(arg, tbl, name = deparse(substitute(arg))) {
+  force(name)
+  missing_columns <- setdiff(arg, names(tbl))
+  if (length(missing_columns) > 0) {
+    stop("`", name, "` must name columns of `tbl`; not found: ",
+      paste(missing_columns, collapse = ", "),
+      call. = FALSE
+    )
+  }
 }

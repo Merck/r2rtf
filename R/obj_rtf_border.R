@@ -54,16 +54,29 @@ obj_rtf_border <- function(tbl,
                            cell_justification = "c",
                            cell_vertical_justification = "top",
                            cell_nrow = NULL) {
+  # Use the names of r2rtf for the names that rtflite uses
+  border_left <- replace_alias(border_left, border_alias())
+  border_right <- replace_alias(border_right, border_alias())
+  border_top <- replace_alias(border_top, border_alias())
+  border_bottom <- replace_alias(border_bottom, border_alias())
+  border_first <- replace_alias(border_first, border_alias())
+  border_last <- replace_alias(border_last, border_alias())
+  cell_vertical_justification <- replace_alias(cell_vertical_justification, vertical_alias())
+
   # Check argument type
   check_args(border_left, type = c("character"))
   check_args(border_right, type = c("character"))
   check_args(border_top, type = c("character"))
   check_args(border_bottom, type = c("character"))
+  check_args(border_first, type = c("character"))
+  check_args(border_last, type = c("character"))
 
   check_args(border_color_left, type = c("character"))
   check_args(border_color_right, type = c("character"))
   check_args(border_color_top, type = c("character"))
   check_args(border_color_bottom, type = c("character"))
+  check_args(border_color_first, type = c("character"))
+  check_args(border_color_last, type = c("character"))
 
   check_args(border_width, type = c("integer", "numeric"))
 
@@ -76,16 +89,20 @@ obj_rtf_border <- function(tbl,
   match_arg(border_right, border_type()$name, several.ok = TRUE)
   match_arg(border_top, border_type()$name, several.ok = TRUE)
   match_arg(border_bottom, border_type()$name, several.ok = TRUE)
+  match_arg(border_first, border_type()$name, several.ok = TRUE)
+  match_arg(border_last, border_type()$name, several.ok = TRUE)
 
-  match_arg(border_color_left, colors(), several.ok = TRUE)
-  match_arg(border_color_right, colors(), several.ok = TRUE)
-  match_arg(border_color_top, colors(), several.ok = TRUE)
-  match_arg(border_color_bottom, colors(), several.ok = TRUE)
+  match_color(border_color_left)
+  match_color(border_color_right)
+  match_color(border_color_top)
+  match_color(border_color_bottom)
+  match_color(border_color_first)
+  match_color(border_color_last)
 
   stopifnot(border_width > 0)
 
   stopifnot(cell_height > 0)
-  match_arg(cell_justification, justification()$type, several.ok = TRUE)
+  match_arg(cell_justification, c("l", "c", "r"), several.ok = TRUE)
   match_arg(cell_vertical_justification, vertical_justification()$type, several.ok = TRUE)
 
   if (is.null(border_color_top) & !is.null(border_color_first)) {

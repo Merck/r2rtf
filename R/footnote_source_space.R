@@ -57,3 +57,21 @@ footnote_source_space <- function(tbl,
 
   space_adjust
 }
+
+#' Add the space beside the table to the indentation of text
+#'
+#' @param indent A vector of indentation in twips, one value or one for each line.
+#' @param index A logical vector, one value or one for each line. The space is
+#'   added to the lines with the value `TRUE`.
+#' @inheritParams footnote_source_space
+#'
+#' @noRd
+add_indent <- function(indent, index, tbl, text_indent_reference) {
+  if (!any(index)) {
+    return(indent)
+  }
+
+  space <- footnote_source_space(tbl, text_indent_reference)
+  n <- max(length(indent), length(index))
+  rep_len(indent, n) + ifelse(rep_len(index, n), space, 0)
+}

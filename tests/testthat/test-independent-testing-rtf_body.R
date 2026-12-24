@@ -220,11 +220,11 @@ test_that("cell justification and height", {
 
   testdat2 <- testdat[1:2, ] |>
     rtf_body(
-      cell_justification = "j",
+      cell_justification = "r",
       cell_height = 2
     )
 
-  expect_identical(attributes(testdat2)$cell_justification, "j")
+  expect_identical(attributes(testdat2)$cell_justification, "r")
 
   expect_identical(attributes(testdat2)$cell_height, 2)
 })

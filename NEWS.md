@@ -1,3 +1,37 @@
+# r2rtf (development version)
+
+## Breaking changes
+
+- Abbreviated option values, such as `page_footnote = "l"`, are an error. Before,
+  they were accepted but not recognized, which removed footnotes or wrote `NA` in the
+  RTF (pharmaverse/rtflite#258).
+- `border_first`, `border_last`, `border_color_first`, and `border_color_last` are
+  checked, and `cell_justification` only accepts `"l"`, `"c"`, and `"r"`
+  (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
+- `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
+  (pharmaverse/rtflite#258).
+- `rtf_footnote("")` does not add an empty row to the table
+  (pharmaverse/rtflite#272).
+
+## New features
+
+- Border types and vertical justification accept the names of the Python package
+  rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
+- `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
+  `text_justification` for each line (pharmaverse/rtflite#272).
+
+## Bug fixes
+
+- Error messages for invalid arguments show the name of the argument and the value
+  (pharmaverse/rtflite#272).
+- Titles are not repeated if `text_space_before` or `text_space_after` has several
+  values. The first value is used (pharmaverse/rtflite#272).
+- Values in twips, such as `text_space_before = 100.5`, are rounded. Before, `.5` was
+  displayed in the document (pharmaverse/rtflite#272).
+- The font SimSun (`text_font = 11`) is defined in the font table if it is used
+  without `use_i18n = TRUE` (pharmaverse/rtflite#272).
+- `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
+
 # r2rtf 1.3.1
 
 ## What's Changed
