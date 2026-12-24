@@ -122,8 +122,8 @@ rtf_strwidth <- function(tbl) {
   db <- do.call(rbind, db_list)
   width <- db$width[order(db$id)]
 
-  # Recalculate font size for "Georgia" ,"Courier New", and "Symbol".
-  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.52 / 72, width)
+  # All characters of Courier New have a width of 0.6 of the font size
+  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.6 / 72, width)
 
   # Add indent space
   width <- width + text_indent

@@ -1,3 +1,11 @@
+# r2rtf (development version)
+
+## Changes in output
+
+- The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
+  close to the real width. Before, Courier New was measured 13% too narrow. This changes
+  page breaks of tables with these fonts (pharmaverse/rtflite#269).
+
 # r2rtf 1.3.1
 
 ## What's Changed

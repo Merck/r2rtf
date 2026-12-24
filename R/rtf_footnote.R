@@ -67,6 +67,9 @@
 #'                  by column, use numeric vector with length of vector equal to number of
 #'                  columns displayed e.g. c(1,2,3).All possible input can be found
 #'                  in `r2rtf:::font_type()$type`.
+#'                  The width of text, which is used for page breaks, is measured with Times New
+#'                  Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
+#'                  and Cambria.
 #' @param text_font_size Text font size.  To vary text font size by column, use
 #'                       numeric vector with length of vector equal to number of columns
 #'                       displayed e.g. c(9,20,40).
