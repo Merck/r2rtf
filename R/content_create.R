@@ -275,7 +275,7 @@ as_rtf_colheader <- function(tbl) {
     rtf_table_content(x,
       use_border_bottom = TRUE,
       col_total_width = attr(tbl, "page")$col_width,
-      hyphenation = isTRUE(attr(x, "text_hyphenation"))
+      hyphenation = attr(x, "text_hyphenation") %||% FALSE
     )
   })
 

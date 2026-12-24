@@ -17,6 +17,10 @@
 - The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last
+  (pharmaverse/rtflite#264). The exception is `rtf_colheader()` after `rtf_body()`,
+  which adds a row to the default column header.
+- `border_color_first` and `border_color_last` of `rtf_page()` do not write the invalid
+  code `\brdrcfNA`, and do not remove border colors of `rtf_body()`
   (pharmaverse/rtflite#264).
 - `rtf_footnote(as_table = FALSE)` and left-aligned sources can be added before the
   page attributes exist (pharmaverse/rtflite#264).

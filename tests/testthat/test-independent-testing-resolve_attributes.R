@@ -23,7 +23,8 @@ test_that("the output does not depend on the order of the calls", {
   for (i in seq_along(components)) {
     expect_identical(build(append(components, "page", after = i)), expected)
   }
-  expect_identical(build(rev(components)[c(7, 6, 5, 4, 3, 2, 1)]), build(components))
+  # Reversed, but with the column header before the body
+  expect_identical(build(rev(components)[c(1, 2, 4, 3, 5, 6, 7)]), build(components))
 
   set.seed(1)
   for (i in 1:20) {
@@ -33,6 +34,40 @@ test_that("the output does not depend on the order of the calls", {
       expect_identical(build(order), expected)
     }
   }
+})
+
+test_that("border colors and use_i18n of rtf_page() do not depend on the order", {
+  df <- data.frame(g = c("A", "A", "B"), a = "\u00e9", b = c("x", "y", "z"))
+  page <- list(
+    list(border_color_first = "red"), list(border_color_last = "blue"),
+    list(border_color_first = "red", border_color_last = "blue"), list(use_i18n = TRUE)
+  )
+  body <- list(
+    list(), list(as_colheader = FALSE), list(page_by = "g"), list(subline_by = "g"),
+    list(as_colheader = FALSE, border_color_top = "green", border_color_bottom = "green")
+  )
+  for (args in page) {
+    set_page <- function(x) do.call(rtf_page, c(list(x), args))
+    for (i in body) {
+      build <- function(x) {
+        x <- rtf_title(x, "\u00e9") |>
+          rtf_subline("\u00e9") |>
+          rtf_page_header("\u00e9") |>
+          rtf_page_footer("\u00e9")
+        if (is.null(i$as_colheader)) x <- rtf_colheader(x, paste(rep("\u00e9", 3 - ("page_by" %in% names(i) || "subline_by" %in% names(i))), collapse = " | "))
+        do.call(rtf_body, c(list(x), i))
+      }
+      first <- suppressWarnings(rtf(build(set_page(df))))
+      last <- suppressWarnings(rtf(set_page(build(df))))
+      expect_identical(first, last)
+      expect_no_match(first, "brdrcfNA")
+      if (!is.null(args$use_i18n)) expect_no_match(first, "\u00e9")
+    }
+  }
+  # The color is only used for the first and the last border
+  x <- df |> rtf_body() |> rtf_page(border_color_first = "red", border_color_last = "blue") |> rtf()
+  expect_equal(lengths(gregexpr("\\brdrdb\\brdrw15\\brdrcf552", x, fixed = TRUE)), 3)
+  expect_equal(lengths(gregexpr("\\brdrdb\\brdrw15\\brdrcf26", x, fixed = TRUE)), 3)
 })
 
 test_that("the reference of the indentation is used", {
@@ -131,10 +166,27 @@ test_that("line space is used for the number of rows", {
   }
   expect_equal(pages(1), 2)
   expect_equal(pages(2), 4)
+  for (value in list("1", TRUE, 1:2)) {
+    expect_error(rtf_body(data.frame(a = 1), text_space = value), "`text_space` must be one of")
+  }
   expect_error(rtf_body(data.frame(a = 1), text_space = 3), "`text_space` must be one of 1, 2, 1.5; got 3")
+})
+
+test_that("hyphenation of the column header can be different for each column", {
+  header <- function(value) {
+    x <- data.frame(a = 1, b = 2) |>
+      rtf_colheader("A | B", text_hyphenation = value) |>
+      rtf_body() |>
+      rtf()
+    regmatches(x, gregexpr("hyphpar0?(?=\\\\)", x, perl = TRUE))[[1]][1:2]
+  }
+  expect_equal(header(c(TRUE, FALSE)), c("hyphpar", "hyphpar0"))
+  expect_equal(header(TRUE), c("hyphpar", "hyphpar"))
+  expect_error(header(c(TRUE, FALSE, TRUE)), "length")
 })
 
 test_that("last_row is deprecated", {
   expect_warning(rtf_body(data.frame(a = 1), last_row = FALSE), "deprecated")
   expect_silent(rtf_body(data.frame(a = 1)))
+  expect_error(expect_no_warning(rtf_body(data.frame(a = 1), last_row = "bad")), "type")
 })

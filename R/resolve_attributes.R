@@ -29,6 +29,7 @@
 #'  \itemize{
 #'    \item Update the space beside the table in the indentation of titles, sublines, footnotes, and sources.
 #'    \item Set the page attribute use_color to TRUE if a component has a color.
+#'    \item Use the page attribute use_i18n for all components.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
@@ -54,6 +55,26 @@ resolve_attributes <- function(tbl) {
 
   if (uses_color(tbl)) {
     attr(tbl, "page")$use_color <- TRUE
+  }
+
+  use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
+  components <- c(
+    "rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline",
+    "rtf_by_subline_row", "rtf_footnote", "rtf_source"
+  )
+  for (name in components) {
+    if (!is.null(attr(tbl, name))) attr(attr(tbl, name), "use_i18n") <- use_i18n
+  }
+  for (i in seq_along(attr(tbl, "rtf_colheader"))) {
+    attr(attr(tbl, "rtf_colheader")[[i]], "use_i18n") <- use_i18n
+  }
+
+  # The tables of page_by have a copy of the page attributes
+  if (!is.null(attr(tbl, "rtf_pageby_table"))) {
+    attr(attr(tbl, "rtf_pageby_table"), "page")$use_i18n <- use_i18n
+  }
+  for (i in seq_along(attr(tbl, "rtf_pageby_row"))) {
+    attr(attr(tbl, "rtf_pageby_row")[[i]], "page")$use_i18n <- use_i18n
   }
 
   tbl

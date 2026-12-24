@@ -142,7 +142,8 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_space_after}{Line space after a paragraph in twips.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.
-Default is FALSE.}
+Default is FALSE. To vary it by column, use a logical vector with one
+value for each column.}
 
 \item{text_convert}{A logical value to convert special characters.}
 }

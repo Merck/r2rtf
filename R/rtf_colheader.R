@@ -23,7 +23,8 @@
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
-#'                         Default is FALSE.
+#'                         Default is FALSE. To vary it by column, use a logical vector with one
+#'                         value for each column.
 #' @inheritParams rtf_footnote
 #'
 #' @section Specification:
@@ -106,6 +107,9 @@ rtf_colheader <- function(tbl,
 
   # Split input by "|".
   colheader <- data.frame(t(trimws(unlist(strsplit(colheader, "|", fixed = TRUE)))))
+
+  # One value, or one for each column
+  check_args(text_hyphenation, type = "logical", length = c(1, ncol(colheader)))
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE

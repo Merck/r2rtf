@@ -141,7 +141,7 @@ rtf_body <- function(tbl,
   check_args(pageby_row, type = c("character"))
 
   check_text_space(text_space)
-  if (!missing(last_row) && !isTRUE(last_row)) {
+  if (identical(last_row, FALSE)) {
     warning("`last_row` of `rtf_body()` is deprecated, because it has no effect", call. = FALSE)
   }
 

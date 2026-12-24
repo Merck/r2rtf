@@ -126,29 +126,28 @@ rtf_table_content <- function(tbl,
 
   ## Encoding RTF Cell Border color
   col_tb <- color_table()
+  border_color_code <- function(color) {
+    code <- col_tb$type[match(color, col_tb$color)]
+    ifelse(color == "", "", paste0("\\brdrcf", code))
+  }
 
   if (!is.null(border_color_left)) {
-    border_color_left_rtf <- factor(border_color_left, levels = col_tb$color, labels = col_tb$type)
-    border_color_left_rtf <- paste0("\\brdrcf", border_color_left_rtf)
+    border_color_left_rtf <- border_color_code(border_color_left)
     border_left_rtf <- paste0(border_left_rtf, border_color_left_rtf)
   }
 
   if (!is.null(border_color_right)) {
-    border_color_right_rtf <- factor(border_color_right, levels = col_tb$color, labels = col_tb$type)
-    border_color_right_rtf <- paste0("\\brdrcf", border_color_right_rtf)
+    border_color_right_rtf <- border_color_code(border_color_right)
     border_right_rtf <- paste0(border_right_rtf, border_color_right_rtf)
   }
 
   if (!is.null(border_color_top)) {
-    border_color_top_rtf <- factor(border_color_top, levels = col_tb$color, labels = col_tb$type)
-    border_color_top_rtf <- paste0("\\brdrcf", border_color_top_rtf)
+    border_color_top_rtf <- border_color_code(border_color_top)
     border_top_rtf <- paste0(border_top_rtf, border_color_top_rtf)
   }
 
   if (!is.null(border_color_bottom)) {
-    border_color_bottom_rtf <- factor(border_color_bottom, levels = col_tb$color)
-    levels(border_color_bottom_rtf) <- col_tb$type
-    border_color_bottom_rtf <- paste0("\\brdrcf", border_color_bottom_rtf)
+    border_color_bottom_rtf <- border_color_code(border_color_bottom)
     border_bottom_rtf <- paste0(border_bottom_rtf, border_color_bottom_rtf)
   }
 
