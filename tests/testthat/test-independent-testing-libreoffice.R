@@ -138,6 +138,15 @@ test_that("each paragraph of a text is part of the HTML file", {
   }
   expect_equal(component(tbl), c(text("header"), text("title"), text("subline"), text("footnote")))
   expect_equal(component(figure), text("title"))
+
+  # `\par` in a text, and a path with an escaped backslash
+  data.frame(a = "cell") |>
+    rtf_title(c("title1\\par title2", "C:\\params\\title3")) |>
+    rtf_body() |>
+    rtf_encode() |>
+    write_html(file)
+  html <- gsub("<[^>]*>|\\s", "", paste(readLines(file, warn = FALSE), collapse = " "))
+  expect_match(html, "title1title2C:\\params\\title3", fixed = TRUE)
 })
 
 test_that("figures are part of the HTML file", {
