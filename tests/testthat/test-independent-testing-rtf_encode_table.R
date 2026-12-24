@@ -478,6 +478,21 @@ test_that("a table without rows displays its column header, title, footnote, and
   expect_match(row(x)[1], "clbrdrb\\brdrdash\\brdrw15\\brdrcf552", fixed = TRUE)
   expect_match(rtf_encode(x)$start, "colortbl", fixed = TRUE)
 
+  # An empty value keeps the color of the header, like for the last row of a table
+  color <- function(n, last, header) {
+    x <- rtf_colheader(rtf_page(tbl[seq_len(n), 2:3]), "A|B", border_color_bottom = header)
+    x <- rtf_body(x, border_color_bottom = header, border_color_last = last)
+    x <- row(rtf_footnote(x, "Footnote"))
+    x <- x[length(x) - 1]
+    code <- regmatches(x, gregexpr("(?<=brdrcf)[0-9]+(?=\\\\clvertal)", x, perl = TRUE))[[1]]
+    colors()[as.numeric(code)]
+  }
+  expect_equal(color(0, c("", "blue"), c("green", "red")), c("green", "blue"))
+  expect_equal(color(0, "", c("green", "red")), c("green", "red"))
+  for (last in list(c("", "blue"), c("blue", ""), "", "blue")) {
+    expect_equal(color(0, last, "green"), color(1, last, "green"))
+  }
+
   # Without column header
   x <- rtf_encode(rtf_title(rtf_body(tbl[0, ], as_colheader = FALSE), "Title"))$body
   expect_match(x, "Title", fixed = TRUE)
