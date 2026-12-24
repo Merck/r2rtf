@@ -113,10 +113,11 @@ test_that("a number after a control word without a parameter is text", {
     "Week\\tab12" = "Week\\tab 12",
     # Programs read a hyphen as the start of a number
     "LS mean\\line-.53" = "LS mean\\line -.53",
-    "\\tab-NA \\b--1" = "\\tab -NA \\b --1",
+    "\\tab-NA \\b--1 {\\b-0.5}" = "\\tab -NA \\b --1 {\\b -0.5}",
     # These are not changed
     "10\\super 9\\super0 .5 H{\\sub0}" = "10\\super 9\\super0 .5 H{\\sub0}",
-    "\\totalpage- \\u8805-1 \\b-1" = "\\totalpage- \\u8805-1 \\b-1",
+    "m\\super 2\\super0. A" = "m\\super 2\\super0. A",
+    "\\totalpage- \\u8805-1 \\fs18-1" = "\\totalpage- \\u8805-1 \\fs18-1",
     "\\line 10 \\line -1" = "\\line 10 \\line -1",
     "\\\\line10" = "\\\\line10",
     "\\b1 a\\b0 b\\ul0  c" = "\\b1 a\\b0 b\\ul0  c",
