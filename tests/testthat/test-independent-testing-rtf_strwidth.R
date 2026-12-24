@@ -253,7 +253,7 @@ test_that("the width of each ASCII character is the width in the font", {
   for (family in names(font)) {
     for (face in 1:4) {
       file <- system.file("afm", paste0(font[[family]][face], ".afm.gz"), package = "grDevices")
-      metric <- grep("^C ", readLines(file), value = TRUE)
+      metric <- grep("^C ", readLines(file, encoding = "latin1"), value = TRUE)
       width <- as.numeric(sub(".*WX +([0-9]+).*", "\\1", metric))
       names(width) <- sub(".* N +([A-Za-z]+) .*", "\\1", metric)
       expect_equal(character_width(family, face)[code], unname(width[name[code + 1]]) / 1000)

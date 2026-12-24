@@ -101,7 +101,13 @@ obj_rtf_border <- function(tbl,
   match_color(border_color_last)
 
   # `NULL` is only an error if the text is displayed as a table
-  if (!is.null(border_width)) check_number(border_width)
+  if (!is.null(border_width)) {
+    check_number(border_width)
+    # The width is rounded in the RTF code
+    if (any(round(border_width) < 1)) {
+      stop("`border_width` must be at least 1; got ", show_values(min(border_width)), call. = FALSE)
+    }
+  }
   if (!is.null(cell_height)) check_number(cell_height)
 
   match_arg(cell_justification, c("l", "c", "r"), several.ok = TRUE)

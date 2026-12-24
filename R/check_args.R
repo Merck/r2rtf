@@ -232,6 +232,24 @@ check_number <- function(arg, limit = "positive", name = deparse(substitute(arg)
   }
 }
 
+#' Check a Text Format
+#'
+#' @param format A character vector. Each value has the letters of the formats, such as `"bi"`.
+#' @param name The name of the argument in the error message.
+#'
+#' @noRd
+check_format <- function(format, name = deparse(substitute(format))) {
+  force(name)
+  type <- font_format()$type
+  valid <- vapply(strsplit(as.character(format), ""), function(x) all(x %in% type), logical(1))
+  if (!all(valid)) {
+    stop("`", name, "` must be one of ", show_values(type, max = 20),
+      ", or several of these letters; got ", show_values(unique(format[!valid])),
+      call. = FALSE
+    )
+  }
+}
+
 #' Check that All Columns of a Table Can Be Displayed as Text
 #'
 #' `as.character()` has one value for each row of an atomic vector. For a list, the values are
