@@ -67,13 +67,20 @@ rtf_convert_format <- function(input,
       max_twip <- attr(x, "max_twip")
       if (!is.null(max_twip)) max_twip <- rtf_number(max_twip)
 
-      x_cell <- gsub("\\\\par", "\\\\cell", x[index])
-      x_cell <- paste0(
-        "\\trowd\\trgaph108\\trleft0\\trqc\\cellx", max_twip, "\n",
-        x_cell, "\n\\intbl\\row\\pard"
+      row_start <- paste0("\\trowd\\trgaph108\\trleft0\\trqc\\cellx", max_twip, "\n")
+      row_end <- "\n\\intbl\\row\\pard"
+      # Each paragraph is a cell. A `\par` in the text is a line break. An escaped backslash, as in
+      # "C:\\\\params", is skipped
+      skip <- "\\\\\\\\(*SKIP)(*FAIL)|"
+      x_cell <- gsub(paste0(skip, "\\\\par\\}(?=$|\\\\page|\\{\\\\pard)"), "\\\\cell}", x[index], perl = TRUE)
+      x_cell <- gsub(paste0(skip, "\\\\par(?![a-z])"), "\\\\line", x_cell, perl = TRUE)
+      x_cell <- gsub(paste0(skip, "\\\\pard(?![a-z])"), "\\\\celld", x_cell, perl = TRUE)
+      # Several paragraphs in one line are several rows
+      x_cell <- gsub(
+        "\\cell}{\\celld", paste0("\\cell}", row_end, "\n", row_start, "{\\celld"), x_cell,
+        fixed = TRUE
       )
-
-      x[index] <- x_cell
+      x[index] <- paste0(row_start, x_cell, row_end)
 
       write_rtf(x, input_convert[i])
     }
@@ -132,8 +139,8 @@ rtf_convert_format <- function(input,
   invisible(output_path)
 }
 
-# The bytes of a file without the time of the conversion. A PDF file has it at the end, and a
-# DOCX file has it for each file in it
+# The bytes of a file without the time of the conversion. A PDF file has it at the end and in its
+# metadata, and a DOCX file has it for each file in it
 file_content <- function(path, format) {
   if (format == "docx") {
     directory <- tempfile("docx")
@@ -150,6 +157,12 @@ file_content <- function(path, format) {
   if (format == "pdf") {
     end <- grepRaw("<</Creator", content, fixed = TRUE, all = TRUE)
     if (length(end) > 0) content <- content[seq_len(max(end))]
+
+    # New versions of LibreOffice also have the time in the metadata, such as <xmp:CreateDate>
+    date <- "<xmp:[A-Za-z]+Date>[^<]*"
+    start <- grepRaw(date, content, all = TRUE)
+    n <- lengths(grepRaw(date, content, all = TRUE, value = TRUE))
+    if (length(start) > 0) content <- content[-(rep(start, n) + sequence(n) - 1)]
   }
   content
 }
