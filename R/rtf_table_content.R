@@ -29,7 +29,7 @@
 #'    \item Define cell border type using `border_type()` and cell border width in RTF syntax.
 #'    \item Define cell border color using `color_table()` in RTF syntax.
 #'    \item Define cell background color using input variable text_background_color in RTF syntax.
-#'    \item Define cell size using `cell_size()` in RTF syntax.
+#'    \item Define cell size in RTF syntax.
 #'    \item Combine cell component attributes into a single code string.
 #'    \item Define cell content in encoded RTF syntax.
 #'    \item Check if cell content format is a valid value.
@@ -161,8 +161,8 @@ rtf_table_content <- function(tbl,
   }
 
   # Cell Size
-  cell_width <- cell_size(col_rel_width, col_total_width)
-  cell_size <- cumsum(cell_width)
+  # Round the positions instead of the widths, so the last one is the table width
+  cell_size <- round(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
   cell_size <- foo(cell_size)
 
   # Combine Cell Attributes of cell justification, cell border type, cell border width, cell border color, cell background color and cell size.

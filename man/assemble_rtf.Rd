@@ -11,11 +11,12 @@ assemble_rtf(input, output, landscape = FALSE)
 
 \item{output}{Character string to the output file path.}
 
-\item{landscape}{Logical value to determine page direction.}
+\item{landscape}{Deprecated. Each file keeps its own page direction.}
 }
 \description{
 The function assemble multiple RTF table, listing, and figures into
-one document as RTF file.
+one document as RTF file. Each file is a section with its own page size,
+orientation, margins, page header, and page footer.
 }
 \section{Specification}{
 

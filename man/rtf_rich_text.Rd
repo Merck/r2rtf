@@ -10,10 +10,15 @@ rtf_rich_text(
 )
 }
 \arguments{
-\item{text}{Plain text.}
+\item{text}{A character vector. Text in braces that starts with a tag, such as
+\verb{\{.emph text\}}, is formatted. Tags can be nested. Other braces are not changed.}
 
-\item{theme}{Named list defining themes for tags. See \code{rtf_text()} for
-details on possible formatting.}
+\item{theme}{Named list defining themes for tags. Each item is a list with any of
+\code{font}, \code{font_size}, \code{format}, \code{color}, and \code{background_color}. Other attributes
+are those of the text around the tag, for example of the table cell.}
+}
+\value{
+A character vector of the same length as \code{text}.
 }
 \description{
 Text to Formatted RTF Encode
@@ -23,14 +28,9 @@ Text to Formatted RTF Encode
 \if{latex}{
  \itemize{
    \item Validate if theme list items correspond to \code{font_type()} arguments.
-   \item Create regex expressions to match `{}` and `.tag` in text.
-   \item Extract tagged text from input text.
-   \item Extract tags from tagged text.
-   \item Extract text from tagged text.
-   \item Validate that lengths of extractions are all the same.
-   \item Validate that tags are defined in the `theme` argument.
-   \item Execute \code{rtf_text()} with extracted text and relevant formatting.
-   \item Reinsert encoded formatted text to original input text.
+   \item Find tags, and validate that they are defined in the \code{theme} argument.
+   \item Replace each tag by the RTF code of its attributes.
+   \item Convert special characters.
  }
 }
 \if{html}{The contents of this section are shown in PDF user manual only.}

@@ -21,6 +21,8 @@
 #' @param as_colheader A boolean value to indicate whether to add default column header to the table.
 #'                  Default is TRUE to use data frame column names as column header.
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
+#'                      A single value is used for all columns. The width of
+#'                      columns in `subline_by` and `page_by` can be left out.
 #'                      Default is NULL for equal column width.
 #' @param group_by A character vector of variable names in `tbl`.
 #' @param page_by Column names in a character vector to group by table in sections.
@@ -219,6 +221,18 @@ rtf_body <- function(tbl,
     }
   }
 
+  # The width of columns that are only displayed as labels is not required
+  if (is.null(col_rel_width)) col_rel_width <- rep(1, ncol(tbl))
+  for (label in list(subline_by, c(subline_by, page_by))) {
+    is_column <- !names(tbl) %in% label
+    if (length(col_rel_width) > 1 && length(col_rel_width) == sum(is_column)) {
+      width <- rep(1, ncol(tbl))
+      width[is_column] <- col_rel_width
+      col_rel_width <- width
+    }
+  }
+  col_rel_width <- check_col_rel_width(col_rel_width, ncol(tbl))
+
   # Redefine value to character
   for (i in 1:ncol(tbl)) {
     tbl[[i]] <- as.character(tbl[[i]])
@@ -261,8 +275,14 @@ rtf_body <- function(tbl,
   ## check whether to add column header or not
   if (as_colheader == TRUE) {
     if (is.null(attr(tbl, "rtf_colheader"))) {
-      col_name <- attr(tbl, "names")[!names(tbl) %in% c(subline_by, page_by)]
-      tbl <- rtf_colheader(tbl, colheader = paste(col_name, collapse = " | "))
+      displayed <- !names(tbl) %in% c(subline_by, page_by)
+      col_name <- names(tbl)[displayed]
+      if (any(col_name != "")) {
+        tbl <- rtf_colheader(tbl,
+          colheader = structure(paste(col_name, collapse = " | "), cells = col_name),
+          col_rel_width = col_rel_width[displayed]
+        )
+      }
     }
   } else {
     tbl <- rtf_colheader(tbl, colheader = NULL)

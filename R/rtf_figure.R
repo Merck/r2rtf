@@ -69,7 +69,9 @@ rtf_figure <- function(tbl,
 
   if (is.null(attr(tbl, "fig_format"))) {
     if (is.null(fig_format)) stop("fig_format is required")
-    attr(tbl, "fig_format") <- matrix(fig_format, nrow = length(tbl), ncol = 1, byrow = TRUE)
+    attr(tbl, "fig_format") <- matrix(check_fig_format(fig_format), nrow = length(tbl), ncol = 1, byrow = TRUE)
+  } else {
+    attr(tbl, "fig_format")[] <- check_fig_format(attr(tbl, "fig_format"))
   }
 
   tbl

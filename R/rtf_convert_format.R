@@ -39,34 +39,13 @@ rtf_convert_format <- function(input,
                                overwrite = FALSE) {
   if (length(input) == 0) stop("`input` can't be null.")
 
-  match_arg(tolower(format), c("pdf", "docx", "html"))
+  format <- tolower(format)
+  match_arg(format, c("pdf", "docx", "html"))
 
   # Check libreoffice dependency
-  if (.Platform$OS.type == "unix") {
-    sys_cmd <- c(
-      paste0(
-        "libreoffice",
-        c(
-          "24.8", "24.2",
-          "7.6", "7.5", "7.4", "7.3", "7.2", "7.1"
-        )
-      ),
-      "libreoffice"
-    )
-    sys_loc <- which(Sys.which(sys_cmd) != "")[1]
-    if (is.na(sys_loc)) stop("Can't find libreoffice.")
-    sys_cmd <- sys_cmd[sys_loc]
+  sys_cmd <- find_libreoffice()
 
-    # Libreoffice version require to be >= 7.1
-    version <- strsplit(system(paste(sys_cmd, "--version"), intern = TRUE), " ")[[1]][[2]]
-    if (as.package_version(version) < as.package_version("7.1")) {
-      stop("libreoffice version must be >= 7.1.")
-    }
-  } else {
-    stop("Only Unix/Linux is currently supported.")
-  }
-
-  file_pattern <- paste0("*.", format)
+  file_pattern <- paste0("\\.", format, "$")
 
   # Add blank cell for html output
   if (format == "html") {
@@ -93,7 +72,7 @@ rtf_convert_format <- function(input,
     input_convert <- input
   }
 
-  # Define command line
+  # Directory for the converted files
   tmp_dir <- file.path(tempdir(), "rtf_convert")
   if (dir.exists(tmp_dir)) {
     file.remove(list.files(tmp_dir, pattern = file_pattern, full.names = TRUE))
@@ -101,23 +80,28 @@ rtf_convert_format <- function(input,
     dir.create(tmp_dir)
   }
 
-  cmd <- paste0(
-    sys_cmd, " --convert-to ",
-    format, " ",
-    input_convert,
-    " --outdir ", tmp_dir
-  )
+  # LibreOffice cannot run twice with the same profile, for example if it is open
+  profile <- file.path(normalizePath(tempdir()), "libreoffice")
+  profile <- paste0("file://", utils::URLencode(profile))
 
   # Convert RTF to PDF
-  output <- lapply(cmd, system, ignore.stderr = TRUE, ignore.stdout = TRUE)
-
-
-  # Report error
-  if (any(unlist(output) == 1)) {
-    stop(paste0(
-      "File conversion error: ",
-      paste(basename(input_convert)[output == 1], collapse = "; ")
+  for (i in seq_along(input_convert)) {
+    message <- suppressWarnings(system2(
+      sys_cmd,
+      c(
+        shQuote(paste0("-env:UserInstallation=", profile)),
+        "--headless", "--convert-to", format,
+        "--outdir", shQuote(tmp_dir), shQuote(path.expand(input_convert[i]))
+      ),
+      stdout = TRUE, stderr = TRUE, env = libreoffice_env
     ))
+
+    # LibreOffice does not always report an error with its exit status
+    status <- attr(message, "status")
+    file <- paste0(sub("\\.[^.]*$", "", basename(input_convert[i])), ".", format)
+    if (!is.null(status) || !file.exists(file.path(tmp_dir, file))) {
+      stop("File conversion error: ", input[i], "\n", paste(message, collapse = "\n"), call. = FALSE)
+    }
   }
 
   if ((!overwrite)) {
@@ -146,21 +130,24 @@ rtf_convert_format <- function(input,
 
   # Copy file with difference
   tmp_file <- list.files(tmp_dir, pattern = file_pattern)
-  file.copy(file.path(tmp_dir, tmp_file), file.path(output_dir, tmp_file), overwrite = TRUE)
+  copied <- file.copy(file.path(tmp_dir, tmp_file), file.path(output_dir, tmp_file), overwrite = TRUE)
+  if (!all(copied)) {
+    stop("Can't write file: ", paste(file.path(output_dir, tmp_file)[!copied], collapse = ", "), call. = FALSE)
+  }
 
   # Output path
   output_path <- file.path(
     output_dir,
-    gsub(
-      "\\.rtf$", paste0("\\.", format),
-      basename(input_convert)
-    )
+    paste0(sub("\\.[^.]*$", "", basename(input_convert)), ".", format)
   )
 
   # Rename file
   if (!is.null(output_file)) {
-    file.rename(from = output_path, to = file.path(output_dir, output_file))
+    renamed <- file.rename(from = output_path, to = file.path(output_dir, output_file))
     output_path <- file.path(output_dir, output_file)
+    if (!all(renamed)) {
+      stop("Can't write file: ", paste(output_path[!renamed], collapse = ", "), call. = FALSE)
+    }
   }
 
   # Fix height for html
@@ -171,6 +158,55 @@ rtf_convert_format <- function(input,
   invisible(output_path)
 }
 
+
+# R sets the variable for its own libraries. With this value, LibreOffice does not
+# find its libraries on some systems, such as Ubuntu 24.04.
+libreoffice_env <- "LD_LIBRARY_PATH="
+
+#' Find LibreOffice
+#'
+#' The option `r2rtf.libreoffice` sets the path of the program. Otherwise, it is
+#' searched in the `PATH`, and in the default directory on macOS.
+#'
+#' @return The path of the program.
+#'
+#' @noRd
+find_libreoffice <- function() {
+  if (.Platform$OS.type != "unix") {
+    stop("Only Unix/Linux/macOS is currently supported.")
+  }
+
+  path <- getOption("r2rtf.libreoffice")
+  if (!is.null(path)) {
+    if (!nzchar(Sys.which(path))) {
+      stop("Can't find libreoffice at option `r2rtf.libreoffice`: ", path)
+    }
+    return(path)
+  }
+
+  # Names with a version, such as libreoffice24.8, with the latest version first
+  directory <- strsplit(Sys.getenv("PATH"), .Platform$path.sep, fixed = TRUE)[[1]]
+  file <- unique(list.files(directory, "^libreoffice[0-9]+[.][0-9]+$"))
+  version <- numeric_version(sub("libreoffice", "", file, fixed = TRUE))
+  sys_cmd <- c(
+    file[order(version, decreasing = TRUE)], "libreoffice", "soffice",
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+  )
+
+  sys_cmd <- sys_cmd[nzchar(Sys.which(sys_cmd))]
+  if (length(sys_cmd) == 0) stop("Can't find libreoffice.")
+
+  # Libreoffice version require to be >= 7.1
+  version <- suppressWarnings(system2(sys_cmd[1], "--version", stdout = TRUE, stderr = TRUE, env = libreoffice_env))
+  # Other lines can be warnings that also have numbers
+  version <- grep("LibreOffice [0-9]", version, value = TRUE)
+  version <- unlist(regmatches(version, regexpr("[0-9]+[.][0-9]+", version)))
+  if (length(version) > 0 && numeric_version(version[1]) < "7.1") {
+    stop("libreoffice version must be >= 7.1.")
+  }
+
+  sys_cmd[1]
+}
 
 #' Update RTF border twips
 #'

@@ -108,12 +108,17 @@ rtf_colheader <- function(tbl,
   if (length(colheader) == 0) {
     return(tbl)
   }
+
   if (colheader == "") {
     return(tbl)
   }
 
-  # Split input by "|".
-  colheader <- data.frame(t(trimws(unlist(strsplit(colheader, "|", fixed = TRUE)))))
+  # Split input by "|". rtf_body() also gives the cells, because a column name can have "|".
+  cells <- attr(colheader, "cells")
+  if (is.null(cells)) {
+    cells <- unlist(strsplit(colheader, "|", fixed = TRUE))
+  }
+  colheader <- data.frame(t(trimws(cells)))
 
   # One value, or one for each column
   check_args(text_hyphenation, type = "logical", length = c(1, ncol(colheader)))
@@ -169,6 +174,8 @@ rtf_colheader <- function(tbl,
   if (is.null(col_rel_width)) {
     col_rel_width <- rep(1, ncol(colheader))
   }
+
+  col_rel_width <- check_col_rel_width(col_rel_width, ncol(colheader))
 
   # Define column relative width attribute
   attr(colheader, "col_rel_width") <- col_rel_width

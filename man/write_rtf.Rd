@@ -9,7 +9,9 @@ write_rtf(rtf, file)
 \arguments{
 \item{rtf}{A character rtf encoding string rendered by \code{rtf_encode()}.}
 
-\item{file}{A character string naming a file to save rtf file.}
+\item{file}{A character string naming a file to save rtf file. The directory is
+created if it does not exist. As in \code{write()}, it can also be a connection, such
+as \code{stdout()}, or \code{""} to write to the console.}
 }
 \description{
 The write_rtf function writes rtf encoding string to an .rtf file
