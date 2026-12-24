@@ -353,6 +353,29 @@ test_that("a format ends at the end of the line in a footnote table", {
   expect_equal(x, c("{\\cf2 a\\cf0  b}", "{\\f3 a\\f0  b}", "\\fs12 a\\fs18  b", "c"))
 })
 
+test_that("a format of several lines is not changed in a footnote table", {
+  expect_lines <- function(line, group = integer(), start = "\\fs18{\\f0") {
+    expected <- line
+    expected[group] <- paste0("{", line[group], "}")
+    expect_equal(join_lines(line, start), paste(expected, collapse = "\\line "))
+  }
+  # The format is switched off in a line below
+  expect_lines(c("\\i a", "b\\i0  c"))
+  expect_lines(c("\\b a", "b\\super 2", "\\b0 c"), group = 2)
+  expect_lines(c("a\\super 2", "b", "c\\nosupersub  d"))
+  expect_lines(c("\\ul a", "b\\ulnone  c"))
+  expect_lines(c("\\fs12 a", "b", "\\fs18 c"))
+  expect_lines(c("\\b0 a", "b\\b c"), start = "\\b")
+  # It is switched on first, or in a group
+  expect_lines(c("a\\super 2", "b\\super 3\\nosupersub ", "c"), group = 1)
+  expect_lines(c("\\b a", "{\\b0 b}", "c"), group = 1)
+  expect_lines(c("\\b a", "\\i0 b"), group = 1)
+  expect_lines(c("\\b0 a", "b\\b0 c"), group = 1, start = "\\b")
+  # Not all programs switch it off
+  expect_lines(c("a\\super 2\\super0  b", "c"), group = 1)
+  expect_lines("\\b a")
+})
+
 test_that("the pages have the same rows if the lines of a footnote are rows", {
   page <- function(...) {
     x <- data.frame(a = 1:30) |>

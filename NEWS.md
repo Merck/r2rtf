@@ -309,11 +309,12 @@ The differences between both packages that remain are listed in
   Before, displayed text such as `\\totalpage` and `\totalpages` lost its name. A number
   directly after a control word, as in `\tab\totalpage` and `\tab-\totalpage`, is displayed.
   Before, it was a part of the control word (pharmaverse/rtflite#292).
-- A number directly after a control word without a parameter is displayed, as in
+- A number or hyphen directly after a control word without a parameter is displayed, as in
   `LS mean\line-0.53`, `18\endash64`, and `10\super9/L`. Before, programs displayed only `.53`,
   because they read `-0` as a part of the control word (pharmaverse/rtflite#398).
-- A format in one line of a footnote or source in the table, such as `^` in `kg/m^2`, ends at the
-  end of this line. Before, all lines below it had this format, and were small and raised
+- A format in one value of a footnote or source in the table, such as `^` in `"kg/m^2"`, or `\b`, ends
+  with this value. Before, all lines below it had this format, and were small and raised. A format
+  that is switched off in a later value continues, as in `c("\\i a", "b\\i0  c")`
   (pharmaverse/rtflite#396).
 - A line break between two words is displayed as a space if `text_convert` is `FALSE`. Before, the
   words were joined (pharmaverse/rtflite#397).
