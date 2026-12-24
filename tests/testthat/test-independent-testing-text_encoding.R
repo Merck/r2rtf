@@ -9,19 +9,19 @@ is_ascii <- function(x) !grepl("[^\\x01-\\x7F]", x, perl = TRUE, useBytes = TRUE
 test_that("characters that are not ASCII are escaped", {
   text <- c("25\u00b0C", "caf\u00e9", "\u00b1", "\u2265", "\uff1e", "\U0001f600", "\U0001d6fc")
   expected <- c(
-    "25\\uc1\\u176?C", "caf\\uc1\\u233?", "\\uc1\\u177?", "\\uc1\\u8805?", "\\uc1\\u-226?",
-    "\\uc1\\u-10179?\\uc1\\u-8704?", "\\uc1\\u-10187?\\uc1\\u-8452?"
+    "25\\uc1\\u176*C", "caf\\uc1\\u233*", "\\uc1\\u177*", "\\uc1\\u8805*", "\\uc1\\u-226*",
+    "\\uc1\\u-10179*\\uc1\\u-8704*", "\\uc1\\u-10187*\\uc1\\u-8452*"
   )
   expect_equal(encode_text(text), expected)
   expect_equal(encode_text(text, FALSE), expected)
 })
 
 test_that("utf8Tortf() writes signed 16-bit values", {
-  expect_equal(utf8Tortf("\u7fff"), "\\uc1\\u32767?")
-  expect_equal(utf8Tortf("\u8000"), "\\uc1\\u-32768?")
-  expect_equal(utf8Tortf("\uffff"), "\\uc1\\u-1?")
-  expect_equal(utf8Tortf("\U00010000"), "\\uc1\\u-10240?\\uc1\\u-9216?")
-  expect_equal(utf8Tortf("\U0001f600"), "\\uc1\\u-10179?\\uc1\\u-8704?")
+  expect_equal(utf8Tortf("\u7fff"), "\\uc1\\u32767*")
+  expect_equal(utf8Tortf("\u8000"), "\\uc1\\u-32768*")
+  expect_equal(utf8Tortf("\uffff"), "\\uc1\\u-1*")
+  expect_equal(utf8Tortf("\U00010000"), "\\uc1\\u-10240*\\uc1\\u-9216*")
+  expect_equal(utf8Tortf("\U0001f600"), "\\uc1\\u-10179*\\uc1\\u-8704*")
   expect_equal(utf8Tortf("abc"), "abc")
 })
 
@@ -45,8 +45,8 @@ test_that("backslashes and braces that are not markup are escaped", {
 test_that("characters that are not ASCII do not change the meaning of braces", {
   text <- c("{25\u00b0C}", "{1, \u00e9}", "25\u00b0{a}", "\u4e2d{1, 2}", "\u00e9{\\b a}")
   expected <- c(
-    "\\{25\\uc1\\u176?C\\}", "\\{1, \\uc1\\u233?\\}", "25\\uc1\\u176?\\{a\\}",
-    "\\uc1\\u20013?\\{1, 2\\}", "\\uc1\\u233?{\\b a}"
+    "\\{25\\uc1\\u176*C\\}", "\\{1, \\uc1\\u233*\\}", "25\\uc1\\u176*\\{a\\}",
+    "\\uc1\\u20013*\\{1, 2\\}", "\\uc1\\u233*{\\b a}"
   )
   expect_equal(encode_text(text), expected)
   expect_equal(encode_text(text, FALSE), expected)
@@ -121,9 +121,68 @@ test_that("every LaTeX command is converted to its own character", {
 
 test_that("LaTeX commands can be followed by other text", {
   expect_equal(encode_text("5 \\mug/mL"), "5 \\uc1\\u956*g/mL")
-  expect_equal(encode_text("\\daggerText"), "\\uc1\\u8224*Text")
+  expect_equal(encode_text("{\\dagger}Text"), "{\\uc1\\u8224*}Text")
   expect_equal(encode_text("\\langle x \\rangle"), "\\uc1\\u10216* x \\uc1\\u10217*")
   expect_equal(encode_text("2 \\times 3 \\div 4"), "2 \\uc1\\u215* 3 \\uc1\\u247* 4")
+})
+
+test_that("only complete names of LaTeX commands are converted", {
+  # Names such as \in, \sum, \int, \not, and \pi are the start of names in a path
+  text <- c(
+    "C:\\study\\summary\\tables\\input.sas",
+    "D:\\projects\\interim\\notes",
+    "H:\\stats\\tools\\pilot\\topline.sas",
+    "\\daggerText"
+  )
+  expect_equal(encode_text(text), gsub("\\", "\\\\", text, fixed = TRUE))
+
+  # Units after the micro sign
+  mu <- "\\uc1\\u956*"
+  unit <- c("g", "l", "L", "m", "mol", "s", "U", "IU", "Pa", "kat", "Eq", "eq", "Osm", "g/mL", "g2", "")
+  expect_equal(encode_text(paste0("5 \\mu", unit)), paste0("5 ", mu, unit))
+  expect_equal(encode_text(c("\\museum", "\\mugs", "\\muX")), c("\\\\museum", "\\\\mugs", "\\\\muX"))
+})
+
+test_that("a character is written in the same way for all sources", {
+  expect_equal(
+    encode_text(c("\u2265 65", "\\geq 65", ">= 65")),
+    rep("\\uc1\\u8805* 65", 3)
+  )
+})
+
+test_that("page numbers are only inserted for control words", {
+  text <- c(
+    "Page \\pagenumber_hardcoding of \\totalpage" = "Page 2 of 3",
+    "macro \\\\totalpage" = "macro \\\\totalpage",
+    "dir C:\\totalpages" = "dir C:\\\\totalpages",
+    "\\\\pgnhardcoding" = "\\\\pgnhardcoding",
+    "a\\\\\\totalpage" = "a\\\\3",
+    "\\totalpage\\totalpage" = "33"
+  )
+  pages <- insert_page_numbers(rep(paste(encode_text(names(text)), collapse = "|"), 3))
+  expect_equal(pages[2], paste(text, collapse = "|"))
+
+  # Tables, a list of tables, and figures
+  title <- "\\pagenumber_hardcoding/\\totalpage \\\\totalpage C:\\totalpages"
+  expected <- paste0(1:2, "/2 \\\\totalpage C:\\\\totalpages")
+  titles <- function(x, ...) {
+    x <- rtf_encode(x, ...)$body
+    regmatches(x, gregexpr("[^ ]*/[^ ]* [^ ]*totalpage [^}]*", x))[[1]]
+  }
+  table <- function(n) {
+    data.frame(a = seq_len(n)) |>
+      rtf_title(title) |>
+      rtf_body()
+  }
+  expect_equal(titles(table(50)), expected)
+  expect_equal(titles(list(table(30), table(30))), expected)
+
+  file <- tempfile(fileext = ".png")
+  writeBin(as.raw(1:9), file)
+  figure <- rtf_read_figure(c(file, file)) |>
+    rtf_title(title) |>
+    rtf_figure()
+  expect_equal(titles(figure, doc_type = "figure"), expected)
 })
 
 test_that("dimension, missing values, and different text_convert are kept", {
@@ -187,4 +246,61 @@ test_that("the width of characters that the device does not have is measured", {
   x <- rtf_strwidth(rtf_title(data.frame(a = 1), "\u4e2d\u6587") |> attr("rtf_title"))
   expect_gt(x, 0)
   expect_silent(rtf_body(data.frame(a = "\u4e2d\u6587")))
+})
+
+test_that("text without a declared encoding is UTF-8 or Windows-1252 in every locale", {
+  text <- c("caf\xc3\xa9 \xe2\x89\xa5 5", "caf\xe9 \xb15 \x93a\x94", "a", NA)
+  Encoding(text) <- "unknown"
+  expected <- c("caf\u00e9 \u2265 5", "caf\u00e9 \u00b15 \u201ca\u201d", "a", NA)
+  latin1 <- "caf\xe9"
+  Encoding(latin1) <- "latin1"
+
+  # A table with the text in every component
+  encode <- function(text) {
+    df <- data.frame(paste("subline", text), paste("by", text), text, factor(text), 1:2, stringsAsFactors = FALSE)
+    names(df) <- paste0(text, 1:5)
+    df |>
+      rtf_page_header(text) |>
+      rtf_page_footer(text) |>
+      rtf_title(text, text) |>
+      rtf_subline(text) |>
+      rtf_colheader(paste(text, "| b | c")) |>
+      rtf_body(subline_by = names(df)[1], page_by = names(df)[2], group_by = names(df)[3]) |>
+      rtf_footnote(text) |>
+      rtf_source(text) |>
+      rtf_encode() |>
+      unlist()
+  }
+  document <- lapply(expected[1:2], encode)
+
+  locale <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", locale))
+  for (x in c(locale, "C")) {
+    Sys.setlocale("LC_CTYPE", x)
+
+    expect_equal(as_utf8(text), expected)
+    expect_equal(as_utf8(latin1), "caf\u00e9")
+    expect_equal(as_utf8(factor(text, levels = text[1:3])), factor(expected, levels = expected[1:3]))
+    expect_equal(as_utf8(data.frame(a = text, b = 1:4)), data.frame(a = expected, b = 1:4))
+    expect_equal(encode_text(text), encode_text(expected))
+    expect_equal(utf8Tortf(text[2]), utf8Tortf(expected[2]))
+    expect_equal(rtf_rich_text(paste0("{.emph ", text[2], "}")), paste0("{\\i ", expected[2], "}"))
+
+    expect_equal(lapply(text[1:2], encode), document)
+  }
+})
+
+test_that("values of a group can have different encodings", {
+  text <- c("caf\xe9", "caf\xc3\xa9", "caf\u00e9")
+  Encoding(text[1:2]) <- "unknown"
+  x <- rtf_body(data.frame(a = text, b = 1:3, stringsAsFactors = FALSE), page_by = "a")
+  expect_equal(nrow(attr(x, "rtf_pageby_row")[[1]]), 1)
+
+  # The names of the columns are read from a file, but not the arguments
+  for (by in c("page_by", "subline_by", "group_by")) {
+    df <- data.frame(c("x", "x"), 1:2)
+    names(df) <- c(text[2], "b")
+    args <- stats::setNames(list(df, text[3]), c("tbl", by))
+    expect_error(do.call(rtf_body, args), NA)
+  }
 })

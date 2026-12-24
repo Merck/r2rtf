@@ -17,6 +17,10 @@
 - `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
   between the title, column header, footnote, and source. The message has the number of lines
   that are required (pharmaverse/rtflite#266).
+- `rtf_rich_text()` stops if there is no space after a tag, as in `{.emph}` and
+  `{.strong, a}`, or if a text with a tag has a brace without a pair. It also stops if
+  `text` is not text, or if a name or value of `theme` is not valid. The message has the
+  name of the argument (pharmaverse/rtflite#313).
 
 ## Changes in output
 
@@ -51,6 +55,14 @@
   in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
   (pharmaverse/rtflite#261).
 - `>=` and `<=` do not add a space after the symbol (pharmaverse/rtflite#263).
+- Only complete names of LaTeX commands are converted, so a path such as
+  `C:\summary\input.sas` is displayed. Before, the start of a name was converted as well,
+  for example `\sum` and `\in`. Write `"{\\dagger}a"` instead of `"\\daggera"` for a symbol
+  before a letter. Units can still follow the micro sign, as in `"\\mug/mL"`
+  (pharmaverse/rtflite#294).
+- Characters that are not ASCII are written as `\uc1\u233*`. The `*` is only displayed by
+  programs without Unicode. Before, it was `?` for characters and `*` for LaTeX commands.
+  This also changes `utf8Tortf()` (pharmaverse/rtflite#293).
 - The default column header, which has the names of the columns, uses the
   `col_rel_width` of `rtf_body()`. Before, all of its cells had the same width
   (pharmaverse/rtflite#271).
@@ -59,6 +71,12 @@
 - `rtf_rich_text()` only writes the attributes of the theme. Font and font size are
   those of the text around it. Before, text in a table was always displayed in
   12 point (pharmaverse/rtflite#270).
+- `rtf_rich_text()` only replaces the tags, and the component that displays the text converts
+  LaTeX commands and shortcuts, if `text_convert` is `TRUE`. Before, text was converted
+  twice, so the underscore of `{.emph SITE\_01}` was a subscript (pharmaverse/rtflite#291).
+- `rtf_rich_text()` writes attributes in the same order as rtflite: font, font size, formats,
+  text color, and background color. A style without attributes writes `{\uc1 text}`
+  (pharmaverse/rtflite#313).
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
   last file and the page header of the first file (pharmaverse/rtflite#265).
@@ -87,6 +105,8 @@
   (pharmaverse/rtflite#268).
 - `rtf_rich_text()` accepts a character vector, text without tags, and nested tags
   (pharmaverse/rtflite#270).
+- `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it
+  replaced them (pharmaverse/rtflite#313).
 - `rtf_read_figure()` accepts files with the extension `.jpg` and extensions in upper
   case. Other formats are an error (pharmaverse/rtflite#259).
 - Find LibreOffice with the name `soffice` or any version number. The option
@@ -102,6 +122,16 @@
 
 ## Bug fixes
 
+- Text of a file without a declared encoding, for example from `read.csv()`, is displayed
+  correctly in every locale: as UTF-8 if it is valid, and in the encoding of the session or
+  as Windows-1252 otherwise. Before, `<c3><a9>` was displayed instead of `é` in the C locale,
+  and column headers with such text were an error or lost (pharmaverse/rtflite#289).
+- Colors and the font SimSun of a `rtf_rich_text()` theme are displayed if no component has a
+  color or font argument. Before, the document had no color table
+  (pharmaverse/rtflite#291).
+- `\totalpage` and `\pagenumber_hardcoding` are only replaced if they are page numbers.
+  Before, displayed text such as `\\totalpage` and `\totalpages` lost its name
+  (pharmaverse/rtflite#292).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

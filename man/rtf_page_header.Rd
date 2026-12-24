@@ -75,10 +75,14 @@ at the decimal point.}
 \item{text_space_after}{Line space after a paragraph in twips.}
 
 \item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
-shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. Only complete names of commands are
+converted, so write \code{"{\\\\dagger}a"} for a symbol before a letter. Units can
+follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters and
 paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
-are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
-(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
+are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
+\code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
+word, as in \code{"C:\\\\\\\\in"}, and \code{"\\\\_"} or \code{"\\\\^"} (for example, \code{"SITE\\\\_0011"})
+for a literal underscore or caret.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for page header

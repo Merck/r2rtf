@@ -98,5 +98,5 @@ convert <- function(text, ...) {
 utf8Tortf <- function(text) {
   stopifnot(length(text) == 1 & "character" %in% class(text))
 
-  escape_unicode(enc2utf8(text))
+  escape_unicode(as_utf8(text))
 }

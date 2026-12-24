@@ -115,6 +115,8 @@ rtf_colheader <- function(tbl,
     return(tbl)
   }
 
+  colheader <- as_utf8(colheader)
+
   # Split input by "|". rtf_body() also gives the cells, because a column name can have "|".
   cells <- attr(colheader, "cells")
   if (is.null(cells)) {

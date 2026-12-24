@@ -28,7 +28,7 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item Update the space beside the table in the indentation of titles, sublines, footnotes, and sources.
-#'    \item Set the page attribute use_color to TRUE if a component has a color.
+#'    \item Set the page attribute use_color to TRUE if a component or its text has a color.
 #'    \item Use the page attribute use_i18n for all components.
 #'  }
 #'  }
@@ -99,7 +99,20 @@ set_indent_reference <- function(text, tbl, text_indent_reference) {
 #'
 #' @noRd
 uses_color <- function(tbl) {
-  parts <- c(
+  color <- c(
+    "text_color", "text_background_color",
+    "border_color_left", "border_color_right", "border_color_top", "border_color_bottom",
+    "border_color_first", "border_color_last"
+  )
+  color <- unlist(lapply(text_parts(tbl), function(x) attributes(x)[color]))
+
+  !all(color %in% c("black", "")) ||
+    has_control_word(tbl, "\\\\(cf|cb|chcbpat|highlight)0*[1-9]")
+}
+
+# All parts of a table with text
+text_parts <- function(tbl) {
+  c(
     list(tbl),
     attr(tbl, "rtf_colheader"),
     lapply(
@@ -107,13 +120,13 @@ uses_color <- function(tbl) {
       function(x) attr(tbl, x)
     )
   )
+}
 
-  color <- c(
-    "text_color", "text_background_color",
-    "border_color_left", "border_color_right", "border_color_top", "border_color_bottom",
-    "border_color_first", "border_color_last"
-  )
-  color <- unlist(lapply(parts, function(x) attributes(x)[color]))
-
-  !all(color %in% c("black", ""))
+# Check if the text of a table has an RTF control word, for example of `rtf_rich_text()`
+has_control_word <- function(tbl, pattern) {
+  # The data of a figure is not text
+  is_text <- function(x) is.data.frame(x) || is.character(x)
+  text <- unlist(Filter(is_text, text_parts(tbl)), use.names = FALSE)
+  text <- text[grepl("\\", text, fixed = TRUE)]
+  any(grepl(pattern, mask_backslash(text), perl = TRUE))
 }

@@ -128,6 +128,7 @@ test_that("RTF groups with formats have no width", {
   expect_equal(strip_format("a{\\super 1} {\\b b^{2} \\{c\\}}"), "a1 b^{2} \\{c\\}")
   expect_equal(strip_format(c(x = "{\\i a}", y = "b")), c(x = "a", y = "b"))
   expect_equal(strip_format(factor(c("{\\i a}", "b"))), c("a", "b"))
+  expect_equal(strip_format("a\\\\{\\b b}{\\uc1 c}"), "a\\\\bc")
   # A group can end directly after a line break
   expect_equal(strip_format("{\\b a\\line}b"), "a\nb")
   expect_equal(width("{\\b aaa\\line}b"), width("aaa"))

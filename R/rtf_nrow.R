@@ -210,10 +210,11 @@ strip_format <- function(text) {
     return(text)
   }
 
-  format <- "\\\\(?:b|i|ul|strike|sub|super|fs?[0-9]+|(?:cf|cb|chcbpat|chshdng|highlight)[0-9]+)(?![a-zA-Z0-9]) ?"
+  format <- "\\\\(?:b|i|ul|strike|sub|super|uc1|fs?[0-9]+|(?:cf|cb|chcbpat|chshdng|highlight)[0-9]+)(?![a-zA-Z0-9]) ?"
   # The text in a group can have escaped braces and other groups
   content <- "(?:[^{}\\\\]++|\\\\.|(\\{(?:[^{}\\\\]++|\\\\.|(?2))*+\\}))*+"
-  pattern <- paste0("(?<!\\\\)\\{(?:", format, ")+(", content, ")\\}")
+  # Two backslashes before a group are one displayed backslash
+  pattern <- paste0("(?<!\\\\)(?:\\\\\\\\)*\\K\\{(?:", format, ")+(", content, ")\\}")
 
   if (is.factor(text)) text <- as.character(text)
   index <- which(grepl("{\\", text, fixed = TRUE, useBytes = TRUE))

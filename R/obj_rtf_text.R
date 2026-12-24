@@ -56,6 +56,7 @@ obj_rtf_text <- function(text,
                          use_i18n = FALSE) {
   # Check argument type
   check_args(text, type = c("character", "data.frame"))
+  text <- as_utf8(text)
 
   check_args(text_font, type = c("integer", "numeric"))
   check_args(text_format, type = c("character"))

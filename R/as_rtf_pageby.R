@@ -43,7 +43,7 @@ as_rtf_pageby <- function(tbl) {
   row_page <- attr(tbl, "rtf_row_page")
 
   # Get number of row for each entry
-  row <- lapply(pageby_row, function(x) attr(x, "row"))
+  row <- lapply(unname(pageby_row), function(x) attr(x, "row"))
   row_index <- do.call(rbind, row)
   rtf_nrow$pageby <- length(row)
 
@@ -58,7 +58,7 @@ as_rtf_pageby <- function(tbl) {
   }
 
   # Number of rows in cells based on column size
-  index <- sort(c(seq_len(nrow(cell_tbl)), do.call(rbind, row)$row_start))
+  index <- sort(c(seq_len(nrow(cell_tbl)), row_index$row_start))
 
   # Number of row in each table entry
   if (is.null(attr(cell_tbl, "cell_nrow"))) {

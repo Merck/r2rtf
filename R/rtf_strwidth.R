@@ -174,9 +174,7 @@ text_width <- function(text, width) {
   # Many cells have the same text
   value <- unique(text)
   index <- match(text, value)
-  value <- enc2utf8(value)
-  invalid <- !validUTF8(value)
-  value[invalid] <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
+  value <- as_utf8(value)
   value[is.na(value)] <- ""
 
   # Lines of the texts
