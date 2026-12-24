@@ -157,3 +157,27 @@ test_that("write_html creates output directory if needed", {
   # Clean up
   unlink(file.path(tempdir(), "test_html_output"), recursive = TRUE)
 })
+
+test_that("write_rtf writes to connections and the console", {
+  rtf <- head(iris) |>
+    rtf_body() |>
+    rtf_encode()
+  expected <- strsplit(paste(unlist(rtf), collapse = "\n"), "\n")[[1]]
+
+  expect_equal(capture.output(write_rtf(rtf, stdout())), expected)
+  expect_equal(capture.output(write_rtf(rtf, "")), expected)
+
+  file <- tempfile(fileext = ".rtf")
+  connection <- file(file, "w")
+  write_rtf(rtf, connection)
+  close(connection)
+  expect_equal(readLines(file), expected)
+})
+
+test_that("write_rtf writes to a command", {
+  skip_on_os("windows")
+
+  file <- tempfile(fileext = ".rtf")
+  write_rtf("abc", paste0("|cat > ", shQuote(file)))
+  expect_equal(readLines(file), "abc")
+})
