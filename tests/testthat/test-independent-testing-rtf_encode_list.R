@@ -431,6 +431,13 @@ test_that("a list can have tables without rows", {
   expect_equal(rtf_encode(list(empty_table, one)), rtf_encode(one))
   expect_match(rtf_encode(list(rtf_footnote(empty_table, "First"), one))$body, "First", fixed = TRUE)
 
+  # The document has a color table for the border color of the first table
+  border <- rtf_body(rtf_page(data[0, ], border_color_first = "red"), as_colheader = FALSE)
+  x <- rtf_encode(list(border, empty_table, list_table(1, 2)))
+  expect_match(x$start, "\\colortbl", fixed = TRUE)
+  expect_match(x$body, paste0("\\brdrcf", which(colors() == "red")), fixed = TRUE)
+  expect_false(grepl("colortbl", rtf_encode(list(empty_table, list_table(1, 2)))$start, fixed = TRUE))
+
   # A table without rtf_body() is an error at each position
   message <- function(i) paste0("`tbl[[", i, "]]` has no table body; call `rtf_body()` before `rtf_encode()`")
   expect_error(rtf_encode(list(one, data[0, ])), message(2), fixed = TRUE)
