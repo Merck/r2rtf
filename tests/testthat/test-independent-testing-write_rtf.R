@@ -180,6 +180,10 @@ test_that("write_rtf writes to a command", {
   file <- tempfile(fileext = ".rtf")
   write_rtf("{\\rtf1 abc}", paste0("|cat > ", shQuote(file)))
   expect_equal(readLines(file), "{\\rtf1 abc}")
+
+  # The command can end with a slash
+  write_rtf("{\\rtf1 def}", paste0("|cat > ", shQuote(file), "; cd /"))
+  expect_equal(readLines(file), "{\\rtf1 def}")
 })
 
 test_that("objects that are not RTF code are an error", {
