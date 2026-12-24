@@ -84,7 +84,7 @@ rtf_subset <- function(tbl,
   # pass attributes to subset data frame
   tbl_sub <- tbl[row, col]
   if (!"data.frame" %in% class(tbl_sub)) {
-    tbl_sub <- data.frame(x = tbl_sub)
+    tbl_sub <- data.frame(x = tbl_sub, stringsAsFactors = FALSE)
   }
   attributes(tbl_sub) <- append(
     attributes(tbl_sub),

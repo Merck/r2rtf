@@ -120,7 +120,7 @@ rtf_colheader <- function(tbl,
   if (is.null(cells)) {
     cells <- unlist(strsplit(colheader, "|", fixed = TRUE))
   }
-  colheader <- data.frame(t(trimws(cells)))
+  colheader <- data.frame(t(trimws(cells)), stringsAsFactors = FALSE)
 
   # One value, or one for each column
   check_args(text_hyphenation, type = "logical", length = c(1, ncol(colheader)))

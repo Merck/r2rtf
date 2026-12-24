@@ -88,7 +88,8 @@ After the release, set the version to `x.y.z.9000` and add the heading
 - RTF control words only accept integers.
 - `Imports` only has packages that are part of R. Do not add another one without asking.
 - `DESCRIPTION` allows old versions of R. Do not use functions of recent R versions in `R/`.
-  Examples: `%||%` needs R 4.4, and `|>` needs R 4.1.
+  Examples: `%||%` needs R 4.4, and `|>` needs R 4.1. Use `stringsAsFactors = FALSE` in
+  `data.frame()` and `as.data.frame()`, because the default is `TRUE` before R 4.0.
 - Code style is that of styler.
 
 ## Git and pull requests
