@@ -20,6 +20,9 @@
   Previously, the header of another section could be displayed.
 - The outer `page_by` header is now repeated in the next page when
   `pageby_row = "first_row"` is used with multiple `page_by` variables.
+- Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
+  used the operator `%||%` without defining it, which stopped with
+  `could not find function "%||%"` (pharmaverse/rtflite#257).
 
 # r2rtf 1.3.1
 
