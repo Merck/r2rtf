@@ -169,6 +169,11 @@ rtf_page <- function(tbl,
 #' All arguments for text have one value, or one value for each paragraph. Any other number of
 #' values is an error.
 #'
+#' The page header and page footer are written once for a document, and displayed on each page.
+#' `\\pagenumber_hardcoding` is a field with the page of the table, and `\\totalpage` is the number of
+#' pages of the table. A list of tables in `rtf_encode()` has one page header and one page footer.
+#' Use `assemble_rtf()` if the tables need different ones.
+#'
 #' @return the same data frame \code{tbl} with additional attributes for page header
 #'
 #' @export

@@ -271,6 +271,38 @@ test_that("a file of rtflite::assemble_rtf() has no page setup of the document i
   expect_match(x, "\\sectd\\pgwsxn15840\\pghsxn12240\\lndscpsxn", fixed = TRUE)
 })
 
+test_that("color numbers of a file without a color table are the default color", {
+  # Black does not need a color table. In another table, its number can be another color
+  black <- create("black.rtf", "T1", color = "black")
+  red <- create("red.rtf", "T1", color = "red")
+  color <- function(...) unlist(regmatches(x <- assemble(...), gregexpr("\\\\cf[0-9]+", x)))
+  expect_equal(unique(color(black, black)), "\\cf24")
+  expect_equal(unique(color(red, black)), c("\\cf552", "\\cf24"))
+
+  small <- tempfile(fileext = ".rtf")
+  x <- paste(readLines(red), collapse = "\n")
+  x <- sub("\\{\\\\colortbl[^}]*\\}", "{\\\\colortbl;\\\\red255\\\\green0\\\\blue0;}", x)
+  writeLines(gsub("\\cf552", "\\cf1", x, fixed = TRUE), small)
+  expect_equal(unique(color(small, black)), c("\\cf1", "\\cf0"))
+  expect_equal(unique(color(black, small, red)), c("\\cf0", "\\cf1"))
+})
+
+test_that("a file with an incomplete group is an error", {
+  file <- create("plain.rtf", "T1")
+  x <- paste(readLines(file), collapse = "\n")
+  change <- function(x) {
+    path <- tempfile("changed", fileext = ".rtf")
+    writeLines(x, path)
+    path
+  }
+
+  cut <- change(sub("\\\\cell.*", "", x))
+  expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
+  expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
+  expect_equal(assemble(change(c(x, "1", "39")), file), assemble(file, file))
+})
+
 test_that("a file with more than 1,000,000 characters is complete", {
   file <- create("large.rtf", "T1", color = "red")
   x <- readLines(file)

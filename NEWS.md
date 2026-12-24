@@ -43,6 +43,11 @@
   write a file. The message has the names of the missing files. Before, they gave a warning,
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
+- `assemble_rtf()` stops if the end of an input file is missing, for example because the program
+  that wrote it was stopped. The message has the name of the file (pharmaverse/rtflite#386).
+- `rtf_encode()` stops if the tables of a list have different page headers or different page
+  footers, because a document has one of each. Use `assemble_rtf()` for them. Before, LibreOffice
+  displayed the first one on all pages (pharmaverse/rtflite#349).
 - `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` stop if the text does not
   start with `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the
   values of the table as text (pharmaverse/rtflite#304).
@@ -151,6 +156,10 @@
 - `rtf_rich_text()` writes attributes in the same order as rtflite: font, font size, formats,
   text color, and background color. A style without attributes writes `{\uc1 text}`
   (pharmaverse/rtflite#313).
+- The page header and page footer are written once for a document, and not for each page.
+  `\pagenumber_hardcoding` is a field in them. Before, LibreOffice displayed the number of the
+  first page on all pages, also in the files of `write_pdf()` and `write_docx()`
+  (pharmaverse/rtflite#349).
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
@@ -320,6 +329,10 @@
 - `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
   that did not exist (pharmaverse/rtflite#301).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
+- `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
+  (pharmaverse/rtflite#386).
+- `write_docx()`, `write_html()`, and `write_pdf()` can run at the same time in the processes of
+  `parallel::mclapply()` (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works

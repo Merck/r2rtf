@@ -83,6 +83,21 @@ rtf_encode_list <- function(tbl) {
     stop("Only page_source = 'last' is supported in list")
   }
 
+  # All pages are in one section, so the document has one page header and one page footer
+  for (area in c("header", "footer")) {
+    name <- paste0("rtf_page_", area)
+    code <- lapply(tbl, as_rtf_page_area, area = area)
+    first <- which(!vapply(code, is.null, logical(1)))[1]
+    if (length(unique(code[!vapply(code, is.null, logical(1))])) > 1) {
+      stop("Page ", area, " must be the same. Write a file for each table and use `assemble_rtf()` for ",
+        "different page ", area, "s",
+        call. = FALSE
+      )
+    }
+    if (!is.na(first)) attr(tbl[[1]], name) <- attr(tbl[[first]], name)
+    tbl[-1] <- lapply(tbl[-1], `attr<-`, name, NULL)
+  }
+
   # The font table of the first table is used for all tables
   if (any(vapply(tbl, function(x) isTRUE(attr(x, "page")$use_i18n) || uses_font(x, 11), logical(1)))) {
     attr(tbl[[1]], "page")$use_i18n <- TRUE

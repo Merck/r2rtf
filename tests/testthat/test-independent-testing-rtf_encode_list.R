@@ -444,3 +444,25 @@ test_that("a list can have tables without rows", {
   expect_error(rtf_encode(list(data[0, ], one)), message(1), fixed = TRUE)
   expect_error(rtf_encode(list(empty_table, one, data)), message(3), fixed = TRUE)
 })
+
+test_that("a list of tables has one page header and one page footer", {
+  one <- list_table(1, 20)
+  two <- list_table(2, 20)
+  count <- function(text, x) lengths(regmatches(x, gregexpr(text, x, fixed = TRUE)))
+
+  header <- "Page \\pagenumber_hardcoding of \\totalpage"
+  for (tbl in list(
+    list(rtf_page_header(one, header), two),
+    list(one, rtf_page_header(two, header)),
+    list(rtf_page_header(one, header), rtf_page_header(two, header))
+  )) {
+    x <- rtf_encode(tbl)$body
+    expect_equal(count("{\\header", x), 1)
+    expect_true(startsWith(x, "{\\header"))
+    expect_equal(count(paste("Page \\chpgn  of", count("\\page{", x) + 1), x), 1)
+    expect_equal(count("\\pgnrestart", x), 1)
+  }
+
+  expect_error(rtf_encode(list(rtf_page_header(one, "A"), rtf_page_header(two, "B"))), "Page header must be the same")
+  expect_error(rtf_encode(list(rtf_page_footer(one, "A"), rtf_page_footer(two, "B"))), "Page footer must be the same")
+})

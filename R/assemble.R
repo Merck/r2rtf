@@ -74,7 +74,9 @@ assemble_rtf <- function(input,
 
   # r2rtf writes all colors, so its color tables are the same. A file of rtflite has its own colors
   color <- unique(unlist(lapply(rtf, `[[`, "color")))
-  if (length(color) > 1) {
+  same_color <- length(color) == 0 || identical(color, rtf_color_table()) ||
+    length(color) == 1 && !any(vapply(rtf, function(x) is.null(x$color), logical(1)))
+  if (!same_color) {
     rtf <- combine_colors(rtf)
     color <- unique(unlist(lapply(rtf, `[[`, "color")))
   }
@@ -137,11 +139,19 @@ check_assemble_files <- function(input, output, extension) {
 #'
 #' @noRd
 read_rtf_parts <- function(x, file) {
-  font_table <- rtf_group(x, "{\\fonttbl")
-  color_table <- rtf_group(x, "{\\colortbl")
-  if (is.null(font_table)) {
+  if (!grepl("{\\fonttbl", x, fixed = TRUE)) {
     stop("`input` has a file that is not an RTF document of r2rtf or rtflite: ", file, call. = FALSE)
   }
+
+  brace <- find_brace(x)
+  n_brace <- length(brace$depth)
+  if (brace$depth[n_brace] != 0) {
+    stop("`input` has a file with a group that is not complete. Is the end of the file missing? ", file, call. = FALSE)
+  }
+  # Ignore text after the document
+  x <- substr(x, 1, brace$position[n_brace])
+  font_table <- rtf_group(x, "{\\fonttbl", brace)
+  color_table <- rtf_group(x, "{\\colortbl", brace)
 
   font <- regmatches(font_table, gregexpr("\\{\\\\f[0-9]+[^{}]*\\}", font_table))[[1]]
   names(font) <- sub("^\\{\\\\f([0-9]+).*$", "\\1", font)
@@ -182,7 +192,14 @@ read_rtf_parts <- function(x, file) {
 #'
 #' @noRd
 combine_colors <- function(rtf) {
-  index <- which(!vapply(rtf, function(x) is.null(x$color), logical(1)))
+  has_color <- !vapply(rtf, function(x) is.null(x$color), logical(1))
+  # Without a color table, all numbers are the default color, which has the number 0
+  rtf[!has_color] <- lapply(rtf[!has_color], function(x) {
+    x$body <- renumber_colors(x$body, 0)
+    x
+  })
+
+  index <- which(has_color)
   color <- lapply(rtf[index], function(x) {
     # Each color ends with a semicolon. The first one is empty, for the default color
     x <- strsplit(sub("^\\{\\\\colortbl", "", x$color), ";", fixed = TRUE)[[1]]
@@ -190,7 +207,7 @@ combine_colors <- function(rtf) {
   })
 
   all_color <- color[[1]]
-  for (i in seq_along(index)[-1]) {
+  for (i in seq_along(index)) {
     all_color <- c(all_color, setdiff(color[[i]], all_color))
     number <- match(color[[i]], all_color)
     # A color can be more than one time in the table of r2rtf, such as "gray" and "grey"
@@ -211,10 +228,6 @@ combine_colors <- function(rtf) {
 #'
 #' @noRd
 renumber_colors <- function(x, number) {
-  if (all(number == seq_along(number) - 1)) {
-    return(x)
-  }
-
   # Escaped characters are also matched, because `\\cf1` is a backslash and the text "cf1"
   word <- c(
     "brdrcf", "cb", "cbpat", "cf", "cfpat", "chcbpat", "chcfpat", "clcbpat", "clcfpat", "highlight",
@@ -226,8 +239,8 @@ renumber_colors <- function(x, number) {
   name <- sub("[0-9]+$", "", code[is_color])
   old <- as.integer(substring(code[is_color], nchar(name) + 1))
   new <- number[old + 1]
-  # A number without a color in the table does not change
-  new[is.na(new)] <- old[is.na(new)]
+  # A number that is not in the table is the default color
+  new[is.na(new)] <- 0
   code[is_color] <- paste0(name, new)
   regmatches(x, position) <- list(code)
   x
@@ -271,21 +284,29 @@ separate_table <- function(x) {
 #'
 #' @param x A character string with RTF code.
 #' @param start The start of the group.
+#' @param brace The result of `find_brace(x)`.
 #'
 #' @return The RTF code of the first group, or `NULL` if there is none.
 #'
 #' @noRd
-rtf_group <- function(x, start) {
+rtf_group <- function(x, start, brace = find_brace(x)) {
   position <- regexpr(start, x, fixed = TRUE)
-  if (position < 0) {
+  first <- match(position, brace$position)
+  if (is.na(first)) {
     return(NULL)
   }
+  last <- which(brace$depth < brace$depth[first] & seq_along(brace$depth) > first)[1]
+  substr(x, position, brace$position[last])
+}
 
-  x <- substring_from(x, position)
+# Position of the braces that start and end groups, and the number of open groups after each one
+find_brace <- function(x) {
   # Braces of the displayed text, such as "\\{", are not part of a group
-  brace <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
-  depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
-  substr(x, 1, brace[which(depth == 0)[1]])
+  position <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
+  list(
+    position = as.vector(position),
+    depth = cumsum(ifelse(substring(x, position, position) == "{", 1, -1))
+  )
 }
 
 #' Assemble Multiple RTF Table Listing and Figure Into One Word Document

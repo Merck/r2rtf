@@ -237,3 +237,14 @@ test_that("write_pdf creates a PDF file and its directory", {
 
   unlink(directory, recursive = TRUE)
 })
+
+test_that("the result with verbose = TRUE is written as a document", {
+  tbl <- iris[1:60, ] |>
+    rtf_page_header() |>
+    rtf_title("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_body(subline_by = "Species") |>
+    rtf_footnote("Note")
+  file <- tempfile(fileext = ".rtf")
+  read <- function(rtf) readLines(write_rtf(rtf, file))
+  expect_equal(read(rtf_encode(tbl, verbose = TRUE)), read(rtf_encode(tbl)))
+})
