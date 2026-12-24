@@ -86,10 +86,12 @@ equal to number of columns or lines e.g. c("single","single","single").
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_first}{First top border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.}
+All possible input can be found in \code{r2rtf:::border_type()$name}.
+\code{NULL} keeps the top border of the first row, and \code{""} removes it.}
 
 \item{border_last}{Last bottom border type of the whole table.
-All possible input can be found in \code{r2rtf:::border_type()$name}.}
+All possible input can be found in \code{r2rtf:::border_type()$name}.
+\code{NULL} keeps the bottom border of the last row, and \code{""} removes it.}
 
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
 border color by column or by line of a footnote or source, use character vector with length of vector
