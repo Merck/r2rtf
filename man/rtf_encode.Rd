@@ -30,9 +30,8 @@ Possible values are "first", "last" and "all".}
 \item{verbose}{a boolean value to return more details of RTF encoding.}
 }
 \value{
-\if{html}{\out{<div class="sourceCode">}}\preformatted{For \code{rtf_encode}, a vector of RTF code.
-For \code{write_rtf}, no return value.
-}\if{html}{\out{</div>}}
+A list of character strings with RTF code: \code{start}, \code{body}, and \code{end}. For a table with
+\code{verbose = TRUE}, the list has more items for the parts of the document.
 }
 \description{
 This function extracts table/figure attributes and render to RTF encoding that is ready to save

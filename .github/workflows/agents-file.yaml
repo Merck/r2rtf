@@ -24,6 +24,6 @@ jobs:
               status=1
             fi
           done < <(grep -oE '`[^` ]+`' AGENTS.md | tr -d '`' \
-            | grep -E '^(R|tests|man|vignettes|inst|\.github)/[^<>*]*$|^[A-Z_]+(\.md|\.cff)?$' \
-            | grep -vE '^(RTF)$' | sort -u)
+            | grep -E '^(R|tests|man|vignettes|inst|\.github)/[^<>*]*$|^(DESCRIPTION|NAMESPACE)$|^[A-Z_]+\.(md|cff)$' \
+            | sort -u)
           exit $status

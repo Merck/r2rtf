@@ -43,9 +43,8 @@
 #'                   Possible values are "first", "last" and "all".
 #' @param verbose a boolean value to return more details of RTF encoding.
 #'
-#' @return
-#'     For \code{rtf_encode}, a vector of RTF code.
-#'     For \code{write_rtf}, no return value.
+#' @return A list of character strings with RTF code: `start`, `body`, and `end`. For a table with
+#'   `verbose = TRUE`, the list has more items for the parts of the document.
 #'
 #' @examples
 #'

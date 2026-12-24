@@ -137,7 +137,7 @@ rtf_title <- function(tbl,
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @return the same data frame \code{tbl} with additional attributes for table title
+#' @return the same data frame \code{tbl} with additional attributes for table subline
 #'
 #' @export
 rtf_subline <- function(tbl,

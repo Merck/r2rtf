@@ -78,7 +78,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_convert}{A logical value to convert special characters.}
 }
 \value{
-the same data frame \code{tbl} with additional attributes for table title
+the same data frame \code{tbl} with additional attributes for table subline
 }
 \description{
 Add subline attributes to the object

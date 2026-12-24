@@ -51,7 +51,7 @@ rtf_body(
 \item{tbl}{A data frame.}
 
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
-Default is NULL for equal column width.}
+The default is an equal width for all columns.}
 
 \item{as_colheader}{A boolean value to indicate whether to add default column header to the table.
 Default is TRUE to use data frame column names as column header.}

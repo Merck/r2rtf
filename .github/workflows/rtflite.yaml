@@ -34,27 +34,47 @@ jobs:
       - name: Install packages
         run: |
           Rscript -e 'install.packages(c("dplyr", "tidyr"))'
-          pip install -e ./rtflite pytest pytest-cov pytest-r-snapshot matplotlib pandas pyarrow
+          pip install -e "./rtflite[all]" pytest pytest-cov pytest-r-snapshot matplotlib pandas pyarrow
 
       # Record twice, because the files in rtflite can be from another version
       - name: Record the output of the base branch
+        id: base
         working-directory: rtflite
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git -C ../r2rtf fetch --depth 1 origin "${{ github.base_ref }}"
+          git -C ../r2rtf fetch --depth 1 origin "$BASE_REF"
           git -C ../r2rtf worktree add ../r2rtf-base FETCH_HEAD
           R CMD INSTALL ../r2rtf-base
-          pytest -q --no-cov $(grep -rl r_snapshot tests --include="test_*.py") --r-snapshot=record || true
+          # Test files that compare with r2rtf have R code in comments
+          grep -rl "{r, " tests --include="test_*.py" | grep -v test_utils_snapshot > ../test_files
+          pytest -q --no-cov $(cat ../test_files) --r-snapshot=record || echo "failed=true" >> "$GITHUB_OUTPUT"
           git add tests/__r_snapshots__
 
       - name: Record the output of the pull request
+        id: head
         working-directory: rtflite
         run: |
           R CMD INSTALL ../r2rtf
-          pytest -q --no-cov $(grep -rl r_snapshot tests --include="test_*.py") --r-snapshot=record || true
+          pytest -q --no-cov $(cat ../test_files) --r-snapshot=record || echo "failed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Show the difference
+        working-directory: rtflite
+        env:
+          BASE_FAILED: ${{ steps.base.outputs.failed }}
+          HEAD_FAILED: ${{ steps.head.outputs.failed }}
+        run: |
+          git add --intent-to-add tests/__r_snapshots__
           {
             echo "## RTF output that rtflite compares with r2rtf"
+            if [ "$BASE_FAILED" = "true" ]; then
+              echo "**Warning:** tests failed with the base branch, so the comparison can be incomplete."
+            fi
+            if [ "$HEAD_FAILED" = "true" ]; then
+              echo "**Warning:** tests failed with this pull request, so the comparison can be incomplete."
+            fi
             if git diff --quiet tests/__r_snapshots__; then
-              echo "No change."
+              echo "No difference found."
             else
               echo "This pull request changes output. Open an issue in rtflite."
               echo '```'
