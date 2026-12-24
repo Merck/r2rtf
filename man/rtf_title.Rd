@@ -63,7 +63,9 @@ All possible input can be found in \code{grDevices::colors()}.}
 \item{text_justification}{Justification type for text. Default is "c" for center justification.
 To vary text justification by column, use character vector with
 length of vector equal to number of columns displayed e.g. c("c","l","r").
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input can be found in \code{r2rtf:::justification()$type}.
+The type "d" is the same as "j" (justified). It does not align numbers
+at the decimal point.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
 
@@ -73,7 +75,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_reference}{The reference start point of text indent. Accept \code{table} or \code{page_margin}}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
@@ -81,7 +83,11 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"}, and the
+shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
+paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table title

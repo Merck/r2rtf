@@ -17,22 +17,21 @@
 
 #' Text to Formatted RTF Encode
 #'
-#' @param text Plain text.
-#' @param theme Named list defining themes for tags. See `rtf_text()` for
-#'   details on possible formatting.
+#' @param text A character vector. Text in braces that starts with a tag, such as
+#'   `{.emph text}`, is formatted. Tags can be nested. Other braces are not changed.
+#' @param theme Named list defining themes for tags. Each item is a list with any of
+#'   `font`, `font_size`, `format`, `color`, and `background_color`. Other attributes
+#'   are those of the text around the tag, for example of the table cell.
+#'
+#' @return A character vector of the same length as `text`.
 #'
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
 #'    \item Validate if theme list items correspond to \code{font_type()} arguments.
-#'    \item Create regex expressions to match `{}` and `.tag` in text.
-#'    \item Extract tagged text from input text.
-#'    \item Extract tags from tagged text.
-#'    \item Extract text from tagged text.
-#'    \item Validate that lengths of extractions are all the same.
-#'    \item Validate that tags are defined in the `theme` argument.
-#'    \item Execute \code{rtf_text()} with extracted text and relevant formatting.
-#'    \item Reinsert encoded formatted text to original input text.
+#'    \item Find tags, and validate that they are defined in the \code{theme} argument.
+#'    \item Replace each tag by the RTF code of its attributes.
+#'    \item Convert special characters.
 #'  }
 #' }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
@@ -62,7 +61,7 @@ rtf_rich_text <- function(
   theme_arg <- theme
   names(theme_arg) <- NULL
   unique_styles <- unique(names(unlist(theme_arg)))
-  bad_style <- unique_styles[!(unique_styles %in% names(formals(rtf_text)))]
+  bad_style <- unique_styles[!(unique_styles %in% names(formals(rtf_style)))]
   if (length(bad_style) > 0) {
     stop(
       "Theme lists have styles which are not supported (",
@@ -71,43 +70,76 @@ rtf_rich_text <- function(
     )
   }
 
-  # Find all paired braces in text string
-  extracted <- list()
-  extracted$matches <- gsub(
-    pattern = "^\\{",
-    replacement = "",
-    x = gsub(
-      pattern = "\\}$",
-      replacement = "",
-      x = extract_tagged_text(text)
-    )
+  style <- vapply(theme, function(x) do.call(rtf_style, x), character(1))
+
+  vapply(as.character(text), function(x) {
+    if (is.na(x)) {
+      return(NA_character_)
+    }
+    as.vector(convert(replace_tags(x, style)))
+  }, character(1), USE.NAMES = FALSE)
+}
+
+#' Create the RTF Code for Attributes of a Text
+#'
+#' @inheritParams rtf_text
+#'
+#' @return A character string with control words. It is empty if there are no attributes.
+#'
+#' @noRd
+rtf_style <- function(font = NULL,
+                      font_size = NULL,
+                      format = NULL,
+                      color = NULL,
+                      background_color = NULL) {
+  font_type <- font_type()
+  font_format <- font_format()
+  col_tb <- color_table()
+  format <- unlist(strsplit(as.character(format), ""))
+
+  stopifnot(
+    font %in% font_type$type,
+    is.null(font_size) || (is.numeric(font_size) && is.finite(font_size) && font_size > 0),
+    format %in% font_format$type,
+    color %in% col_tb$color,
+    background_color %in% col_tb$color
   )
 
-  # For each paired brace: extract the theme tag (only allow one per match string).
-  # Regex patterns for parsing input text.
-  extraction_pattern <- "(^\\.[A-Za-z]*)(\\s)(.*$)"
+  color <- col_tb$type[match(color, col_tb$color)]
+  background_color <- col_tb$type[match(background_color, col_tb$color)]
 
-  extracted$tags <- gsub(
-    pattern = extraction_pattern,
-    replacement = "\\1",
-    x = extracted$matches
-  )
-  if (length(extracted$tags) != length(extracted$matches)) {
-    stop("Length mismatch of tags found and matches found.", call. = FALSE)
-  }
+  paste(c(
+    if (!is.null(font_size)) paste0("\\fs", round(font_size * 2, 0)),
+    font_type$rtf_code[match(font, font_type$type)],
+    font_format$rtf_code[match(format, font_format$type)],
+    if (length(color) > 0) paste0("\\cf", color),
+    if (length(background_color) > 0) {
+      paste0("\\chshdng0", "\\chcbpat", background_color, "\\cb", background_color)
+    }
+  ), collapse = "")
+}
 
-  # For each paired brace: extract the text to be wrapped with `rtf_text()`
-  extracted$text <- gsub(
-    pattern = extraction_pattern,
-    replacement = "\\3",
-    x = extracted$matches
-  )
-  if (length(extracted$text) != length(extracted$matches)) {
-    stop("Length mismatch of extracted text found and matches found.", call. = FALSE)
+#' Replace Tags by RTF Code
+#'
+#' @param text A character string.
+#' @param style A named vector with the RTF code of each tag.
+#'
+#' @noRd
+replace_tags <- function(text, style) {
+  # Tokens are escaped characters, the start of a tag, and braces
+  pattern <- "\\\\[\\\\{}]|\\{\\.[A-Za-z][A-Za-z0-9_-]*(\\s|(?=\\}))|[{}]"
+  position <- gregexpr(pattern, text, perl = TRUE)
+  token <- regmatches(text, position)[[1]]
+  other <- regmatches(text, position, invert = TRUE)[[1]]
+
+  is_tag <- startsWith(token, "{.")
+  if (!any(is_tag)) {
+    return(text)
   }
 
   # Validate that tags in text are reflected in the `themes` argument
-  missing_themes <- extracted$tags[!(extracted$tags %in% names(theme))]
+  tag <- trimws(sub("{", "", token[is_tag], fixed = TRUE))
+  missing_themes <- setdiff(tag, names(style))
   if (length(missing_themes) != 0) {
     stop(
       "Input text has tags which are not available in the theme (",
@@ -116,116 +148,19 @@ rtf_rich_text <- function(
     )
   }
 
-  # Execute `rtf_text()` calls with theme tags
-  extracted$replacements <- vapply(
-    X = seq_along(extracted$tags),
-    FUN = function(x) {
-      do.call(
-        rtf_text,
-        args = c(text = extracted$text[x], theme[[extracted$tags[x]]])
-      )
-    },
-    FUN.VALUE = "character"
-  )
+  code <- style[tag]
+  start <- ifelse(code == "", "", paste0("{", code, " "))
 
-  # Insert `rtf_text()` calls into the original text
-  new_text <- text
-  for (i in seq_along(extracted$matches)) {
-    new_text <- gsub(
-      pattern = paste0("{", extracted$matches[i], "}"),
-      replacement = extracted$replacements[i],
-      x = new_text,
-      fixed = TRUE
-    )
+  depth <- cumsum(ifelse(startsWith(token, "{"), 1, ifelse(token == "}", -1, 0)))
+  if (depth[length(depth)] != 0) stop("Number of opening { and closing } must match.", call. = FALSE)
+  if (any(depth < 0)) stop("Input has at least one unpaired '{'.", call. = FALSE)
+
+  # A tag without attributes does not need a group, so its closing brace is removed
+  for (i in which(is_tag)[code == ""]) {
+    end <- i + which(depth[-seq_len(i)] == depth[i] - 1)[1]
+    token[end] <- ""
   }
+  token[is_tag] <- start
 
-  rtf_text(new_text)
-}
-
-#' Extract Tagged Text
-#'
-#' Identify the text that is in brackets and correctly resolve the ordering of
-#' the brackets such that everything is correctly tagged with the needed style.
-#'
-#' @param input Plain text containing matched curly braces with tags.
-#'
-#' @noRd
-extract_tagged_text <- function(input) {
-  opening <- gregexec("\\{", text = input, perl = TRUE)[[1]]
-  closing <- gregexec("\\}", text = input, perl = TRUE)[[1]]
-  styles <- gregexec("\\{\\.[A-Za-z]*", text = input, perl = TRUE)
-
-  # Check for equal number of opening and closing braces
-  check_braces(input)
-
-  # Identify matching brace pairs
-  brace_matches <- match_braces(opening, closing)
-
-  # Identify which matched braces are associated with a style tag
-  styles_matches <- brace_matches[which(brace_matches$opening %in% styles[[1]]), ]
-
-  # Extract tagged brackets
-  unname(apply(
-    styles_matches,
-    MARGIN = 1,
-    FUN = function(X) {
-      substr(input, start = X[["opening"]], stop = X[["closing"]])
-    }
-  ))
-}
-
-#' Identify Opening and Closing Brace Pairs
-#'
-#' Identify which opening and closing braces in a string belong together.
-#' Follows a first-in-last-out matching.
-#'
-#' @param openings Vector of indices indicating location of opening braces.
-#' @param closings Vector of indices indicating location of closing braces.
-#'
-#' @noRd
-match_braces <- function(openings, closings) {
-  # Verify that equal numbers of opening and closing braces exist
-  stopifnot(length(openings) == length(closings))
-
-  # Create data frame to hold opening / closing pairs
-  holder <- data.frame(
-    opening = numeric(length(openings)),
-    closing = numeric(length(closings))
-  )
-
-  for (i in seq_along(closings)) {
-    # Find the matching opening brace.
-    # The matching opening brace is the one most recently preceding a closing brace.
-    match_opening <- max(openings[openings < closings[i]])
-    # Record the opening brace index to be removed
-    match_opening_index <- which(openings == match_opening)
-    # Add the pair of opening and closing braces to the holder data frame
-    holder[i, ] <- c(match_opening, closings[i])
-    # Remove the matching opening brace from the vector of opening braces
-    openings <- openings[-match_opening_index]
-  }
-
-  holder
-}
-
-#' Check that braces are correctly matched
-#'
-#' Braces must be matched appropriately. First brace should be an opening brace.
-#' Every brace should be closed appropriately.
-#'
-#' @param input Plain text containing matched curly braces with tags.
-#'
-#' @noRd
-check_braces <- function(input) {
-  input_parse <- gsub(x = input, pattern = "[^{}]", replacement = "")
-  input_split <- unlist(strsplit(input_parse, ""))
-  checker <- ifelse(input_split == "{", 1, -1)
-  if (grepl(x = input, pattern = "(\\\\{)|(\\\\})", perl = TRUE)) {
-    warning(c(
-      "It seems that you have some escaped brackets in your input, ",
-      "this might not work as expected."
-    ))
-  }
-  if (sum(checker) != 0) stop("Number of opening { and closing } must match.", call. = FALSE)
-  if (any(cumsum(checker) < 0)) stop("Input has at least one unpaired '{'.", call. = FALSE)
+  paste(c(rbind(other, c(token, ""))), collapse = "")
 }

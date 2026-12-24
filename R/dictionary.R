@@ -43,7 +43,7 @@ font_type <- function(use_i18n = TRUE) {
     style = c(
       "\\froman", "\\froman", "\\fswiss",
       "\\fswiss", "\\fswiss", "\\fswiss", "\\froman",
-      "\\ffroman", "\\fmodern", "\\ftech", "\\fnil"
+      "\\froman", "\\fmodern", "\\ftech", "\\fnil"
     ),
     rtf_code = c(
       "\\f0", "\\f1", "\\f2",
@@ -234,4 +234,40 @@ spacing <- function() {
     rtf_code = c("", "\\sl480\\slmult1", "\\sl360\\slmult1"),
     stringsAsFactors = FALSE
   )
+}
+
+#' Names of rtflite for border types and vertical justification
+#'
+#' The Python package rtflite uses other names for the same options. The values
+#' are the names in `border_type()` and `vertical_justification()`.
+#'
+#' @noRd
+border_alias <- function() {
+  c(
+    "dotted" = "dot",
+    "dashed" = "dash",
+    "small-dash" = "small dash",
+    "dash-dotted" = "dot dash",
+    "dash-dot-dotted" = "dot dot"
+  )
+}
+
+vertical_alias <- function() {
+  c("center" = "middle")
+}
+
+#' Replace names by the names of r2rtf
+#'
+#' @param x A vector or matrix of names.
+#' @param alias A named vector. The names are replaced by the values.
+#'
+#' @noRd
+replace_alias <- function(x, alias) {
+  if (!is.character(x)) {
+    return(x)
+  }
+
+  index <- x %in% names(alias)
+  x[index] <- alias[x[index]]
+  x
 }

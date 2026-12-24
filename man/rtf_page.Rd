@@ -32,7 +32,8 @@ rtf_page(
 \item{margin}{A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
 margin in order. Default value depends on the page orientation and set by \code{r2rtf:::set_margin("wma", orientation)}}
 
-\item{nrow}{Number of rows in each page.}
+\item{nrow}{Number of rows in each page, including title, column header, footnote and source.
+Use \code{rows_per_page} in \code{rtf_body()} to define the number of table body rows in each page.}
 
 \item{border_first}{First top border type of the whole table.
 All possible input can be found in \code{r2rtf:::border_type()$name}.}

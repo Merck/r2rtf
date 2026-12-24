@@ -75,18 +75,15 @@ rtf_source <- function(tbl,
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
-  # Define proper justification reference
-  if (text_justification == "l" & (!as_table)) {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r" & (!as_table)) {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
-  }
-
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
+  }
+
+  # Define proper justification reference
+  if (!as_table) {
+    text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+    text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
   }
 
   # Get use_i18n from page attributes
@@ -141,6 +138,7 @@ rtf_source <- function(tbl,
 
   attr(source, "as_table") <- as_table
   attr(source, "col_rel_width") <- 1
+  if (!as_table) source <- set_indent_reference(source, tbl, text_indent_reference)
   attr(tbl, "rtf_source") <- source
 
   tbl
