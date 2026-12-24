@@ -101,7 +101,9 @@ as_utf8 <- function(text) {
   value[declared] <- enc2utf8(value[declared])
 
   invalid <- which(!validUTF8(value))
-  native <- iconv(value[invalid], "", "UTF-8")
+  # In the C locale, iconv() of Windows removes the first bit of each byte
+  native <- rep(NA_character_, length(invalid))
+  if (!Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")) native <- iconv(value[invalid], "", "UTF-8")
   windows <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
   # In a Latin-1 session, all bytes are valid, but quotes and dashes of Windows-1252 are
   # control characters (U+0080 to U+009F)
