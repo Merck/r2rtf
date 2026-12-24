@@ -119,7 +119,8 @@ test_that("the page header of figures is written once", {
     rtf_figure(fig_format = "png") |>
     rtf_page_header("Page \\pagenumber_hardcoding of \\totalpage") |>
     rtf_encode(doc_type = "figure")
-  expect_equal(lengths(gregexpr("{\\header", x$body, fixed = TRUE)), 1)
+  count <- function(text) lengths(regmatches(x$body, gregexpr(text, x$body, fixed = TRUE)))
+  expect_equal(count("{\\header"), 1)
   expect_match(x$body, "Page \\chpgn  of 2", fixed = TRUE)
-  expect_equal(lengths(gregexpr("\\pgnrestart", x$body, fixed = TRUE)), 1)
+  expect_equal(count("\\pgnrestart"), 1)
 })

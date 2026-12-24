@@ -103,9 +103,9 @@ test_that("files with different fonts and colors are combined", {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
     expect_equal(lengths(gregexpr("TITLE-", x)), 3)
-    expect_equal(lengths(gregexpr("{\\fonttbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("SimSun", x)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\fonttbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("SimSun", x))), 1)
     expect_lt(regexpr("colortbl", x), regexpr("sectd", x))
   }
 })
@@ -273,7 +273,7 @@ test_that("files of rtflite with other color tables are combined", {
   for (file in list(c(one, two), c(r2rtf, one, two), c(one, r2rtf), c(plain, two, plain, one, two))) {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
     expect_equal(used_color(x), unlist(lapply(file[file != plain], function(f) used_color(read(f)))))
   }
 
