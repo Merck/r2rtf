@@ -33,8 +33,8 @@ Intended differences are listed in `KNOWN_DIFFERENCES.md`.
 pak::local_install_dev_deps()
 ```
 
-Optional: LibreOffice 7.1 or later for `write_docx()` and `write_html()`. Without it, the
-tests of these functions are skipped.
+Optional: LibreOffice 7.1 or later for `write_docx()`, `write_html()`, and `write_pdf()`.
+Without it, the tests of these functions are skipped.
 
 ## Checks before a commit
 
