@@ -18,6 +18,10 @@ test_that("extensions of JPEG files are accepted", {
   a <- rtf_read_figure(file)
   expect_equal(attr(a, "fig_format"), rep("jpeg", 3))
   expect_equal(a[[3]], rtf_read_figure("fig/fig3.jpeg")[[1]])
+
+  skip_on_os("windows")
+  url <- paste0("file://", normalizePath("fig/fig3.jpeg"))
+  expect_equal(rtf_read_figure(url)[[1]], a[[3]])
 })
 
 test_that("a wrong path is an error that names the argument", {
@@ -33,5 +37,8 @@ test_that("a wrong path is an error that names the argument", {
     paste0("`file` has files that do not exist: no.png, ", directory),
     fixed = TRUE
   )
+  empty <- file.path(dirname(directory), "empty.png")
+  file.create(empty)
+  expect_error(rtf_read_figure(empty), paste0("`file` has files that are empty: ", empty), fixed = TRUE)
   expect_error(rtf_read_figure("a.txt"), "Unsupported figure format: a.txt", fixed = TRUE)
 })

@@ -12,6 +12,8 @@ permissions: read-all
 jobs:
   rtflite:
     runs-on: ubuntu-latest
+    # A case can run without end if a change has a bug. The job needs about 2 minutes
+    timeout-minutes: 30
 
     steps:
       # GitHub merges the pull request into the base branch, so the first parent of the

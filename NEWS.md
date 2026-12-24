@@ -369,7 +369,7 @@
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
 - `write_rtf()`, `write_docx()`, `write_html()`, `write_pdf()`, and `rtf_read_figure()` have clear
   error messages for a wrong `file`, for example a directory, a missing value, or a figure that
-  does not exist.
+  does not exist. A figure file that is empty is also an error. Before, the document had no picture.
 - `write_html()` writes figures into the HTML file. Before, the HTML file referred to pictures
   that did not exist (pharmaverse/rtflite#301).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).

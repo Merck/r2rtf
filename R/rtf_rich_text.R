@@ -150,8 +150,8 @@ rtf_style <- function(style, name) {
   }
 
   check_args(style$format, type = "character", length = 1, name = label("format"))
+  check_format(style$format, name = label("format"))
   format <- unlist(strsplit(as.character(style$format), ""))
-  match_arg(format, font_format$type, several.ok = TRUE, name = label("format"))
 
   color <- style$color
   check_args(color, type = "character", length = 1, name = label("color"))
