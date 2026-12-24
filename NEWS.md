@@ -57,6 +57,7 @@ The differences between both packages that remain are listed in
 - An infinite number, such as `text_indent_left = Inf`, `col_width = Inf`, or `nrow = Inf`, is an
   error that names the argument. Before, it could be written in the RTF code, for example as
   `\cellxInf` (pharmaverse/rtflite#346).
+- A `border_width` that is rounded to 0, such as 0.4, is an error. Before, the RTF was not valid.
 - A missing value in the text of a title, subtitle, subline, footnote, source, page header, or
   page footer is an error. Before, the text `NA` was displayed (pharmaverse/rtflite#346).
 - `rtf_body()` stops if a column of the table is a list, a data frame, or a matrix with several
@@ -378,6 +379,9 @@ The differences between both packages that remain are listed in
   created (pharmaverse/rtflite#260).
 - `assemble_rtf()` does not lose tables if a file was created with
   `rtf_page(use_i18n = TRUE)` (pharmaverse/rtflite#265).
+- `write_rtf()`, `write_docx()`, `write_html()`, `write_pdf()`, and `rtf_read_figure()` have clear
+  error messages for a wrong `file`, for example a directory, a missing value, or a figure that
+  does not exist. A figure file that is empty is also an error. Before, the document had no picture.
 - `write_html()` writes figures into the HTML file. Before, each picture was another file
   next to it, and a figure without a title was missing (pharmaverse/rtflite#301).
 - `write_html()` writes all lines of a title, subline, footnote, or source if they have different

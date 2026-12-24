@@ -65,7 +65,10 @@ test_that("messages for colors are short", {
 test_that("messages name the argument and show the value", {
   expect_error(rtf_body(df, col_rel_width = "a"), "`col_rel_width`.*integer/numeric; got character \"a\"")
   expect_error(rtf_body(df, text_format = "z"), "`text_format` must be one of .*; got \"z\"")
+  expect_error(rtf_body(df, text_format = c("bold", "i")), "`text_format`.*several of these letters; got \"bold\"$")
+  expect_error(rtf_body(df, text_format = NA_character_), "`text_format`.*; got NA")
   expect_error(rtf_body(df, text_font = 12), "`text_font`.*; got 12")
+  expect_error(rtf_body(df, border_width = c(15, 0.4)), "`border_width` must be at least 1; got 0.4", fixed = TRUE)
   expect_error(rtf_page(df, width = 1:2), "`width`: The argument length is not 1; got 2")
   for (arg in c("page_by", "group_by", "subline_by")) {
     expect_error(

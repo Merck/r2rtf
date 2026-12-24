@@ -42,6 +42,7 @@ write_rtf <- function(rtf, file) {
   # The result of rtf_encode(verbose = TRUE) has the parts of the document
   if (is.list(rtf) && "info" %in% names(rtf)) rtf <- combine_rtf_parts(rtf)
 
+  if (is.character(file) || is.null(file) || is.logical(file)) check_output_file(file)
   # write() also accepts a connection, "" for the console, and "|command"
   if (is.character(file) && !grepl("^$|^[|]", file)) create_output_dir(file)
   write(paste(unlist(rtf), collapse = "\n"), file)
@@ -58,6 +59,23 @@ check_rtf <- function(rtf) {
   text <- unlist(rtf)
   if (!is.character(text) || !isTRUE(startsWith(text[1], "{\\rtf"))) {
     stop("`rtf` must be RTF code that starts with \"{\\rtf\". Is `rtf_encode()` missing?", call. = FALSE)
+  }
+}
+
+#' Check the Path of an Output File
+#'
+#' @param file The path of a file.
+#'
+#' @noRd
+check_output_file <- function(file) {
+  check_args(file, type = "character")
+  check_value(file)
+  if (length(file) != 1) {
+    stop("`file` must be the path of one file; got ", length(file), " values", call. = FALSE)
+  }
+  # A command of write_rtf(), such as "|split - parts/", can end with a slash
+  if (dir.exists(file) || grepl("^[^|].*/$", file)) {
+    stop("Can't write file: ", file, " is a directory", call. = FALSE)
   }
 }
 
@@ -225,9 +243,8 @@ write_pdf <- function(rtf, file) {
 #' @noRd
 write_converted <- function(rtf, file, format) {
   check_rtf(rtf)
-
-  # Normalize the output file path
-  file <- normalizePath(file, mustWork = FALSE)
+  check_output_file(file)
+  if (file == "") stop("`file` must be the path of a file; got \"\"", call. = FALSE)
 
   # Create output directory if it doesn't exist
   output_dir <- create_output_dir(file)

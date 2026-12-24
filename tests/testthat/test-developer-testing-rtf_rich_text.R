@@ -91,6 +91,7 @@ test_that("rtf_rich_text reports wrong tags and braces", {
   expect_error(rtf_rich_text("a", list(.a = list(font_size = 0.2))), "theme$.a$font_size", fixed = TRUE)
   expect_error(rtf_rich_text("a", list(.a = list(font = 12))), "theme$.a$font", fixed = TRUE)
   expect_error(rtf_rich_text("a", list(.a = list(format = "bx"))), "theme$.a$format", fixed = TRUE)
+  expect_error(rtf_rich_text("a", list(.a = list(format = "bold"))), "got \"bold\"", fixed = TRUE)
   expect_error(rtf_rich_text("a", list(.a = list(color = "blu"))), "theme$.a$color", fixed = TRUE)
   expect_error(rtf_rich_text("a", list(.a = list(background_color = 1))), "theme$.a$background_color", fixed = TRUE)
 

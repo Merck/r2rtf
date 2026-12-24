@@ -59,8 +59,10 @@ snapshot file changed and you did not intend it, restore the file. Do the same w
 1. Functions such as `rtf_title()` and `rtf_body()` check their arguments and store them as
    attributes of the data frame. `obj_rtf_text()` and `obj_rtf_border()` do this for all
    components.
-2. `rtf_encode()` calculates the rows of each page (`R/rtf_nrow.R`, `R/as_rtf_table.R`,
-   `R/as_rtf_pageby.R`), and the `as_rtf_*()` functions write the RTF code of each part.
+2. `rtf_encode()` updates the attributes that depend on other components
+   (`R/resolve_attributes.R`), and calculates the lines of each row (`R/rtf_nrow.R`) and the rows
+   of each page (`R/paginate.R`, `R/as_rtf_table.R`, `R/as_rtf_pageby.R`). The `as_rtf_*()`
+   functions write the RTF code of each part.
 3. `write_rtf()` writes the file.
 
 ## Recipes
