@@ -33,6 +33,8 @@ test_that("a wrong path is an error that names the argument", {
   )
   empty <- file.path(dirname(directory), "empty.png")
   file.create(empty)
-  expect_error(rtf_read_figure(empty), paste0("`file` has files that are empty: ", empty), fixed = TRUE)
+  for (path in c(empty, if (.Platform$OS.type == "unix") paste0("file://", empty))) {
+    expect_error(rtf_read_figure(path), paste0("`file` has files that are empty: ", path), fixed = TRUE)
+  }
   expect_error(rtf_read_figure("a.txt"), "Unsupported figure format: a.txt", fixed = TRUE)
 })

@@ -61,17 +61,17 @@ rtf_read_figure <- function(file) {
   format <- check_fig_format(tools::file_ext(file), file)
 
   # readBin() also reads a URL
-  path <- file[!grepl("^(file|https?|ftp)://", file, ignore.case = TRUE)]
+  path <- file[!grepl("^(file|https?|ftp)://", file)]
   missing_file <- path[!file.exists(path) | dir.exists(path)]
   if (length(missing_file) > 0) {
     stop("`file` has files that do not exist: ", paste(missing_file, collapse = ", "), call. = FALSE)
   }
-  empty_file <- path[file.size(path) == 0]
+
+  out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
+  empty_file <- file[lengths(out) == 0]
   if (length(empty_file) > 0) {
     stop("`file` has files that are empty: ", paste(empty_file, collapse = ", "), call. = FALSE)
   }
-
-  out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
 
   attr(out, "fig_format") <- format
 
