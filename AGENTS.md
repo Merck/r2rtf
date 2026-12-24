@@ -35,8 +35,8 @@ pak::local_install_dev_deps()
 pak::pak(c("devtools", "roxygen2", "styler"))
 ```
 
-The first two commands install the packages that are named in `DESCRIPTION`. The last one
-installs the packages for the checks below.
+The second command installs the packages that are named in `DESCRIPTION`, and the third one
+the packages for the checks below.
 
 Optional: LibreOffice 7.1 or later for `write_docx()`, `write_html()`, and `write_pdf()`.
 Without it, the tests of these functions are skipped.
