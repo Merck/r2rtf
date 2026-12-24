@@ -47,7 +47,7 @@ test_that("a file without a header does not have the header of the file before i
   expect_equal(grepl("{\\header\\pard\\par}", x, fixed = TRUE), c(FALSE, FALSE, TRUE))
 })
 
-test_that("a document that starts with a table has an empty line before it", {
+test_that("each section has small paragraphs that LibreOffice needs", {
   file <- function(name, ...) {
     x <- data.frame(a = name) |> rtf_page()
     for (f in list(...)) x <- f(x)
@@ -57,22 +57,30 @@ test_that("a document that starts with a table has an empty line before it", {
   header <- file("table_header.rtf", rtf_page_header, function(x) rtf_page_footer(x, "Footer"))
   title <- file("title.rtf", function(x) rtf_title(x, "Title"))
   subline <- file("subline.rtf", function(x) rtf_subline(x, "Subline"))
-  line <- "{\\pard\\fs2\\par}\n\\trowd"
+  source <- file("source.rtf", function(x) rtf_source(rtf_body(x), "Source"))
+  line <- "{\\pard\\fs2\\par}"
+  before <- paste0(line, "\n", line, "\n\\trowd")
+  section <- "{\\pard\\fs2\\sect}\n"
+  n <- function(text, x) lengths(regmatches(x, gregexpr(text, x, fixed = TRUE)))
 
-  for (first in c(table, header)) {
-    x <- sections(assemble(first, table, title))
-    expect_length(x, 3)
-    # The line is after the page setup and the page header, and before the table
-    expect_match(x[1], line, fixed = TRUE)
-    expect_lt(regexpr("\\headery", x[1], fixed = TRUE), regexpr(line, x[1], fixed = TRUE))
-    expect_equal(regexpr("\\trowd", x[1], fixed = TRUE)[1], regexpr(line, x[1], fixed = TRUE)[1] + nchar(line) - 6)
-    expect_false(any(grepl(line, x[-1], fixed = TRUE)))
+  # Two lines before a table without title, after the page setup and the page header
+  x <- sections(assemble(table, title, header, subline, source))
+  expect_length(x, 5)
+  expect_equal(n(before, x), c(1, 0, 1, 0, 1))
+  for (i in c(1, 3, 5)) {
+    expect_lt(regexpr("\\headery", x[i], fixed = TRUE), regexpr(before, x[i], fixed = TRUE))
+    expect_equal(regexpr("\\trowd", x[i], fixed = TRUE)[1], regexpr(before, x[i], fixed = TRUE)[1] + nchar(before) - 6)
   }
 
-  # It is not required before other text, or for one file
-  for (x in list(assemble(title, table), assemble(subline, table), assemble(table))) {
-    expect_false(grepl(line, x, fixed = TRUE))
-  }
+  # The break is in a paragraph, with a line before it if the file ends with a table
+  expect_equal(n(section, x), c(1, 1, 1, 1, 0))
+  expect_true(all(endsWith(x[1:4], paste0("\\row\\pard\n", line, section))))
+  x <- sections(assemble(source, table))
+  expect_true(endsWith(x[1], paste0("Source}\\par}\n", section)))
+  expect_false(grepl(paste0(line, section), x[1], fixed = TRUE))
+
+  # Not for one file
+  expect_equal(n("\\fs2\\", assemble(table)), 0)
 })
 
 test_that("files with different fonts and colors are combined", {

@@ -85,16 +85,23 @@ assemble_rtf <- function(input,
     body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
   }
 
-  # LibreOffice ignores the sections if the document starts with a table
-  if (length(body) > 1 && starts_with_table(body[1])) {
-    body[1] <- sub("\\trowd", "{\\pard\\fs2\\par}\n\\trowd", body[1], fixed = TRUE)
+  # LibreOffice ignores a section if it starts with a table, or if its last paragraph is the one
+  # directly after a table. The paragraphs are small, so they do not need a new page
+  if (length(body) > 1) {
+    line <- "{\\pard\\fs2\\par}"
+    index <- vapply(body, starts_with_table, logical(1))
+    body[index] <- sub("\\trowd", paste0(line, "\n", line, "\n\\trowd"), body[index], fixed = TRUE)
+
+    end <- paste0(ifelse(grepl("\\\\par\\}\\s*$", body), "", line), "{\\pard\\fs2\\sect}")
+    end[length(end)] <- ""
+    body <- paste(body, end, sep = "\n")
   }
 
   rtf <- c(
     as_rtf_init(),
     "{\\fonttbl", font, "}",
     color,
-    paste0("\\sectd\n", body, collapse = "\n{\\pard\\fs2\\par}\\sect"),
+    paste0("\\sectd\n", body),
     as_rtf_end()
   )
 
