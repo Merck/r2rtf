@@ -176,7 +176,7 @@ rtf_footnote <- function(tbl,
   check_args(as_table, type = "logical", length = 1)
   if (is.null(as_table) || is.na(as_table)) stop("`as_table` must be TRUE or FALSE", call. = FALSE)
   check_indent_reference(text_indent_reference)
-  # A figure has no table, so the borders are not used
+  # The footnote of a figure is always a paragraph, so its borders are not used
   if (!as_table) check_value(text_indent_reference)
   if (as_table && is.data.frame(tbl)) check_value(border_width)
 

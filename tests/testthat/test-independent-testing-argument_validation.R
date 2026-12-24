@@ -284,6 +284,10 @@ test_that("NULL and values without length are accepted if the argument is not us
   for (value in list(NULL, character())) {
     expect_equal(rtf_encode(rtf_body(tbl, group_by = value, page_by = value, subline_by = value)), rtf_encode(body))
     expect_equal(rtf_encode(rtf_body(tbl, page_by = "g", group_by = value)), rtf_encode(rtf_body(tbl, page_by = "g")))
+    expect_equal(rtf_encode(rtf_body(tbl, page_by = "g", subline_by = value)), rtf_encode(rtf_body(tbl, page_by = "g")))
+    expect_equal(rtf_encode(rtf_body(tbl, group_by = "g", subline_by = value)), rtf_encode(rtf_body(tbl, group_by = "g")))
+    expect_error(rtf_body(tbl, page_by = value, new_page = TRUE), "new_page must be FALSE if page_by is not specified")
+    expect_equal(rtf_encode(rtf_body(tbl, page_by = value, pageby_header = FALSE)), rtf_encode(body))
   }
   expect_equal(rtf_encode(rtf_body(tbl, pageby_header = NULL)), rtf_encode(body))
   expect_equal(rtf_encode(rtf_source(body, "S", border_width = NULL)), rtf_encode(rtf_source(body, "S")))
@@ -297,4 +301,5 @@ test_that("NULL and values without length are accepted if the argument is not us
       rtf_encode(doc_type = "figure")
   }
   expect_equal(encode(nrow = NULL), encode())
+  expect_error(rtf_source(figure, "S", as_table = TRUE, border_width = NULL), "`border_width` can not be NULL")
 })
