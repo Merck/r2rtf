@@ -1,7 +1,43 @@
 # r2rtf (development version)
 
+## Breaking changes
+
+- Abbreviated option values, such as `page_footnote = "l"`, are an error. Before,
+  they were accepted but not recognized, which removed footnotes or wrote `NA` in the
+  RTF (pharmaverse/rtflite#258).
+- `border_first`, `border_last`, `border_color_first`, and `border_color_last` are
+  checked, and `cell_justification` only accepts `"l"`, `"c"`, and `"r"`
+  (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
+- `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
+  (pharmaverse/rtflite#258).
+- `rtf_footnote("")` does not add an empty row to the table
+  (pharmaverse/rtflite#272).
+
+## Changes in output
+
+- Backslashes and braces in text are displayed, unless they are part of a LaTeX
+  command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
+  such as `BMI }25` removed the rest of the table, and the text after a backslash was
+  hidden. Use `\\\\` in an R string for a backslash before a name that is a command
+  (pharmaverse/rtflite#262).
+- Characters that are not ASCII, such as `°`, `é`, and `≥`, are displayed correctly
+  in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
+  (pharmaverse/rtflite#261).
+- `>=` and `<=` do not add a space after the symbol (pharmaverse/rtflite#263).
+
 ## New features
 
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+- Add `rows_per_page` in `rtf_body()` to define the number of table body rows
+  in each page. For example, `rows_per_page = c(5, 6)` displays the first 5 rows
+  in page 1 and the next 6 rows in page 2 (#290).
+- Border types and vertical justification accept the names of the Python package
+  rtflite, such as `"dashed"` and `"center"` (pharmaverse/rtflite#278).
+- `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
+  `text_justification` for each line (pharmaverse/rtflite#272).
+- Convert `\times` and `\div`. (pharmaverse/rtflite#263).
 - `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
   `text_hyphenation` is now `FALSE`, so the output with default values does not change
@@ -14,6 +50,35 @@
 
 ## Bug fixes
 
+- `page_by` section rows are now always on the same page as their first data
+  row. Making room for footnotes and data source on the last page no longer
+  separates them, moves rows from earlier pages, or stops with the error
+  "The page contain now table" (#298).
+- The `page_by` header repeated in the next page is now from the correct section
+  when `subline_by` is used and sublines have the same `page_by` values.
+  Previously, the header of another section could be displayed.
+- The outer `page_by` header is now repeated in the next page when
+  `pageby_row = "first_row"` is used with multiple `page_by` variables.
+- Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
+  used the operator `%||%` without defining it, which stopped with
+  `could not find function "%||%"` (pharmaverse/rtflite#257).
+- Error messages for invalid arguments show the name of the argument and the value
+  (pharmaverse/rtflite#272).
+- Titles are not repeated if `text_space_before` or `text_space_after` has several
+  values. The first value is used (pharmaverse/rtflite#272).
+- Values in twips, such as `text_space_before = 100.5`, are rounded. Before, `.5` was
+  displayed in the document (pharmaverse/rtflite#272).
+- The font SimSun (`text_font = 11`) is defined in the font table if it is used
+  without `use_i18n = TRUE` (pharmaverse/rtflite#272).
+- `rtf_title()` without a title returns the table (pharmaverse/rtflite#272).
+- LaTeX commands that start with the name of another command, such as `\langle` and
+  `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
+  are not changed (pharmaverse/rtflite#263).
+- Text with characters such as Chinese ones does not stop with "conversion failure" in
+  recent R versions (pharmaverse/rtflite#261).
+- `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
+  such as emoji (pharmaverse/rtflite#261).
+- Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
 - The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last

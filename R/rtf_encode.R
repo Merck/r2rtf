@@ -107,7 +107,11 @@ rtf_encode <- function(tbl,
 
   if (doc_type == "table") {
     if (any(class(tbl) %in% "list")) {
-      for (i in 1:length(tbl)) {
+      if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
+        stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
+      }
+      for (i in seq_along(tbl)) {
+        tbl[[i]] <- remove_empty_footnote(tbl[[i]])
         attr(tbl[[i]], "page")$page_title <- page_title
         attr(tbl[[i]], "page")$page_footnote <- page_footnote
         attr(tbl[[i]], "page")$page_source <- page_source
@@ -116,6 +120,7 @@ rtf_encode <- function(tbl,
     }
 
     if (any(class(tbl) %in% "data.frame")) {
+      tbl <- remove_empty_footnote(tbl)
       attr(tbl, "page")$page_title <- page_title
       attr(tbl, "page")$page_footnote <- page_footnote
       attr(tbl, "page")$page_source <- page_source
@@ -125,9 +130,27 @@ rtf_encode <- function(tbl,
   }
 
   if (doc_type == "figure") {
+    tbl <- remove_empty_footnote(tbl)
     attr(tbl, "page")$page_title <- page_title
     attr(tbl, "page")$page_footnote <- page_footnote
     attr(tbl, "page")$page_source <- page_source
     return(rtf_encode_figure(tbl))
   }
+
+  stop("`tbl` must be a data frame, or a list of data frames; got ", class(tbl)[1], call. = FALSE)
+}
+
+#' Remove a footnote without text
+#'
+#' An empty string is the default value of `rtf_footnote()`. It would add an
+#' empty row to the table.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+remove_empty_footnote <- function(tbl) {
+  if (identical(as.vector(attr(tbl, "rtf_footnote")), "")) {
+    attr(tbl, "rtf_footnote") <- NULL
+  }
+  tbl
 }

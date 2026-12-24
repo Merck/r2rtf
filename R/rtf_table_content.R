@@ -110,7 +110,7 @@ rtf_table_content <- function(tbl,
   # Encoding RTF Cell Border type and width
   border_lrtb <- c("\\clbrdrl", "\\clbrdrr", "\\clbrdrt", "\\clbrdrb")
   names(border_lrtb) <- c("left", "right", "top", "bottom")
-  border_wid <- paste0("\\brdrw", border_width)
+  border_wid <- paste0("\\brdrw", round(border_width))
 
   ## cell border type
   border_type <- border_type()

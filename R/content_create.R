@@ -55,6 +55,9 @@ as_rtf_font <- function(tbl = NULL) {
     use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
   }
 
+  # SimSun is only defined if it is used
+  use_i18n <- use_i18n || uses_font(tbl, 11)
+
   font_type <- font_type(use_i18n = use_i18n)
   font_rtf <- factor(seq_along(font_type$type), levels = font_type$type, labels = font_type$rtf_code)
   font_style <- factor(seq_along(font_type$type), levels = font_type$type, labels = font_type$style)
@@ -70,6 +73,23 @@ as_rtf_font <- function(tbl = NULL) {
   font_table
 }
 
+#' Check if a font is used in any part of the document
+#'
+#' @param tbl A data frame.
+#' @param font The type in `font_type()`.
+#'
+#' @noRd
+uses_font <- function(tbl, font) {
+  parts <- c(
+    list(tbl),
+    attr(tbl, "rtf_colheader"),
+    lapply(
+      c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source"),
+      function(x) attr(tbl, x)
+    )
+  )
+  any(font %in% unlist(lapply(parts, attr, which = "text_font")))
+}
 
 #' Create RTF Color Encode
 #'
@@ -327,13 +347,7 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
         use_border_bottom = TRUE
       )
     } else {
-      if (any(attr(text, "text_convert"))) {
-        # Get use_i18n from text attributes
-        use_i18n <- attr(text, "use_i18n") %||% FALSE
-        text_matrix <- convert(text, use_i18n = use_i18n)
-      } else {
-        text_matrix <- text
-      }
+      text_matrix <- encode_text(text, attr(text, "text_convert"))
 
       text_matrix <- matrix(paste(text_matrix, collapse = "\\line "), nrow = 1, ncol = 1)
 

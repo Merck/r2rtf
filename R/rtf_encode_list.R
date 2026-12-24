@@ -73,10 +73,19 @@ rtf_encode_list <- function(tbl) {
     stop("Only page_source = 'last' is supported in list")
   }
 
+  # The font table of the first table is used for all tables
+  if (any(vapply(tbl, function(x) isTRUE(attr(x, "page")$use_i18n) || uses_font(x, 11), logical(1)))) {
+    attr(tbl[[1]], "page")$use_i18n <- TRUE
+  }
+
   # Number of tbls
   n <- length(tbl)
   if (n < 2) {
     stop("The length of input list must >= 2")
+  }
+
+  if (any(vapply(tbl, function(x) !is.null(attr(x, "rtf_row_page")), logical(1)))) {
+    stop("rows_per_page in rtf_body is not supported in list")
   }
 
   # Footnote and Data Source

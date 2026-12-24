@@ -81,12 +81,9 @@ rtf_source <- function(tbl,
   }
 
   # Define proper justification reference
-  if (text_justification == "l" & (!as_table)) {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r" & (!as_table)) {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
+  if (!as_table) {
+    text_indent_left <- add_indent(text_indent_left, text_justification == "l", tbl, text_indent_reference)
+    text_indent_right <- add_indent(text_indent_right, text_justification == "r", tbl, text_indent_reference)
   }
 
   # Get use_i18n from page attributes
