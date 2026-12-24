@@ -185,3 +185,61 @@ test_that("the first row of the table has the border of the page if there is no 
   tbl$g[1:20] <- "-----"
   expect_equal(top(tbl, pageby_row = "first_row"), 1)
 })
+
+test_that("the first page by row has the border of the page if there is no column header", {
+  tbl <- data.frame(
+    s = rep(c("S1", "S2"), each = 4), g = rep(c("A", "B"), each = 4), h = rep(c("C", "D"), each = 4), id = 1:8,
+    stringsAsFactors = FALSE
+  )
+  # Text and top border of the first cell of the first rows in each page
+  top <- function(tbl, ..., n = 3) {
+    if (is.data.frame(tbl)) tbl <- rtf_body(tbl, ..., as_colheader = FALSE)
+    body <- paste(unlist(rtf_encode(tbl)), collapse = "\n")
+    lapply(strsplit(body, "\\page{", fixed = TRUE)[[1]], function(page) {
+      row <- utils::head(strsplit(page, "\\trowd", fixed = TRUE)[[1]][-1], n)
+      border <- sub(".*?clbrdrt(.*?)\\\\brdrw15((\\\\brdrcf[0-9]+)?).*", "\\1\\2", gsub("\n", "", row), perl = TRUE)
+      stats::setNames(border, sub(".*?\\{\\\\f0 (.*?)\\}.*", "\\1", gsub("\n", "", row), perl = TRUE))
+    })
+  }
+  single <- "\\brdrs"
+  double <- "\\brdrdb"
+
+  # A row at the top of page 2 has the border of the body
+  first <- list(c(A = double, "1" = single, "2" = ""), c(A = single, "4" = single, B = single))
+  expect_equal(top(rtf_page(tbl[1:6, c("g", "id")], nrow = 5), page_by = "g"), first)
+  first[[2]] <- c("4" = single, B = single, "5" = "")
+  expect_equal(top(rtf_page(tbl[1:6, c("g", "id")], nrow = 5), page_by = "g", pageby_header = FALSE), first)
+
+  # A new page, and the lines of subline_by
+  first <- list(c(A = double, "1" = single, "2" = ""), c(B = single, "5" = single, "6" = ""))
+  expect_equal(top(tbl[c("g", "id")], page_by = "g", new_page = TRUE), first)
+  expect_equal(top(tbl[c("s", "g", "id")], page_by = "g", subline_by = "s"), first)
+
+  # Only the first of several page by rows
+  expect_equal(top(tbl[c("g", "h", "id")], page_by = c("g", "h")), list(c(A = double, C = single, "1" = single)))
+
+  # A group without label
+  x <- tbl[c("g", "h", "id")]
+  x$g[1:4] <- "-----"
+  expect_equal(top(x, page_by = c("g", "h")), list(c(C = double, "1" = single, "2" = "")))
+  expect_equal(top(x[c("g", "id")], page_by = "g"), list(c("1" = double, "2" = "", "3" = "")))
+
+  # The borders of the body are displayed in the first record
+  x <- rtf_page(tbl[c("g", "id")], border_first = "dash", border_color_first = "red")
+  first <- c(A = "\\brdrdash\\brdrcf552", "1" = "\\brdrdot\\brdrcf26", "2" = "")
+  expect_equal(top(x, page_by = "g", border_first = "dot", border_color_first = "blue"), list(first))
+
+  # No border of the page
+  x <- tbl[c("g", "id")]
+  expect_equal(top(rtf_page(x, border_first = ""), page_by = "g"), list(c(A = "", "1" = single, "2" = "")))
+  expect_equal(top(rtf_page(x, border_first = NULL), page_by = "g"), list(c(A = single, "1" = single, "2" = "")))
+
+  # Only the first table of a list
+  x <- rtf_body(x[1:2, ], page_by = "g", as_colheader = FALSE)
+  first <- c(A = double, "1" = single, "2" = "", A = single, "1" = single, "2" = "")
+  expect_equal(top(list(x, x), n = 6), list(first))
+
+  # The border is above the column header
+  x <- rtf_body(tbl[c("g", "id")], page_by = "g")
+  expect_equal(top(list(x)), list(c(id = double, A = single, "1" = single)))
+})

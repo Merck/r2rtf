@@ -160,8 +160,9 @@ The differences between both packages that remain are listed in
   with the title. If the tables in a page have the same title, it is displayed once. Before, it
   was displayed above each table with the title. `rtf_encode()` also accepts a list with one
   table.
-- `border_first` of `rtf_page()` is displayed above the first record of the table if
-  `pageby_row = "first_row"` and there is no column header.
+- `border_first` of `rtf_page()` is displayed above the first row of the table if there is no column
+  header, also if this row is a label of `page_by`. Before, it was displayed below the first label. With
+  `pageby_row = "first_row"`, it was not displayed (pharmaverse/rtflite#410).
 - Empty lines of titles and of other text are lines of the page.
 - Each letter of `text_format` is written once, in the order of its first occurrence. For example,
   `"bb"` writes `\b`, and not `\b\b` (pharmaverse/rtflite#351).
