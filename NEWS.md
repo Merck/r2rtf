@@ -405,6 +405,9 @@ The differences between both packages that remain are listed in
 - `write_html()` writes all lines of a title if they have different values of
   `text_justification`, and the text after a `\par` in a title, subline, footnote, or source that is
   not displayed as a table. Before, only the first line was in the HTML file.
+- `write_html()` writes the page numbers of the RTF file for `\pagenumber`, `\pagefield`, and
+  `\pagenumber_hardcoding` in a page header or page footer. Before, LibreOffice displayed wrong
+  numbers, for example `Page 0 of 5` on the second of two pages (pharmaverse/rtflite#414).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
