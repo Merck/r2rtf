@@ -59,7 +59,7 @@ writeLines(c(
   paste0("  ", rows, collapse = ",\n"),
   "), ncol = 3, byrow = TRUE)",
   "",
-  "unicode_latex <- as.data.frame(unicode_latex)",
+  "unicode_latex <- as.data.frame(unicode_latex, stringsAsFactors = FALSE)",
   'names(unicode_latex) <- c("unicode", "latex", "int")',
   "unicode_latex$int <- as.integer(unicode_latex$int)"
 ), con = "R/unicode_latex.R")

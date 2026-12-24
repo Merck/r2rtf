@@ -157,7 +157,7 @@ rtf_encode_list <- function(tbl) {
     # Split page
     info <- list()
     for (i in 1:length(encode)) {
-      info[[i]] <- data.frame(item = i, encode[[i]]$info)
+      info[[i]] <- data.frame(item = i, encode[[i]]$info, stringsAsFactors = FALSE)
     }
     info <- do.call(rbind, info)
 
