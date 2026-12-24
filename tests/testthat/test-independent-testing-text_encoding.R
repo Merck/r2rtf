@@ -135,6 +135,25 @@ test_that("only words that can be switched off have a number", {
   ))
 })
 
+test_that("a line break is a space without conversion", {
+  text <- c(
+    "Placebo\n(N=86)" = "Placebo (N=86)",
+    "a\r\nb\n\nc" = "a b c",
+    "a\n{\\b b}\nc" = "a {\\b b} c",
+    "C:\\pictures\\\nb" = "C:\\\\pictures\\\\ b",
+    # The space ends the control word, like the line end
+    "\\b\na\\b0\nb" = "\\b a\\b0 b",
+    "\\b\n{a}" = "\\b \\{a\\}"
+  )
+  expect_equal(encode_text(names(text), FALSE), unname(text))
+
+  expect_equal(encode_text("\u00e9\n\u00e9", FALSE), "\\uc1\\u233* \\uc1\\u233*")
+
+  # Line ends that do not join two words, and those in the code of a picture
+  text <- c("\na \nb\n c\t\nd\n", "{\\pict\\pngblip\\picw9 89\n50\r\n4e}")
+  expect_equal(encode_text(text, FALSE), text)
+})
+
 test_that("the table of LaTeX commands is valid", {
   expect_type(unicode_latex$latex, "character")
   expect_match(unicode_latex$latex, "^\\\\([A-Za-z]+|[|:])(\\{[^{}]+\\}|\\[[^][]+\\])?$")
@@ -268,6 +287,7 @@ test_that("many values have the same result as each value alone", {
   text <- as_utf8(unname(c(text, generated)))
   for (convert in c(TRUE, FALSE)) {
     expected <- vapply(text, encode_text_value, character(1), convert = convert, USE.NAMES = FALSE)
+    if (!convert) expected <- gsub(line_end, " ", expected, perl = TRUE)
     expect_equal(encode_text(text, convert), expected)
   }
 })

@@ -94,6 +94,10 @@ markup_part <- paste0("(?s)", paste(c(
   "\\\\(?:'[0-9A-Fa-f]{2}|[\\\\~^_-])?"
 ), collapse = "|"))
 
+# Line ends between two words, which would be joined, because programs ignore line ends in RTF
+# code. The code of a picture is left out, because its line ends are not text
+line_end <- "\\{\\\\pict(?![a-z])[^{}]*+(*SKIP)(*FAIL)|(?<=[^ \\t\\r\\n])[\\r\\n]*\\n[\\r\\n]*(?=[^ \\t\\r\\n])"
+
 #' Convert Text to UTF-8
 #'
 #' Text that is read from a file often has no declared encoding. Its bytes are UTF-8 if
@@ -153,7 +157,7 @@ as_utf8 <- function(text) {
 #'   `\line` and `\fs18`, and the escaped characters `\\`, `\{`, and `\}`.
 #' - With `text_convert`, LaTeX commands such as `\alpha`, the shortcuts `^`, `_`,
 #'   `>=`, `<=`, and line breaks, and the page numbers. An underscore or caret is
-#'   written as `\_` or `\^`.
+#'   written as `\_` or `\^`. Without `text_convert`, a line break is a space.
 #' - Balanced braces that start with markup, such as `{^a}`, that contain an RTF
 #'   control word, or that follow markup, such as `x_{max}`.
 #'
@@ -181,6 +185,7 @@ encode_text <- function(text, text_convert = TRUE) {
       vapply(part, encode_text_value, character(1), convert = convert)
     })
     encoded <- escape_unicode(encoded)
+    if (!convert) encoded <- gsub(line_end, " ", encoded, perl = TRUE)
 
     text[index] <- encoded[match(as.character(text[index]), value)]
   }
