@@ -1,3 +1,29 @@
+# r2rtf (development version)
+
+## New features
+
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+- Add `rows_per_page` in `rtf_body()` to define the number of table body rows
+  in each page. For example, `rows_per_page = c(5, 6)` displays the first 5 rows
+  in page 1 and the next 6 rows in page 2 (#290).
+
+## Bug fixes
+
+- `page_by` section rows are now always on the same page as their first data
+  row. Making room for footnotes and data source on the last page no longer
+  separates them, moves rows from earlier pages, or stops with the error
+  "The page contain now table" (#298).
+- The `page_by` header repeated in the next page is now from the correct section
+  when `subline_by` is used and sublines have the same `page_by` values.
+  Previously, the header of another section could be displayed.
+- The outer `page_by` header is now repeated in the next page when
+  `pageby_row = "first_row"` is used with multiple `page_by` variables.
+- Tables can be created again on R versions before 4.4.0. r2rtf 1.2.0 to 1.3.1
+  used the operator `%||%` without defining it, which stopped with
+  `could not find function "%||%"` (pharmaverse/rtflite#257).
+
 # r2rtf 1.3.1
 
 ## What's Changed
