@@ -20,6 +20,8 @@
 
 ## Changes in output
 
+- A figure is written inside its centered paragraph. Before, it was in front of it, and
+  LibreOffice displayed the figure on the left. rtflite has the same RTF.
 - A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
   page, or `rows_per_page` of `rtf_body()` defines the pages. This changes page breaks of
   tables with rows of more than one line, with `subline_by`, or with a title, footnote, or
@@ -90,6 +92,7 @@
   of bounds", did not end, or displayed rows more than once or not at all. The column header
   and title of each table are now part of the lines of a page, and page numbers with
   `\pagenumber_hardcoding` are those of the document.
+- `\pagenumber_hardcoding` is replaced by the page number in documents with figures.
 - Line breaks in cells, titles, footnotes, and sources are used to define page breaks
   (pharmaverse/rtflite#266).
 - `border_last` of `rtf_page()` is displayed below the last row of the table if the footnote
