@@ -201,6 +201,13 @@ rtf_body <- function(tbl,
   # Sort data in proper order if subline_by, page_by or group_by is used.
   by_var <- c(subline_by, page_by, group_by)
 
+  if (all(names(tbl) %in% c(subline_by, page_by))) {
+    stop("`page_by` and `subline_by` contain all columns of `tbl`. ",
+      "At least one other column is required for the table body",
+      call. = FALSE
+    )
+  }
+
   # A missing value can not be the label of a group
   for (by in c("subline_by", "page_by")) {
     name <- list(subline_by = subline_by, page_by = page_by)[[by]]
