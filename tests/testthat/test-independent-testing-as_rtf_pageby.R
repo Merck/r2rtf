@@ -245,3 +245,74 @@ test_that("Test error message if a page has no data row", {
 
   expect_error(as_rtf_pageby(x), "The page contains no table. Try to increase nrow in rtf_page", fixed = TRUE)
 })
+
+test_that("Test outer page_by header is repeated in the next page if pageby_row = 'first_row'", {
+  # Row id of all rows displayed in each page
+  page_id <- function(tbl) {
+    body <- rtf_encode(tbl, verbose = TRUE)$body
+    expect_false(any(grepl("(^|\n)NA(\n|$)", body)))
+    unname(vapply(regmatches(body, gregexpr("r[0-9]{2}", body)), paste, character(1), collapse = " "))
+  }
+
+  # The second level has the same values in each section of the first level
+  tbl <- data.frame(
+    arm = rep(c("A", "B"), each = 8),
+    visit = rep(c("v1", "v2", "v1", "v2"), each = 4),
+    id = sprintf("r%02d", 1:16)
+  )
+  first_row <- function(tbl, ...) {
+    rtf_body(rtf_page(tbl, nrow = 8), pageby_row = "first_row", ...)
+  }
+
+  # Page 2 and 4 start with the first row of the arm, followed by the first row of the visit
+  expected <- c("r01 r01 r02 r03 r04", "r01 r05 r06 r07 r08", "r09 r09 r10 r11 r12", "r09 r13 r14 r15 r16")
+  expect_equal(page_id(first_row(tbl, page_by = c("arm", "visit"))), expected)
+
+  # A column named x is not used to define the header
+  expect_equal(page_id(first_row(setNames(tbl, c("arm", "visit", "x")), page_by = c("arm", "visit"))), expected)
+
+  # The same arm in two sublines
+  subline <- data.frame(site = tbl$arm, arm = "A", tbl[-1])
+  expect_equal(page_id(first_row(subline, subline_by = "site", page_by = c("arm", "visit"))), expected)
+})
+
+test_that("Test repeated page_by header is from the correct section if subline_by is used", {
+  tbl <- data.frame(
+    site = rep(c("Site 1", "Site 2"), each = 12),
+    arm = rep(rep(c("Placebo", "Drug"), each = 6), 2),
+    id = sprintf("r%02d", 1:24)
+  )
+
+  # First page_by header and first data row in each page
+  first <- function(body, pattern) unname(vapply(regmatches(body, regexpr(pattern, body)), identity, character(1)))
+  check_header <- function(tbl, ...) {
+    body <- rtf_encode(rtf_body(rtf_page(tbl, nrow = 6), subline_by = "site", ...), verbose = TRUE)$body
+    row <- match(first(body, "r[0-9]{2}"), tbl$id)
+    expect_equal(first(body, "Placebo|Drug"), tbl$arm[row])
+    if (!is.null(tbl$visit)) expect_equal(first(body, "v1|v2"), tbl$visit[row])
+    expect_gt(length(body), 4)
+  }
+
+  check_header(tbl, page_by = "arm")
+  check_header(tbl, page_by = "arm", new_page = TRUE)
+
+  # Two page_by variables
+  tbl2 <- data.frame(tbl[1:2], visit = rep(c("v1", "v2"), each = 3, times = 4), tbl["id"])
+  check_header(tbl2, page_by = c("arm", "visit"))
+})
+
+test_that("Test the repeated page_by header if values have a hyphen", {
+  # Site A with arm B-C, and site C-A with arm B, are the same if they are pasted with "-"
+  tbl <- data.frame(
+    site = rep(c("A", "C-A", "D"), each = 6),
+    arm = rep(c("B-C", "B", "E"), each = 6),
+    id = sprintf("r%02d", 1:18)
+  )
+  body <- tbl |>
+    rtf_page(nrow = 6) |>
+    rtf_body(subline_by = "site", page_by = "arm") |>
+    rtf_encode(verbose = TRUE)
+  first <- function(pattern) regmatches(body$body, regexpr(pattern, body$body, perl = TRUE))
+  row <- match(first("r[0-9]{2}"), tbl$id)
+  expect_equal(as.vector(first("(?<=\\\\f0 )(B-C|B|E)(?=})")), tbl$arm[row])
+})

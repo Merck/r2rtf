@@ -211,8 +211,10 @@ as_rtf_pageby <- function(tbl) {
     pageby_header$index <- pageby_header$index - 0.1
     pageby_header <- pageby_header[order(pageby_header$index), ]
 
+    # Use the same columns as in merge(). page_id is the same if a page_by section is in more
+    # than one subline, and id can be the same for different sections if values have a hyphen
     rtf_pageby_header <- lapply(split(pageby_header, pageby_header$page), function(x) {
-      rtf_row_encode[which(pageby_dict$page_id %in% x$page_id)]
+      rtf_row_encode[which(pageby_dict$page_id %in% x$page_id & pageby_dict$id %in% x$id)]
     })
     rtf_pageby_header <- unlist(rtf_pageby_header)
 
@@ -242,31 +244,22 @@ as_rtf_pageby <- function(tbl) {
     pageby_header <- do.call(rbind, pageby_header)
 
     if (!is.null(pageby_header)) {
-      # By variable dictionary
-
-      if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
-        by_var <- unique(c(pageby$by_var, attr(tbl, "rtf_by_subline")$by_var))
-      } else {
-        by_var <- pageby$by_var
-      }
-
-      by_var_dict <- unique(tbl[, by_var])
-      by_var_dict$id <- apply(by_var_dict, 1, paste, collapse = "-")
-
-
-      pageby_header_nested <- merge(pageby_header, by_var_dict, all.x = TRUE)
+      pageby_header_nested <- pageby_header
+      rownames(pageby_header_nested) <- NULL
       pageby_header_nested$index <- pageby_header_nested$index - 0.1
+
+      # First data row in each page
+      first_row <- match(pageby_header$page, page_dict$page[!page_dict$pageby])
 
       # RTF encode for nested header
       rtf_header_nested <- rep("", nrow(pageby_header))
 
       for (i in seq_len(rtf_nrow$pageby - 1)) {
-        rtf_nested_index <- pageby_header_nested[[pageby$by_var[[i]]]]
-
         rtf_nested <- apply(rtf_row_list[[i]], 2, paste, collapse = "\n")
-        names(rtf_nested) <- pageby_row[[i]]$x
 
-        rtf_header_nested <- paste(rtf_header_nested, rtf_nested[rtf_nested_index], sep = "\n")
+        # Use the section of the first data row
+        section <- findInterval(first_row, attr(pageby_row[[i]], "row")$row_start)
+        rtf_header_nested <- paste(rtf_header_nested, rtf_nested[section], sep = "\n")
       }
 
       # Restructure page_dict to add pageby nested header
