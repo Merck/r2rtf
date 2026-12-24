@@ -127,7 +127,7 @@ rtf_page <- function(tbl,
 
   # Register Color Use
   color <- list(border_color_first, border_color_last)
-  if (!all(unlist(color) %in% "")) {
+  if (!all(unlist(color) %in% c("black", ""))) {
     attr(tbl, "page")$use_color <- TRUE
   } else {
     attr(tbl, "page")$use_color <- FALSE

@@ -76,6 +76,8 @@
   - The width of text with line breaks in Courier New is the width of its widest line. Before,
     it was the sum of all lines (pharmaverse/rtflite#290). `\line` is a line break for all
     fonts.
+  - Each line of a text with line breaks is counted with its own width. Before, all of its lines
+    had the average character width of the longest line.
   - The control words of `rtf_rich_text()` have no width, and its text is measured with its own
     font, font size, and bold and italic format. Control words such as `\uc1\u8805*` have the
     width of their character (pharmaverse/rtflite#291).
@@ -180,6 +182,8 @@
 - Text with an unknown encoding, for example from `read.csv()`, is displayed in the locale `C`.
   Before, `é` was displayed as `<c3><a9>`. Bytes that are not UTF-8 are read as Windows-1252 in
   all R versions, and can be used in cells with line breaks.
+- `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
+  (pharmaverse/rtflite#308).
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
   of bounds", did not end, or displayed rows more than once or not at all. The column header,

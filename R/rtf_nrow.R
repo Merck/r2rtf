@@ -23,6 +23,8 @@
 #' @param text a vector of string
 #' @param strwidth a vector of string width in inches
 #' @param size a vector of cell size in inches
+#' @param line_width a list with the width of each line of a text with line breaks, see
+#'   `rtf_strwidth()`. If it is `NULL`, the characters of all lines have the same average width.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -45,7 +47,7 @@
 #' )
 #'
 #' @noRd
-rtf_nline_vector <- function(text, strwidth, size) {
+rtf_nline_vector <- function(text, strwidth, size, line_width = NULL) {
   l <- length(text)
   text <- as.character(text)
   # A missing value is displayed as an empty cell
@@ -55,11 +57,13 @@ rtf_nline_vector <- function(text, strwidth, size) {
 
   # Many cells have the same text
   value <- paste(text, strwidth, size, sep = "\r")
+  if (!is.null(line_width)) value <- paste(value, vapply(line_width, paste, character(1), collapse = " "), sep = "\r")
   first <- which(!duplicated(value))
   index <- match(value, value[first])
   text <- text[first]
   strwidth <- strwidth[first]
   size <- size[first]
+  line_width <- line_width[first]
 
   n_row <- rep(1, length(text))
   wrap <- which(strwidth / size > 1)
@@ -70,7 +74,7 @@ rtf_nline_vector <- function(text, strwidth, size) {
     part <- split_line_break(text[i])
     n_row[i] <- length(part)
     if (isTRUE(strwidth[i] > size[i])) {
-      n_row[i] <- sum(count_line(part, part_width(part, strwidth[i]), size[i]))
+      n_row[i] <- sum(count_line(part, part_width(part, strwidth[i], line_width[[i]]), size[i]))
     }
   }
 
@@ -90,7 +94,7 @@ has_line_break <- function(text) {
 # Two backslashes are displayed as one, so the second one is not part of a control word.
 # The replacement has the same number of characters
 mask_backslash <- function(text) {
-  gsub("\\\\\\\\", "xx", as.character(text))
+  gsub("\\\\\\\\", "00", as.character(text))
 }
 
 # Lines of one text
@@ -106,9 +110,13 @@ find_line_break <- function(text) {
   gregexpr(line_break, mask_backslash(text), perl = TRUE)
 }
 
-# Width of each line of a text, if the widest line has the width `strwidth`. Chinese,
-# Japanese, and Korean characters are about two times as wide as other characters
-part_width <- function(part, strwidth) {
+# Width of each line of a text. If `line_width` is not known, the widest line has the width
+# `strwidth`, and wide characters are two times as wide as other characters
+part_width <- function(part, strwidth, line_width = NULL) {
+  if (!is.null(line_width)) {
+    return(c(line_width, rep(0, length(part) - length(line_width))))
+  }
+
   n <- nchar(part) + count_wide(part)
   n / max(1, n) * strwidth
 }
@@ -349,10 +357,11 @@ format_part <- function(text) {
 #' r2rtf:::rtf_nline_matrix(text = text, strwidth = strwidth, size = size)
 #'
 #' @noRd
-rtf_nline_matrix <- function(text, strwidth, size) {
+rtf_nline_matrix <- function(text, strwidth, size, line_width = NULL) {
   n_row <- matrix(1, nrow = nrow(text), ncol = ncol(text))
   for (i in 1:ncol(text)) {
-    n_row[, i] <- rtf_nline_vector(text[, i], strwidth[, i], size[, i])
+    row <- (i - 1) * nrow(text) + seq_len(nrow(text))
+    n_row[, i] <- rtf_nline_vector(text[, i], strwidth[, i], size[, i], line_width = line_width[row])
   }
 
   apply(n_row, 1, max)
@@ -402,8 +411,9 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
   line <- pmax(1, ceiling(strwidth / size))
   text <- displayed_text(tbl)
   size <- rep_len(size, length(text))
+  line_width <- rtf_strwidth(tbl, by_line = TRUE)
   for (i in which(has_line_break(text))) {
-    part <- part_width(split_line_break(text[i]), strwidth[i])
+    part <- part_width(split_line_break(text[i]), strwidth[i], line_width[[i]])
     line[i] <- sum(pmax(1, ceiling(part / size[i])))
   }
 
@@ -467,14 +477,15 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   ## actual column width
   rel_width <- attr(tbl, "col_rel_width")
   width <- size * rel_width / sum(rel_width)
+  line_width <- if (!is.null(attr(tbl, "text_font"))) rtf_strwidth(tbl, by_line = TRUE)
   if (!is.null(dim(tbl))) {
     width <- matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE) - padding
-    n_row <- rtf_nline_matrix(displayed_text(tbl), attr(tbl, "strwidth"), size = width)
+    n_row <- rtf_nline_matrix(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
     # The line space is a multiple of the height of a line
     n_row <- ceiling(pmax(n_row, 1) * max(1, attr(tbl, "text_space")))
   } else {
     width <- width - padding
-    n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width)
+    n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
   }
 
   n_row <- ifelse(n_row < 1, 1, n_row)
@@ -561,8 +572,10 @@ nrow_subline_by <- function(tbl) {
   width <- attr(subline, "strwidth")
   if (is.null(width)) width <- matrix(0, nrow(subline), ncol(subline))
   text <- displayed_text(subline)
+  line_width <- if (!is.null(attr(subline, "strwidth"))) rtf_strwidth(subline, by_line = TRUE)
   line <- vapply(seq_len(ncol(subline)), function(i) {
-    rtf_nline_vector(text[, i], width[, i], size)
+    row <- (i - 1) * nrow(subline) + seq_len(nrow(subline))
+    rtf_nline_vector(text[, i], width[, i], size, line_width = line_width[row])
   }, numeric(nrow(subline)))
 
   max(rowSums(matrix(line, nrow = nrow(subline))))

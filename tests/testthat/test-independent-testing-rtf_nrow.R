@@ -208,3 +208,39 @@ test_that("lines of cells with line breaks, wide characters, and formats", {
   # Each value is measured once, in the order of the rows
   expect_equal(plan(c("a", cell, NA, "a", cell), 1.5), c(1, 3, 1, 1, 3))
 })
+
+test_that("each line of a text with line breaks is counted with its own width", {
+  line <- function(text, width = 1, ...) {
+    tbl <- rtf_body(rtf_page(data.frame(x = text, stringsAsFactors = FALSE), col_width = width + 0.2), ...)
+    rtf_encode(tbl, verbose = TRUE)$info$nrow
+  }
+  paragraph <- function(text, ...) nrow_paragraph(attr(rtf_title(iris, text, ...), "rtf_title"), 1.2)
+
+  part <- c(
+    paste(rep("i", 60), collapse = " "), paste(rep("W", 30), collapse = " "), "", "a", strrep("\u4e2d", 44),
+    "The quick brown fox jumps over the lazy dog, and runs through the forest until the night comes"
+  )
+  for (i in list(1:2, 2:1, c(1, 3, 2), c(3, 1), c(2, 3), 5:6, 6:4)) {
+    text <- paste(part[i], collapse = "\n")
+    expect_equal(line(text), sum(line(part[i])))
+    expect_equal(line(text, text_font = 4, text_format = "b"), sum(line(part[i], text_font = 4, text_format = "b")))
+    expect_equal(paragraph(text), sum(vapply(part[i], paragraph, numeric(1))))
+  }
+
+  # Values with other fonts and with the same width in the longest line are different
+  expect_equal(line(c("a", "b\nc", "b"), text_font_size = c(9, 9, 30)[1]), c(1, 2, 1))
+  x <- data.frame(a = "aa bb\ncc", b = "aa bb\ncc", stringsAsFactors = FALSE)
+  width <- rtf_strwidth(rtf_body(x, text_font = c(1, 9)), by_line = TRUE)
+  expect_equal(lengths(width), c(2, 2))
+  expect_equal(width[[2]], c(5, 2) * 0.6 * 9 / 72)
+  expect_equal(vapply(width, max, numeric(1)), as.vector(rtf_strwidth(rtf_body(x, text_font = c(1, 9)))))
+
+  # Rich text, empty lines, and an indentation of the first line
+  text <- c("{\\b aa\nbb} c", "\na\n\n", "no break", "\n")
+  width <- rtf_strwidth(rtf_body(data.frame(text, stringsAsFactors = FALSE), text_indent_first = 144), by_line = TRUE)
+  expect_equal(lengths(width), c(2, 2, 0, 0))
+  expect_equal(width[[2]][1], 0.1)
+
+  # A backslash after a line break
+  expect_equal(rtf_nline_vector(c("a\\line\\\\b", "a\\line b"), 0.1, 1), c(2, 2))
+})

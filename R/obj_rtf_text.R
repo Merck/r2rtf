@@ -155,7 +155,7 @@ obj_rtf_text <- function(text,
 
   # Register Color Use
   color <- list(text_color, text_background_color)
-  if (!all(unlist(color) %in% "")) {
+  if (!all(unlist(color) %in% c("black", ""))) {
     attr(text, "use_color") <- TRUE
   } else {
     attr(text, "use_color") <- FALSE

@@ -153,5 +153,5 @@ uses_color <- function(tbl) {
   )
   color <- unlist(lapply(parts, function(x) attributes(x)[color]))
 
-  !all(color %in% "")
+  !all(color %in% c("black", ""))
 }

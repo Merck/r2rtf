@@ -176,7 +176,7 @@ obj_rtf_border <- function(tbl,
     border_color_bottom, border_color_first, border_color_last
   )
 
-  if (!all(unlist(color) %in% "")) {
+  if (!all(unlist(color) %in% c("black", ""))) {
     attr(tbl, "use_color") <- TRUE
   } else {
     attr(tbl, "use_color") <- FALSE
