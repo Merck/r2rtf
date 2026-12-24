@@ -82,6 +82,7 @@ obj_rtf_border <- function(tbl,
 
   check_args(cell_height, type = c("integer", "numeric"))
   check_args(cell_justification, type = c("character"))
+  check_args(cell_vertical_justification, type = c("character"))
   check_args(cell_nrow, type = c("integer", "numeric"))
 
   # Check argument values
@@ -110,7 +111,7 @@ obj_rtf_border <- function(tbl,
   }
 
   if (is.null(border_color_bottom) & !is.null(border_color_last)) {
-    stop("border_color_top can not be NULL if border_color_first is used")
+    stop("border_color_bottom can not be NULL if border_color_last is used")
   }
 
   if (!is.null(attr(tbl, "page")$border_color_first)) {

@@ -67,7 +67,8 @@ footnote_source_space <- function(tbl,
 #'
 #' @noRd
 add_indent <- function(indent, index, tbl, text_indent_reference) {
-  if (!any(index)) {
+  # A missing value is reported by obj_rtf_text()
+  if (!any(index, na.rm = TRUE)) {
     return(indent)
   }
 

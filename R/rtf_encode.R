@@ -108,7 +108,10 @@ rtf_encode <- function(tbl,
 
   if (doc_type == "table") {
     if (any(class(tbl) %in% "list")) {
-      for (i in 1:length(tbl)) {
+      if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
+        stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
+      }
+      for (i in seq_along(tbl)) {
         tbl[[i]] <- remove_empty_footnote(tbl[[i]])
         attr(tbl[[i]], "page")$page_title <- page_title
         attr(tbl[[i]], "page")$page_footnote <- page_footnote

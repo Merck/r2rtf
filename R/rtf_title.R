@@ -68,7 +68,7 @@ rtf_title <- function(tbl,
   check_args(title, type = c("character"))
   check_args(subtitle, type = c("character"))
   text <- unlist(c(title, subtitle))
-  is_empty <- is.null(text)
+  is_empty <- length(text) == 0
   if (is_empty) text <- ""
 
   # Convert tbl to a data frame, each column is a character

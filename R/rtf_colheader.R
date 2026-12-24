@@ -90,6 +90,7 @@ rtf_colheader <- function(tbl,
       call. = FALSE
     )
   }
+  if (anyNA(colheader)) stop("`colheader` must not be a missing value", call. = FALSE)
   check_args(col_rel_width, type = c("integer", "numeric"))
 
   # Convert tbl to a data frame, each column is a character
@@ -101,7 +102,7 @@ rtf_colheader <- function(tbl,
   }
 
   # Return NULL if colheader is NULL
-  if (is.null(colheader)) {
+  if (length(colheader) == 0) {
     return(tbl)
   }
   if (colheader == "") {

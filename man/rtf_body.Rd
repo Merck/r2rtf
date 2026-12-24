@@ -59,7 +59,8 @@ Default is TRUE to use data frame column names as column header.}
 \item{border_left}{Left border type. To vary left border by column, use
 character vector with length of vector equal to number of columns displayed
 e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
 \item{border_right}{Right border type. To vary right border by column, use
 character vector with length of vector equal to number of columns displayed

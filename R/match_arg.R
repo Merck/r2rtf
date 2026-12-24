@@ -49,6 +49,7 @@ match_arg <- function(arg, choices, several.ok = FALSE,
                       name = paste(deparse(substitute(arg)), collapse = " "),
                       valid = NULL) {
   force(name)
+  value <- arg # As given, for the error message
 
   # following code are from match.arg with minor updates
 
@@ -86,7 +87,7 @@ match_arg <- function(arg, choices, several.ok = FALSE,
     if (is.null(valid)) {
       valid <- paste("one of", show_values(choices, max = 20))
     }
-    stop("`", name, "` must be ", valid, "; got ", show_values(unique(arg[i == 0L])), call. = FALSE)
+    stop("`", name, "` must be ", valid, "; got ", show_values(unique(value[i == 0L])), call. = FALSE)
   }
 
   choices[i]

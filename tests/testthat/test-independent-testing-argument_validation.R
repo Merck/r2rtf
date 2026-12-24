@@ -65,7 +65,7 @@ test_that("messages for colors are short", {
 test_that("messages name the argument and show the value", {
   expect_error(rtf_body(df, col_rel_width = "a"), "`col_rel_width`.*integer/numeric; got character \"a\"")
   expect_error(rtf_body(df, text_format = "z"), "`text_format` must be one of .*; got \"z\"")
-  expect_error(rtf_body(df, text_font = 12), "`text_font`.*; got \"12\"")
+  expect_error(rtf_body(df, text_font = 12), "`text_font`.*; got 12")
   expect_error(rtf_page(df, width = 1:2), "`width`: The argument length is not 1; got 2")
   for (arg in c("page_by", "group_by", "subline_by")) {
     expect_error(
@@ -147,4 +147,37 @@ test_that("cell_justification only accepts values with an RTF code", {
   expect_error(rtf_body(df, cell_justification = "j"), "`cell_justification`")
   expect_error(rtf_body(df, cell_justification = "d"), "`cell_justification`")
   expect_match(body_rtf(rtf_body(df, cell_justification = "r")), "\\trqr", fixed = TRUE)
+})
+
+test_that("missing values and empty input are reported", {
+  for (f in list(rtf_title, rtf_subline)) {
+    expect_error(f(df, "T", text_justification = NA_character_), "`text_justification` must be one of .*; got NA")
+  }
+  expect_error(rtf_colheader(df, NA_character_), "`colheader`")
+  expect_identical(rtf_colheader(rtf_page(df), character()), rtf_page(df))
+  expect_null(attr(rtf_title(df, character()), "rtf_title"))
+  expect_error(rtf_encode(list()), "list of data frames")
+  expect_error(rtf_encode(list(1, 2)), "list of data frames")
+  expect_error(rtf_page(df, border_first = 1), "`border_first`: The argument type did not match: character; got numeric 1")
+  expect_error(rtf_body(df, cell_vertical_justification = 1), "`cell_vertical_justification`: The argument type")
+  expect_error(
+    rtf_body(df, border_color_last = "red"),
+    "border_color_bottom can not be NULL if border_color_last is used"
+  )
+})
+
+test_that("a title is written once for each argument with several values", {
+  for (args in list(list(text_space = c(1, 2)), list(text_hyphenation = c(TRUE, FALSE)))) {
+    x <- do.call(rtf_title, c(list(df, c("T1", "T2")), args)) |>
+      rtf_body() |>
+      body_rtf()
+    expect_equal(count(x, "T1"), 1)
+  }
+})
+
+test_that("SimSun is defined if only a later table of a list uses it", {
+  x <- rtf_encode(list(rtf_body(df), rtf_body(df, text_font = 11)))
+  expect_match(x$start, "SimSun")
+  x <- rtf_encode(list(rtf_body(df), rtf_body(df)))
+  expect_no_match(x$start, "SimSun")
 })
