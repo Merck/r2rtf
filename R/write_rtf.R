@@ -39,6 +39,8 @@
 #' @export
 write_rtf <- function(rtf, file) {
   check_rtf(rtf)
+  # The result of rtf_encode(verbose = TRUE) has the parts of the document
+  if (is.list(rtf) && "info" %in% names(rtf)) rtf <- combine_rtf_parts(rtf)
 
   # write() also accepts a connection, "" for the console, and "|command"
   if (is.character(file) && !grepl("^$|^[|]", file)) create_output_dir(file)
@@ -92,13 +94,10 @@ create_output_dir <- function(file) {
 #'
 #' @noRd
 write_rtf_para <- function(rtf, file) {
-  col_tb <- color_table()
-  rtf_color <- paste(c("{\\colortbl\n;", col_tb$rtf_code, "}"), collapse = "\n")
-
   start_rtf <- paste(
     as_rtf_init(),
     as_rtf_font(),
-    rtf_color,
+    rtf_color_table(),
     sep = "\n"
   )
 

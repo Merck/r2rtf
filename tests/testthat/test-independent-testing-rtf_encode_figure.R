@@ -113,3 +113,14 @@ test_that("a figure is inside its centered paragraph, and page numbers are repla
   )
   expect_equal(regmatches(line, regexpr("Page [^}]*", line)), c("Page 1 of 2", "Page 2 of 2"))
 })
+
+test_that("the page header of figures is written once", {
+  x <- list(as.raw(1:3), as.raw(4:6)) |>
+    rtf_figure(fig_format = "png") |>
+    rtf_page_header("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_encode(doc_type = "figure")
+  count <- function(text) lengths(regmatches(x$body, gregexpr(text, x$body, fixed = TRUE)))
+  expect_equal(count("{\\header"), 1)
+  expect_match(x$body, "Page \\chpgn  of 2", fixed = TRUE)
+  expect_equal(count("\\pgnrestart"), 1)
+})

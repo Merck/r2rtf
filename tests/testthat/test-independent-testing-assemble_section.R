@@ -103,9 +103,9 @@ test_that("files with different fonts and colors are combined", {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
     expect_equal(lengths(gregexpr("TITLE-", x)), 3)
-    expect_equal(lengths(gregexpr("{\\fonttbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
-    expect_equal(lengths(gregexpr("SimSun", x)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\fonttbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("SimSun", x))), 1)
     expect_lt(regexpr("colortbl", x), regexpr("sectd", x))
   }
 })
@@ -273,7 +273,7 @@ test_that("files of rtflite with other color tables are combined", {
   for (file in list(c(one, two), c(r2rtf, one, two), c(one, r2rtf), c(plain, two, plain, one, two))) {
     x <- assemble(file)
     expect_true(is_closed_at_end(x))
-    expect_equal(lengths(gregexpr("{\\colortbl", x, fixed = TRUE)), 1)
+    expect_equal(lengths(regmatches(x, gregexpr("{\\colortbl", x, fixed = TRUE))), 1)
     expect_equal(used_color(x), unlist(lapply(file[file != plain], function(f) used_color(read(f)))))
   }
 
@@ -308,6 +308,76 @@ test_that("a file of rtflite::assemble_rtf() has no page setup of the document i
   x <- assemble(file, assembled)
   expect_false(grepl("\\\\(paperw|paperh|landscape|marg[lrtb])[0-9\\\\ ]", x))
   expect_match(x, "\\sectd\\pgwsxn15840\\pghsxn12240\\lndscpsxn", fixed = TRUE)
+})
+
+test_that("color numbers of a file without a color table are the default color", {
+  # Black does not need a color table. In another table, its number can be another color
+  black <- create("black.rtf", "T1", color = "black")
+  red <- create("red.rtf", "T1", color = "red")
+  color <- function(...) unlist(regmatches(x <- assemble(...), gregexpr("\\\\cf[0-9]+", x)))
+  expect_equal(unique(color(black, black)), "\\cf24")
+  expect_equal(unique(color(red, black)), c("\\cf552", "\\cf24"))
+
+  small <- tempfile(fileext = ".rtf")
+  x <- paste(readLines(red), collapse = "\n")
+  x <- sub("\\{\\\\colortbl[^}]*\\}", "{\\\\colortbl;\\\\red255\\\\green0\\\\blue0;}", x)
+  writeLines(gsub("\\cf552", "\\cf1", x, fixed = TRUE), small)
+  expect_equal(unique(color(small, black)), c("\\cf1", "\\cf0"))
+  expect_equal(unique(color(black, small, red)), c("\\cf0", "\\cf1"))
+})
+
+test_that("a file with an incomplete group is an error", {
+  file <- create("plain.rtf", "T1")
+  x <- paste(readLines(file), collapse = "\n")
+  change <- function(x) {
+    path <- tempfile("changed", fileext = ".rtf")
+    writeLines(x, path)
+    path
+  }
+
+  cut <- change(sub("\\\\cell.*", "", x))
+  expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
+  expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  expect_error(assemble(change(c(x, "{x}"))), "braces after the end")
+  expect_error(assemble(change(sub("T1", "T1}", x, fixed = TRUE))), "braces after the end")
+  # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
+  expect_equal(assemble(change(c(x, "1", "39")), file), assemble(file, file))
+})
+
+test_that("a file of an earlier version can have characters that are not ASCII", {
+  x <- paste(readLines(create("plain.rtf", "T1")), collapse = "\n")
+  file <- tempfile(fileext = ".rtf")
+  # Replace the title by bytes, and return the title in the result
+  title <- function(...) {
+    part <- strsplit(x, "T1", fixed = TRUE)[[1]]
+    writeBin(c(charToRaw(part[1]), as.raw(c(...)), charToRaw(part[2])), file)
+    expect_silent(y <- strsplit(assemble(file, file), "\n")[[1]])
+    y <- sub(".*\\{\\\\f0 (.*)\\}\\\\par\\}$", "\\1", grep("(u233|'e9|'c1)", y, value = TRUE))
+    expect_equal(y[1], y[2])
+    y[1]
+  }
+  expect_equal(title(0x61, 0xC3, 0xA9), "a\\uc1\\u233*")
+  # A byte that is not UTF-8 has the character set of the font
+  expect_equal(title(0x61, 0xE9), "a\\'e9")
+  expect_equal(title(0xC1, 0xC3, 0xA9), "\\'c1\\'c3\\'a9")
+
+  # A single backslash before the character is displayed
+  for (n in 1:4) {
+    backslash <- strrep("\\", n + n %% 2)
+    expect_equal(title(rep(0x5C, n), 0xC3, 0xA9), paste0(backslash, "\\uc1\\u233*"))
+    expect_equal(title(rep(0x5C, n), 0xE9), paste0(backslash, "\\'e9"))
+  }
+
+  # A byte order mark is not displayed
+  writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), charToRaw(x)), file)
+  expect_equal(assemble(file, file), assemble(rep(create("plain.rtf", "T1"), 2)))
+})
+
+test_that("a displayed brace is not the start of a group", {
+  x <- readLines(create("plain.rtf", "T1"))
+  file <- tempfile(fileext = ".rtf")
+  writeLines(sub("T1", "\\{\\header x\\}", x, fixed = TRUE), file)
+  expect_match(assemble(file, file), "{\\f0 \\{\\header x\\}}", fixed = TRUE)
 })
 
 test_that("a file with more than 1,000,000 characters is complete", {
