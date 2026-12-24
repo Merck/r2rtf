@@ -11,14 +11,15 @@ assemble_docx(input, output, landscape = FALSE)
 
 \item{output}{Character string to the output file path, with the extension \code{.docx}.}
 
-\item{landscape}{Logical vector to determine page direction.}
+\item{landscape}{Logical vector to determine page direction, with one value or one value for
+each file. If a file has the other direction, the width and height of its page are swapped.}
 }
 \value{
 The path of the output file, invisibly.
 }
 \description{
 The function assemble multiple RTF table, listing, and figures into
-one document as Microsoft Word (i.e., \code{docx}).
+one document as Microsoft Word (i.e., \code{docx}). Each file is a section with its own page size.
 }
 \section{Specification}{
 
@@ -53,7 +54,8 @@ output <- tempfile(fileext = ".docx")
 
 assemble_docx(
   input = file,
-  output = output
+  output = output,
+  landscape = c(FALSE, TRUE)
 )
 \dontshow{\}) # examplesIf}
 }

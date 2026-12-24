@@ -325,6 +325,9 @@
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
+- `assemble_docx()` uses the page size of each input file. Before, all pages were A4. Each file
+  starts on the next page instead of the next odd page, and there is no empty page after the last
+  file (pharmaverse/rtflite#340).
 - `col_rel_width` with a wrong number of values, or with values that are not positive,
   is an error (pharmaverse/rtflite#271).
 - `|` in the name of a column does not split the cell of the default column header
