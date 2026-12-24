@@ -1,5 +1,6 @@
-# The oldest R version that can run the tests, which use the native pipe.
-# This job finds functions that are only available in newer versions of base R.
+# The first job uses the oldest R version that can run the tests, which use the native
+# pipe. The second job uses the oldest version in DESCRIPTION, and creates some tables.
+# Both find code that needs a newer version of base R.
 on:
   push:
     branches: [main, master]
@@ -48,3 +49,21 @@ jobs:
       - name: Run tests
         run: testthat::test_local(".", reporter = "check", load_package = "installed")
         shell: Rscript {0}
+
+  oldest-r-version:
+    runs-on: ubuntu-latest
+
+    name: ubuntu-latest (3.5)
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '3.5'
+
+      - name: Install package
+        run: R CMD INSTALL .
+
+      - name: Create tables
+        run: Rscript .github/scripts/oldest-r-version.R

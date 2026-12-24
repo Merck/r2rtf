@@ -4,7 +4,7 @@
 #
 #   Rscript data-raw/unicode_latex.R unimathsymbols.txt
 #
-# The input is the file `unimathsymbols.txt` by Günter Milde. It is licensed under
+# The input is the file `unimathsymbols.txt` by G<U+00FC>nter Milde. It is licensed under
 # the LaTeX Project Public License (LPPL), version 1.3 or later. The file was at
 # https://milde.users.sourceforge.net/LUCR/Math/data/unimathsymbols.txt, which is
 # no longer available (checked in December 2026).
@@ -59,7 +59,7 @@ writeLines(c(
   paste0("  ", rows, collapse = ",\n"),
   "), ncol = 3, byrow = TRUE)",
   "",
-  "unicode_latex <- as.data.frame(unicode_latex)",
+  "unicode_latex <- as.data.frame(unicode_latex, stringsAsFactors = FALSE)",
   'names(unicode_latex) <- c("unicode", "latex", "int")',
   "unicode_latex$int <- as.integer(unicode_latex$int)"
 ), con = "R/unicode_latex.R")
