@@ -19,39 +19,39 @@
 #'
 #' @param tbl A data frame.
 #' @param footnote A vector of character for footnote text. Each value is a separate line.
-#' @param border_left Left border type. To vary left border by column, use
-#'                    character vector with length of vector equal to number of columns
+#' @param border_left Left border type. To vary left border by column or by line of a footnote or source, use
+#'                    character vector with length of vector equal to number of columns or lines
 #'                    e.g. c("single","single","single"). All possible input can be found in
 #'                    `r2rtf:::border_type()$name`. The names "dotted", "dashed", "small-dash",
 #'                    "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
-#' @param border_right Right border type. To vary right border by column, use
-#'                     character vector with length of vector equal to number of columns
+#' @param border_right Right border type. To vary right border by column or by line of a footnote or source, use
+#'                     character vector with length of vector equal to number of columns or lines
 #'                     e.g. c("single","single","single"). All possible input can be found in
 #'                     `r2rtf:::border_type()$name`.
-#' @param border_top Top border type. To vary top border by column, use
-#'                   character vector with length of vector equal to number of columns
+#' @param border_top Top border type. To vary top border by column or by line of a footnote or source, use
+#'                   character vector with length of vector equal to number of columns or lines
 #'                   e.g. c("single","single","single"). If it is the first row in a table for this
 #'                   page, the top border is set to "double" otherwise the border is set to "single".
 #'                   All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_bottom Bottom border type.
-#'                      To vary bottom border by column, use character vector with length of vector
-#'                      equal to number of columns e.g. c("single","single","single").
+#'                      To vary bottom border by column or by line of a footnote or source, use character vector with length of vector
+#'                      equal to number of columns or lines e.g. c("single","single","single").
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_color_left Left border color type. Default is NULL for black. To vary left
-#'                          border color by column, use character vector with length of vector
-#'                          equal to number of columns e.g. c("white","red","blue").
+#'                          border color by column or by line of a footnote or source, use character vector with length of vector
+#'                          equal to number of columns or lines e.g. c("white","red","blue").
 #'                          All possible input can be found in `grDevices::colors()`.
 #' @param border_color_right Right border color type. Default is NULL for black. To vary right
-#'                           border color by column, use character vector with length of vector
-#'                           equal to number of columns e.g. c("white","red","blue").
+#'                           border color by column or by line of a footnote or source, use character vector with length of vector
+#'                           equal to number of columns or lines e.g. c("white","red","blue").
 #'                           All possible input can be found in `grDevices::colors()`.
 #' @param border_color_top Top border color type. Default is NULL for black. To vary top
-#'                         border color by column, use character vector with length of vector
-#'                         equal to number of columns e.g. c("white","red","blue").
+#'                         border color by column or by line of a footnote or source, use character vector with length of vector
+#'                         equal to number of columns or lines e.g. c("white","red","blue").
 #'                         All possible input can be found in `grDevices::colors()`.
 #' @param border_color_bottom Bottom border color type. Default is NULL for black. To vary bottom
-#'                            border color by column, use character vector with length of vector
-#'                            equal to number of columns e.g. c("white","red","blue").
+#'                            border color by column or by line of a footnote or source, use character vector with length of vector
+#'                            equal to number of columns or lines e.g. c("white","red","blue").
 #'                            All possible input can be found in `grDevices::colors()`.
 #' @param border_width Border width in twips. Default is 15 for 0.0104 inch.
 #' @param cell_justification Justification type for cell.
@@ -64,33 +64,33 @@
 #'   page breaks. Default is NULL for the number of lines calculated from the width of the text.
 #'   The lines of `page_by` labels are always calculated.
 #' @param text_justification Justification type for text. The default value is in the usage above.
-#'                           To vary text justification by column, use character vector with
-#'                           length of vector equal to number of columns e.g. c("c","l","r").
+#'                           To vary text justification by column or by line of text, use character vector with
+#'                           length of vector equal to number of columns or lines e.g. c("c","l","r").
 #'                           All possible input can be found in `r2rtf:::justification()$type`.
 #'                           The type "d" is the same as "j" (justified). It does not align numbers
 #'                           at the decimal point.
 #' @param text_font Text font type. Default is 1 for Times New Roman. To vary text font type
-#'                  by column, use numeric vector with length of vector equal to number of
-#'                  columns e.g. c(1,2,3).All possible input can be found
+#'                  by column or by line of text, use numeric vector with length of vector equal to number of
+#'                  columns or lines e.g. c(1,2,3).All possible input can be found
 #'                  in `r2rtf:::font_type()$type`.
 #'                  The width of text, which is used for page breaks, is measured with Times New
 #'                  Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
 #'                  and Cambria.
-#' @param text_font_size Text font size.  To vary text font size by column, use
-#'                       numeric vector with length of vector equal to number of columns
+#' @param text_font_size Text font size.  To vary text font size by column or by line of text, use
+#'                       numeric vector with length of vector equal to number of columns or lines
 #'                       e.g. c(9,20,40).
 #' @param text_format Text format type. Default is NULL for normal. Combination of format type
 #'                    are permitted as input for e.g. "ub" for bold and underlined text. To vary
-#'                    text format by column, use character vector with length of vector equal to
-#'                    number of columns e.g. c("i","u","ib"). All possible input
+#'                    text format by column or by line of text, use character vector with length of vector equal to
+#'                    number of columns or lines e.g. c("i","u","ib"). All possible input
 #'                    can be found in `r2rtf:::font_format()$type`.
-#' @param text_color Text color type. Default is NULL for black. To vary text color by column,
-#'                   use character vector with length of vector equal to number of columns
+#' @param text_color Text color type. Default is NULL for black. To vary text color by column or by line of text,
+#'                   use character vector with length of vector equal to number of columns or lines
 #'                   e.g. c("white","red","blue"). All possible input can be found
 #'                   in `grDevices::colors()`.
 #' @param text_background_color Text background color type. Default is NULL for white. To vary
-#'                              text color by column, use character vector with length of vector
-#'                              equal to number of columns e.g. c("white","red","blue").
+#'                              text color by column or by line of text, use character vector with length of vector
+#'                              equal to number of columns or lines e.g. c("white","red","blue").
 #'                              All possible input can be found in `grDevices::colors()`.
 #' @param text_indent_first A value of text indent in first line. The unit is twip.
 #' @param text_indent_left  A value of text left indent. The unit is twip.
@@ -199,27 +199,27 @@ rtf_footnote <- function(tbl,
 
   if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  # Define border object
+  # Define border object. The arguments are also checked if they are not used
+  bordered <- obj_rtf_border(footnote,
+    border_left,
+    border_right,
+    border_top,
+    border_bottom,
+    border_first = NULL,
+    border_last = NULL,
+    border_color_left,
+    border_color_right,
+    border_color_top,
+    border_color_bottom,
+    border_color_first = NULL,
+    border_color_last = NULL,
+    border_width = border_width,
+    cell_height = cell_height,
+    cell_justification = cell_justification,
+    cell_vertical_justification = cell_vertical_justification
+  )
   if (as_table) {
-    footnote <- obj_rtf_border(footnote,
-      border_left,
-      border_right,
-      border_top,
-      border_bottom,
-      border_first = NULL,
-      border_last = NULL,
-      border_color_left,
-      border_color_right,
-      border_color_top,
-      border_color_bottom,
-      border_color_first = NULL,
-      border_color_last = NULL,
-      border_width = border_width,
-      cell_height = cell_height,
-      cell_justification = cell_justification,
-      cell_vertical_justification = cell_vertical_justification
-    )
-
+    footnote <- bordered
     if (attr(footnote, "use_color")) attr(tbl, "page")$use_color <- TRUE
   }
 

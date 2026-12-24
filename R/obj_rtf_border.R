@@ -123,7 +123,7 @@ obj_rtf_border <- function(tbl,
 
   foo <- function(x, name = deparse(substitute(x))) {
     check_size(x, tbl, name = name)
-    if (is.null(dim(tbl))) x else as_cell_matrix(x, n_row, n_col)
+    if (is.null(dim(tbl))) text_value(x, tbl) else as_cell_matrix(x, n_row, n_col)
   }
 
   border_top <- foo(border_top)
@@ -163,11 +163,11 @@ obj_rtf_border <- function(tbl,
   attr(tbl, "border_color_first") <- border_color_first
   attr(tbl, "border_color_last") <- border_color_last
 
-  attr(tbl, "border_width") <- border_width
+  attr(tbl, "border_width") <- text_value(border_width, tbl)
 
-  attr(tbl, "cell_height") <- cell_height
-  attr(tbl, "cell_justification") <- cell_justification
-  attr(tbl, "cell_vertical_justification") <- cell_vertical_justification
+  attr(tbl, "cell_height") <- text_value(cell_height, tbl)
+  attr(tbl, "cell_justification") <- text_value(cell_justification, tbl)
+  attr(tbl, "cell_vertical_justification") <- text_value(cell_vertical_justification, tbl)
   attr(tbl, "cell_nrow") <- cell_nrow
 
   # Register Color Use

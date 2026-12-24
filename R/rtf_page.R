@@ -82,6 +82,7 @@ rtf_page <- function(tbl,
   check_args(nrow, type = c("integer", "numeric"), length = 1)
   check_args(col_width, type = c("integer", "numeric"), length = 1)
   check_args(use_color, type = "logical", length = 1)
+  check_missing(use_color)
   check_args(use_i18n, type = "logical", length = 1)
 
   # Convert tbl to a data frame, each column is a character

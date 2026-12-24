@@ -91,12 +91,19 @@ obj_rtf_text <- function(text,
 
   # The line space of a table is the same for all cells
   is_table <- !is.null(dim(text))
+  if (!is_table) text_space <- text_space %||% 1
   check_text_space(text_space, several.ok = !is_table)
 
   check_size(text_space, text)
   check_size(text_space_before, text)
   check_size(text_space_after, text)
   check_size(text_hyphenation, text)
+
+  check_missing(text_space_before)
+  check_missing(text_space_after)
+  check_missing(text_indent_first)
+  check_missing(text_indent_left)
+  check_missing(text_indent_right)
 
   # One value for each cell of a table, or for each line of text
   foo <- function(x, name = deparse(substitute(x))) {
@@ -132,16 +139,16 @@ obj_rtf_text <- function(text,
   attr(text, "text_background_color") <- text_background_color
   attr(text, "text_justification") <- text_justification
 
-  attr(text, "text_space") <- text_space
-  attr(text, "text_space_before") <- text_space_before
-  attr(text, "text_space_after") <- text_space_after
+  attr(text, "text_space") <- text_value(text_space, text)
+  attr(text, "text_space_before") <- text_value(text_space_before, text)
+  attr(text, "text_space_after") <- text_value(text_space_after, text)
 
   attr(text, "text_indent_first") <- text_indent_first
   attr(text, "text_indent_left") <- text_indent_left
   attr(text, "text_indent_right") <- text_indent_right
 
   attr(text, "text_new_page") <- text_new_page
-  attr(text, "text_hyphenation") <- text_hyphenation
+  attr(text, "text_hyphenation") <- text_value(text_hyphenation, text)
   attr(text, "text_convert") <- text_convert
   attr(text, "use_i18n") <- use_i18n
   attr(text, "strwidth") <- rtf_strwidth(text)

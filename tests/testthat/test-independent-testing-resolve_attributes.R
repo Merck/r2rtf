@@ -168,7 +168,8 @@ test_that("line space is used for the number of rows", {
   }
   expect_equal(pages(1), 2)
   expect_equal(pages(2), 4)
-  for (value in list("1", TRUE, 1:2)) {
+  expect_error(rtf_body(data.frame(a = 1), text_space = 1:2), "`text_space` must have length 1; got length 2")
+  for (value in list("1", TRUE)) {
     expect_error(rtf_body(data.frame(a = 1), text_space = value), "`text_space` must be one of")
   }
   expect_error(rtf_body(data.frame(a = 1), text_space = 3), "`text_space` must be one of 1, 2, 1.5; got 3")

@@ -113,27 +113,27 @@ rtf_source <- function(tbl,
 
   if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  # Define border object
+  # Define border object. The arguments are also checked if they are not used
+  bordered <- obj_rtf_border(source,
+    border_left,
+    border_right,
+    border_top,
+    border_bottom,
+    border_first = NULL,
+    border_last = NULL,
+    border_color_left,
+    border_color_right,
+    border_color_top,
+    border_color_bottom,
+    border_color_first = NULL,
+    border_color_last = NULL,
+    border_width = border_width,
+    cell_height = cell_height,
+    cell_justification = cell_justification,
+    cell_vertical_justification = cell_vertical_justification
+  )
   if (as_table) {
-    source <- obj_rtf_border(source,
-      border_left,
-      border_right,
-      border_top,
-      border_bottom,
-      border_first = NULL,
-      border_last = NULL,
-      border_color_left,
-      border_color_right,
-      border_color_top,
-      border_color_bottom,
-      border_color_first = NULL,
-      border_color_last = NULL,
-      border_width = border_width,
-      cell_height = cell_height,
-      cell_justification = cell_justification,
-      cell_vertical_justification = cell_vertical_justification
-    )
-
+    source <- bordered
     if (attr(source, "use_color")) attr(tbl, "page")$use_color <- TRUE
   }
 

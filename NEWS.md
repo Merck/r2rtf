@@ -45,8 +45,8 @@
 - `rtf_colheader()` after `rtf_body()` replaces the default column header with the names of the
   columns. Before, it added a row below it (pharmaverse/rtflite#300).
 - Each line of a footnote or source in the table is a row if the lines have different values of
-  an argument, such as `text_format = c("b", "i")`. Before, all lines had the first value
-  (pharmaverse/rtflite#299).
+  an argument, such as `text_format = c("b", "i")`. Before, all lines had the first value of
+  each argument except `text_convert` (pharmaverse/rtflite#299).
 - Each line of a title, subline, footnote, or source is a paragraph if the lines have different
   values of an indentation or space, or of `text_hyphenation`. Before, only
   `text_justification` could be different, and the first value of the others was used

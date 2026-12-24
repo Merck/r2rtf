@@ -48,6 +48,8 @@
 rtf_nline_vector <- function(text, strwidth, size) {
   l <- length(text)
   text <- as.character(text)
+  # A missing value is displayed as an empty cell
+  text[is.na(text)] <- ""
   strwidth <- rep_len(strwidth, l)
   size <- rep_len(size, l)
 

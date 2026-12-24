@@ -352,3 +352,16 @@ test_that("the border of the page is below the last line of a footnote", {
   # These lines are rows, also if the borders are the same with the border of the page
   expect_equal(border(border_bottom = c("single", "single", "double")), rep("\\brdrs", 3))
 })
+
+test_that("the last border color of the page is only below the last line of a footnote", {
+  color <- function(...) {
+    x <- data.frame(a = "1") |>
+      rtf_page(border_color_last = "red") |>
+      rtf_body() |>
+      rtf_footnote(c("F1", "F2"), border_bottom = c("dash", "double"), ...) |>
+      rtf_encode(verbose = TRUE)
+    regmatches(x$footnote, gregexpr("(?<=clbrdrb).*(?=.clvertalt)", x$footnote, perl = TRUE))[[1]]
+  }
+  expect_equal(color(), c("\\brdrdash\\brdrw15", "\\brdrdb\\brdrw15\\brdrcf552"))
+  expect_equal(color(border_color_bottom = "blue"), c("\\brdrdash\\brdrw15\\brdrcf26", "\\brdrdb\\brdrw15\\brdrcf552"))
+})

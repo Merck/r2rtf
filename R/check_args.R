@@ -95,7 +95,10 @@ check_args <- function(arg, type, length = NULL, dim = NULL,
 #' @noRd
 check_text_space <- function(text_space, several.ok = FALSE) {
   valid <- spacing()$type
-  if (!is.numeric(text_space) || (length(text_space) != 1 && !several.ok) || !all(text_space %in% valid)) {
+  if (length(text_space) != 1 && !several.ok) {
+    stop("`text_space` must have length 1; got length ", length(text_space), call. = FALSE)
+  }
+  if (!is.numeric(text_space) || !all(text_space %in% valid)) {
     stop("`text_space` must be one of ", paste(valid, collapse = ", "),
       "; got ", paste(text_space, collapse = ", "),
       call. = FALSE
@@ -118,7 +121,7 @@ check_text_space <- function(text_space, several.ok = FALSE) {
 check_size <- function(arg, x, unit = if (is.null(dim(x))) "line of text" else "column",
                        name = deparse(substitute(arg))) {
   force(name)
-  # An empty text is not displayed, so its attributes can have any length
+  # An empty text has no lines, so its attributes can have any length. See `text_value()`
   if (is.null(arg) || length(arg) == 1 || identical(as.vector(x), "")) {
     return(NULL)
   }
@@ -170,4 +173,14 @@ check_cell_nrow <- function(cell_nrow, n_row = 1) {
     stop("`cell_nrow` must be a positive whole number", call. = FALSE)
   }
   check_size(cell_nrow, numeric(n_row), unit = "row")
+}
+
+# The values of an attribute for the lines of a text. An empty text has the first value
+text_value <- function(x, text) {
+  if (length(x) > 1 && identical(as.vector(text), "")) x[1] else x
+}
+
+# Check that a number is not missing, because it is written in the RTF code
+check_missing <- function(arg, name = deparse(substitute(arg))) {
+  if (anyNA(arg)) stop("`", name, "` has missing values", call. = FALSE)
 }

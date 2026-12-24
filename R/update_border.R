@@ -176,15 +176,16 @@ update_border_last <- function(tbl, one_page = FALSE) {
 #' @noRd
 update_border_text <- function(text, page) {
   by_row <- needs_row(text)
-  replace_last <- function(x, value) {
-    if (by_row && length(x) > 1) replace(x, length(x), value) else value
-  }
+  n <- length(text)
 
-  attr(text, "by_row") <- by_row
-  attr(text, "border_bottom") <- replace_last(attr(text, "border_bottom"), page$border_last)
+  # One value of `border_bottom` is only the border below the last line
+  border <- attr(text, "border_bottom")
+  attr(text, "border_bottom") <- if (by_row && length(border) > 1) replace(border, n, page$border_last) else page$border_last
   if (!is.null(page$border_color_last)) {
-    attr(text, "border_color_bottom") <- replace_last(attr(text, "border_color_bottom"), page$border_color_last)
+    color <- rep_len(attr(text, "border_color_bottom") %||% "", n)
+    attr(text, "border_color_bottom") <- if (by_row) replace(color, n, page$border_color_last) else page$border_color_last
   }
+  attr(text, "by_row") <- by_row
   text
 }
 

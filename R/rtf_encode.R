@@ -145,7 +145,7 @@ rtf_encode <- function(tbl,
   }
 
   if (doc_type == "figure") {
-    if (is.data.frame(tbl)) {
+    if (is.data.frame(tbl) || (is.list(tbl) && any(vapply(tbl, is.data.frame, logical(1))))) {
       stop("`tbl` is a table; use `doc_type = \"table\"`", call. = FALSE)
     }
     if (is.null(attr(tbl, "fig_format")) || is.null(attr(tbl, "fig_width"))) {

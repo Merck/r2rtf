@@ -76,6 +76,8 @@ rtf_title <- function(tbl,
   is_empty <- length(text) == 0
   if (is_empty) text <- ""
 
+  check_indent_reference(text_indent_reference)
+
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
@@ -166,6 +168,8 @@ rtf_subline <- function(tbl,
                         text_convert = TRUE) {
   # Input checking
   check_args(text, type = c("character"))
+
+  check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)

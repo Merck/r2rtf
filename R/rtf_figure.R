@@ -61,6 +61,9 @@ rtf_figure <- function(tbl,
   }
 
   # Check argument type and values
+  for (name in c("fig_width", "fig_height")) {
+    if (is.null(get(name))) stop("`", name, "` is required", call. = FALSE)
+  }
   check_args(fig_width, type = c("integer", "numeric"))
   check_args(fig_height, type = c("integer", "numeric"))
   check_args(fig_format, type = "character")

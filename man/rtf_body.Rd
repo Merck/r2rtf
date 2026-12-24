@@ -60,26 +60,26 @@ Default is NULL for equal column width.}
 Default is TRUE to use data frame column names as column header, if there is no
 column header from \code{rtf_colheader()}.}
 
-\item{border_left}{Left border type. To vary left border by column, use
-character vector with length of vector equal to number of columns
+\item{border_left}{Left border type. To vary left border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). All possible input can be found in
 \code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
 "dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.}
 
-\item{border_right}{Right border type. To vary right border by column, use
-character vector with length of vector equal to number of columns
+\item{border_right}{Right border type. To vary right border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). All possible input can be found in
 \code{r2rtf:::border_type()$name}.}
 
-\item{border_top}{Top border type. To vary top border by column, use
-character vector with length of vector equal to number of columns
+\item{border_top}{Top border type. To vary top border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). If it is the first row in a table for this
 page, the top border is set to "double" otherwise the border is set to "single".
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_bottom}{Bottom border type.
-To vary bottom border by column, use character vector with length of vector
-equal to number of columns e.g. c("single","single","single").
+To vary bottom border by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("single","single","single").
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_first}{First top border type of the whole table.
@@ -89,23 +89,23 @@ All possible input can be found in \code{r2rtf:::border_type()$name}.}
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
-border color by column, use character vector with length of vector
-equal to number of columns e.g. c("white","red","blue").
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{border_color_right}{Right border color type. Default is NULL for black. To vary right
-border color by column, use character vector with length of vector
-equal to number of columns e.g. c("white","red","blue").
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{border_color_top}{Top border color type. Default is NULL for black. To vary top
-border color by column, use character vector with length of vector
-equal to number of columns e.g. c("white","red","blue").
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{border_color_bottom}{Bottom border color type. Default is NULL for black. To vary bottom
-border color by column, use character vector with length of vector
-equal to number of columns e.g. c("white","red","blue").
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
@@ -130,8 +130,8 @@ page breaks. Default is NULL for the number of lines calculated from the width o
 The lines of \code{page_by} labels are always calculated.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
-by column, use numeric vector with length of vector equal to number of
-columns e.g. c(1,2,3).All possible input can be found
+by column or by line of text, use numeric vector with length of vector equal to number of
+columns or lines e.g. c(1,2,3).All possible input can be found
 in \code{r2rtf:::font_type()$type}.
 The width of text, which is used for page breaks, is measured with Times New
 Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
@@ -139,22 +139,22 @@ and Cambria.}
 
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
-text format by column, use character vector with length of vector equal to
-number of columns e.g. c("i","u","ib"). All possible input
+text format by column or by line of text, use character vector with length of vector equal to
+number of columns or lines e.g. c("i","u","ib"). All possible input
 can be found in \code{r2rtf:::font_format()$type}.}
 
-\item{text_font_size}{Text font size.  To vary text font size by column, use
-numeric vector with length of vector equal to number of columns
+\item{text_font_size}{Text font size.  To vary text font size by column or by line of text, use
+numeric vector with length of vector equal to number of columns or lines
 e.g. c(9,20,40).}
 
-\item{text_color}{Text color type. Default is NULL for black. To vary text color by column,
-use character vector with length of vector equal to number of columns
+\item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
+use character vector with length of vector equal to number of columns or lines
 e.g. c("white","red","blue"). All possible input can be found
 in \code{grDevices::colors()}.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
-text color by column, use character vector with length of vector
-equal to number of columns e.g. c("white","red","blue").
+text color by column or by line of text, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
 \item{text_justification}{Justification type for text. Default is NULL for center

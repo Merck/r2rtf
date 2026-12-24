@@ -138,3 +138,40 @@ test_that("the borders of a page have one value", {
     expect_error(do.call(rtf_page, c(list(df), setNames(list(x), arg))), paste0("`", arg, "`: The argument length is not 1; got 2"))
   }
 })
+
+test_that("an empty text has the first value of each argument", {
+  args <- list(text_space_before = c(100, 200), text_space = c(2, 1), text_format = c("b", "i"), text_justification = c("l", "r"))
+  encode <- function(fun, args, ...) unlist(rtf_encode(do.call(fun, c(list(body(), ""), args, ...))))
+  for (fun in list(rtf_title, rtf_subline, rtf_page_header)) {
+    expect_equal(expect_silent(encode(fun, args)), encode(fun, lapply(args, `[`, 1)))
+  }
+  args <- c(args, list(border_left = c("dash", "dot"), border_width = 1:2, cell_height = 1:2, cell_justification = c("l", "r")))
+  expect_equal(expect_silent(encode(rtf_source, args, as_table = TRUE)), encode(rtf_source, lapply(args, `[`, 1), as_table = TRUE))
+})
+
+test_that("arguments that are not used, and missing values, are checked", {
+  expect_error(rtf_source(df, "S", border_left = "garbage"), "border_left")
+  expect_error(rtf_source(df, "S", border_left = c("single", "single")), "`border_left` must have length 1; got length 2")
+  expect_error(rtf_footnote(df, "S", border_color_top = "garbage", as_table = FALSE), "border_color_top")
+  expect_error(rtf_title(df, NULL, text_indent_reference = "garbage"), "text_indent_reference")
+
+  for (arg in c("text_space_before", "text_space_after", "text_indent_first", "text_indent_left", "text_indent_right")) {
+    for (fun in list(rtf_title, rtf_footnote, rtf_page_header)) {
+      expect_error(do.call(fun, c(list(df, "Text"), setNames(list(NA_real_), arg))), paste0("`", arg, "` has missing values"))
+    }
+    expect_error(do.call(rtf_body, c(list(df), setNames(list(c(1, NA, 1)), arg))), paste0("`", arg, "` has missing values"))
+  }
+  expect_error(rtf_page(df, use_color = NA), "`use_color` has missing values")
+  expect_error(rtf_figure(list(1), fig_width = NULL, fig_format = "png"), "`fig_width` is required")
+  expect_error(rtf_encode(list(body(), body()), doc_type = "figure"), "`tbl` is a table; use `doc_type = \"table\"`", fixed = TRUE)
+
+  # NULL is the default line space of text
+  expect_equal(rtf(rtf_title(body(), "T", text_space = NULL)), rtf(rtf_title(body(), "T")))
+  expect_error(body(text_space = c(1, 1)), "`text_space` must have length 1; got length 2")
+})
+
+test_that("a missing value in a narrow column has one line", {
+  x <- data.frame(a = c("x", "y"), b = c(NA, "z"))
+  info <- rtf_encode(rtf_body(x, col_rel_width = c(20, 1), text_indent_first = 600), verbose = TRUE)$info
+  expect_equal(info$nrow[1], 1)
+})

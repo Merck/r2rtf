@@ -48,5 +48,5 @@ test_that("the type of the document matches the input", {
   message <- "`tbl` is not a figure; call `rtf_read_figure\\(\\)` and `rtf_figure\\(\\)`"
   expect_error(rtf_encode(figure, doc_type = "figure"), message)
   expect_error(rtf_encode(df, doc_type = "figure"), message)
-  expect_error(rtf_encode(list(tbl, tbl), doc_type = "figure"), message)
+  expect_error(rtf_encode(list(tbl, tbl), doc_type = "figure"), "`tbl` is a table; use `doc_type = \"table\"`")
 })
