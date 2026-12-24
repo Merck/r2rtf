@@ -160,6 +160,35 @@ test_that("each file starts on a new page, also if a word processor saved it", {
   expect_match(assemble(file, file), "\\cols1\\sbkpage 5 subjects\\par", fixed = TRUE)
 })
 
+test_that("fonts with a group in them are fonts of the output", {
+  file <- function(font, text = "\\f4 Text") {
+    file <- tempfile("saved", fileext = ".rtf")
+    font <- paste0("{\\fonttbl{\\f0\\froman Times;}", font, "{\\f5\\fnil Symbol;}}")
+    writeLines(c("{\\rtf1\\ansi", font, paste0("\\sectd", text, "\\par"), "}"), file)
+    file
+  }
+  fonts <- function(...) inner_groups(rtf_group(assemble(...), "{\\fonttbl"))
+
+  helvetica <- "{\\f4\\froman\\fprq2\\fcharset0 Helvetica{\\*\\falt Arial};}"
+  expected <- c("{\\f0\\froman Times;}", helvetica, "{\\f5\\fnil Symbol;}")
+  expect_equal(fonts(file(helvetica), file(helvetica)), expected)
+  # The same font in the way that Word writes it, and without the other name
+  word <- "{\\f4\\fbidi \\fswiss\\fcharset0\\fprq2{\\*\\panose 020b06}Helvetica;}"
+  expect_equal(fonts(file(helvetica), file(word), file("{\\f4\\fswiss Helvetica;}")), expected)
+
+  other <- file("{\\f4\\fmodern Courier New;}")
+  expect_error(assemble(file(helvetica), other), "fonts have different numbers")
+  expect_error(assemble(other, file(helvetica)), "fonts have different numbers")
+  # The number does not matter if no text has the font
+  expected[2] <- "{\\f4\\fmodern Courier New;}"
+  expect_equal(fonts(file(helvetica, "\\f0 Text\\f41 "), other), expected)
+
+  # A font table without groups
+  file <- tempfile("saved", fileext = ".rtf")
+  writeLines("{\\rtf1{\\fonttbl\\f0 Arial;}\\sectd Text\\par}", file)
+  expect_equal(fonts(file, file), character(0))
+})
+
 test_that("groups before a table that are not displayed are not text", {
   row <- "\\trowd\\cellx100 a\\cell\\row"
   n_line <- function(...) {
