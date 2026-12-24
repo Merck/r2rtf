@@ -32,12 +32,15 @@ rtf_by_subline <- function(tbl,
   } else {
     by <- subline_by
     id <- group_id(as.list(tbl)[by])
-    index_var <- which(names(tbl) %in% by)
+    # The lines are in the order of the argument
+    index_var <- match(by, names(tbl))
 
     # start, end and number of row
     row <- group_row(id)
 
     db <- rtf_subset(tbl, row$row_start, index_var)
+    # The name of a single label column is always "x"
+    if (ncol(db) == 1) names(db) <- "x"
 
     attr(db, "row") <- row
     # A subline is a paragraph
