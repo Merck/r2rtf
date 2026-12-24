@@ -2,7 +2,8 @@
 #'
 #' The function assemble multiple RTF table, listing, and figures into
 #' one document as RTF file. Each file is a section with its own page size,
-#' orientation, margins, page header, and page footer.
+#' orientation, margins, page header, and page footer. The files can be from r2rtf or from the
+#' Python package rtflite.
 #'
 #' @param input Character vector of file path. All files must exist.
 #' @param output Character string to the output file path, with the extension `.rtf`.
@@ -57,7 +58,7 @@ assemble_rtf <- function(input,
 
   # assemble RTF
   # Names of the files would be part of the names of the fonts
-  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n")))
+  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n"), file = x))
 
   # Fonts of all files
   font <- unlist(lapply(rtf, `[[`, "font"))
@@ -71,10 +72,11 @@ assemble_rtf <- function(input,
     }
   }
 
-  # r2rtf writes all colors, so the color tables are the same
+  # r2rtf writes all colors, so its color tables are the same. A file of rtflite has its own colors
   color <- unique(unlist(lapply(rtf, `[[`, "color")))
   if (length(color) > 1) {
-    stop("The color tables of the files are different", call. = FALSE)
+    rtf <- combine_colors(rtf)
+    color <- unique(unlist(lapply(rtf, `[[`, "color")))
   }
 
   # A section without a page header has the header of the section before it. A file from
@@ -127,16 +129,19 @@ check_assemble_files <- function(input, output, extension) {
 
 #' Split an RTF Document into Parts
 #'
-#' @param x A character string with an RTF document that r2rtf created.
+#' @param x A character string with an RTF document that r2rtf or rtflite created.
+#' @param file The path of the file, for the error message.
 #'
 #' @return A list with the fonts (with the numbers as names), the color table, and
 #'   the body with the page setup as properties of a section.
 #'
 #' @noRd
-read_rtf_parts <- function(x) {
+read_rtf_parts <- function(x, file) {
   font_table <- rtf_group(x, "{\\fonttbl")
   color_table <- rtf_group(x, "{\\colortbl")
-  if (is.null(font_table)) stop("The input is not an RTF document of r2rtf", call. = FALSE)
+  if (is.null(font_table)) {
+    stop("`input` has a file that is not an RTF document of r2rtf or rtflite: ", file, call. = FALSE)
+  }
 
   font <- regmatches(font_table, gregexpr("\\{\\\\f[0-9]+[^{}]*\\}", font_table))[[1]]
   names(font) <- sub("^\\{\\\\f([0-9]+).*$", "\\1", font)
@@ -145,15 +150,16 @@ read_rtf_parts <- function(x) {
   body <- x
   for (table in c(font_table, color_table)) {
     start <- regexpr(table, body, fixed = TRUE)
-    body <- substring(body, start + nchar(table))
+    body <- substring_from(body, start + nchar(table))
   }
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
   # A file from assemble_rtf() already starts with a section
   body <- sub("^\\\\sectd\\s*", "", body)
 
-  # Page setup of the document to page setup of a section
+  # Page setup of the document to page setup of a section. rtflite writes a space after `\landscape`,
+  # and its assemble_rtf() writes the margins in the same line
   line <- strsplit(body, "\n", fixed = TRUE)[[1]]
-  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?$|^\\\\margl[0-9]+\\\\margr", line)
+  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?(\\\\marg[lrtb][0-9]+)*\\s*$|^\\\\margl[0-9]+\\\\margr", line)
   section <- c(
     paperw = "pgwsxn", paperh = "pghsxn", landscape = "lndscpsxn",
     margl = "marglsxn", margr = "margrsxn", margt = "margtsxn", margb = "margbsxn"
@@ -163,6 +169,68 @@ read_rtf_parts <- function(x) {
   }
 
   list(font = font, color = color_table, body = paste(line, collapse = "\n"))
+}
+
+#' Use One Color Table for All Files
+#'
+#' The table of the first file keeps its numbers. The colors that it does not have are added, and
+#' the text of the other files has the new numbers.
+#'
+#' @param rtf A list with the parts of each file from `read_rtf_parts()`.
+#'
+#' @return The list with the same color table in each file that has one.
+#'
+#' @noRd
+combine_colors <- function(rtf) {
+  index <- which(!vapply(rtf, function(x) is.null(x$color), logical(1)))
+  color <- lapply(rtf[index], function(x) {
+    # Each color ends with a semicolon. The first one is empty, for the default color
+    x <- strsplit(sub("^\\{\\\\colortbl", "", x$color), ";", fixed = TRUE)[[1]]
+    trimws(x[-length(x)])
+  })
+
+  all_color <- color[[1]]
+  for (i in seq_along(index)[-1]) {
+    all_color <- c(all_color, setdiff(color[[i]], all_color))
+    number <- match(color[[i]], all_color)
+    # A color can be more than one time in the table of r2rtf, such as "gray" and "grey"
+    same <- which(color[[i]] == all_color[seq_along(color[[i]])])
+    number[same] <- same
+    rtf[[index[i]]]$body <- renumber_colors(rtf[[index[i]]]$body, number - 1)
+  }
+
+  table <- paste0("{\\colortbl\n", paste0(all_color, ";", collapse = "\n"), "\n}")
+  for (i in index) rtf[[i]]$color <- table
+  rtf
+}
+
+#' Replace the Numbers of Colors in RTF Code
+#'
+#' @param x A character string with RTF code.
+#' @param number The new numbers of the colors 0, 1, 2, and so on.
+#'
+#' @noRd
+renumber_colors <- function(x, number) {
+  if (all(number == seq_along(number) - 1)) {
+    return(x)
+  }
+
+  # Escaped characters are also matched, because `\\cf1` is a backslash and the text "cf1"
+  word <- c(
+    "brdrcf", "cb", "cbpat", "cf", "cfpat", "chcbpat", "chcfpat", "clcbpat", "clcfpat", "highlight",
+    "trcbpat", "trcfpat", "ulc"
+  )
+  position <- gregexpr(paste0("\\\\[^a-zA-Z]|\\\\(", paste(word, collapse = "|"), ")[0-9]+"), x, perl = TRUE)
+  code <- regmatches(x, position)[[1]]
+  is_color <- grepl("[a-z][0-9]+$", code)
+  name <- sub("[0-9]+$", "", code[is_color])
+  old <- as.integer(substring(code[is_color], nchar(name) + 1))
+  new <- number[old + 1]
+  # A number without a color in the table does not change
+  new[is.na(new)] <- old[is.na(new)]
+  code[is_color] <- paste0(name, new)
+  regmatches(x, position) <- list(code)
+  x
 }
 
 #' Separate a Table from the Section Break Before It
@@ -213,7 +281,7 @@ rtf_group <- function(x, start) {
     return(NULL)
   }
 
-  x <- substring(x, position)
+  x <- substring_from(x, position)
   # Braces of the displayed text, such as "\\{", are not part of a group
   brace <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
   depth <- cumsum(ifelse(substring(x, brace, brace) == "{", 1, -1))
