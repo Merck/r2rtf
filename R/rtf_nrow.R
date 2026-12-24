@@ -110,9 +110,10 @@ part_width <- function(part, strwidth) {
 # Number of lines of each text. A text is divided at its spaces, or after any Chinese,
 # Japanese, or Korean character
 count_line <- function(text, strwidth, size) {
-  line <- ceiling(strwidth / size)
+  # Ignore rounding errors if a text exactly fills a line
+  line <- ceiling(strwidth / size - 1e-6)
   index <- which(line > 1 & count_wide(text) == 0)
-  n <- floor((nchar(text) / strwidth * size)[index])
+  n <- floor((nchar(text) / strwidth * size)[index] + 1e-6)
   line[index] <- lengths(Map(strwrap, x = text[index], width = n))
   pmax(1, line)
 }

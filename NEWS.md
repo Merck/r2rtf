@@ -22,6 +22,9 @@
 
 - The number of lines of a cell is planned with the width of the displayed text. This changes
   page breaks of tables with such text:
+  - The width of a text is the sum of the widths of its characters. Before, a hyphen had the
+    width of a minus sign, font sizes were rounded to whole points, and there was kerning,
+    which Word does not use. Now, r2rtf and rtflite measure almost the same width.
   - The width of characters that are not in Latin-1 does not depend on the R version and the
     locale. Before, R 4.5 counted Greek text with half of its width, and Chinese text with a
     quarter (pharmaverse/rtflite#288).

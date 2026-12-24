@@ -85,12 +85,22 @@ test_that("the width of text does not depend on the characters of the graphics d
   expect_equal(width("\u4e2d", text_font = 9), 1)
   expect_equal(width("\u2014"), 1)
 
-  # The functions of the graphics device only get characters of Latin-1
-  text <- "\u03b1 \u4e2d \u00b1 \u2014"
-  text_width(text, 1, function(x) {
-    expect_true(all(utf8ToInt(x) <= 0xFF))
-    nchar(x)
-  })
+  expect_equal(width("\u2014", text_font = 9), 0.6)
+  expect_equal(width(c("", NA, "\t", "a")), c(0, 0, 0, width("a")))
+})
+
+test_that("the width of text is the sum of the widths of its characters", {
+  width <- function(text, ...) as.vector(attr(obj_rtf_text(text, ...), "strwidth")) * 72 / 9
+
+  # The widths of Times New Roman and Arial, for example 0.333 for a hyphen
+  expect_equal(width("2020-01-31"), 8 * 0.5 + 2 * 0.333)
+  expect_equal(width("2020-01-31", text_font = 4), 8 * 0.556 + 2 * 0.333)
+  # There is no kerning
+  expect_equal(width("AVAT"), sum(width(c("A", "V", "A", "T"))))
+
+  # Font sizes are not rounded
+  strwidth <- function(size) as.vector(attr(obj_rtf_text("abc", text_font_size = size), "strwidth"))
+  expect_equal(strwidth(7.5), strwidth(15) / 2)
 })
 
 test_that("the width of text with line breaks is the width of the widest line", {

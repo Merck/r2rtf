@@ -53,9 +53,6 @@ rtf_strwidth <- function(tbl) {
   }
   text <- displayed_text(tbl, text)
 
-  # Font size
-  text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
-
   # Font format
   # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
   if (!is.null(attr(tbl, "text_format"))) {
@@ -84,7 +81,6 @@ rtf_strwidth <- function(tbl) {
 
   db <- data.frame(
     size = as.numeric(attr(tbl, "text_font_size")),
-    cex = as.numeric(text_cex),
     font = as.numeric(text_format),
     family = as.character(text_family),
     stringsAsFactors = FALSE
@@ -93,7 +89,7 @@ rtf_strwidth <- function(tbl) {
   db$text <- as.character(text)
   db$id <- 1:nrow(db)
 
-  db_dict <- unique(db[, c("size", "cex", "font", "family")])
+  db_dict <- unique(db[, c("font", "family")])
   db_dict$index <- 1:nrow(db_dict)
   db <- merge(db, db_dict, all = TRUE)
 
@@ -112,23 +108,7 @@ rtf_strwidth <- function(tbl) {
       grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
     }
 
-    strwidth <- function(text) {
-      suppressWarnings(with_graphics_device(graphics::strwidth(
-        text,
-        units = "inches",
-        cex = x$cex[1],
-        font = x$font[1],
-        family = as.character(x$family[1])
-      )))
-    }
-
-    size <- x$size[1] / 72
-    if (x$family[1] == "Courier") {
-      # All characters of Courier New have a width of 0.6 of the font size
-      x$width <- text_width(x$text, size, function(text) nchar(text) * size * 0.6, em = NULL)
-    } else {
-      x$width <- text_width(x$text, size, strwidth)
-    }
+    x$width <- text_width(x$text, character_width(x$family[1], x$font[1])) * x$size / 72
     x
   })
   db <- do.call(rbind, db_list)
@@ -145,25 +125,59 @@ rtf_strwidth <- function(tbl) {
   width
 }
 
-#' Width of Texts That Does Not Depend on the R Version and the Locale
+#' Width of the Characters of a Font
 #'
-#' @param text A character vector.
-#' @param size The font size in inches.
-#' @param strwidth A function that returns the width of texts in inches. It only gets
-#' characters of Latin-1.
-#' @param em The code points of characters that are as wide as the font size, in addition to
-#' Chinese, Japanese, and Korean characters. The default is the em dash and the ellipsis.
+#' @param family,font The font family and font face of a graphics device.
 #'
-#' @return The width of the widest line of each text in inches.
+#' @return A vector with the width of each character of Latin-1 as a multiple of the font
+#' size, in the order of the code points.
 #'
 #' @noRd
-text_width <- function(text, size, strwidth, em = c(0x2014, 0x2026)) {
+character_width <- function(family, font) {
+  # All characters of Courier New have the same width
+  if (family == "Courier") {
+    return(rep(0.6, 0xFF))
+  }
+
+  code <- c(0x20:0x7E, 0xA0:0xFF)
+  text <- intToUtf8(code, multiple = TRUE)
+  # The graphics device displays a hyphen as a minus sign, which is wider. A parenthesis has
+  # the width of a hyphen in all fonts
+  text[text == "-"] <- "("
+  # The currency sign has the width of "n". Not all devices have it
+  text[code == 0xA4] <- "n"
+
+  width <- numeric(0xFF)
+  # The width in inches is a multiple of the font size if the font size is one inch
+  width[code] <- suppressWarnings(with_graphics_device(graphics::strwidth(
+    text,
+    units = "inches",
+    cex = 72 / graphics::par("ps"),
+    font = font,
+    family = family
+  )))
+  width
+}
+
+#' Width of Texts as a Multiple of the Font Size
+#'
+#' This is the sum of the widths of the characters, because Word does not use kerning.
+#' The result does not depend on the R version and the locale.
+#'
+#' @param text A character vector.
+#' @param width The width of the characters of Latin-1, see `character_width()`.
+#'
+#' @return The width of the widest line of each text.
+#'
+#' @noRd
+text_width <- function(text, width) {
   # Many cells have the same text
   value <- unique(text)
   index <- match(text, value)
   value <- enc2utf8(value)
   invalid <- !validUTF8(value)
   value[invalid] <- iconv(value[invalid], "CP1252", "UTF-8", sub = "byte")
+  value[is.na(value)] <- ""
 
   # Lines of the texts
   part <- as.list(value)
@@ -172,24 +186,28 @@ text_width <- function(text, size, strwidth, em = c(0x2014, 0x2026)) {
   id <- rep(seq_along(value), lengths(part))
   line <- unlist(part)
 
-  # The graphics devices do not have characters that are not in Latin-1, and the
-  # replacement depends on the R version and the locale. The width of a letter is about
-  # half of the font size, and the width of a Chinese character is the font size
-  full <- numeric(length(line))
-  for (i in grep("[^ -~]", line, useBytes = TRUE)) {
-    code <- utf8ToInt(line[i])
-    if (anyNA(code)) next
-    code <- code[!is_combining(code)]
-    is_full <- is_wide(code) | code %in% em
-    full[i] <- sum(is_full)
-    code <- code[!is_full]
-    code[!(code < 0x7F | (code >= 0xA0 & code <= 0xFF))] <- utf8ToInt("n")
-    line[i] <- intToUtf8(code)
-  }
+  # Characters of all lines
+  code <- utf8ToInt(paste(line, collapse = "\n"))
+  is_break <- code == 10
+  code_id <- cumsum(is_break) + 1
 
-  width <- strwidth(line) + full * size
-  if (any(has_break)) width <- as.vector(tapply(width, id, max))
-  width[index]
+  # Letters that are not in Latin-1 are about as wide as "n"
+  code_width <- rep(width[utf8ToInt("n")], length(code))
+  is_latin1 <- code <= 0xFF
+  code_width[is_latin1] <- width[code[is_latin1]]
+  if (!all(is_latin1)) {
+    # Em dash and ellipsis
+    code_width[code %in% c(0x2014, 0x2026)] <- if (all(width == 0.6)) 0.6 else 1
+    code_width[is_wide(code)] <- 1
+    code_width[is_combining(code)] <- 0
+  }
+  code_width[is_break] <- 0
+
+  line_width <- numeric(length(line))
+  total <- rowsum(code_width, code_id)
+  line_width[as.integer(rownames(total))] <- total
+
+  as.vector(tapply(line_width, id, max))[index]
 }
 
 # Chinese, Japanese, and Korean characters with the width of the font size. A line can
