@@ -59,6 +59,39 @@ test_that("Convert to PDF if libreoffice is available", {
   expect_true(file.exists(output))
 })
 
+test_that("A file without difference is not written again", {
+  skip_on_cran()
+  skip_on_os(c("windows", "mac", "solaris"))
+  skip_if_not(any(nzchar(Sys.which(libreoffice))), "LibreOffice is not installed")
+
+  directory <- tempfile("rtf_convert")
+  file <- create_rtf(directory)
+  on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+  other <- file.path(directory, "other.rtf")
+  writeLines(gsub("Sepal", "Other", readLines(file)), other)
+
+  for (format in c("pdf", "docx", "html")) {
+    convert <- function(input) {
+      rtf_convert_format(input, output_file = "output", output_dir = directory, format = format)
+    }
+    output <- convert(file)
+    # Files in a DOCX file have a time in steps of 2 seconds
+    if (format == "docx") Sys.sleep(2)
+    old <- file.info(output)$mtime - 60
+    Sys.setFileTime(output, old)
+
+    expect_warning(convert(file), NA)
+    expect_equal(file.info(output)$mtime, old)
+    expect_warning(convert(other), NA)
+    expect_gt(file.info(output)$mtime, old)
+  }
+
+  # Files that are not valid
+  writeLines("a", output)
+  expect_equal(unname(file_content(output, "docx")), list())
+  expect_equal(file_content(output, "pdf"), charToRaw("a\n"))
+})
+
 test_that("Convert several files", {
   skip_on_cran()
   skip_on_os(c("windows", "mac", "solaris"))

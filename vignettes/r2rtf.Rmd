@@ -451,7 +451,7 @@ head(tbl) %>%
   ) %>%
   rtf_footnote(
     footnote = c(
-      "{\\super 1}Adverse events are coded according to MedDRA 20.0{<=}version {\\leq}23.0",
+      "{\\super 1}Adverse events are coded according to MedDRA 20.0<=version {\\leq}23.0",
       "\\alpha + \\gamma <= \\infty",
       "{^a}adam-adae"
     ),
