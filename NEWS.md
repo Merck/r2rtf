@@ -89,9 +89,9 @@
 
 - `rtf_encode()` for a list of tables works if several tables have more than one page, or if
   only some of them have `page_by`. Before, it stopped with an error such as "subscript out
-  of bounds", did not end, or displayed rows more than once or not at all. The column header
-  and title of each table are now part of the lines of a page, and page numbers with
-  `\pagenumber_hardcoding` are those of the document.
+  of bounds", did not end, or displayed rows more than once or not at all. The column header,
+  title, footnote, and source of each table are now part of the lines of a page, and page
+  numbers with `\pagenumber_hardcoding` are those of the document.
 - `\pagenumber_hardcoding` is replaced by the page number in documents with figures.
 - Line breaks in cells, titles, footnotes, and sources are used to define page breaks
   (pharmaverse/rtflite#266).

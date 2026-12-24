@@ -178,16 +178,20 @@ encode_list_item <- function(tbl, used_line, title) {
   }
 
   x <- encode(used_line)
-  # If the table continues in the next page, the same title is not repeated in this page
-  hide_title <- x$shared && length(x$body) > 1 && identical(x$header, title)
-  if (hide_title) {
-    used_line <- used_line - line$title
-    x <- encode(used_line)
+  hide_title <- FALSE
+  # If this page has no space for the table with its title, the same title is not repeated
+  if (used_line != 0 && !(x$shared && length(x$body) == 1) && identical(x$header, title)) {
+    y <- encode(used_line - line$title)
+    if (y$shared) {
+      x <- y
+      used_line <- used_line - line$title
+      hide_title <- TRUE
+    }
   }
 
   n_page <- length(x$body)
   header <- rep(x$header %||% "", n_page)
-  if (hide_title && x$shared) header[1] <- ""
+  if (hide_title) header[1] <- ""
 
   pages <- paste(
     x$page,
@@ -207,10 +211,12 @@ encode_list_item <- function(tbl, used_line, title) {
 
   # Lines on the last page
   used <- sum(x$info$nrow[x$info$page == x$info$page[nrow(x$info)]]) +
-    line$col_header + line$title + line$subline + nrow_subline_by(tbl)
+    line$col_header + line$title + line$subline + nrow_subline_by(tbl) +
+    line$footnote + line$source
   if (x$shared && n_page == 1) {
     used <- used + used_line
-    x$header <- title
+    # A table without title is part of the title above it
+    x$header <- x$header %||% title
   }
 
   list(start = x$start, pages = pages, shared = x$shared, used_line = used, title = x$header)

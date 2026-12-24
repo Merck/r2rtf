@@ -285,6 +285,10 @@ test_that("a table of a list starts below the table before it", {
   # The footnote is below the last table
   expect_equal(layout(rtf_footnote(list_table(1, 4), "Footnote"), list_table(2, 4)), c(5, 3))
 
+  # The footnote and source of a table between two tables are lines of its page
+  two <- rtf_source(rtf_footnote(list_table(2, 2), "Footnote"), "Source")
+  expect_equal(suppressMessages(layout(list_table(1, 2), two, list_table(3, 8))), c(5, 7))
+
   # A section of new_page and subline_by starts a new page
   expect_equal(layout(list_table(1, 2), list_table(2, 2, page_by = "g", new_page = TRUE), list_table(3, 2)), c(2, 4))
   expect_equal(layout(list_table(1, 2), list_table(2, 2, subline_by = "g"), list_table(3, 2)), c(2, 4))
@@ -301,6 +305,19 @@ test_that("the titles of a list of tables are displayed", {
   expect_equal(title(one, rtf_title(list_table(2, 12), "Title 1")), list("Title 1", "Title 1"))
   expect_equal(title(one, rtf_title(list_table(2, 11), "Title 2")), list(c("Title 1", "Title 2"), "Title 2"))
   expect_equal(title(one, list_table(2, 12)), list("Title 1", character()))
+
+  # The title above the third table is that of the second table, if it has one
+  two <- rtf_title(list_table(2, 1), "Title 2")
+  three <- rtf_title(list_table(3, 9), "Title 2")
+  expect_equal(title(one, two, three), list(c("Title 1", "Title 2"), "Title 2"))
+  three <- rtf_title(list_table(3, 9), "Title 1")
+  expect_equal(title(one, list_table(2, 1), three), list("Title 1", "Title 1"))
+
+  # There is only space for the column header and first row without the title
+  one <- rtf_title(list_table(1, 6), "Title 1")
+  page <- list_pages(list(one, rtf_title(list_table(2, 9), "Title 1")))
+  expect_equal(lengths(list_rows(page)), c(7, 8))
+  expect_equal(title(one, rtf_title(list_table(2, 9), "Title 1")), list("Title 1", "Title 1"))
 })
 
 test_that("page numbers of a list of tables are those of the document", {
