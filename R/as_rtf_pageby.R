@@ -209,9 +209,10 @@ as_rtf_pageby <- function(tbl) {
     pageby_header$index <- pageby_header$index - 0.1
     pageby_header <- pageby_header[order(pageby_header$index), ]
 
-    # Use id because page_id is the same if a page_by section is in more than one subline
+    # Use the same columns as in merge(). page_id is the same if a page_by section is in more
+    # than one subline, and id can be the same for different sections if values have a hyphen
     rtf_pageby_header <- lapply(split(pageby_header, pageby_header$page), function(x) {
-      rtf_row_encode[which(pageby_dict$id %in% x$id)]
+      rtf_row_encode[which(pageby_dict$page_id %in% x$page_id & pageby_dict$id %in% x$id)]
     })
     rtf_pageby_header <- unlist(rtf_pageby_header)
 
