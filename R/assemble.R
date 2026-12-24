@@ -81,20 +81,29 @@ assemble_rtf <- function(input,
     color <- unique(unlist(lapply(rtf, `[[`, "color")))
   }
 
-  # A section without a page header has the header of the section before it. A file from
-  # assemble_rtf() can have more than one section
+  # A file from assemble_rtf() can have more than one section
   body <- vapply(rtf, `[[`, character(1), "body")
-  first_section <- sub("\\\\sect\\}.*", "", body)
+  end <- regexpr("\\\\\\\\(*SKIP)(*FAIL)|\\\\sect(?![a-z])", body, perl = TRUE)
+  end <- ifelse(end < 0, nchar(body) + 1, end)
+  section <- substr(body, 1, end - 1)
+  other_section <- substring_from(body, end)
+
+  # Each file starts on a new page. A word processor can write another type for its first section
+  type <- "\\\\\\\\(*SKIP)(*FAIL)|\\\\sbk(none|col|even|odd)(?![a-z])"
+  section[-1] <- gsub(type, "\\\\sbkpage", section[-1], perl = TRUE)
+  section[-1] <- vapply(section[-1], separate_table, character(1), USE.NAMES = FALSE)
+
+  # A section without a page header has the header of the section before it. An empty paragraph is
+  # as small as the one of the section break, because a page can be full
   for (name in c("footer", "header")) {
     in_file <- grepl(paste0("{\\", name), body, fixed = TRUE)
-    in_first_section <- grepl(paste0("{\\", name), first_section, fixed = TRUE)
-    empty <- !in_first_section & cumsum(in_file) - in_file > 0
-    body[empty] <- paste0("{\\", name, "\\pard\\par}\n", body[empty])
+    in_section <- grepl(paste0("{\\", name), section, fixed = TRUE)
+    empty <- !in_section & cumsum(in_file) - in_file > 0
+    section[empty] <- paste0("{\\", name, "\\pard\\fs2\\par}\n", section[empty])
   }
 
   # The section break is in a small paragraph, so it does not need a new page
-  body[-1] <- vapply(body[-1], separate_table, character(1), USE.NAMES = FALSE)
-  body <- paste0("\\sectd\n", body, collapse = "\n{\\pard\\fs2\\sect}\n")
+  body <- paste0("\\sectd\n", section, other_section, collapse = "\n{\\pard\\fs2\\sect}\n")
 
   rtf <- c(
     as_rtf_init(),
@@ -283,27 +292,34 @@ renumber_colors <- function(x, number) {
 #'
 #' @noRd
 separate_table <- function(x) {
-  # The page header and page footer are not between the section break and the table
-  text <- x
-  for (name in c("header", "footer")) {
-    group <- rtf_group(text, paste0("{\\", name))
-    if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
-  }
+  # The table, and groups that are not displayed between the section break and the table. Fields and
+  # pictures also have groups that start with `\*`. Escaped characters are skipped
+  code <- paste0(
+    "\\\\[\\\\{}](*SKIP)(*FAIL)|\\\\trowd(?![a-z])|",
+    "\\{\\\\(header|footer|stylesheet|info|\\*\\\\(?!fldinst|shppict))"
+  )
+  brace <- find_brace(x)
+  before <- ""
+  start <- 1
+  for (position in gregexpr(code, x, perl = TRUE)[[1]]) {
+    # There is no match, or it is part of a group that is not displayed
+    if (position < start) next
 
-  # A displayed text such as "\\trowd" has two backslashes
-  table <- "\\trowd\\trgaph"
-  position <- regexpr(table, text, fixed = TRUE)
-  if (position < 0) {
-    return(x)
-  }
+    before <- paste0(before, substr(x, start, position - 1))
+    if (substr(x, position, position) == "{") {
+      start <- group_end(position, brace) + 1
+      next
+    }
 
-  before <- substr(text, 1, position - 1)
-  n_line <- lengths(regmatches(before, gregexpr("\\par}", before, fixed = TRUE)))
-  is_empty <- !nzchar(gsub("\\\\[a-z]+-?[0-9]* ?|[{}[:space:]]", "", before))
-  if (!is_empty || n_line >= 2) {
-    return(x)
+    n_line <- lengths(regmatches(before, gregexpr("\\\\par(?![a-z])", before, perl = TRUE)))
+    is_empty <- !nzchar(gsub("\\\\[a-z]+-?[0-9]* ?|[{}[:space:]]", "", before))
+    if (is_empty && n_line < 2) {
+      line <- strrep("{\\pard\\fs2\\par}\n", 2 - n_line)
+      x <- paste0(substr(x, 1, position - 1), line, substring_from(x, position))
+    }
+    break
   }
-  sub(table, paste0(strrep("{\\pard\\fs2\\par}\n", 2 - n_line), table), x, fixed = TRUE)
+  x
 }
 
 #' Find a Group in an RTF Document
@@ -326,8 +342,14 @@ rtf_group <- function(x, start, brace = find_brace(x)) {
   if (is.na(first)) {
     return(NULL)
   }
+  substr(x, brace$position[first], group_end(brace$position[first], brace))
+}
+
+# Position of the brace that ends the group with the brace at `start`
+group_end <- function(start, brace) {
+  first <- match(start, brace$position)
   last <- which(brace$depth < brace$depth[first] & seq_along(brace$depth) > first)[1]
-  substr(x, brace$position[first], brace$position[last])
+  brace$position[last]
 }
 
 # Position of the braces that start and end groups, and the number of open groups after each one

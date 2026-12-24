@@ -59,6 +59,42 @@ test_that("a conversion without output is an error", {
   expect_error(write_docx(x, file.path(directory, "a.docx")), "File conversion error")
 })
 
+test_that("different files with the same output file are an error", {
+  skip_on_os("windows")
+
+  # This program creates the file, as LibreOffice does
+  directory <- tempfile("program")
+  dir.create(directory)
+  program <- file.path(directory, "soffice")
+  writeLines(c(
+    "#!/bin/sh",
+    "if [ \"$1\" = \"--version\" ]; then echo \"LibreOffice 24.2\"; exit; fi",
+    "cp \"$7\" \"$6/$(basename \"$7\" .rtf).$4\""
+  ), program)
+  Sys.chmod(program, "755")
+  old <- options(r2rtf.libreoffice = program)
+  on.exit(options(old))
+
+  file <- file.path(directory, c("study1", "study2", "study2"), c("ae.rtf", "dm.rtf", "ae.rtf"))
+  for (path in file) write_rtf("{\\rtf1 a}", path)
+  output <- file.path(directory, "output")
+  dir.create(output)
+  for (overwrite in c(FALSE, TRUE)) {
+    expect_error(
+      rtf_convert_format(file, output_dir = output, overwrite = overwrite),
+      paste0("`input` has different files with the output file .*ae.pdf: ", file[1], ", ", file[3], "$")
+    )
+  }
+  expect_error(rtf_convert_format(file[1:2], output_file = c("a", "a"), output_dir = output), "different files")
+  expect_equal(list.files(output), character(0))
+
+  expect_equal(rtf_convert_format(file[1:2], output_dir = output), file.path(output, c("ae.pdf", "dm.pdf")))
+  # The same file has the same output
+  same <- c(file[1], file.path(directory, "output", "..", "study1", "ae.rtf"))
+  expect_equal(rtf_convert_format(same, output_dir = output), rep(file.path(output, "ae.pdf"), 2))
+  expect_equal(list.files(output), c("ae.pdf", "dm.pdf"))
+})
+
 test_that("files with special characters in the name are written", {
   directory <- file.path(tempfile("output"), "new directory")
   x <- data.frame(a = 1) |>
@@ -153,6 +189,68 @@ test_that("each paragraph of a text is part of the HTML file", {
     write_html(file)
   html <- gsub("<[^>]*>|\\s", "", paste(readLines(file, warn = FALSE), collapse = " "))
   expect_match(html, "title1title2C:\\params\\title3", fixed = TRUE)
+})
+
+test_that("page numbers in an HTML file are those of the RTF file", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if(inherits(try(find_libreoffice(), silent = TRUE), "try-error"), "LibreOffice is not installed")
+
+  text <- "\\pagenumber of \\pagefield"
+  x <- data.frame(a = rep("x", 30)) |>
+    rtf_page(nrow = 20) |>
+    rtf_page_header(paste("Header", text)) |>
+    rtf_page_footer("Footer \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_title(paste("Title", text)) |>
+    rtf_body() |>
+    rtf_encode()
+  file <- tempfile(fileext = ".html")
+  on.exit(unlink(file), add = TRUE)
+  number <- function(x) {
+    html <- paste(readLines(write_html(x, file), warn = FALSE), collapse = " ")
+    html <- gsub("\\s+", " ", gsub("<[^>]*>", " ", html))
+    regmatches(html, gregexpr("(Header|Title|Footer) [0-9]+ of [0-9]+", html))[[1]]
+  }
+  # The page header and page footer are displayed once
+  expect_equal(number(x), c("Header 1 of 2", "Title 1 of 2", "Title 2 of 2", "Footer 1 of 2"))
+
+  # The second file has a page number that starts again
+  input <- write_rtf(x, tempfile(fileext = ".rtf"))
+  output <- assemble_rtf(c(input, input), tempfile(fileext = ".rtf"))
+  expect_equal(
+    grep("Title", number(readLines(output)), value = TRUE),
+    c("Title 1 of 4", "Title 2 of 4", "Title 1 of 4", "Title 2 of 4")
+  )
+})
+
+test_that("fields for page numbers are replaced", {
+  total <- "{\\field{\\*\\fldinst NUMPAGES }}"
+  break_page <- "{\\pard\\fs2\\par}\\page{\\pard\\fs2\\par}"
+  break_section <- "{\\pard\\fs2\\sect}"
+
+  expect_equal(
+    replace_page_fields(c(
+      paste("\\chpgn  of", total), "", "\\tab\\chpgn\\b x", break_page, "\\chpgn \\page \\chpgn",
+      break_section, "\\sectd", "\\chpgn", break_section, "\\pgnrestart\\pgnstarts1",
+      paste0("\\chpgn /", total), break_page, "\\chpgn "
+    )),
+    c(
+      "{1} of {6}", "", "\\tab{1}\\b x", break_page, "{2}\\page {3}",
+      break_section, "\\sectd", "{4}", break_section, "\\pgnrestart\\pgnstarts1",
+      "{1}/{6}", break_page, "{2}"
+    )
+  )
+
+  # Displayed text, and other names
+  text <- c("\\\\chpgn \\\\page \\*", "\\pagebb\\chpgnx", "NUMPAGES")
+  expect_equal(replace_page_fields(text), text)
+  expect_equal(replace_page_fields(c(text, "\\\\\\chpgn")), c(text, "\\\\{1}"))
+
+  # A file of another program can have bytes that are not valid, or UTF-8
+  byte <- lapply(list(0xE9, c(0xC3, 0xA9)), function(x) c(as.raw(x), charToRaw(" \\chpgn")))
+  text <- vapply(byte, rawToChar, character(1))
+  expect_silent(x <- replace_page_fields(text))
+  expect_equal(lapply(x, charToRaw), lapply(byte, function(x) c(x[1:(length(x) - 6)], charToRaw("{1}"))))
 })
 
 test_that("figures are part of the HTML file", {

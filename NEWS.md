@@ -219,6 +219,11 @@ The differences between both packages that remain are listed in
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that
   starts with a table has empty lines of 1 point before it, because LibreOffice needs them to
   display the sections.
+  - A file without a page header or page footer has an empty one of 1 point after a file that has one.
+    Only a page that is completely full can still continue on another page (pharmaverse/rtflite#411).
+  - Each file starts on a new page, also if it was opened and saved in LibreOffice. The fonts of
+    all files must have the same numbers, for example if all files were saved in LibreOffice
+    (pharmaverse/rtflite#412).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).
@@ -412,6 +417,9 @@ The differences between both packages that remain are listed in
 - `write_html()` writes all lines of a title if they have different values of
   `text_justification`, and the text after a `\par` in a title, subline, footnote, or source that is
   not displayed as a table. Before, only the first line was in the HTML file.
+- `write_html()` writes the page numbers of the RTF file for `\pagenumber`, `\pagefield`, and
+  `\pagenumber_hardcoding` in a page header or page footer. Before, LibreOffice displayed wrong
+  numbers, for example `Page 0 of 2` on the first page (pharmaverse/rtflite#414).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
@@ -419,6 +427,9 @@ The differences between both packages that remain are listed in
   `parallel::mclapply()`. Before, some files were missing (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
+- The internal function `rtf_convert_format()` stops if different input files have the same output
+  file, for example `a/ae.rtf` and `b/ae.rtf`, and does not write a file. Before, only the output of
+  the last file was kept (pharmaverse/rtflite#413).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
