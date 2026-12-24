@@ -58,7 +58,7 @@ assemble_rtf <- function(input,
 
   # assemble RTF
   # Names of the files would be part of the names of the fonts
-  rtf <- lapply(unname(input), function(x) read_rtf_parts(paste(readLines(x, warn = FALSE), collapse = "\n"), file = x))
+  rtf <- lapply(unname(input), function(x) read_rtf_parts(read_rtf_file(x), file = x))
 
   # Fonts of all files
   font <- unlist(lapply(rtf, `[[`, "font"))
@@ -129,6 +129,13 @@ check_assemble_files <- function(input, output, extension) {
   }
 }
 
+# RTF code is ASCII. r2rtf 1.3.1 and earlier versions also wrote other characters, in the encoding of
+# the R session
+read_rtf_file <- function(file) {
+  x <- as_utf8(paste(readLines(file, warn = FALSE), collapse = "\n"))
+  if (grepl("[^\x01-\x7F]", x, perl = TRUE)) escape_unicode(x) else x
+}
+
 #' Split an RTF Document into Parts
 #'
 #' @param x A character string with an RTF document that r2rtf or rtflite created.
@@ -144,12 +151,15 @@ read_rtf_parts <- function(x, file) {
   }
 
   brace <- find_brace(x)
-  n_brace <- length(brace$depth)
-  if (brace$depth[n_brace] != 0) {
+  end <- which(brace$depth == 0)[1]
+  if (is.na(end)) {
     stop("`input` has a file with a group that is not complete. Is the end of the file missing? ", file, call. = FALSE)
   }
-  # Ignore text after the document
-  x <- substr(x, 1, brace$position[n_brace])
+  if (end < length(brace$depth)) {
+    stop("`input` has a file with braces after the end of the document. Has a brace no pair? ", file, call. = FALSE)
+  }
+  # Ignore other text after the document
+  x <- substr(x, 1, brace$position[end])
   font_table <- rtf_group(x, "{\\fonttbl", brace)
   color_table <- rtf_group(x, "{\\colortbl", brace)
 
@@ -291,21 +301,23 @@ separate_table <- function(x) {
 #' @noRd
 rtf_group <- function(x, start, brace = find_brace(x)) {
   position <- regexpr(start, x, fixed = TRUE)
-  first <- match(position, brace$position)
-  if (is.na(first)) {
+  if (position < 0) {
     return(NULL)
   }
+  first <- match(position, brace$position)
   last <- which(brace$depth < brace$depth[first] & seq_along(brace$depth) > first)[1]
   substr(x, position, brace$position[last])
 }
 
 # Position of the braces that start and end groups, and the number of open groups after each one
 find_brace <- function(x) {
-  # Braces of the displayed text, such as "\\{", are not part of a group
-  position <- gregexpr("[{}]", gsub("\\\\[\\\\{}]", "  ", x))[[1]]
+  # Braces of the displayed text, such as "\\{", are not part of a group. The code points are much
+  # faster than substring() if the text has characters that are not ASCII
+  code <- utf8ToInt(enc2utf8(gsub("\\\\[\\\\{}]", "  ", x)))
+  position <- which(code %in% utf8ToInt("{}"))
   list(
-    position = as.vector(position),
-    depth = cumsum(ifelse(substring(x, position, position) == "{", 1, -1))
+    position = position,
+    depth = cumsum(ifelse(code[position] == utf8ToInt("{"), 1, -1))
   )
 }
 

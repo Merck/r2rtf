@@ -463,6 +463,13 @@ test_that("a list of tables has one page header and one page footer", {
     expect_equal(count("\\pgnrestart", x), 1)
   }
 
-  expect_error(rtf_encode(list(rtf_page_header(one, "A"), rtf_page_header(two, "B"))), "Page header must be the same")
-  expect_error(rtf_encode(list(rtf_page_footer(one, "A"), rtf_page_footer(two, "B"))), "Page footer must be the same")
+  expect_error(rtf_encode(list(rtf_page_header(one, "A"), rtf_page_header(two, "B"))), "Page header must have the same text")
+  expect_error(rtf_encode(list(rtf_page_footer(one, "A"), rtf_page_footer(two, "B"))), "Page footer must have the same text")
+
+  # Also for a table that is not displayed
+  empty <- rtf_body(data.frame(a = character()), as_colheader = FALSE)
+  expect_error(rtf_encode(list(rtf_page_header(empty, "A"), rtf_page_header(one, "B"), two)), "Page header must")
+  for (tbl in list(list(one, rtf_page_header(empty, "A"), two), list(rtf_page_header(empty, "A"), one))) {
+    expect_equal(count("{\\header", rtf_encode(tbl)$body), 1)
+  }
 })

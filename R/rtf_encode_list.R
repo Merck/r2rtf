@@ -83,21 +83,6 @@ rtf_encode_list <- function(tbl) {
     stop("Only page_source = 'last' is supported in list")
   }
 
-  # All pages are in one section, so the document has one page header and one page footer
-  for (area in c("header", "footer")) {
-    name <- paste0("rtf_page_", area)
-    code <- lapply(tbl, as_rtf_page_area, area = area)
-    first <- which(!vapply(code, is.null, logical(1)))[1]
-    if (length(unique(code[!vapply(code, is.null, logical(1))])) > 1) {
-      stop("Page ", area, " must be the same. Write a file for each table and use `assemble_rtf()` for ",
-        "different page ", area, "s",
-        call. = FALSE
-      )
-    }
-    if (!is.na(first)) attr(tbl[[1]], name) <- attr(tbl[[first]], name)
-    tbl[-1] <- lapply(tbl[-1], `attr<-`, name, NULL)
-  }
-
   # The font table of the first table is used for all tables
   if (any(vapply(tbl, function(x) isTRUE(attr(x, "page")$use_i18n) || uses_font(x, 11), logical(1)))) {
     attr(tbl[[1]], "page")$use_i18n <- TRUE
@@ -222,6 +207,25 @@ encode_list_item <- function(tbl, used_line, same_title) {
   if (shared && n_page == 1) used <- used + used_line
 
   list(start = x$start, pages = pages, shared = shared, used_line = used)
+}
+
+# All pages are in one section, so the document has one page header and one page footer. They can
+# belong to any table, and become those of the first table
+share_page_area <- function(tbl) {
+  for (area in c("header", "footer")) {
+    name <- paste0("rtf_page_", area)
+    has_area <- which(!vapply(tbl, function(x) is.null(attr(x, name)), logical(1)))
+    code <- lapply(tbl[has_area], function(x) as_rtf_page_area(resolve_attributes(x), area))
+    if (length(unique(code)) > 1) {
+      stop("Page ", area, " must have the same text and format in all tables. Write a file for each table and ",
+        "use `assemble_rtf()` for different page ", area, "s",
+        call. = FALSE
+      )
+    }
+    if (length(has_area) > 0) attr(tbl[[1]], name) <- attr(tbl[[has_area[1]]], name)
+    tbl[-1] <- lapply(tbl[-1], `attr<-`, name, NULL)
+  }
+  tbl
 }
 
 # Remove tables without rows and column header, because they have nothing to display. The next

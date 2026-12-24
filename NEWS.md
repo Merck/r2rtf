@@ -44,10 +44,12 @@
   and the output did not have the missing tables. A directory is not an input file
   (pharmaverse/rtflite#302).
 - `assemble_rtf()` stops if the end of an input file is missing, for example because the program
-  that wrote it was stopped. The message has the name of the file (pharmaverse/rtflite#386).
+  that wrote it was stopped, or if a brace has no pair. The message has the name of the file
+  (pharmaverse/rtflite#386).
 - `rtf_encode()` stops if the tables of a list have different page headers or different page
-  footers, because a document has one of each. Use `assemble_rtf()` for them. Before, LibreOffice
-  displayed the first one on all pages (pharmaverse/rtflite#349).
+  footers, also if only the format is different, because a document has one of each. Use
+  `assemble_rtf()` for them. Before, LibreOffice displayed the first one on all pages
+  (pharmaverse/rtflite#349).
 - `write_rtf()`, `write_docx()`, `write_html()`, and `write_pdf()` stop if the text does not
   start with `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the
   values of the table as text (pharmaverse/rtflite#304).
@@ -158,8 +160,10 @@
   (pharmaverse/rtflite#313).
 - The page header and page footer are written once for a document, and not for each page.
   `\pagenumber_hardcoding` is a field in them. Before, LibreOffice displayed the number of the
-  first page on all pages, also in the files of `write_pdf()` and `write_docx()`
-  (pharmaverse/rtflite#349).
+  first page on all pages, also in the files of `write_pdf()` and `write_docx()`. In a document from
+  `assemble_rtf()`, the page numbers start again in a file with this field, so `\pagenumber` in the
+  files after it is not the page of the document. With `verbose = TRUE`, `page` and `margin` of
+  `rtf_encode()` have one value for each page (pharmaverse/rtflite#349).
 - `assemble_rtf()` writes each file as a section with its own page size, orientation,
   margins, page header, and page footer. Before, all pages had the orientation of the
   last file and the page header of the first file (pharmaverse/rtflite#265). A section that

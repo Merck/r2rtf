@@ -248,3 +248,25 @@ test_that("the result with verbose = TRUE is written as a document", {
   read <- function(rtf) readLines(write_rtf(rtf, file))
   expect_equal(read(rtf_encode(tbl, verbose = TRUE)), read(rtf_encode(tbl)))
 })
+
+test_that("the page header has a field for the number of the page in other formats", {
+  skip_if(
+    inherits(try(find_libreoffice(), silent = TRUE), "try-error"),
+    "LibreOffice is not installed"
+  )
+
+  directory <- tempfile("docx")
+  file <- file.path(directory, "table.docx")
+  data.frame(a = 1:90) |>
+    rtf_page_header("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_body() |>
+    rtf_encode() |>
+    write_docx(file)
+  utils::unzip(file, exdir = directory)
+  header <- list.files(file.path(directory, "word"), "^header", full.names = TRUE)
+  header <- vapply(header, function(x) paste(readLines(x, warn = FALSE), collapse = ""), character(1))
+  header <- header[grepl("Page", header)]
+  expect_true(length(header) > 0)
+  expect_true(all(grepl(">\\s*PAGE\\s*<", header)))
+  unlink(directory, recursive = TRUE)
+})

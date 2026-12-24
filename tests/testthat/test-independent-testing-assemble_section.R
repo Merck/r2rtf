@@ -338,8 +338,25 @@ test_that("a file with an incomplete group is an error", {
   cut <- change(sub("\\\\cell.*", "", x))
   expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
   expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  expect_error(assemble(change(c(x, "{x}"))), "braces after the end")
+  expect_error(assemble(change(sub("T1", "T1}", x, fixed = TRUE))), "braces after the end")
   # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
   expect_equal(assemble(change(c(x, "1", "39")), file), assemble(file, file))
+})
+
+test_that("a file of an earlier version can have characters that are not ASCII", {
+  x <- readLines(create("plain.rtf", "T1"))
+  expected <- "{\\f0 T1\\uc1\\u233*}"
+  # In UTF-8 and in Windows-1252, and with a byte order mark
+  for (byte in list(c(0xC3, 0xA9), 0xE9)) {
+    file <- tempfile(fileext = ".rtf")
+    text <- c(charToRaw(sub("T1.*", "T1", paste(x, collapse = "\n"))), as.raw(byte), charToRaw(sub(".*T1", "", paste(x, collapse = "\n"))))
+    writeBin(text, file)
+    expect_silent(y <- assemble(file, file))
+    expect_equal(lengths(gregexpr(expected, y, fixed = TRUE)), 2)
+    writeBin(c(as.raw(c(0xEF, 0xBB, 0xBF)), text), file)
+    if (length(byte) == 2) expect_equal(assemble(file, file), y)
+  }
 })
 
 test_that("a file with more than 1,000,000 characters is complete", {
