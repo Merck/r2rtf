@@ -42,8 +42,8 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   tbl <- resolve_attributes(tbl)
 
   # Update First and Last Border
-  tbl_1 <- update_border_first(tbl)
-  tbl_1 <- update_border_last(tbl_1)
+  tbl_first <- update_border_first(tbl)
+  tbl_1 <- update_border_last(tbl_first)
 
   # Get content
   page <- attr(tbl, "page")
@@ -65,6 +65,17 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
 
   new_page_rtftext <- as_rtf_new_page()
 
+  ## RTF encode for table body
+  as_rtf_body <- if (is.null(pageby$by_var)) as_rtf_table else as_rtf_pageby
+  table_rtftext <- as_rtf_body(tbl_1)
+
+  # The first page is also the last page if there is only one
+  one_page <- length(unique(attr(table_rtftext, "info")$page)) == 1
+  if (one_page && "first" %in% c(page$page_footnote, page$page_source)) {
+    tbl_1 <- update_border_last(tbl_first, one_page = TRUE)
+    table_rtftext <- as_rtf_body(tbl_1)
+  }
+
   ## rtf encode for column header
   colheader_rtftext_1 <- paste(unlist(as_rtf_colheader(tbl_1)), collapse = "\n") # First page
   colheader_rtftext <- paste(unlist(as_rtf_colheader(tbl)), collapse = "\n") # Rest of page
@@ -76,13 +87,6 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   ## rtf encode for source
   source_rtftext_1 <- paste(as_rtf_source(tbl_1), collapse = "\n") # Last page
   source_rtftext <- paste(as_rtf_source(tbl), collapse = "\n") # Rest of pages
-
-  ## RTF encode for table body
-  if (is.null(pageby$by_var)) {
-    table_rtftext <- as_rtf_table(tbl_1)
-  } else {
-    table_rtftext <- as_rtf_pageby(tbl_1)
-  }
 
   ## RTF encoding for subline_by row
   info <- attr(table_rtftext, "info")
@@ -125,14 +129,14 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
 
   # Footnote RTF encoding by page
   footnote_rtftext <- switch(page$page_footnote,
-    first = c(footnote_rtftext, rep("", n_page - 1)),
+    first = c(if (one_page) footnote_rtftext_1 else footnote_rtftext, rep("", n_page - 1)),
     last  = c(rep("", n_page - 1), footnote_rtftext_1),
     all   = c(rep(footnote_rtftext, n_page - 1), footnote_rtftext_1)
   )
 
   # Source RTF encoding by page
   source_rtftext <- switch(page$page_source,
-    first = c(source_rtftext, rep("", n_page - 1)),
+    first = c(if (one_page) source_rtftext_1 else source_rtftext, rep("", n_page - 1)),
     last  = c(rep("", n_page - 1), source_rtftext_1),
     all   = c(rep(source_rtftext, n_page - 1), source_rtftext_1)
   )

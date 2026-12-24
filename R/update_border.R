@@ -95,6 +95,7 @@ update_border_first <- function(tbl) {
 #' Update last border line type and color type based on page information.
 #'
 #' @param tbl A data frame
+#' @param one_page A boolean value to define if the table has only one page.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -114,38 +115,20 @@ update_border_first <- function(tbl) {
 #'   r2rtf:::update_border_last()
 #'
 #' @noRd
-update_border_last <- function(tbl) {
+update_border_last <- function(tbl, one_page = FALSE) {
   tbl <- resolve_border_color(tbl)
   page <- attr(tbl, "page")
   pageby <- attr(tbl, "rtf_pageby_table")
   footnote <- attr(tbl, "rtf_footnote")
   source <- attr(tbl, "rtf_source")
 
-  if (is.null(source)) {
-    if (is.null(footnote)) {
-      row_last <- "body"
-    } else {
-      if (attr(footnote, "as_table")) {
-        row_last <- "footnote"
-      } else {
-        row_last <- "body"
-      }
-    }
-  } else {
-    if (attr(source, "as_table")) {
-      row_last <- "source"
-    } else {
-      if (is.null(footnote)) {
-        row_last <- "body"
-      } else {
-        if (attr(footnote, "as_table")) {
-          row_last <- "footnote"
-        } else {
-          row_last <- "body"
-        }
-      }
-    }
+  # A footnote or source in the first page is not below the last row of the table
+  is_last <- function(x, location) {
+    !is.null(x) && isTRUE(attr(x, "as_table")) && (one_page || !identical(location, "first"))
   }
+  row_last <- "body"
+  if (is_last(footnote, page$page_footnote)) row_last <- "footnote"
+  if (is_last(source, page$page_source)) row_last <- "source"
 
   if (is.null(page$border_last)) {
     row_last <- "null"

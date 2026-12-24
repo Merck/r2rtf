@@ -23,7 +23,7 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item Calculate number of rows for table content, title, header, footnote and source for each page from `tbl` object.
-#'    \item Calculate number of pages using total number of rows divided by number of rows in each page.
+#'    \item Assign rows to pages using \code{paginate()}.
 #'    \item Extract first and last row for each page, assign border type and color attributes based on input from `rtf_body()`.
 #'    \item Convert to RTF encoding using `rtf_table_content()`.
 #'    \item Combine all components into a single code string.
@@ -64,40 +64,29 @@ as_rtf_table <- function(tbl) {
     table_nrow <- attr(cell_tbl, "cell_nrow")
   }
 
-  rtf_nrow_body <- rtf_nrow
-  if (page$page_title != "all") rtf_nrow_body$title <- 0
-  if (page$page_footnote != "all") rtf_nrow_body$footnote <- 0
-  if (page$page_source != "all") rtf_nrow_body$source <- 0
+  rtf_nrow$subline_by <- nrow_subline_by(tbl)
 
   # Page Dictionary
   page_dict <- data.frame(
     index = index,
     nrow = table_nrow,
-    total = rtf_nrow$page - sum(rtf_nrow_body[-1]),
+    total = page_total(rtf_nrow, page),
     stringsAsFactors = FALSE
   )
 
   row_page <- attr(tbl, "rtf_row_page")
-  if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
-    page_dict$id <- attr(tbl, "rtf_by_subline")$id
-    page_dict$subline <- attr(tbl, "rtf_by_subline")$id
+  subline_id <- attr(tbl, "rtf_by_subline")$id
+  if (!is.null(subline_id)) {
+    page_dict$id <- subline_id
+    page_dict$subline <- subline_id
   }
 
   if (!is.null(row_page)) {
     # Use rows_per_page in rtf_body()
     page_dict$page <- row_page
     check_page_line(page_dict, rtf_nrow, page)
-  } else if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
-    page_dict$page <- unlist(lapply(split(page_dict, page_dict$id), page_dict_page))
-    page_dict$page <- as.numeric(page_dict$id) * 1e6 + page_dict$page
   } else {
-    page_dict$page <- page_dict_page(page_dict)
-  }
-
-  # Move to next page for footnote and data source
-  total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (is.null(row_page) && sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
+    page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page, section = subline_id)
   }
 
   # Remove repeated records if group_by is not null
@@ -138,38 +127,4 @@ as_rtf_table <- function(tbl) {
 
   attr(rtf, "info") <- page_dict
   rtf
-}
-
-# Define page number for each row
-page_dict_page <- function(page_dict) {
-  # Page Number
-  with(page_dict, (cumsum(nrow) - 1) %/% total) + 1
-}
-
-# Warning if a page defined by rows_per_page in rtf_body() has more lines than nrow in rtf_page()
-check_page_line <- function(page_dict, rtf_nrow, page) {
-  line <- as.vector(tapply(page_dict$nrow, page_dict$page, sum)) + rtf_nrow$col_header
-  n_page <- length(line)
-
-  # Add lines to the pages where a component is displayed
-  add_line <- function(line, nrow, location) {
-    index <- switch(location,
-      first = 1,
-      last = n_page,
-      all = seq_len(n_page)
-    )
-    line[index] <- line[index] + nrow
-    line
-  }
-  line <- add_line(line, rtf_nrow$title + rtf_nrow$subline, page$page_title)
-  line <- add_line(line, rtf_nrow$footnote, page$page_footnote)
-  line <- add_line(line, rtf_nrow$source, page$page_source)
-
-  index <- which(line > rtf_nrow$page)
-  if (length(index) > 0) {
-    warning(
-      "Page ", paste(index, collapse = ", "), " defined by rows_per_page has more lines than nrow in rtf_page",
-      call. = FALSE
-    )
-  }
 }

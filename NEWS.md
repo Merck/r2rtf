@@ -12,9 +12,19 @@
   (pharmaverse/rtflite#258).
 - `rtf_footnote("")` does not add an empty row to the table
   (pharmaverse/rtflite#272).
+- Missing values in a `page_by` or `subline_by` column are an error. Before, the rows were
+  displayed in the group above them (pharmaverse/rtflite#267).
+- `rtf_encode()` stops if `nrow` of `rtf_page()` is too small for one row of the table
+  between the title, column header, footnote, and source. The message has the number of lines
+  that are required (pharmaverse/rtflite#266).
 
 ## Changes in output
 
+- A page never has more lines than `nrow` of `rtf_page()`, unless one row is higher than a
+  page, or `rows_per_page` of `rtf_body()` defines the pages. This changes page breaks of
+  tables with rows of more than one line, with `subline_by`, or with a title, footnote, or
+  source in the first page only. Page breaks of other tables only change if a page had more
+  lines than `nrow` (pharmaverse/rtflite#266).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
   command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
   such as `BMI }25` removed the rest of the table, and the text after a backslash was
@@ -75,6 +85,20 @@
 
 ## Bug fixes
 
+- Line breaks in cells, titles, footnotes, and sources are used to define page breaks
+  (pharmaverse/rtflite#266).
+- `border_last` of `rtf_page()` is displayed below the last row of the table if the footnote
+  or source is only in the first page (pharmaverse/rtflite#266).
+- `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
+  such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
+- `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
+- The value `"-----"` removes the row of its variable if there is more than one `page_by`
+  variable (pharmaverse/rtflite#267).
+- The first record of a group with the label `"-----"` is displayed if
+  `pageby_row = "first_row"`. Before, it was removed from the table
+  (pharmaverse/rtflite#267).
+- All `page_by` rows are repeated in the next page if there are three or more `page_by`
+  variables (pharmaverse/rtflite#267).
 - LaTeX commands, such as `\alpha`, are converted to the correct character in R 3.5
   and 3.6. Before, another character was displayed, or `rtf_encode()` stopped with an error
   (pharmaverse/rtflite#257).
