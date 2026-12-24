@@ -132,12 +132,12 @@ rtf_encode_list <- function(tbl) {
   # Encode the tables one after the other. A table starts below the table before it, if there
   # is space for its column header and first row
   pages <- character()
-  used_line <- 0
+  used_line <- NULL
   for (i in seq_along(tbl)) {
     x <- tbl[[i]]
     # Each section of subline_by and new_page starts a new page
     new_page <- attr(x, "rtf_pageby")$new_page || attr(x, "rtf_by_subline")$new_page
-    x <- encode_list_item(x, used_line = if (new_page) 0 else used_line, same_title = same_title[i])
+    x <- encode_list_item(x, used_line = if (!new_page) used_line, same_title = same_title[i])
 
     if (x$shared) {
       last <- length(pages)
@@ -165,7 +165,7 @@ rtf_encode_list <- function(tbl) {
 #'
 #' @param tbl A data frame.
 #' @param used_line The lines that the tables before it use on their last page. If the value
-#' is 0, the table starts a new page.
+#' is `NULL`, the table starts a new page.
 #' @param same_title Are the title and subline the same as those of the table before it?
 #'
 #' @return A list with the RTF code of the header (`start`) and of each page (`pages`), whether the first page is the last
@@ -174,13 +174,14 @@ rtf_encode_list <- function(tbl) {
 #' @noRd
 encode_list_item <- function(tbl, used_line, same_title) {
   line <- attr(rtf_nrow(tbl), "rtf_nrow_meta")
-  # The same title is not repeated in a page
-  if (used_line != 0 && same_title) used_line <- used_line - line$title - line$subline
+  # The same title is not repeated in a page. The result can be 0 or less if this title has more
+  # lines, because the pages have other margins
+  if (!is.null(used_line) && same_title) used_line <- used_line - line$title - line$subline
 
   attr(tbl, "rtf_used_line") <- used_line
   x <- rtf_encode_table(tbl, verbose = TRUE)
   # paginate() starts with page 2 if the first row does not fit below the other tables
-  shared <- used_line != 0 && x$info$page[1] == 1
+  shared <- !is.null(used_line) && x$info$page[1] == 1
 
   n_page <- length(x$body)
   header <- rep(x$header %||% "", n_page)

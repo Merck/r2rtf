@@ -372,6 +372,16 @@ test_that("the same title of a list of tables is displayed once in a page", {
   expect_equal(title(one, rtf_body(rtf_title(rtf_page(tbl, col_width = 5), "Title"))), 1)
   expect_equal(title(one, rtf_page(rtf_body(rtf_title(tbl, "Title", text_font_size = 12L)), col_width = 6)), 1)
   expect_equal(title(one, rtf_body(rtf_title(tbl, "Title", text_font_size = 10))), 2)
+
+  # The same title can have more lines in a table with other margins
+  text <- paste(rep("Title", 25), collapse = " ")
+  create <- function(margin) {
+    rtf_body(rtf_title(rtf_page(data.frame(id = 1), margin = c(margin, margin, 1, 1, 1, 1), col_width = 6), text), as_colheader = FALSE)
+  }
+  line <- function(tbl) attr(rtf_nrow(tbl), "rtf_nrow_meta")$title
+  tbl <- list(create(0.5), create(3.2))
+  expect_equal(vapply(tbl, line, numeric(1)), c(2, 5))
+  expect_length(list_pages(tbl), 1)
 })
 
 test_that("a list with one table is the same as the table", {

@@ -115,7 +115,7 @@ as_rtf_pageby <- function(tbl) {
 
     page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
       section = section, header = page_dict$pageby, repeated = repeated,
-      used_line = attr(tbl, "rtf_used_line") %||% 0
+      used_line = attr(tbl, "rtf_used_line")
     )
   }
 

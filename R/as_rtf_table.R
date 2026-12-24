@@ -83,7 +83,7 @@ as_rtf_table <- function(tbl) {
     check_page_line(page_dict, rtf_nrow, page)
   } else {
     page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
-      section = subline_id, used_line = attr(tbl, "rtf_used_line") %||% 0
+      section = subline_id, used_line = attr(tbl, "rtf_used_line")
     )
   }
 
