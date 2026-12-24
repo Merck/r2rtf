@@ -51,14 +51,13 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
-| Color table | all colors of `grDevices::colors()`, if the document has a color. The number in `\cf` is the position of the color | the colors of the document. All colors with `RTFPage(use_color=True)` | Size of the file |
-| Page header and page footer | for each page. `\pagenumber_hardcoding` is the number of the page | once for the document. `\pagenumber_hardcoding` is a field with the page number | A header that is written once needs a field for the number of the page |
+| Color table | all colors of `grDevices::colors()`, if the document has a color other than black, or with `rtf_page(use_color = TRUE)`. The number in `\cf` is the position of the color | the colors of the document, also if it only has black. All colors with `RTFPage(use_color=True)` | Size of the file |
 | List of tables: page setup | written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
 | List of tables: title, footnote, and source | each table can have its own title. The title is on all pages, the footnote and source are on the last page, and other locations are an error | one title, footnote, and source for the document, in all locations | The components belong to the table in r2rtf, and to the document in rtflite |
 | Footnote and source of a figure with `as_table = TRUE` | a paragraph for the footnote, and a table row for the source | an error | `as_table = TRUE` is the default of `rtf_footnote()` |
 | `assemble_rtf()` | the page settings are before each page | the page settings are once for each file | The files are displayed in the same way |
 | `assemble_docx()` | the path `/a/b.rtf` is `\\a\\b.rtf` in the Word field. The page margins are 2.5 cm | the path is `/a/b.rtf`. The page margins are 1 inch, and 1.25 inch at the left and right | Path of earlier versions, and margins of the officer and python-docx packages |
-| `rtf_colheader("")` | the default header with the names of the columns | `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
+| `rtf_colheader()` and `rtf_colheader("")` | the header with the names of the columns, if the table has no other header | `RTFColumnHeader()` is this header, also below another one. `RTFColumnHeader(text="")` displays no header | `rtf_body(as_colheader = FALSE)` displays no header in r2rtf |
 | Width of Calibri, Georgia, and Cambria, which is used for page breaks | Calibri is measured with Times New Roman, the others with Arial | measured with fonts of the same width | R does not have the widths of these fonts |
 | Width of symbols, such as `≥`, which is used for page breaks | the width of "n" | the width in the font, if it has the symbol | The width in r2rtf does not depend on the R version |
 

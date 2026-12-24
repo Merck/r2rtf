@@ -376,20 +376,31 @@ test_that("Test pagenumber_hardcoding replaces correctly per page", {
 })
 
 test_that("Test pagenumber_hardcoding in page header", {
+  text <- "Page \\pagenumber_hardcoding of \\totalpage \\\\totalpage"
   tbl <- iris[1:100, ] |>
     rtf_page() |>
-    rtf_body() |>
-    rtf_page_header(text = "Page \\pagenumber_hardcoding of \\totalpage")
+    rtf_body()
+  encode <- function(tbl) rtf_encode_table(tbl)$body
+  count <- function(text, x) lengths(regmatches(x, gregexpr(text, x, fixed = TRUE)))
+  n_page <- count("\\page{", encode(tbl)) + 1
+  expect_gt(n_page, 2)
 
-  encoded <- rtf_encode_table(tbl)
+  # The header and footer are written once, so the number of the page is a field
+  x <- encode(rtf_page_footer(rtf_page_header(tbl, text), text))
+  number <- paste0("{\\f0 Page \\chpgn  of ", n_page, " \\\\totalpage}")
+  expect_equal(count("{\\header", x), 1)
+  expect_equal(count("{\\footer", x), 1)
+  expect_equal(count(number, x), 2)
+  expect_equal(count("\\paperw", x), n_page)
+  expect_true(startsWith(x, "{\\header"))
 
-  pages <- strsplit(encoded$body, "\\\\page")[[1]]
-  n_pages <- length(pages)
+  # The numbers start again in each file of assemble_rtf()
+  expect_equal(count("\\pgnrestart", x), 1)
+  expect_match(x, "\\\\footery[0-9]+\n\\\\pgnrestart\\\\pgnstarts1\n")
 
-  for (i in seq_len(min(3, n_pages))) {
-    expect_true(grepl(paste0("Page ", i), pages[i]))
-    expect_true(grepl(paste0("of ", n_pages), pages[i]))
-  }
+  x <- encode(rtf_page_header(tbl))
+  expect_equal(count("{\\header", x), 1)
+  expect_equal(count("\\pgnrestart", x), 0)
 })
 
 test_that("Test pagenumber_hardcoding with totalpage in footnote", {

@@ -117,7 +117,7 @@ rtf_encode <- function(tbl,
         stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
       }
       for (i in seq_along(tbl)) check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))
-      tbl <- remove_empty_table(tbl)
+      tbl <- remove_empty_table(share_page_area(tbl))
       # A list with one table is the same as the table
       if (length(tbl) == 1) {
         return(rtf_encode(tbl[[1]],
