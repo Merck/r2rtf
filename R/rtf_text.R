@@ -23,7 +23,7 @@
 #' @param format  Text format.
 #' @param color Text color.
 #' @param background_color Text background color.
-#' @param text_convert A logical value to convert special characters.
+#' @param text_convert A logical value to convert special characters. Write `"\\_"` or `"\\^"` in a string (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
 #' @param use_i18n Not used. Characters that are not ASCII are always converted.
 #'
 #' @section Specification:

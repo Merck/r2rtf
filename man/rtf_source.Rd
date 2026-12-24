@@ -142,7 +142,8 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_convert}{A logical value to convert LaTeX commands, such as \verb{\\\\alpha}, and the
 shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. RTF control words for characters and
 paragraphs, such as \verb{\\\\line}, are always used. Other backslashes and braces
-are displayed as they are.}
+are displayed as they are. Write \code{"\\\\_"} or \code{"\\\\^"} in a string
+(for example, \code{"SITE\\\\_0011"}) to print a literal underscore or caret.}
 
 \item{as_table}{A logical value to display it as a table.}
 }

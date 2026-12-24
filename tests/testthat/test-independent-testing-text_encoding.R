@@ -9,8 +9,8 @@ is_ascii <- function(x) !grepl("[^\\x01-\\x7F]", x, perl = TRUE, useBytes = TRUE
 test_that("characters that are not ASCII are escaped", {
   text <- c("25\u00b0C", "caf\u00e9", "\u00b1", "\u2265", "\uff1e", "\U0001f600", "\U0001d6fc")
   expected <- c(
-    "25\\uc1\\u176*C", "caf\\uc1\\u233*", "\\uc1\\u177*", "\\uc1\\u8805*", "\\uc1\\u-226*",
-    "\\uc1\\u-10179*\\uc1\\u-8704*", "\\uc1\\u-10187*\\uc1\\u-8452*"
+    "25\\uc1\\u176?C", "caf\\uc1\\u233?", "\\uc1\\u177?", "\\uc1\\u8805?", "\\uc1\\u-226?",
+    "\\uc1\\u-10179?\\uc1\\u-8704?", "\\uc1\\u-10187?\\uc1\\u-8452?"
   )
   expect_equal(encode_text(text), expected)
   expect_equal(encode_text(text, FALSE), expected)

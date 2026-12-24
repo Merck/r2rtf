@@ -94,7 +94,8 @@
 #' @param text_convert A logical value to convert LaTeX commands, such as `\\alpha`, and the
 #'                     shortcuts `^`, `_`, `>=`, and `<=`. RTF control words for characters and
 #'                     paragraphs, such as `\\line`, are always used. Other backslashes and braces
-#'                     are displayed as they are.
+#'                     are displayed as they are. Write `"\\_"` or `"\\^"` in a string
+#'                     (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
 #'
 #' @section Specification:
 #' \if{latex}{

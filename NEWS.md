@@ -14,11 +14,17 @@
 
 ## New features
 
-- Convert `\times` and `\div`. Write `\_` and `\^` for an underscore and a caret
-  (pharmaverse/rtflite#263).
+- Write `\\_` or `\\^` (for example, `"SITE\\_0011"`) to print a literal
+  underscore or caret when `text_convert = TRUE`, while other conversions
+  in the same text still apply (#299).
+- Convert `\times` and `\div`. (pharmaverse/rtflite#263).
 
 ## Bug fixes
 
+- `page_by` section rows are now always on the same page as their first data
+  row. Making room for footnotes and data source on the last page no longer
+  separates them, moves rows from earlier pages, or stops with the error
+  "The page contain now table" (#298).
 - LaTeX commands that start with the name of another command, such as `\langle` and
   `\lneqq`, are converted to their own symbol, and RTF control words such as `\caps`
   are not changed (pharmaverse/rtflite#263).

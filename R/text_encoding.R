@@ -288,7 +288,7 @@ unicode_to_rtf <- function(x, fallback = "*") {
 #' @inheritParams unicode_to_rtf
 #'
 #' @noRd
-escape_unicode <- function(text, fallback = "*") {
+escape_unicode <- function(text, fallback = "?") {
   x <- utf8ToInt(text)
   index <- which(x > 127)
   if (length(index) == 0) {
