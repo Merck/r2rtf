@@ -153,27 +153,25 @@ restore_repeated_value <- function(tbl, original, group_by, by) {
       (has_first(!duplicated(group_of(i))[row]) || has_first(!duplicated(group_of(i)[row])))
   }
   use_same_row <- is.unsorted(row) && all(vapply(seq_along(group_by), is_only_removed, NA))
-  if (!use_same_row) row <- seq_len(nrow(tbl))
 
   for (i in seq_along(group_by)) {
     name <- group_by[i]
-    value <- as.character(tbl[[name]])
-    group <- group_of(i)[row]
-    was_empty <- is_empty(before[[name]][row])
     if (use_same_row) {
-      removed <- is_empty(value) & !was_empty
-      value[removed] <- before[[name]][row][removed]
+      value <- before[[name]][row]
     } else {
+      value <- as.character(tbl[[name]])
+      group <- group_of(i)
       # Position of the last value with text, up to each value
       above <- cummax(ifelse(is_empty(value), 0, seq_along(value)))
-      removed <- which(is_empty(value) & !was_empty & above > 0)
+      removed <- which(is_empty(value) & !is_empty(before[[name]]) & above > 0)
       removed <- removed[group[above[removed]] == group[removed]]
       value[removed] <- value[above[removed]]
-    }
 
-    # NA can be replaced with "" if repeated values are removed
-    empty <- which(is_empty(value))
-    value[empty] <- value[empty][match(group[empty], group[empty])]
+      # NA and "" in adjacent rows of a group are the same value
+      empty <- which(is_empty(value))
+      run <- cumsum(c(TRUE, diff(group) != 0 | diff(is_empty(value)) != 0))
+      value[empty] <- value[match(run[empty], run)]
+    }
     tbl[[name]] <- value
   }
   tbl

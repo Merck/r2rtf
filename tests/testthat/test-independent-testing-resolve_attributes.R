@@ -457,6 +457,12 @@ test_that("empty values of group_by are values of their own", {
   # A new value is only for its row if the other rows were empty before
   x$g[4] <- "B"
   expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "g", NULL)$g, c("", "A", "A", "B", ""))
+
+  # NA and "" are different values if a value is between them
+  df <- data.frame(g = c("", "X", NA), n = 1:3, stringsAsFactors = FALSE)
+  x <- rtf_body(data.frame(g = "", n = 1:3, stringsAsFactors = FALSE), group_by = "g")
+  x$g <- df$g
+  expect_identical(rtf(x), rtf(rtf_body(df, group_by = "g")))
 })
 
 test_that("formats stay in their row if other rows are the labels", {
