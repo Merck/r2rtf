@@ -199,9 +199,16 @@ read_rtf_parts <- function(x, file) {
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
 
   # Word processors write many fonts with a group in them, such as `{\*\falt Arial}`. The number of a
-  # font that is not used can be another font in other files
+  # font that is not used can be another font in other files. Text repeats the font of its style
+  text <- body
+  for (name in c("{\\stylesheet", "{\\*\\listtable")) {
+    group <- rtf_group(x, name, brace)
+    if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
+  }
   is_needed <- vapply(names(font), function(number) {
-    !grepl("^.+\\{", font[[number]]) || grepl(paste0("\\\\f", number, "(?![0-9])"), body, perl = TRUE)
+    # A backslash that is displayed is written as "\\\\"
+    use <- paste0("(?<!\\\\)(\\\\\\\\)*\\\\f", number, "(?![0-9])")
+    !grepl("^.+\\{", font[[number]]) || grepl(use, text, perl = TRUE)
   }, logical(1))
   font <- font[is_needed]
 
@@ -359,10 +366,12 @@ inner_groups <- function(x) {
   vapply(start, function(i) substr(x, i, group_end(i, brace)), character(1))
 }
 
-# Name of a font without its control words, and without groups such as `{\*\falt Arial}`
+# Name of a font without the control words before it, and without groups such as `{\*\falt Arial}`. The
+# name can start with the code of a character, such as `\u23435`
 font_name <- function(x) {
-  x <- gsub("\\{[^{}]*\\}", " ", substr(x, 2, nchar(x) - 1))
-  trimws(sub(";.*$", "", sub("^(\\\\[a-z]+-?[0-9]*|\\s)+", "", x)))
+  x <- substr(x, 2, nchar(x) - 1)
+  while (any(grepl("\\{[^{}]*\\}", x))) x <- gsub("\\{[^{}]*\\}", " ", x)
+  trimws(sub(";.*$", "", sub("^(\\\\(?!uc?-?[0-9])[a-z]+-?[0-9]*|\\s)+", "", x, perl = TRUE)))
 }
 
 # Position of the brace that ends the group with the brace at `start`

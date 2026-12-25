@@ -181,7 +181,18 @@ test_that("fonts with a group in them are fonts of the output", {
   expect_error(assemble(other, file(helvetica)), "fonts have different numbers")
   # The number does not matter if no text has the font
   expected[2] <- "{\\f4\\fmodern Courier New;}"
-  expect_equal(fonts(file(helvetica, "\\f0 Text\\f41 "), other), expected)
+  style <- "{\\stylesheet{\\s1\\f4 Title;}}{\\*\\listtable{\\list{\\listlevel\\f4}}}"
+  for (text in c("\\f0 Text\\f41 ", paste0(style, "\\f0 Text"), "\\f0 C:\\\\f4 folder")) {
+    expect_equal(fonts(file(helvetica, text), other), expected)
+  }
+  expect_error(assemble(file(helvetica, paste0(style, "\\f0 C:\\\\\\f4 Text")), other), "fonts have different numbers")
+
+  # Groups in a group, and names that start with the code of a character
+  nested <- "{\\f4\\froman{\\*\\fontemb\\ftruetype{\\*\\fontfile a.ttf}00ff}Helvetica;}"
+  expect_equal(fonts(file(helvetica), file(nested))[2], helvetica)
+  chinese <- c("{\\f4\\fnil\\fcharset134 \\u23435?\\u20307?;}", "{\\f4\\fnil\\fcharset134 \\u40657?\\u20307?;}")
+  expect_equal(fonts(file(chinese[1]), file(chinese[1]))[2], chinese[1])
+  expect_error(assemble(file(chinese[1]), file(chinese[2])), "fonts have different numbers")
 
   # A font table without groups
   file <- tempfile("saved", fileext = ".rtf")
