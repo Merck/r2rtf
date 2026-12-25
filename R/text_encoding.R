@@ -141,8 +141,9 @@ as_utf8 <- function(text) {
   }
 
   # Without the class of the vector. Classes of the package vctrs, such as those of haven, only
-  # accept some types in the assignments below
-  value <- as.character(text[index])
+  # accept some types in the assignments below. as.character() could change the text, for example
+  # for the package formattable
+  value <- unclass(text)[index]
   declared <- Encoding(value) == "latin1"
   value[declared] <- enc2utf8(value[declared])
 

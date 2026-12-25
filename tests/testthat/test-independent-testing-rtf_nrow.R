@@ -185,7 +185,7 @@ test_that("the lines of a cell do not depend on the locale", {
   expected <- plan(gsub("[^ -~]", "n", text))
   expect_equal(plan(text), expected)
 
-  # The width of a combining character is counted, but strwrap() gives it no width
+  # A combining character is one of the characters of a line, but strwrap() gives it no width
   accent <- paste(rep("re\u0301sume\u0301", 4), collapse = " ")
   expect_equal(plan(accent), plan(gsub("[^ -~]", "n", accent)))
 

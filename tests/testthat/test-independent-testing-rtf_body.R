@@ -707,6 +707,14 @@ test_that("text with a class of the package vctrs is displayed", {
   expect_equal(cell_text(char(c("\u2265 1", "F"))), cell_text(c("\u2265 1", "F")))
 })
 
+test_that("the text of a class with its own format is formatted once", {
+  # Like the class of the package formattable
+  registerS3method("[", "r2rtf_test_format", function(x, i) structure(unclass(x)[i], class = class(x)))
+  registerS3method("as.character", "r2rtf_test_format", function(x, ...) paste0("(", unclass(x), ")"))
+  text <- structure(c("< 65", "\u2265 65"), class = "r2rtf_test_format")
+  expect_equal(cell_text(text), cell_text(c("(< 65)", "(\u2265 65)")))
+})
+
 test_that("columns of other types are displayed as text", {
   expect_equal(cell_text(c("a", NA, "c")), c("a", "", "c"))
   expect_equal(cell_text(factor(c("b", "a", NA))), c("b", "a", ""))
