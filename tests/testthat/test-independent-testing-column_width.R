@@ -147,7 +147,7 @@ test_that("the width 0 has no effect on other labels, and is an error for column
     expect_equal(encode(c(0, 2, 1)), encode(c(1, 2, 1)))
   }
   expect_error(rtf_body(x, page_by = "group", col_rel_width = c(1, 0, 1)), "must be positive; got 1, 0, 1")
-  expect_error(rtf_body(x, page_by = "group", col_rel_width = c(0, 1)), "must be positive")
+  expect_error(rtf_body(x, page_by = "group", col_rel_width = c(0, 1)), "Only `page_by` and `subline_by` columns can")
   expect_error(rtf_body(x, page_by = "group", col_rel_width = 0), "must be positive; got 0")
   expect_error(rtf_colheader(x, "a | b", col_rel_width = 0:1), "must be positive; got 0, 1")
 })
