@@ -58,7 +58,8 @@ The differences between both packages that remain are listed in
 - `NULL` and missing values are an error if an argument needs a value, for example
   `border_width = NULL`, `cell_height = NULL`, `text_font = NULL`, `text_convert = NA`, or
   `page_title = NULL` of `rtf_encode()`. The message has the name of the argument. Before, the RTF
-  was not valid, the text had another font or was `NA`, or the message was about the code of r2rtf.
+  was not valid, the text had another font or was `NA`, or the message was about the code of r2rtf
+  (pharmaverse/rtflite#407).
 - An infinite number, such as `text_indent_left = Inf` or `col_width = Inf`, is an error that names
   the argument. Before, it could be written in the RTF code, for example as `\cellxInf`.
   `nrow = Inf` is also an error. Before, it displayed the table in one page. Use a large number,
