@@ -126,9 +126,9 @@ update_changed_value <- function(tbl) {
 #'
 #' A repeated value is not displayed, so some users remove it from the table. It is still necessary to find
 #' the groups. If the rows have another order now, a removed value is the value of the same row in
-#' `rtf_body()`. If other values are new, the user has new groups for the rows in their present order. Then,
-#' and if the rows have the same order, a removed value gets the value above it in its group. Values that
-#' were empty in `rtf_body()` are values of their own, and stay empty.
+#' `rtf_body()`. If a `group_by` column has other changes too, the user has new groups for the rows in their
+#' present order. Then, and if the rows have the same order, a removed value gets the value above it in its
+#' group. Values that were empty in `rtf_body()` are values of their own, and stay empty.
 #'
 #' @param tbl A data frame.
 #' @param original A list with the values, and the names of the columns and rows in `rtf_body()`.
@@ -140,27 +140,33 @@ restore_repeated_value <- function(tbl, original, group_by, by) {
   before <- stats::setNames(original$value, original$name)
   row <- find_original_row(tbl, original)
   is_empty <- function(x) is.na(x) | x == ""
+  group_of <- function(i) as.integer(group_id(before[c(by, group_by[1:i])], page_by = by))
+
+  # Only repeated values were removed: the other values are those of the same rows, and the first row of
+  # each group has its value, in the order of `rtf_body()` or in the present order
+  is_only_removed <- function(i) {
+    value <- as.character(tbl[[group_by[i]]])
+    moved <- before[[group_by[i]]][row]
+    kept <- !is_empty(value)
+    has_first <- function(is_first) all(kept[is_first] | is_empty(moved[is_first]))
+    !any(kept & is_empty(moved)) && all(value[kept] == moved[kept]) &&
+      (has_first(!duplicated(group_of(i))[row]) || has_first(!duplicated(group_of(i)[row])))
+  }
+  use_same_row <- is.unsorted(row) && all(vapply(seq_along(group_by), is_only_removed, NA))
+  if (!use_same_row) row <- seq_len(nrow(tbl))
 
   for (i in seq_along(group_by)) {
     name <- group_by[i]
     value <- as.character(tbl[[name]])
-    group <- as.integer(group_id(before[c(by, group_by[1:i])], page_by = by))
-    moved <- before[[name]][row]
-    kept <- !is_empty(value)
-
-    # The values that are left are those of the same rows, and each group has at least one of them
-    is_original <- !any(kept & is_empty(moved)) && all(value[kept] == moved[kept])
-    has_value <- group[row] %in% group[row][kept] | is_empty(moved)
-    if (is.unsorted(row) && is_original && all(has_value)) {
-      group <- group[row]
-      was_empty <- is_empty(moved)
-      removed <- !kept & !was_empty
-      value[removed] <- moved[removed]
+    group <- group_of(i)[row]
+    was_empty <- is_empty(before[[name]][row])
+    if (use_same_row) {
+      removed <- is_empty(value) & !was_empty
+      value[removed] <- before[[name]][row][removed]
     } else {
-      was_empty <- is_empty(before[[name]])
       # Position of the last value with text, up to each value
-      above <- cummax(ifelse(kept, seq_along(value), 0))
-      removed <- which(!kept & !was_empty & above > 0)
+      above <- cummax(ifelse(is_empty(value), 0, seq_along(value)))
+      removed <- which(is_empty(value) & !was_empty & above > 0)
       removed <- removed[group[above[removed]] == group[removed]]
       value[removed] <- value[above[removed]]
     }
