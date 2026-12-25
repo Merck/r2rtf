@@ -44,7 +44,7 @@ The differences between both packages that remain are listed in
   - `cell_height` and `cell_justification` have one value, or one value for each row.
   - `col_rel_width` has positive values: one value, or one value for each column
     (pharmaverse/rtflite#271). In `rtf_body()`, it can be 0 for a column in `subline_by` or
-    `page_by`. The rows with the values of this `page_by` column are not displayed. Before, they
+    `page_by`. The rows above the groups of this `page_by` column are not displayed. Before, they
     were written with the RTF code `\cellxNaN`.
   - An argument for a title, subline, footnote, source, page header, or page footer has one
     value, or one value for each line of text.
@@ -196,9 +196,9 @@ The differences between both packages that remain are listed in
   with 1.5 or double line space had more lines than `nrow`. `nrow` of `rtf_page()` can be too small
   now for these lines (pharmaverse/rtflite#421).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
-  command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
-  such as `BMI }25` removed the rest of the table, and the text after a backslash was
-  hidden. Use `\\\\` in an R string for a backslash before a name that is a command
+  command, a shortcut such as `{^a}`, or a known RTF control word. These include the words
+  of a table row, such as `\cell` and `\row`. Before, a value such as `BMI }25` removed the
+  rest of the table, and the text after a backslash was hidden. Use `\\\\` in an R string for a backslash before a name that is a command
   (pharmaverse/rtflite#262).
 - Characters that are not ASCII, such as `°`, `é`, and `≥`, are displayed correctly
   in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
@@ -319,8 +319,9 @@ The differences between both packages that remain are listed in
 
 ## Bug fixes
 
-- A column can have the name `subline` or `nrow`. Before, if one of several `page_by` columns had
-  this name, the text `NA` was at the top of a page, in the place of the first label.
+- A `page_by` column can have the name `subline`, `page`, `pageby`, `nrow`, `total`, or `index`. Before,
+  if there were several `page_by` columns, the text `NA` was at the top of a page, in the place of the
+  first label.
 - `cell_nrow` of `rtf_body()` can be used with `page_by` and `subline_by`
   (pharmaverse/rtflite#297).
 - Text of a file without a declared encoding, for example from `read.csv()`, is displayed

@@ -556,6 +556,15 @@ test_that("RTF code of table rows can be used in text", {
     "\\pard\\intbl\\ql{Left \\cell}\\pard\\intbl\\qr{Page \\chpgn \\cell}{\\row}"
   )
   for (convert in c(TRUE, FALSE)) expect_equal(encode_text(text, convert), text)
+  # Each type of border, and merged cells
+  border <- c(border_type()$rtf_code, vertical_justification()$rtf_code)
+  for (code in unique(border[nzchar(border)])) expect_equal(encode_text(code, FALSE), code)
+
+  # A line end after a cell is not a space at the start of the next one
+  text <- "{\\pard{a \\cell}\r\n\\pard{b \\cell}\n{\\row}}"
+  expect_equal(encode_text(text, FALSE), text)
+  expect_equal(encode_text("{\\b a}\nb {\\b \\\\cell}\nb", FALSE), "{\\b a} b {\\b \\\\cell} b")
+
   # Other words, and words without their number, are displayed
   expect_equal(encode_text("\\cellx \\cells \\row", FALSE), "\\\\cellx \\\\cells \\row")
 })

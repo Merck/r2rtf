@@ -30,7 +30,10 @@ check_col_rel_width <- function(col_rel_width, n_col, is_label = rep(FALSE, n_co
   is_valid <- is.finite(col_rel_width) & col_rel_width > 0
   if (length(col_rel_width) == n_col) is_valid <- is_valid | (is_label & col_rel_width %in% 0)
   if (!all(is_valid)) {
-    stop("`col_rel_width` must be positive; got ", paste(col_rel_width, collapse = ", "), call. = FALSE)
+    stop("`col_rel_width` must be positive; got ", paste(col_rel_width, collapse = ", "),
+      if (any(is_label)) ". Only `page_by` and `subline_by` columns can have the width 0",
+      call. = FALSE
+    )
   }
   if (!length(col_rel_width) %in% c(1, n_col)) {
     stop("`col_rel_width` must have one value for each column (", n_col, "); got ",
