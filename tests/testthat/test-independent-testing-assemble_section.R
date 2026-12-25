@@ -181,7 +181,7 @@ test_that("fonts with a group in them are fonts of the output", {
   expect_error(assemble(other, file(helvetica)), "fonts have different numbers")
   # The number does not matter if no text has the font
   expected[2] <- "{\\f4\\fmodern Courier New;}"
-  style <- "{\\stylesheet{\\s1\\f4 Title;}}{\\*\\listtable{\\list{\\listlevel\\f4}}}"
+  style <- "{\\stylesheet{\\s1\\f4 Title;}}{\\*\\defchp\\f4}{\\*\\listtable{\\list{\\listlevel\\f4}}}"
   for (text in c("\\f0 Text\\f41 ", paste0(style, "\\f0 Text"), "\\f0 C:\\\\f4 folder")) {
     expect_equal(fonts(file(helvetica, text), other), expected)
   }
