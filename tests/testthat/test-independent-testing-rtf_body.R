@@ -697,6 +697,16 @@ test_that("a column that can not be displayed as text is an error with its name"
   expect_error(rtf_body(tbl), "Column `Sepal.Length` of `tbl` is a matrix", fixed = TRUE)
 })
 
+test_that("text with a class of the package vctrs is displayed", {
+  # dplyr loads the packages with the methods of pillar::char(). The class of haven::labelled() has
+  # the same behavior
+  skip_if_not_installed("dplyr")
+  loadNamespace("dplyr")
+  char <- function(x) structure(x, class = c("pillar_char", "vctrs_vctr", "character"))
+  expect_equal(cell_text(char(c("M", NA, "F"))), c("M", "", "F"))
+  expect_equal(cell_text(char(c("\u2265 1", "F"))), cell_text(c("\u2265 1", "F")))
+})
+
 test_that("columns of other types are displayed as text", {
   expect_equal(cell_text(c("a", NA, "c")), c("a", "", "c"))
   expect_equal(cell_text(factor(c("b", "a", NA))), c("b", "a", ""))

@@ -433,6 +433,8 @@ test_that("Test pagenumber_hardcoding survives without extra spaces", {
 })
 
 test_that("a table without rows displays its column header, title, footnote, and source", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   tbl <- data.frame(g = "G", id = "1", x = "a", stringsAsFactors = FALSE)
   # RTF code of the table rows, without the row of data
   row <- function(...) {

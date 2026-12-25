@@ -1,6 +1,8 @@
 rtf <- function(tbl) paste(unlist(rtf_encode(tbl)), collapse = "\n")
 
 test_that("the output does not depend on the order of the calls", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   df <- data.frame(a = c("1", "2"), b = c("x", "y"))
   steps <- list(
     page = function(x) rtf_page(x, orientation = "landscape", nrow = 12),
@@ -111,6 +113,8 @@ test_that("documents with a color have a color table", {
 })
 
 test_that("scalar arguments have an effect", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   df <- data.frame(a = c("1", "2"), b = c("x", "y"))
   base <- list(tbl = df |> rtf_page(use_color = TRUE))
 
@@ -233,6 +237,8 @@ test_that("last_row is deprecated", {
 })
 
 test_that("values that are changed after rtf_body() are displayed", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   long <- paste(rep("long text", 60), collapse = " ")
   df <- data.frame(
     g = rep(c("A", "B", "-----"), each = 4), s = rep(c("S1", "S2"), c(8, 4)), a = "short", n = "10",

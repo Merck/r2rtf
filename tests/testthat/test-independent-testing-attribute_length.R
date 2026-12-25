@@ -39,6 +39,8 @@ test_that("a wrong number of values in a table is an error that names the argume
 })
 
 test_that("one value, a vector for the columns, and a matrix give the same output", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   for (arg in names(value)) {
     x <- value[[arg]]
     call <- function(x) rtf(do.call(rtf_body, c(list(df), setNames(list(x), arg))))

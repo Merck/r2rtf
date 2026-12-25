@@ -59,6 +59,8 @@ test_that("the paragraph of subline_by is a line of the page", {
 })
 
 test_that("pages are not higher than nrow", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   text <- c("a", "a", "line 1\nline 2", long)
   set.seed(1)
   for (k in 1:60) {

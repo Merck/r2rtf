@@ -117,8 +117,12 @@
 #'                     paragraphs, such as `"\\line"`, are always used. Other backslashes and braces
 #'                     are displayed as they are, for example in the path `"C:\\data"`. Write
 #'                     `"\\\\"` in a string for a backslash before the name of a command or control
-#'                     word, as in `"C:\\\\in"`, and `"\\_"` or `"\\^"` (for example, `"SITE\\_0011"`)
-#'                     for a literal underscore or caret.
+#'                     word, as in `"C:\\\\in"`, or before a tilde or hyphen, because `"\\~"` and `"\\-"`
+#'                     are the RTF code of a space without line break and of an optional hyphen.
+#'                     If `text_convert` is `TRUE`, write `"\\_"` or `"\\^"` (for example, `"SITE\\_0011"`)
+#'                     for a literal underscore or caret. If it is `FALSE`, write them without a
+#'                     backslash, because `"\\_"` is the RTF code of a hyphen without line break then.
+#'                     The path `C:\_macros` is `"C:\\\\_macros"` in this case.
 #'
 #' @details
 #' All arguments for text and borders have one value, or one value for each line of the footnote.

@@ -138,6 +138,9 @@ count_line <- function(text, strwidth, size) {
     if (is_divided || any(nchar(strsplit(x, "[ \t\n]")[[1]]) > word_width)) {
       count_line_word(x, width, word_width, is_divided)
     } else {
+      # strwrap() uses the width of the locale for characters that are not ASCII. In Chinese,
+      # Japanese, and Korean locales, symbols such as U+2265 are wide
+      x <- gsub("[^\\x01-\\x7F]", "n", x, perl = TRUE)
       max(1, length(strwrap(x, width = width)))
     }
   }, text[index], width[index], word_width[index], is_divided[index])))

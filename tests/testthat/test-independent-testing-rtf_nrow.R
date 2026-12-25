@@ -171,6 +171,32 @@ test_that("test for rtf-nrow() if 'rtf-nrow' attributes are added correctly for 
   expect_equal(irspagebyrows[1], 1)
 })
 
+test_that("the lines of a cell do not depend on the locale", {
+  plan <- function(text) {
+    tbl <- data.frame(x = text, stringsAsFactors = FALSE) |>
+      rtf_page(col_width = 1.5) |>
+      rtf_body()
+    rtf_encode(tbl, verbose = TRUE)$info$nrow
+  }
+
+  symbol <- "Patients aged \u2265 65 years with \u2265 1 dose"
+  greek <- paste(rep("\u03b1\u03b2\u03b3", 8), collapse = " ")
+  text <- c(symbol, greek)
+  expected <- plan(gsub("[^ -~]", "n", text))
+  expect_equal(plan(text), expected)
+
+  # The width of a combining character is counted, but strwrap() gives it no width
+  accent <- paste(rep("re\u0301sume\u0301", 4), collapse = " ")
+  expect_equal(plan(accent), plan(gsub("[^ -~]", "n", accent)))
+
+  # In these locales, nchar(type = "width") is 2 for some symbols
+  locale <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", locale))
+  for (x in c("zh_CN.UTF-8", "ja_JP.UTF-8", "ko_KR.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", x)))) expect_equal(plan(text), expected)
+  }
+})
+
 test_that("lines of cells with line breaks, wide characters, and formats", {
   plan <- function(text, width = 2.5, ...) {
     tbl <- data.frame(x = text, stringsAsFactors = FALSE) |>
