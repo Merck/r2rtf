@@ -29,7 +29,8 @@ rtf_control_words <- strsplit(paste(
   "par pard intbl ql qr qc qj qd keep keepn hyphpar tqr tqc tqdec",
   # Table rows, for example in a page header with text on the left and right side
   "trowd row cell trql trqr trqc clvertalt clvertalc clvertalb clbrdrt clbrdrl clbrdrb",
-  "clbrdrr brdrs brdrdb",
+  "clbrdrr clvmgf clvmrg brdrs brdrdb brdrth brdrtriple brdrdot brdrdash brdrdashsm brdrdashd",
+  "brdrdashdd brdrdashdotstr brdrwavy brdrwavydb brdremboss brdrengrave brdrframe",
   # Breaks and special characters
   "line tab page column emdash endash emspace enspace qmspace bullet lquote rquote",
   "ldblquote rdblquote zwj zwnj ltrmark rtlmark",
@@ -107,9 +108,9 @@ markup_part <- paste0("(?s)", paste(c(
 
 # Line ends between two words, which would be joined, because programs ignore line ends in RTF
 # code. There is no word before them at the start of a group, and none after them at its end. The code
-# of a picture is left out, because its line ends are not text
+# of a picture and the end of a cell or row are left out, because their line ends are not text
 line_end <- paste0(
-  "\\{\\\\pict(?![a-z])[^{}]*+(*SKIP)(*FAIL)",
+  "(?:\\{\\\\pict(?![a-z])[^{}]*+|(?<!\\\\)\\\\(?:cell|row)(?![a-z]) ?\\}++[\\r\\n]++)(*SKIP)(*FAIL)",
   "|(?<=[^ \\t\\r\\n])(?<!(?<!\\\\)\\{)[\\r\\n]*\\n[\\r\\n]*(?=[^ \\t\\r\\n}])"
 )
 
@@ -233,8 +234,8 @@ as_utf8 <- function(text) {
 #'
 #' These parts of a text value are markup:
 #'
-#' - RTF control words for characters, paragraphs, fields, and pictures, such as
-#'   `\line` and `\fs18`, and the escaped characters `\\`, `\{`, and `\}`.
+#' - RTF control words for characters, paragraphs, table rows, fields, and pictures, such
+#'   as `\line` and `\fs18`, and the escaped characters `\\`, `\{`, and `\}`.
 #' - With `text_convert`, LaTeX commands such as `\alpha`, the shortcuts `^`, `_`,
 #'   `>=`, `<=`, and line breaks, and the page numbers. An underscore or caret is
 #'   written as `\_` or `\^`. Without `text_convert`, a line break is a space.

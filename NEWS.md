@@ -44,7 +44,7 @@ The differences between both packages that remain are listed in
   - `cell_height` and `cell_justification` have one value, or one value for each row.
   - `col_rel_width` has positive values: one value, or one value for each column
     (pharmaverse/rtflite#271). In `rtf_body()`, it can be 0 for a column in `subline_by` or
-    `page_by`. The rows with the values of this `page_by` column are not displayed. Before, they
+    `page_by`. The rows above the groups of this `page_by` column are not displayed. Before, they
     were written with the RTF code `\cellxNaN`.
   - An argument for a title, subline, footnote, source, page header, or page footer has one
     value, or one value for each line of text.
@@ -319,8 +319,9 @@ The differences between both packages that remain are listed in
 
 ## Bug fixes
 
-- A column can have the name `subline` or `nrow`. Before, if one of several `page_by` columns had
-  this name, the text `NA` was at the top of a page, in the place of the first label.
+- A `page_by` column can have the name `subline`, `page`, `pageby`, `nrow`, `total`, or `index`. Before,
+  if there were several `page_by` columns, the text `NA` was at the top of a page, in the place of the
+  first label.
 - `cell_nrow` of `rtf_body()` can be used with `page_by` and `subline_by`
   (pharmaverse/rtflite#297).
 - Text of a file without a declared encoding, for example from `read.csv()`, is displayed

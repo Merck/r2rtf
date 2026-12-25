@@ -56,7 +56,8 @@ or a matrix with several columns is an error. Convert it to text first.}
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 A single value is used for all columns. The width of
 columns in \code{subline_by} and \code{page_by} can be left out. If the width of a
-\code{page_by} column is 0, the rows with its values are not displayed.
+\code{page_by} column is 0, the row above each group with its value is not
+displayed (if \code{pageby_row = "column"}), and the groups do not change.
 Default is NULL for equal column width.}
 
 \item{as_colheader}{A boolean value to indicate whether to add default column header to the table.
