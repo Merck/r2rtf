@@ -200,8 +200,9 @@ read_rtf_parts <- function(x, file) {
   # The body is between the tables and the brace that closes the document
   body <- x
   for (table in c(font_table, color_table)) {
+    # The table before can already be removed with this one
     start <- regexpr(table, body, fixed = TRUE)
-    body <- substring_from(body, start + nchar(table))
+    if (start > 0) body <- substring_from(body, start + nchar(table))
   }
   # With `(?<!\\s)`, the search does not start again at each one of many spaces
   body <- sub("(?<!\\s)\\s*\\}\\s*$", "", body, perl = TRUE)
