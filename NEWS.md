@@ -409,7 +409,6 @@ The differences between both packages that remain are listed in
   recent R versions (pharmaverse/rtflite#261).
 - `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
   such as emoji (pharmaverse/rtflite#261).
-- Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
 - The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last

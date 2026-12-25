@@ -10,7 +10,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -81,7 +81,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -152,7 +152,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -226,7 +226,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -1562,7 +1562,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -2898,7 +2898,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -3628,7 +3628,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -4358,7 +4358,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -4483,7 +4483,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -5100,7 +5100,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }
@@ -5713,7 +5713,7 @@
     {\f4\fswiss\fcharset1\fprq2 Helvetica;}
     {\f5\fswiss\fcharset1\fprq2 Calibri;}
     {\f6\froman\fcharset1\fprq2 Georgia;}
-    {\f7\froman\fcharset1\fprq2 Cambria;}
+    {\f7\ffroman\fcharset1\fprq2 Cambria;}
     {\f8\fmodern\fcharset0\fprq2 Courier New;}
     {\f9\ftech\fcharset2\fprq2 Symbol;}
     }

@@ -8,7 +8,7 @@
     5     5             Helvetica  \\fswiss     \\f4 Helvetica   \\fcharset1
     6     6               Calibri  \\fswiss     \\f5   Calibri   \\fcharset1
     7     7               Georgia  \\froman     \\f6   Georgia   \\fcharset1
-    8     8               Cambria  \\froman     \\f7   Cambria   \\fcharset1
+    8     8               Cambria \\ffroman     \\f7   Cambria   \\fcharset1
     9     9           Courier New \\fmodern     \\f8   Courier   \\fcharset0
     10   10                Symbol   \\ftech     \\f9     Times   \\fcharset2
     11   11                SimSun    \\fnil    \\f10    SimSun \\fcharset134
