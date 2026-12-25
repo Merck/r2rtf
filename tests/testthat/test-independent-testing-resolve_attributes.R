@@ -354,6 +354,39 @@ test_that("rows can have another order after repeated values of group_by were re
   expect_identical(rtf(x), expected)
 })
 
+test_that("removed values of group_by belong to their group if rows are moved", {
+  df <- data.frame(id = rep(c("S1", "S2"), each = 3), n = paste0("n", 1:6), stringsAsFactors = FALSE)
+  removed <- function(x, row) {
+    x$id[duplicated(x$id)] <- ""
+    x[row, ]
+  }
+  x <- rtf_body(df, group_by = "id")
+
+  # Rows are moved in their group
+  row <- c(3, 1, 2, 5, 4, 6)
+  expected <- rtf(rtf_body(df[row, ], group_by = "id"))
+  expect_identical(rtf(removed(x, row)), expected)
+  expect_identical(rtf(removed(x[row, ], 1:6)), expected)
+
+  # The groups are not together
+  row <- c(1, 2, 4, 3, 5, 6)
+  expect_error(rtf_encode(removed(x, row)), "Data is not sorted by id")
+  expect_error(rtf_encode(removed(x[row, ], 1:6)), "Data is not sorted by id")
+
+  # Other values are changed too
+  row <- c(4:6, 1:3)
+  changed <- data.frame(id = rep(c("B", "A"), each = 3), n = "", stringsAsFactors = FALSE)
+  x <- removed(x, row)
+  x$id[c(1, 4)] <- c("B", "A")
+  x$n <- ""
+  expect_identical(rtf(x), rtf(rtf_body(changed, group_by = "id")))
+
+  # The first value of a group is removed, and no value is above it
+  x <- rtf_body(df, group_by = "id")
+  x$id[4] <- ""
+  expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "id", NULL)$id, c("S1", "S1", "S1", "", "S2", "S2"))
+})
+
 test_that("empty values of group_by are values of their own", {
   df <- data.frame(p = rep(c("Drug", "Placebo"), each = 3), g = c("", "Week 2", "Week 4"), n = 1:6, stringsAsFactors = FALSE)
   body <- list(

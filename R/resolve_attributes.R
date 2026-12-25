@@ -125,7 +125,8 @@ update_changed_value <- function(tbl) {
 #' Restore Repeated Values of `group_by` that Were Removed after `rtf_body()`
 #'
 #' A repeated value is not displayed, so some users remove it from the table. It is still necessary to find
-#' the groups. Values that were empty in `rtf_body()` are values of their own, and stay empty.
+#' the groups. A removed value gets the value above it in its group of `rtf_body()`, also if the rows have
+#' another order now. Values that were empty in `rtf_body()` are values of their own, and stay empty.
 #'
 #' @param tbl A data frame.
 #' @param original A list with the values, and the names of the columns and rows in `rtf_body()`.
@@ -135,27 +136,46 @@ update_changed_value <- function(tbl) {
 #' @noRd
 restore_repeated_value <- function(tbl, original, group_by, by) {
   before <- stats::setNames(original$value, original$name)
-  # The rows can have another order. Row names can also be new, so this order must fit better
-  row <- match(rownames(tbl), original$row)
-  if (!anyNA(row) && is.unsorted(row)) {
-    n_same <- function(value) sum(unlist(value) == unlist(body_value(tbl)), na.rm = TRUE)
-    ordered <- lapply(before, function(x) x[row])
-    if (n_same(ordered) > n_same(before)) before <- ordered
-  }
+  row <- find_original_row(tbl, original)
   is_empty <- function(x) is.na(x) | x == ""
 
   for (i in seq_along(group_by)) {
     name <- group_by[i]
     value <- as.character(tbl[[name]])
-    is_repeated <- duplicated(group_id(before[c(by, group_by[1:i])], page_by = by))
-    was_empty <- is_empty(before[[name]])
-    # From the top to the bottom, because the value above can be restored too. NA can be replaced with ""
-    for (row in which(is_repeated & is_empty(value))) {
-      if (!was_empty[row] || is_empty(value[row - 1])) value[row] <- value[row - 1]
+    group <- as.integer(group_id(before[c(by, group_by[1:i])], page_by = by))[row]
+    was_empty <- is_empty(before[[name]][row])
+
+    # The value above was the first one in `rtf_body()`, or is the first one now
+    for (position in list(order(group, row), order(group))) {
+      # Position of the last value with text, up to each value
+      last <- cummax(ifelse(is_empty(value[position]), 0, seq_along(value)))
+      above <- c(NA, position)[last + 1]
+      removed <- which(is_empty(value) & !was_empty & (group[above] == group[position])[order(position)])
+      value[removed] <- value[above[order(position)][removed]]
     }
+
+    # NA can be replaced with "" if repeated values are removed
+    empty <- which(was_empty & is_empty(value))
+    value[empty] <- value[empty][match(group[empty], group[empty])]
     tbl[[name]] <- value
   }
   tbl
+}
+
+# Row of each row of a table in `rtf_body()`. The rows can have another order, or new row names
+find_original_row <- function(tbl, original) {
+  same <- seq_len(nrow(tbl))
+  row <- match(rownames(tbl), original$row)
+  if (anyNA(row) || !is.unsorted(row)) {
+    return(same)
+  }
+  if (!identical(rownames(tbl), as.character(same))) {
+    return(row)
+  }
+
+  # 1, 2, 3, ... can be new names if the rows had another order before `rtf_body()`
+  n_same <- function(row) sum(unlist(lapply(original$value, `[`, row)) == unlist(body_value(tbl)), na.rm = TRUE)
+  if (n_same(row) > n_same(same)) row else same
 }
 
 #' Keep the Attributes of the Copies If the Groups Are the Same
