@@ -123,7 +123,10 @@ All possible input can be found in \code{grDevices::colors()}, or \code{""} for 
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
-\item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
+\item{cell_height}{Space between the text of neighboring cells in inches, with one half on each side
+of a cell. Default is 0.15 for 0.15 inch. It is not the height of the row, which
+is defined by its text. Use \code{text_space_before} and \code{text_space_after} for higher rows,
+and \code{cell_nrow}, because page breaks do not count this space.}
 
 \item{cell_justification}{Justification type for cell.
 All possible input are "l", "c", and "r".}
@@ -224,7 +227,8 @@ for all remaining pages. A page also ends at the end of a section if \code{new_p
 is used. Section rows of \code{page_by} are not counted, including the first row of each section if
 \code{pageby_row = "first_row"}. Default is NULL to define pages by \code{nrow} in \code{rtf_page()}. If the value is
 not NULL, \code{nrow} does not split pages, and there is a warning for pages with more lines than \code{nrow}.
-It is not supported in a list of tables.}
+In a list of tables, it can only be used if one table is displayed. Tables without rows and column
+header are not displayed.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. Default is
 FALSE. To vary it by column, use a logical vector with one value for each column. The text of \code{subline_by} always
@@ -238,6 +242,9 @@ Add Table Body Attributes to the Table
 }
 \details{
 A table without rows has one page with the column header, title, footnote, and source.
+
+Values that are changed after \code{rtf_body()}, for example with \code{tbl$n[1] <- "11 (*)"}, are displayed.
+Add or remove rows and columns before \code{rtf_body()}.
 
 All arguments for text and borders of cells have one value, one value for each column of \code{tbl},
 or one value for each cell. The values for each cell are a matrix with the dimension of \code{tbl},

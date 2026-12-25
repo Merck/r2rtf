@@ -130,7 +130,7 @@ count_line <- function(text, strwidth, size) {
 
   n <- nchar(text) + count_wide(text)
   width <- pmax(1, floor(n / strwidth * size + 1e-6))
-  # The cell margins are 0.15 inch, and `size` is the width of the cell without 0.2 inch. A word
+  # `size` is 0.05 inch smaller than the width between the cell margins, see `nrow_table()`. A word
   # that fits between the margins is not divided
   word_width <- pmax(width, floor(n / strwidth * (size + 0.05) + 1e-6))
   is_divided <- count_character(text, function(x) is_wide(x) | is_halfwidth(x)) > 0
@@ -470,7 +470,7 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
 #' @param tbl A data frame with attributes or a data frame's `rtf_footnote` or `rtf_source` attributes
 #' @param size Table size in inches
 #' @param page_size Page size in inches
-#' @param padding Cell padding in inches
+#' @param padding Cell padding in inches. It is larger if `cell_height` is larger than its default value.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -507,12 +507,21 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
     return(attr(tbl, "cell_nrow"))
   }
 
-  padding <- (attr(tbl, "text_indent_left") + attr(tbl, "text_indent_right")) / 1440 + padding
+  indent <- (attr(tbl, "text_indent_left") + attr(tbl, "text_indent_right")) / 1440
 
   if (!is.null(attr(tbl, "as_table"))) {
     if (!attr(tbl, "as_table")) {
-      return(nrow_paragraph(tbl, page_size, padding = padding))
+      return(nrow_paragraph(tbl, page_size, padding = indent + padding))
     }
+  }
+
+  # `cell_height` is the space between the text of neighboring cells. Its default value is 0.15 inch.
+  # The padding has 0.05 inch more, because the number of characters in a line is an estimate. If the
+  # cell is not wider than `cell_height`, the lines are counted with the padding of the default value
+  cell_padding <- pmax(padding, (attr(tbl, "cell_height") %||% 0) + 0.05)
+  text_size <- function(width) {
+    size <- width - (indent + cell_padding)
+    ifelse(cell_padding > padding & size + 0.05 > 1e-6, pmax(size, 0.01), width - (indent + padding))
   }
 
   ## actual column width
@@ -520,12 +529,12 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   width <- size * rel_width / sum(rel_width)
   line_width <- if (!is.null(attr(tbl, "text_font"))) rtf_strwidth(tbl, by_line = TRUE)
   if (!is.null(dim(tbl))) {
-    width <- matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE) - padding
+    width <- text_size(matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE))
     n_row <- rtf_nline_matrix(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
     # The line space is a multiple of the height of a line
     n_row <- ceiling(pmax(n_row, 1) * max(1, attr(tbl, "text_space")))
   } else {
-    width <- width - padding
+    width <- text_size(width)
     n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
   }
 

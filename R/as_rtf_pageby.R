@@ -145,6 +145,14 @@ as_rtf_pageby <- function(tbl) {
     cell_tbl <- tmp
   }
 
+  # Without a column header, the first row of the table has the border of the page. If it is a page
+  # by row, the first data row has the border of the body
+  border_page <- is.null(attr(tbl, "rtf_colheader")) && !is.null(page$border_first)
+  if (border_page && page_dict$pageby[1]) {
+    border_body <- attr(cell_tbl, "border_body")
+    for (name in names(border_body)) attr(cell_tbl, name) <- border_body[[name]]
+  }
+
   # Add border type for first and last row
   page_dict_first <- do.call(rbind, lapply(split(page_dict_db, split_id), function(x) x[1, ]))
   page_dict_last <- do.call(rbind, lapply(split(page_dict_db, split_id), function(x) x[nrow(x), ]))
@@ -164,11 +172,9 @@ as_rtf_pageby <- function(tbl) {
     cell_tbl <- update_border_color(cell_tbl, "bottom", "last", page_dict_last$index)
   }
 
-
-  # Without a column header, the first row of the table has the border of the page. In
-  # "first_row", it can be a page by row, which is repeated in other pages without this border
+  # The border of the page is not displayed if the page by row is repeated in other pages
   first_label <- NULL
-  if (!pageby_column && is.null(attr(tbl, "rtf_colheader")) && !is.null(page$border_first)) {
+  if (border_page) {
     first_border <- function(x) {
       attr(x, "border_top")[1, ] <- page$border_first
       if (!is.null(page$border_color_first)) {
@@ -179,7 +185,7 @@ as_rtf_pageby <- function(tbl) {
     }
     if (page_dict$pageby[1]) {
       first_label <- first_border(rtf_subset(pageby_row[[label$level[1]]], row = 1))
-    } else {
+    } else if (!pageby_column) {
       cell_tbl <- first_border(cell_tbl)
     }
   }

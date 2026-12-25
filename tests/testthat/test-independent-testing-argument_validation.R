@@ -52,6 +52,25 @@ test_that("abbreviated values are an error that names the argument", {
   expect_error(rtf_page(df, border_color_last = "notacolor"), "`border_color_last`")
 })
 
+test_that("rtf_encode() needs one value for each argument", {
+  tbl <- rtf_body(df)
+  figure <- rtf_figure(structure(list("00"), fig_format = "png"))
+  input <- list(list(tbl), list(list(tbl)), list(list(tbl, tbl)), list(figure, doc_type = "figure"))
+  for (arg in c("page_title", "page_footnote", "page_source")) {
+    for (x in input) {
+      error <- function(value) {
+        tryCatch(do.call(rtf_encode, c(x, setNames(list(value), arg))), error = conditionMessage)
+      }
+      expect_equal(error(NULL), paste0("`", arg, "` can not be NULL"))
+      expect_equal(error(character()), paste0("`", arg, "`: The argument length is not 1; got 0"))
+      expect_equal(error(c("all", "first", "last")), paste0("`", arg, "`: The argument length is not 1; got 3"))
+    }
+  }
+  expect_error(rtf_encode(tbl, doc_type = NULL), "`doc_type` can not be NULL")
+  expect_error(rtf_encode(tbl, verbose = NULL), "`verbose` can not be NULL")
+  expect_error(rtf_encode(tbl, verbose = NA), "`verbose` has missing values")
+})
+
 test_that("rtf_encode() does not return NULL for unsupported input", {
   expect_error(rtf_encode(1:3), "`tbl` must be a data frame")
 })

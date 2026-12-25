@@ -75,6 +75,11 @@ update_border_first <- function(tbl) {
     }
 
     if (!is.null(pageby)) {
+      # The first data row keeps these borders if there is a page by row above it
+      attr(pageby, "border_body") <- list(
+        border_first = attr(pageby, "border_first"), border_color_first = attr(pageby, "border_color_first")
+      )
+
       attributes(pageby)$border_first[1, ] <- matrix(page$border_first, nrow = 1, ncol = ncol(pageby))
 
       if (!is.null(page$border_color_first)) {

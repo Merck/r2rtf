@@ -107,6 +107,14 @@ rtf_encode <- function(tbl,
   match_arg(page_footnote, c("all", "first", "last"))
   match_arg(page_source, c("all", "first", "last"))
 
+  # match_arg() accepts NULL, and other values without the length 1
+  for (arg in c("doc_type", "page_title", "page_footnote", "page_source")) {
+    value <- get(arg, inherits = FALSE)
+    check_not_null(value, name = arg)
+    check_args(value, type = NULL, length = 1, name = arg)
+  }
+  check_value(verbose)
+
   if (doc_type == "table") {
     if (!is.null(attr(tbl, "fig_format"))) {
       stop("`tbl` is a figure; use `doc_type = \"figure\"`", call. = FALSE)
@@ -165,6 +173,8 @@ rtf_encode <- function(tbl,
 
 #' Check that a table has the attributes of rtf_body()
 #'
+#' The attributes have a value for each cell. A table that has lost all rows is displayed without rows.
+#'
 #' @param tbl A data frame.
 #' @param name The name of the table that is displayed in the error message.
 #'
@@ -172,6 +182,25 @@ rtf_encode <- function(tbl,
 check_table_body <- function(tbl, name) {
   if (is.null(attr(tbl, "col_rel_width"))) {
     stop("`", name, "` has no table body; call `rtf_body()` before `rtf_encode()`", call. = FALSE)
+  }
+
+  n <- c(rows = nrow(tbl), columns = ncol(tbl))
+  n_body <- dim(attr(tbl, "text_font"))
+  changed <- which(n != n_body & c(n[["rows"]] > 0, TRUE))
+  if (length(changed) > 0) {
+    i <- changed[1]
+    stop("The number of ", names(n)[i], " of `", name, "` was ", n_body[i], " in `rtf_body()`, and is ", n[i], " now. ",
+      "Add or remove rows and columns before `rtf_body()`",
+      call. = FALSE
+    )
+  }
+
+  # The column header, the widths, and the formats have the order of rtf_body()
+  name_body <- attr(tbl, "rtf_body_value")$name
+  if (!is.null(name_body) && !identical(names(tbl), name_body) && identical(sort(names(tbl)), sort(name_body))) {
+    stop("The columns of `", name, "` have another order than in `rtf_body()`. Change the order before `rtf_body()`",
+      call. = FALSE
+    )
   }
 }
 
