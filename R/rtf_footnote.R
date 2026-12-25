@@ -65,7 +65,8 @@
 #'                                    The name "center" is the same as "middle".
 #' @param cell_height Space between the text of neighboring cells in inches, with one half on each side
 #'                    of a cell. Default is 0.15 for 0.15 inch. It is not the height of the row, which
-#'                    is defined by its text. Use `text_space_before` and `text_space_after` for higher rows.
+#'                    is defined by its text. Use `text_space_before` and `text_space_after` for higher rows,
+#'                    and `cell_nrow`, because page breaks do not count this space.
 #' @param cell_nrow The number of lines of each row, or of the footnote or source, that is used to define
 #'   page breaks. Default is NULL for the number of lines calculated from the width of the text.
 #'   The lines of `page_by` labels are always calculated.

@@ -61,7 +61,8 @@
 #' is used. Section rows of `page_by` are not counted, including the first row of each section if
 #' `pageby_row = "first_row"`. Default is NULL to define pages by `nrow` in `rtf_page()`. If the value is
 #' not NULL, `nrow` does not split pages, and there is a warning for pages with more lines than `nrow`.
-#' It is not supported in a list of tables.
+#' In a list of tables, it can only be used if one table is displayed. Tables without rows and column
+#' header are not displayed.
 #' @param border_first Top border type of the first row of the table body in each page. `NULL` is the same as
 #' `border_top`. If there is no column header, the first row of the table has `border_first` of `rtf_page()`.
 #' All possible input can be found in `r2rtf:::border_type()$name`.
@@ -467,7 +468,7 @@ add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header,
     attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)
   }
 
-  attr(tbl, "rtf_body_value") <- list(value = body_value(tbl), rows_per_page = rows_per_page)
+  attr(tbl, "rtf_body_value") <- list(value = body_value(tbl), name = names(tbl), rows_per_page = rows_per_page)
   tbl
 }
 

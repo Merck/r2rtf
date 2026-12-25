@@ -194,6 +194,14 @@ check_table_body <- function(tbl, name) {
       call. = FALSE
     )
   }
+
+  # The column header, the widths, and the formats have the order of rtf_body()
+  name_body <- attr(tbl, "rtf_body_value")$name
+  if (!is.null(name_body) && !identical(names(tbl), name_body) && identical(sort(names(tbl)), sort(name_body))) {
+    stop("The columns of `", name, "` have another order than in `rtf_body()`. Change the order before `rtf_body()`",
+      call. = FALSE
+    )
+  }
 }
 
 #' Remove a footnote or source without text

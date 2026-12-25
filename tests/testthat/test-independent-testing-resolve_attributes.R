@@ -272,13 +272,29 @@ test_that("values of group_by can be removed after rtf_body()", {
   expected <- rtf(x)
   x$g[c(2, 4)] <- ""
   expect_identical(rtf(x), expected)
+  x$g[c(2, 4)] <- NA
+  expect_identical(rtf(x), expected)
+
+  expect_equal(fill_empty(c("", NA, "a", "", NA, "b", "")), c("", NA, "a", "a", "a", "b", "b"))
+  expect_equal(fill_empty(factor(c("b", "", "a"))), c("b", "b", "a"))
+  expect_equal(fill_empty(c("", NA)), c("", NA))
+})
+
+test_that("formats stay in their row if other rows are the labels", {
+  df <- data.frame(g = rep(c("A", "-----"), c(4, 3)), a = paste0("r", 1:7), stringsAsFactors = FALSE)
+  format <- matrix("", 7, 2)
+  format[4, ] <- "b"
+  body <- function(df) rtf_body(df, page_by = "g", pageby_row = "first_row", text_format = format, as_colheader = FALSE)
+  x <- body(df)
+  df$g <- x$g <- rep(c("-----", "B"), c(3, 4))
+  expect_identical(rtf(x), rtf(body(df)))
 })
 
 test_that("values that are changed after rtf_body() are checked", {
   df <- data.frame(g = c("A", "A", "B"), a = 1:3)
   message <- function(x) tryCatch(rtf(x), error = conditionMessage)
   after <- ". The values were changed after `rtf_body()`; change them before `rtf_body()`"
-  for (args in list(list(page_by = "g"), list(subline_by = "g"))) {
+  for (args in list(list(page_by = "g"), list(subline_by = "g"), list(group_by = "g"))) {
     x <- do.call(rtf_body, c(list(df), args))
     x$g <- c("A", "B", "A")
     expect_equal(message(x), paste0("Data is not sorted by g", after))
@@ -312,7 +328,12 @@ test_that("the number of rows and columns can not be changed after rtf_body()", 
     expect_equal(message(head(x, 2)), size("tbl", "rows", 4, 2))
     expect_equal(message(rbind(x, x)), size("tbl", "rows", 4, 8))
     expect_equal(message(list(x, x[1, ])), size("tbl[[2]]", "rows", 4, 1))
-    more <- less <- x
+    more <- less <- moved <- x
+    moved$g <- NULL
+    moved$g <- df$g
+    expect_equal(
+      message(moved), "The columns of `tbl` have another order than in `rtf_body()`. Change the order before `rtf_body()`"
+    )
     more$b <- 1
     less$a <- NULL
     expect_equal(message(more), size("tbl", "columns", 2, 3))

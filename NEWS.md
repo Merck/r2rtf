@@ -342,9 +342,9 @@ The differences between both packages that remain are listed in
 - Values that are changed after `rtf_body()`, for example with `tbl$n[1] <- "11 (*)"`, are displayed
   in a table with `page_by`, and in the lines of `subline_by`. Before, the old value was displayed
   without a message. In all tables, the width of the new value is used for page breaks. It is an error
-  if a column is a list, or if the rows of a `page_by` or `subline_by` group are not together after the
-  change. The message is clear if rows or columns are added or removed after `rtf_body()`
-  (pharmaverse/rtflite#401).
+  if the changed table is not valid for `rtf_body()`, for example if the rows of a group are not
+  together, or if the columns have another order. The message is clear if rows or columns are added or
+  removed after `rtf_body()` (pharmaverse/rtflite#401).
 - `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
   such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).

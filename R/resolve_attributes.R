@@ -81,7 +81,6 @@ resolve_attributes <- function(tbl) {
 #' `rtf_body()` measures the text, and copies the values for `page_by` and `subline_by`. If values
 #' were changed after it, for example with `tbl$n[1] <- "11 (*)"`, these attributes are created again,
 #' so the output is that of a table that has the values from the start. All other tables stay as they are.
-#' The values of `group_by` have no copy, so they are not checked again.
 #'
 #' @param tbl A data frame.
 #'
@@ -95,12 +94,18 @@ update_changed_value <- function(tbl) {
 
   pageby <- attr(tbl, "rtf_pageby")
   subline_by <- attr(tbl, "rtf_by_subline")$by_var
+  group_by <- intersect(attr(tbl, "rtf_groupby"), names(tbl))
   pageby_row <- pageby$pageby_row %||% "column"
 
   check_column_type(tbl)
   tbl <- as_utf8(tbl)
+  # A repeated value of group_by is not displayed, so it can also be removed from the table
+  filled <- tbl
+  filled[group_by] <- lapply(as.list(tbl)[group_by], fill_empty)
   tryCatch(
-    check_by_value(tbl, subline_by = subline_by, page_by = pageby$by_var, group_by = NULL, pageby_row = pageby_row),
+    check_by_value(filled,
+      subline_by = subline_by, page_by = pageby$by_var, group_by = group_by, pageby_row = pageby_row
+    ),
     error = function(e) {
       stop(conditionMessage(e), ". The values were changed after `rtf_body()`; change them before `rtf_body()`", call. = FALSE)
     }
@@ -119,6 +124,15 @@ update_changed_value <- function(tbl) {
   keep_copy_format(updated, tbl)
 }
 
+# Fill values without text with the value above them
+fill_empty <- function(x) {
+  x <- as.character(x)
+  has_text <- !is.na(x) & x != ""
+  above <- cumsum(has_text)
+  x[above > 0] <- x[has_text][above]
+  x
+}
+
 #' Keep the Attributes of the Copies If the Groups Are the Same
 #'
 #' The copies for `page_by` and `subline_by` can have formats that were changed after `rtf_body()`.
@@ -131,7 +145,9 @@ keep_copy_format <- function(tbl, original) {
   same_group <- function(name) {
     identical(as.integer(attr(tbl, name)$id), as.integer(attr(original, name)$id))
   }
-  if (!same_group("rtf_pageby") || !same_group("rtf_by_subline")) {
+  # With pageby_row = "first_row", the groups can be the same if other rows are the labels
+  label_row <- function(tbl) lapply(attr(tbl, "rtf_pageby_row"), attr, "record")
+  if (!same_group("rtf_pageby") || !same_group("rtf_by_subline") || !identical(label_row(tbl), label_row(original))) {
     return(tbl)
   }
 

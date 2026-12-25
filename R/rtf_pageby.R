@@ -145,7 +145,7 @@ pageby_data_row <- function(tbl, page_by) {
   }
 
   if (any(tapply(!is_label, id, sum) < 1)) {
-    stop("first_row can not be used if a group only have one record")
+    stop("first_row can not be used if a group only have one record", call. = FALSE)
   }
 
   which(!is_label)
