@@ -128,12 +128,17 @@ update_changed_value <- function(tbl) {
 #' the groups. Values that were empty in `rtf_body()` are values of their own, and stay empty.
 #'
 #' @param tbl A data frame.
-#' @param original A list with the values and names of the columns in `rtf_body()`.
+#' @param original A list with the values, and the names of the columns and rows in `rtf_body()`.
 #' @param group_by Columns of `group_by` in `tbl`.
 #' @param by Columns of `subline_by` and `page_by`.
 #'
 #' @noRd
 restore_repeated_value <- function(tbl, original, group_by, by) {
+  # The rows can not be compared if they have another order
+  if (!identical(rownames(tbl), original$row) && setequal(rownames(tbl), original$row)) {
+    return(tbl)
+  }
+
   before <- stats::setNames(original$value, original$name)
   is_empty <- function(x) is.na(x) | x == ""
 

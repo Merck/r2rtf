@@ -319,6 +319,11 @@ test_that("empty values of group_by are values of their own", {
   expected <- rtf(x)
   x$g[duplicated(x$g)] <- ""
   expect_identical(rtf(x), expected)
+  # The rows have another order
+  df <- data.frame(g = c("A", "A", "B", ""), v = "V1", n = 1:4, stringsAsFactors = FALSE)
+  row <- c(3, 4, 1, 2)
+  expect_identical(rtf(rtf_body(df, group_by = c("g", "v"))[row, ]), rtf(rtf_body(df[row, ], group_by = c("g", "v"))))
+
   # A new value is only for its row if the other rows were empty before
   x$g[4] <- "B"
   expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "g", NULL)$g, c("", "A", "A", "B", ""))

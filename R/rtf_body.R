@@ -468,7 +468,9 @@ add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header,
     attr(tbl, "rtf_row_page") <- row_page(rows_per_page, section)
   }
 
-  attr(tbl, "rtf_body_value") <- list(value = body_value(tbl), name = names(tbl), rows_per_page = rows_per_page)
+  attr(tbl, "rtf_body_value") <- list(
+    value = body_value(tbl), name = names(tbl), row = rownames(tbl), rows_per_page = rows_per_page
+  )
   tbl
 }
 
