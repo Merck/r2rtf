@@ -113,9 +113,9 @@
 #'                     `"\\bar{x}"`, and the shortcuts `^`, `_`, `>=`, and `<=`. If it is `FALSE`,
 #'                     a line break is displayed as a space. Only complete names of commands are
 #'                     converted, so write `"{\\dagger}a"` for a symbol before a letter. Units can
-#'                     follow the micro sign, as in `"\\mug/mL"`. RTF control words for characters and
-#'                     paragraphs, such as `"\\line"`, are always used. Other backslashes and braces
-#'                     are displayed as they are, for example in the path `"C:\\data"`. Write
+#'                     follow the micro sign, as in `"\\mug/mL"`. RTF control words for characters,
+#'                     paragraphs, and table rows, such as `"\\line"`, are always used. Other backslashes
+#'                     and braces are displayed as they are, for example in the path `"C:\\data"`. Write
 #'                     `"\\\\"` in a string for a backslash before the name of a command or control
 #'                     word, as in `"C:\\\\in"`, or before a tilde or hyphen, because `"\\~"` and `"\\-"`
 #'                     are the RTF code of a space without line break and of an optional hyphen.

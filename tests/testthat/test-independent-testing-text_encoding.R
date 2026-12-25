@@ -549,3 +549,13 @@ test_that("a text with more than 1,000,000 characters is complete", {
   expect_equal(nchar(x), nchar(convert("\\alpha {END}", load_stringi = FALSE)) + 1.1e6)
   expect_true(endsWith(x, convert("a{END}", load_stringi = FALSE)))
 })
+
+test_that("RTF code of table rows can be used in text", {
+  text <- paste0(
+    "\\trowd\\trgaph108\\trleft0\\trqc\\clbrdrb\\brdrs\\brdrw15\\clvertalt\\cellx5000\\cellx9000 ",
+    "\\pard\\intbl\\ql{Left \\cell}\\pard\\intbl\\qr{Page \\chpgn \\cell}{\\row}"
+  )
+  for (convert in c(TRUE, FALSE)) expect_equal(encode_text(text, convert), text)
+  # Other words, and words without their number, are displayed
+  expect_equal(encode_text("\\cellx \\cells \\row", FALSE), "\\\\cellx \\\\cells \\row")
+})

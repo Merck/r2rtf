@@ -108,3 +108,46 @@ test_that("the default column header is replaced by a header of rtf_colheader()"
   expect_equal(header(rtf_body(tbl, as_colheader = FALSE)), "")
   expect_equal(cellx(rtf_body(tbl, col_rel_width = c(3, 1, 1))), rep("5400 7200 9000", 3))
 })
+
+test_that("the rows of a page_by column with the width 0 are not displayed", {
+  x <- data.frame(page = rep(c("P1", "P2"), each = 3), a = letters[1:6], b = 1:6)
+  encode <- function(..., x = NULL, nrow = 10) rtf_encode(rtf_body(rtf_page(x, nrow = nrow), ...), verbose = TRUE)
+  width <- c(0, 2, 1)
+
+  # The table is the same as with the label "-----", which has a line in each page
+  x0 <- replace(x, "page", "-----")
+  one_page <- encode(x = x, page_by = "page", col_rel_width = width)
+  expect_equal(one_page$body, encode(x = x0, page_by = "page", col_rel_width = c(1, 2, 1))$body)
+  expect_no_match(one_page$body, "P1|P2|NaN")
+
+  # Each value starts a page. No line is reserved for the rows
+  for (nrow in c(4, 10)) {
+    pages <- encode(x = x, page_by = "page", new_page = TRUE, col_rel_width = width, nrow = nrow)
+    expect_equal(as.vector(table(pages$info$page)), c(3, 3))
+    expect_false(any(pages$info$pageby))
+    expect_no_match(pages$body, "P1|P2|NaN")
+  }
+
+  # The other column is displayed
+  x$group <- "G"
+  two <- encode(x = x, page_by = c("group", "page"), col_rel_width = c(0, 2, 1, 1))
+  expect_match(two$body, "G", fixed = TRUE)
+  expect_no_match(two$body, "P1|P2")
+
+  # Values that are changed after `rtf_body()`
+  changed <- rtf_body(rtf_page(x[1:3]), page_by = "page", col_rel_width = width)
+  changed$a <- LETTERS[1:6]
+  expect_no_match(rtf_encode(changed)$body, "P1|P2|NaN")
+})
+
+test_that("the width 0 has no effect on other labels, and is an error for columns", {
+  x <- data.frame(group = rep(c("G1", "G2"), each = 3), a = letters[1:6], b = 1:6)
+  for (args in list(list(subline_by = "group"), list(page_by = "group", pageby_row = "first_row"))) {
+    encode <- function(width) rtf_encode(do.call(rtf_body, c(list(x, col_rel_width = width), args)))
+    expect_equal(encode(c(0, 2, 1)), encode(c(1, 2, 1)))
+  }
+  expect_error(rtf_body(x, page_by = "group", col_rel_width = c(1, 0, 1)), "must be positive; got 1, 0, 1")
+  expect_error(rtf_body(x, page_by = "group", col_rel_width = c(0, 1)), "must be positive")
+  expect_error(rtf_body(x, page_by = "group", col_rel_width = 0), "must be positive; got 0")
+  expect_error(rtf_colheader(x, "a | b", col_rel_width = 0:1), "must be positive; got 0, 1")
+})

@@ -20,13 +20,16 @@
 # rtflite (src/rtflite/text_conversion/encoder.py).
 
 # RTF control words that are useful in a text value. Words that define the
-# structure of a document or table are not included, because r2rtf writes those.
+# structure of a document are not included, because r2rtf writes those.
 rtf_control_words <- strsplit(paste(
   # Characters
   "plain b i ul ulnone uld uldb ulw ulth uldash uldashd uldashdd ulwave strike",
   "striked super sub nosupersub caps scaps outl shad embo impr noproof",
   # Paragraphs
   "par pard intbl ql qr qc qj qd keep keepn hyphpar tqr tqc tqdec",
+  # Table rows, for example in a page header with text on the left and right side
+  "trowd row cell trql trqr trqc clvertalt clvertalc clvertalb clbrdrt clbrdrl clbrdrb",
+  "clbrdrr brdrs brdrdb",
   # Breaks and special characters
   "line tab page column emdash endash emspace enspace qmspace bullet lquote rquote",
   "ldblquote rdblquote zwj zwnj ltrmark rtlmark",
@@ -40,7 +43,7 @@ rtf_control_words <- strsplit(paste(
 # RTF control words that need a number
 rtf_control_words_with_number <- strsplit(paste(
   "u uc f fs cf cb highlight chshdng chcbpat chcfpat expnd expndtw kerning up dn",
-  "charscalex lang fi li ri sb sa sl slmult tx",
+  "charscalex lang fi li ri sb sa sl slmult tx cellx trgaph trleft trrh brdrw",
   "picw pich picwgoal pichgoal picscalex picscaley"
 ), " ")[[1]]
 

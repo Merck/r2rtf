@@ -18,13 +18,15 @@
 #' @title Add Pageby Attributes to Table
 #'
 #' @inheritParams rtf_body
+#' @param hidden_label The names of the `page_by` columns without rows for their values.
 #'
 #' @noRd
 rtf_pageby <- function(tbl,
                        page_by = NULL,
                        new_page = FALSE,
                        pageby_header = TRUE,
-                       pageby_row = "column") {
+                       pageby_row = "column",
+                       hidden_label = NULL) {
   if (is.null(page_by)) {
     if (new_page) {
       stop("new_page must be FALSE if page_by is not specified")
@@ -70,6 +72,7 @@ rtf_pageby <- function(tbl,
       attr(db[[i]], "record") <- row$row_start
       attr(db[[i]], "row") <- row
       attr(db[[i]], "label") <- as.character(tbl[[by[i]]])[row$row_start]
+      if (by[i] %in% hidden_label) attr(db[[i]], "label")[] <- "-----"
     }
     names(db) <- by
 
@@ -117,7 +120,8 @@ rtf_pageby <- function(tbl,
       new_page = new_page,
       id = id,
       pageby_header = pageby_header,
-      pageby_row = pageby_row
+      pageby_row = pageby_row,
+      hidden_label = hidden_label
     )
   }
 

@@ -43,7 +43,9 @@ The differences between both packages that remain are listed in
     column, or one value for each cell. A matrix has one row, or the dimension of the table.
   - `cell_height` and `cell_justification` have one value, or one value for each row.
   - `col_rel_width` has positive values: one value, or one value for each column
-    (pharmaverse/rtflite#271).
+    (pharmaverse/rtflite#271). In `rtf_body()`, it can be 0 for a column in `subline_by` or
+    `page_by`. The rows with the values of this `page_by` column are not displayed. Before, they
+    were written with the RTF code `\cellxNaN`.
   - An argument for a title, subline, footnote, source, page header, or page footer has one
     value, or one value for each line of text.
   - `border_first`, `border_last`, `border_color_first`, and `border_color_last` of

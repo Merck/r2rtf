@@ -82,9 +82,9 @@ at the decimal point.}
 \code{"\\\\bar{x}"}, and the shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. If it is \code{FALSE},
 a line break is displayed as a space. Only complete names of commands are
 converted, so write \code{"{\\\\dagger}a"} for a symbol before a letter. Units can
-follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters and
-paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
-are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
+follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters,
+paragraphs, and table rows, such as \code{"\\\\line"}, are always used. Other backslashes
+and braces are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
 \code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
 word, as in \code{"C:\\\\\\\\in"}, or before a tilde or hyphen, because \code{"\\\\~"} and \code{"\\\\-"}
 are the RTF code of a space without line break and of an optional hyphen.

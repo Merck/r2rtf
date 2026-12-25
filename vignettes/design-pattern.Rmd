@@ -320,7 +320,7 @@ Superscripts, subscripts, and LaTeX commands are translated to RTF code by the f
 r2rtf:::convert(c("x{^2}", "<=", "\\alpha"))
 ```
 
-RTF control words for characters and paragraphs, such as `\line`, can be used in text.
+RTF control words for characters, paragraphs, and table rows, such as `\line`, can be used in text.
 All other backslashes and braces are displayed as they are:
 
 ```{r}

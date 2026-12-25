@@ -117,7 +117,8 @@ update_changed_value <- function(tbl) {
     new_page = pageby$new_page,
     pageby_header = pageby$pageby_header,
     pageby_row = pageby_row,
-    rows_per_page = original$rows_per_page
+    rows_per_page = original$rows_per_page,
+    hidden_label = pageby$hidden_label
   )
   keep_copy_format(updated, tbl)
 }
