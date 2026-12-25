@@ -199,7 +199,8 @@ read_rtf_parts <- function(x, file) {
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
 
   # Word processors write many fonts with a group in them, such as `{\*\falt Arial}`. The number of a
-  # font that is not used can be another font in other files. Text repeats the font of its style
+  # font that is not used can be another font in other files. Most programs, and LibreOffice for files
+  # of r2rtf, repeat the font of a style in the text
   text <- body
   for (name in c("{\\stylesheet", "{\\*\\listtable")) {
     group <- rtf_group(x, name, brace)
