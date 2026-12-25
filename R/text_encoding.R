@@ -59,6 +59,12 @@ rtf_format_words <- c(setdiff(rtf_control_words_with_switch, "hyphpar"), strspli
   "expnd expndtw kerning up dn charscalex"
 ), " ")[[1]])
 
+# RTF control words that are displayed, or that start text
+rtf_text_words <- strsplit(paste(
+  "emdash endash bullet lquote rquote ldblquote rdblquote",
+  "chpgn chdate chtime chdpl chdpa sectnum field u uc"
+), " ")[[1]]
+
 # Control words that switch a kind of format off. It is the number 0 for the others
 rtf_format_off <- c(super = "\\nosupersub", ul = "\\ulnone", charscalex = "\\charscalex100")
 
@@ -103,6 +109,64 @@ line_end <- paste0(
   "\\{\\\\pict(?![a-z])[^{}]*+(*SKIP)(*FAIL)",
   "|(?<=[^ \\t\\r\\n])(?<!(?<!\\\\)\\{)[\\r\\n]*\\n[\\r\\n]*(?=[^ \\t\\r\\n}])"
 )
+
+# A pattern for the control words `name`, with the number that is a part of them
+word_pattern <- function(name) {
+  number <- ifelse(name %in% c("super", "sub"), "0?", "")
+  number[name %in% rtf_control_words_with_switch] <- "[0-9]*"
+  number[name %in% rtf_control_words_with_number] <- "-?[0-9]+"
+  paste0("\\\\(?:", paste0(name, number, collapse = "|"), ")(?![A-Za-z])")
+}
+
+# Carriage returns without a line feed between two words. The first part finds those without a word
+# before them, which are left out. The second part finds the others, if there is a word after them.
+# Groups in a picture or in the code of a field are only recognized without other groups in them
+carriage_return <- local({
+  name <- setdiff(c(rtf_control_words, rtf_control_words_with_number), rtf_placeholder_words)
+  word <- word_pattern(name)
+  # With the space that ends the control word
+  format <- paste0(word_pattern(rtf_format_words), "(?: |(?! ))")
+  other <- word_pattern(setdiff(name, c(rtf_format_words, rtf_text_words)))
+  paste0(
+    "(?:",
+    # An escaped character does not start a group or a control word
+    "\\\\[\\\\{}]",
+    # The data of a picture, and the code of a field, which are not text
+    "|\\{\\\\(?:\\*|(?:pict|fldinst)(?![a-z]))[^{}]*+(?:\\{[^{}]*+\\}[^{}]*+)*+(?:\\}\\r+)?",
+    # A control word, also at the end of a group, or white space
+    "|(?:", word, "\\}*|[ \\t\\n])\\r+",
+    ")(*SKIP)(*FAIL)",
+    "|(?<=[^ \\t\\r\\n])(?<!(?<!\\\\)\\{)\\r+(?=[^ \\t\\r\\n}])",
+    # No text after a format, such as `\\b0` at the end, or RTF code, such as `\\par` or `{\\pard`
+    "(?!(?:\\{*", format, ")+(?:[ \\t\\r\\n}]|$)|(?:\\{|", format, ")*(?:", other, "|\\\\\\*))"
+  )
+})
+
+#' Replace Carriage Returns Between Two Words by Line Feeds
+#'
+#' Programs ignore a carriage return in RTF code, so they would join the words. All others stay as
+#' they are. They are not displayed, for example at the end of a text that was divided at the line
+#' feeds of a Windows file, or at the line ends of RTF code.
+#'
+#' This is called for the text that is encoded, and for the text that is measured, so the lines of a
+#' page are those that are displayed.
+#'
+#' @param text A vector, a factor, or a data frame.
+#'
+#' @noRd
+replace_carriage_return <- function(text) {
+  if (is.data.frame(text)) {
+    text[] <- lapply(text, replace_carriage_return)
+  } else if (is.factor(text)) {
+    levels(text) <- replace_carriage_return(levels(text))
+  } else if (is.character(text)) {
+    index <- grep("\r", text, fixed = TRUE, useBytes = TRUE)
+    if (length(index) > 0) {
+      text[index] <- gsub(carriage_return, "\n", as_utf8(text[index]), perl = TRUE)
+    }
+  }
+  text
+}
 
 #' Convert Text to UTF-8
 #'
@@ -194,7 +258,8 @@ encode_text <- function(text, text_convert = TRUE) {
     value <- unique(as.character(text[index]))
 
     # This has the same result as encode_text_value() for each value, but is faster
-    encoded <- replace_parts(as_utf8(value), markup_part, function(part) {
+    encoded <- replace_carriage_return(as_utf8(value))
+    encoded <- replace_parts(encoded, markup_part, function(part) {
       vapply(part, encode_text_value, character(1), convert = convert)
     })
     encoded <- escape_unicode(encoded)

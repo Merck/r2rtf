@@ -338,7 +338,9 @@ The differences between both packages that remain are listed in
   that is switched off in a later value continues, as in `c("\\i a", "b\\i0  c")`
   (pharmaverse/rtflite#396).
 - A line break between two words is displayed as a space if `text_convert` is `FALSE`. Before, the
-  words were joined (pharmaverse/rtflite#397).
+  words were joined. A carriage return (`"\r"`) without a line feed joined two words as well, as in
+  `"Headache\rNausea"`, and is a line break now. Other carriage returns do not change, for example at
+  the end of a text, next to a space, or directly after a control word (pharmaverse/rtflite#397).
 - LaTeX accents with braces, such as `\bar{x}` and `\hat{\beta}`, are displayed on the text in the
   braces, if it is one character or command. Before, they were displayed on the character before it
   (pharmaverse/rtflite#400).
