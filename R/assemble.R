@@ -65,7 +65,6 @@ assemble_rtf <- function(input,
   font <- font[!duplicated(names(font))]
   font <- font[order(as.integer(names(font)))]
   for (i in seq_along(rtf)) {
-    font_name <- function(x) sub("^[^ ]* ([^;]*);.*$", "\\1", x)
     x <- rtf[[i]]$font
     if (any(font_name(x) != font_name(font[names(x)]))) {
       stop("The fonts have different numbers in ", input[i], call. = FALSE)
@@ -188,7 +187,7 @@ read_rtf_parts <- function(x, file) {
   font_table <- rtf_group(x, "{\\fonttbl", brace)
   color_table <- rtf_group(x, "{\\colortbl", brace)
 
-  font <- regmatches(font_table, gregexpr("\\{\\\\f[0-9]+[^{}]*\\}", font_table))[[1]]
+  font <- grep("^\\{\\\\f[0-9]", inner_groups(font_table), value = TRUE)
   names(font) <- sub("^\\{\\\\f([0-9]+).*$", "\\1", font)
 
   # The body is between the tables and the brace that closes the document
@@ -198,6 +197,22 @@ read_rtf_parts <- function(x, file) {
     body <- substring_from(body, start + nchar(table))
   }
   body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
+
+  # Word processors write many fonts with a group in them, such as `{\*\falt Arial}`. The number of a
+  # font that is not used can be another font in other files. Most programs, and LibreOffice for files
+  # of r2rtf, repeat the font of a style in the text
+  text <- body
+  for (name in c("{\\stylesheet", "{\\*\\listtable", "{\\*\\defchp")) {
+    group <- rtf_group(x, name, brace)
+    if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
+  }
+  is_needed <- vapply(names(font), function(number) {
+    # A backslash that is displayed is written as "\\\\"
+    use <- paste0("(?<!\\\\)(\\\\\\\\)*\\\\f", number, "(?![0-9])")
+    !grepl("^.+\\{", font[[number]]) || grepl(use, text, perl = TRUE)
+  }, logical(1))
+  font <- font[is_needed]
+
   # A file from assemble_rtf() already starts with a section
   body <- sub("^\\\\sectd\\s*", "", body)
 
@@ -343,6 +358,21 @@ rtf_group <- function(x, start, brace = find_brace(x)) {
     return(NULL)
   }
   substr(x, brace$position[first], group_end(brace$position[first], brace))
+}
+
+# Groups in the group `x`, such as the fonts of a font table
+inner_groups <- function(x) {
+  brace <- find_brace(x)
+  start <- brace$position[brace$depth == 2 & c(0, brace$depth[-length(brace$depth)]) == 1]
+  vapply(start, function(i) substr(x, i, group_end(i, brace)), character(1))
+}
+
+# Name of a font without the control words before it, and without groups such as `{\*\falt Arial}`. The
+# name can start with the code of a character, such as `\u23435`
+font_name <- function(x) {
+  x <- substr(x, 2, nchar(x) - 1)
+  while (any(grepl("\\{[^{}]*\\}", x))) x <- gsub("\\{[^{}]*\\}", " ", x)
+  trimws(sub(";.*$", "", sub("^(\\\\(?!uc?-?[0-9])[a-z]+-?[0-9]*|\\s)+", "", x, perl = TRUE)))
 }
 
 # Position of the brace that ends the group with the brace at `start`

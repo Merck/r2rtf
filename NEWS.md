@@ -227,7 +227,8 @@ The differences between both packages that remain are listed in
     Only a page that is completely full can still continue on another page (pharmaverse/rtflite#411).
   - Each file starts on a new page, also if it was opened and saved in LibreOffice. The fonts of
     all files must have the same numbers, for example if all files have the same font and were saved
-    in LibreOffice (pharmaverse/rtflite#412).
+    in LibreOffice. Fonts with a second name, such as Helvetica in these files, are in the output too
+    (pharmaverse/rtflite#412, pharmaverse/rtflite#420).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).
