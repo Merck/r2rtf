@@ -25,6 +25,7 @@
 #'  \itemize{
 #'    \item Input check for doc_type ("table" or "figure").
 #'    \item Input check for title, footnote and source position ("all", "first" or "last").
+#'    \item If doc_type is "table" and tbl is NULL then return an empty document with a warning.
 #'    \item If doc_type is "table" and class is data.frame then run \code{rtf_encode_table(tbl)}.
 #'    \item If doc_type is "table" and class is list then run \code{rtf_encode_list(tbl)}.
 #'    \item If doc_type is "figure" then run \code{rtf_encode_figure(tbl)}.
@@ -36,7 +37,7 @@
 #' @param tbl A data frame for table, a list of data frames for tables below each other, or a list of
 #'   binary string for figure. In a list of data frames, a table without title and subline has those of the table
 #'   before it. The title and subline are displayed in each page, and above each table with a different title or
-#'   subline.
+#'   subline. `NULL` as a table gives an empty document, with a warning.
 #' @param doc_type The doc_type of input, default is table.
 #' @param page_title A character of title displaying location.
 #'                   Possible values are "first", "last" and "all".
@@ -116,6 +117,13 @@ rtf_encode <- function(tbl,
   check_value(verbose)
 
   if (doc_type == "table") {
+    # Before r2rtf 1.4.0, this wrote an empty file. The tests of metalite.ae need the file. Without a
+    # font table, assemble_rtf() does not accept it
+    if (is.null(tbl)) {
+      warning("`tbl` is NULL, so the RTF document is empty. Is the name of the table correct?", call. = FALSE)
+      return(list(start = as_rtf_init(), body = "", end = as_rtf_end()))
+    }
+
     if (!is.null(attr(tbl, "fig_format"))) {
       stop("`tbl` is a figure; use `doc_type = \"figure\"`", call. = FALSE)
     }

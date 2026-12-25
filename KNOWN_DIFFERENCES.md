@@ -45,6 +45,7 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | `text_indent_reference = "page"` | an error | the same as `"page_margin"` | Earlier name in rtflite |
 | Text and border attributes of a table, with a value for each row or cell | a matrix, or a vector with the values of all cells, row by row. There is no form with one value for each row | a list for each row, or a tuple with one value for each row | Python has lists and tuples |
 | No `text` in `rtf_page_footer()` and `rtf_subline()` | an error | `RTFPageFooter()` and `RTFSubline()` display nothing | `None` is a value that is not set in rtflite |
+| No table | `rtf_encode(NULL)` gives an empty document, with a warning. `NULL` in a list, or as a figure, is an error | `RTFDocument()` without `df` and `rtf_figure` is an error | Behavior of earlier versions, which tests of other packages need |
 | Two columns of the data with the same name | displayed | an error | Columns of polars data frames have different names |
 
 ## Text
