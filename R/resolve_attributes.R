@@ -172,27 +172,18 @@ restore_repeated_value <- function(tbl, original, group_by, by) {
     }
 
     # NA can be replaced with "" if repeated values are removed
-    empty <- which(was_empty & is_empty(value))
+    empty <- which(is_empty(value))
     value[empty] <- value[empty][match(group[empty], group[empty])]
     tbl[[name]] <- value
   }
   tbl
 }
 
-# Row of each row of a table in `rtf_body()`. The rows can have another order, or new row names
+# Row of each row of a table in `rtf_body()`. The names 1, 2, 3, ... can be new, so they do not show another order
 find_original_row <- function(tbl, original) {
-  same <- seq_len(nrow(tbl))
   row <- match(rownames(tbl), original$row)
-  if (anyNA(row) || !is.unsorted(row)) {
-    return(same)
-  }
-  if (!identical(rownames(tbl), as.character(same))) {
-    return(row)
-  }
-
-  # 1, 2, 3, ... can be new names if the rows had another order before `rtf_body()`
-  n_same <- function(row) sum(unlist(lapply(original$value, `[`, row)) == unlist(body_value(tbl)), na.rm = TRUE)
-  if (n_same(row) > n_same(same)) row else same
+  same <- seq_len(nrow(tbl))
+  if (anyNA(row) || identical(rownames(tbl), as.character(same))) same else row
 }
 
 #' Keep the Attributes of the Copies If the Groups Are the Same

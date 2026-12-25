@@ -407,6 +407,25 @@ test_that("removed values of group_by belong to their group if rows are moved", 
   expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "id", NULL)$id, c("S1", "S1", "S1", "", "S2", "S2"))
 })
 
+test_that("rows can be moved and have new row names", {
+  # The data was sorted before rtf_body(), so the new names 1, 2, 3, ... are also names in rtf_body()
+  raw <- data.frame(g = c("B", "C", "", "C"), n = paste0("n", 1:4), stringsAsFactors = FALSE)
+  df <- raw[order(raw$g), ]
+  row <- c(2, 4, 3, 1)
+  x <- rtf_body(df, group_by = "g")[row, ]
+  rownames(x) <- NULL
+  x$g[duplicated(x$g)] <- ""
+  expect_identical(rtf(x), rtf(rtf_body(df[row, ], group_by = "g")))
+
+  # NA instead of repeated empty values
+  df <- data.frame(g = rep(c("", "S1", "S2"), each = 2), n = paste0("n", 1:6), stringsAsFactors = FALSE)
+  row <- c(3:6, 1, 2)
+  x <- rtf_body(df, group_by = "g")[row, ]
+  rownames(x) <- NULL
+  x$g[duplicated(x$g)] <- NA
+  expect_identical(rtf(x), rtf(rtf_body(df[row, ], group_by = "g")))
+})
+
 test_that("empty values of group_by are values of their own", {
   df <- data.frame(p = rep(c("Drug", "Placebo"), each = 3), g = c("", "Week 2", "Week 4"), n = 1:6, stringsAsFactors = FALSE)
   body <- list(
