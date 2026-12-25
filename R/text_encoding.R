@@ -136,7 +136,14 @@ as_utf8 <- function(text) {
   }
 
   index <- grep("[^\\x01-\\x7F]", text, perl = TRUE, useBytes = TRUE)
-  value <- text[index]
+  if (length(index) == 0) {
+    return(text)
+  }
+
+  # Without the class of the vector. Classes of the package vctrs, such as those of haven, only
+  # accept some types in the assignments below. as.character() could change the text, for example
+  # for the package formattable
+  value <- unclass(text)[index]
   declared <- Encoding(value) == "latin1"
   value[declared] <- enc2utf8(value[declared])
 
@@ -288,7 +295,8 @@ encode_text_value <- function(text, convert = TRUE) {
     }
 
     if (convert && !is.null(token <- match_shortcut(text))) {
-      is_markup <- grepl("^(\\^|_|\\\\[^_^])", text)
+      # The braces of `{<=}` and `{>=}` are a group, but those of `{<=5}` are displayed
+      is_markup <- grepl("^(\\^|_|\\\\[^_^]|[<>]=\\})", text)
       starts_group <- n > 0 && brace[n] == i - 1
       if (is_accent(text)) {
         accent <- token$rtf

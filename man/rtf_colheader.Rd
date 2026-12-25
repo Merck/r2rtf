@@ -174,8 +174,12 @@ follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characte
 paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
 are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
 \code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
-word, as in \code{"C:\\\\\\\\in"}, and \code{"\\\\_"} or \code{"\\\\^"} (for example, \code{"SITE\\\\_0011"})
-for a literal underscore or caret.}
+word, as in \code{"C:\\\\\\\\in"}, or before a tilde or hyphen, because \code{"\\\\~"} and \code{"\\\\-"}
+are the RTF code of a space without line break and of an optional hyphen.
+If \code{text_convert} is \code{TRUE}, write \code{"\\\\_"} or \code{"\\\\^"} (for example, \code{"SITE\\\\_0011"})
+for a literal underscore or caret. If it is \code{FALSE}, write them without a
+backslash, because \code{"\\\\_"} is the RTF code of a hyphen without line break then.
+The path \verb{C:\\_macros} is \code{"C:\\\\\\\\_macros"} in this case.}
 }
 \value{
 The same data frame \code{tbl} with additional attributes for table column header.

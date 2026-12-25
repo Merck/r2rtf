@@ -94,6 +94,8 @@ test_that("shortcuts are converted", {
     "{\\alpha}" = "{\\uc1\\u945*}",
     "{1, \\alpha}" = "\\{1, \\uc1\\u945*\\}",
     "N>=65 p<=0.05" = "N\\uc1\\u8805*65 p\\uc1\\u8804*0.05",
+    "20.0{<=}23.0 {>=}" = "20.0{\\uc1\\u8804*}23.0 {\\uc1\\u8805*}",
+    "{<=5} {a>=} \\{<=\\}" = "\\{\\uc1\\u8804*5\\} \\{a\\uc1\\u8805*\\} \\{\\uc1\\u8804*\\}",
     "\\pagenumber of \\pagefield" = "\\chpgn  of {\\field{\\*\\fldinst NUMPAGES }} ",
     "\\pagenumber_hardcoding/\\totalpage" = "\\pgnhardcoding/\\totalpage",
     "\\\\alpha" = "\\\\alpha",

@@ -256,6 +256,8 @@ list_table <- function(i, n, nrow = 10, ...) {
 }
 
 test_that("all rows of a list of tables are displayed once", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   set.seed(1)
   for (k in 1:60) {
     nrow <- sample(8:15, 1)
@@ -330,6 +332,8 @@ test_that("page numbers of a list of tables are those of the document", {
 })
 
 test_that("titles and sublines of a list of tables are lines of each page", {
+  skip_on_cran() # Many combinations, which need several seconds
+
   table <- function(i, n, title = NULL, subline = NULL) {
     tbl <- list_table(i, n)
     if (!is.null(title)) tbl <- rtf_title(tbl, title)
