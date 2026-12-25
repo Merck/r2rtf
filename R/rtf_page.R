@@ -99,7 +99,7 @@ rtf_page <- function(tbl,
   }
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Use the names of r2rtf for the names that rtflite uses
   border_first <- replace_alias(border_first, border_alias())
@@ -214,7 +214,7 @@ rtf_page_header <- function(tbl,
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
@@ -307,7 +307,7 @@ rtf_page_footer <- function(tbl,
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {

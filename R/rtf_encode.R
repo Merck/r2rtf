@@ -132,6 +132,7 @@ rtf_encode <- function(tbl,
       if (length(tbl) == 0 || !all(vapply(tbl, is.data.frame, logical(1)))) {
         stop("`tbl` must be a data frame, or a list of data frames", call. = FALSE)
       }
+      tbl <- lapply(tbl, remove_tibble_class)
       for (i in seq_along(tbl)) check_table_body(tbl[[i]], paste0("tbl[[", i, "]]"))
       tbl <- remove_empty_table(share_page_area(tbl))
       # A list with one table is the same as the table
@@ -151,6 +152,7 @@ rtf_encode <- function(tbl,
     }
 
     if (any(class(tbl) %in% "data.frame")) {
+      tbl <- remove_tibble_class(tbl)
       check_table_body(tbl, "tbl")
       tbl <- remove_empty_footnote(tbl)
       attr(tbl, "page")$page_title <- page_title

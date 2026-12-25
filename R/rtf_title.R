@@ -83,7 +83,7 @@ rtf_title <- function(tbl,
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
@@ -182,7 +182,7 @@ rtf_subline <- function(tbl,
   check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {

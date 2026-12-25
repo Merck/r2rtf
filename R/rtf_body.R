@@ -228,7 +228,7 @@ rtf_body <- function(tbl,
   check_args(rows_per_page, type = c("integer", "numeric"))
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Values of a group and names of columns are compared, so they need the same encoding
   tbl <- as_utf8(tbl)

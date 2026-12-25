@@ -358,6 +358,13 @@ The differences between both packages that remain are listed in
   in a table with `page_by`, and in the lines of `subline_by`. Before, the old value was displayed
   without a message. In all tables, the width of the new value is used for page breaks. The message is
   clear if rows or columns are added or removed after `rtf_body()` (pharmaverse/rtflite#401).
+- A table that is converted to a tibble or grouped with `dplyr::group_by()` after `rtf_body()` has the
+  output of the data frame. Before, the cells displayed R code, such as `c("Placebo", "Drug")`, unless
+  the table had `page_by`.
+- `dplyr::group_by()` between two functions, such as `rtf_title()` and `rtf_body()`, does not remove
+  the title and other components that were already added. Before, they were missing without a
+  message, or `rtf_encode()` stopped. Other functions of dplyr on the grouped table, such as
+  `mutate()` and `ungroup()`, still remove them, so change the data before the first function of r2rtf.
 - `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
   such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
