@@ -80,16 +80,22 @@ assemble_rtf <- function(input,
     color <- unique(unlist(lapply(rtf, `[[`, "color")))
   }
 
-  # A file from assemble_rtf() can have more than one section
+  # A file from assemble_rtf() can have more than one section. In long files, the search for the name
+  # is much faster than for the pattern
   body <- vapply(rtf, `[[`, character(1), "body")
-  end <- regexpr("\\\\\\\\(*SKIP)(*FAIL)|\\\\sect(?![a-z])", body, perl = TRUE)
-  end <- ifelse(end < 0, nchar(body) + 1, end)
-  section <- substr(body, 1, end - 1)
-  other_section <- substring_from(body, end)
+  section <- body
+  other_section <- rep("", length(body))
+  for (i in grep("\\sect", body, fixed = TRUE)) {
+    end <- regexpr("\\\\\\\\(*SKIP)(*FAIL)|\\\\sect(?![a-z])", body[i], perl = TRUE)
+    if (end < 0) next
+    section[i] <- substr(body[i], 1, end - 1)
+    other_section[i] <- substring_from(body[i], end)
+  }
 
   # Each file starts on a new page. A word processor can write another type for its first section
   type <- "\\\\\\\\(*SKIP)(*FAIL)|\\\\sbk(none|col|even|odd)(?![a-z])"
-  section[-1] <- gsub(type, "\\\\sbkpage", section[-1], perl = TRUE)
+  index <- setdiff(grep("\\sbk", section, fixed = TRUE), 1)
+  section[index] <- gsub(type, "\\\\sbkpage", section[index], perl = TRUE)
   section[-1] <- vapply(section[-1], separate_table, character(1), USE.NAMES = FALSE)
 
   # A section without a page header has the header of the section before it. An empty paragraph is
@@ -102,13 +108,13 @@ assemble_rtf <- function(input,
   }
 
   # The section break is in a small paragraph, so it does not need a new page
-  body <- paste0("\\sectd\n", section, other_section, collapse = "\n{\\pard\\fs2\\sect}\n")
+  body <- rbind("\\sectd", paste0(section, other_section), "{\\pard\\fs2\\sect}")
 
   rtf <- c(
     as_rtf_init(),
     "{\\fonttbl", font, "}",
     color,
-    body,
+    body[-length(body)],
     as_rtf_end()
   )
 
@@ -170,9 +176,8 @@ read_rtf_file <- function(file) {
 #'
 #' @noRd
 read_rtf_parts <- function(x, file) {
-  if (!grepl("{\\fonttbl", x, fixed = TRUE)) {
-    stop("`input` has a file that is not an RTF document of r2rtf or rtflite: ", file, call. = FALSE)
-  }
+  not_rtf <- paste0("`input` has a file that is not an RTF document of r2rtf or rtflite: ", file)
+  if (!grepl("{\\fonttbl", x, fixed = TRUE)) stop(not_rtf, call. = FALSE)
 
   brace <- find_brace(x)
   end <- which(brace$depth == 0)[1]
@@ -183,8 +188,10 @@ read_rtf_parts <- function(x, file) {
     stop("`input` has a file with braces after the end of the document. Is there a brace without a pair? ", file, call. = FALSE)
   }
   # Ignore other text after the document
-  x <- substr(x, 1, brace$position[end])
+  if (brace$position[end] < nchar(x)) x <- substr(x, 1, brace$position[end])
   font_table <- rtf_group(x, "{\\fonttbl", brace)
+  # The table is only a displayed text, such as "\\{\\fonttbl"
+  if (is.null(font_table)) stop(not_rtf, call. = FALSE)
   color_table <- rtf_group(x, "{\\colortbl", brace)
 
   font <- grep("^\\{\\\\f[0-9]", inner_groups(font_table), value = TRUE)
@@ -196,30 +203,35 @@ read_rtf_parts <- function(x, file) {
     start <- regexpr(table, body, fixed = TRUE)
     body <- substring_from(body, start + nchar(table))
   }
-  body <- sub("\\s*\\}\\s*$", "", sub("^\\s+", "", body))
+  # With `(?<!\\s)`, the search does not start again at each one of many spaces
+  body <- sub("(?<!\\s)\\s*\\}\\s*$", "", body, perl = TRUE)
 
   # Word processors write many fonts with a group in them, such as `{\*\falt Arial}`. The number of a
   # font that is not used can be another font in other files. Most programs, and LibreOffice for files
   # of r2rtf, repeat the font of a style in the text
-  text <- body
-  for (name in c("{\\stylesheet", "{\\*\\listtable", "{\\*\\defchp")) {
-    group <- rtf_group(x, name, brace)
-    if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
-  }
-  is_needed <- vapply(names(font), function(number) {
+  # If two fonts have the same number, this only looks at the first one. `assemble_rtf()` stops if they
+  # have different names
+  has_group <- grepl("^.+\\{", font[names(font)])
+  if (any(has_group)) {
+    text <- body
+    for (name in c("{\\stylesheet", "{\\*\\listtable", "{\\*\\defchp")) {
+      group <- rtf_group(x, name, brace)
+      if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
+    }
     # A backslash that is displayed is written as "\\\\"
-    use <- paste0("(?<!\\\\)(\\\\\\\\)*\\\\f", number, "(?![0-9])")
-    !grepl("^.+\\{", font[[number]]) || grepl(use, text, perl = TRUE)
-  }, logical(1))
-  font <- font[is_needed]
+    use <- regmatches(text, gregexpr("\\\\\\\\(*SKIP)(*FAIL)|\\\\f[0-9]+", text, perl = TRUE))[[1]]
+    font <- font[!has_group | paste0("\\f", names(font)) %in% use]
+  }
 
   # A file from assemble_rtf() already starts with a section
-  body <- sub("^\\\\sectd\\s*", "", body)
+  body <- sub("^\\s*(\\\\sectd\\s*)?", "", body, perl = TRUE)
 
   # Page setup of the document to page setup of a section. rtflite writes a space after `\landscape`,
-  # and its assemble_rtf() writes the margins in the same line
+  # and its assemble_rtf() writes the margins in the same line. Most lines are rows of a table, so only
+  # the lines that start with the first word are compared with the pattern
   line <- strsplit(body, "\n", fixed = TRUE)[[1]]
-  setup <- grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?(\\\\marg[lrtb][0-9]+)*\\s*$|^\\\\margl[0-9]+\\\\margr", line)
+  setup <- which(startsWith(line, "\\paperw") | startsWith(line, "\\margl"))
+  setup <- setup[grepl("^\\\\paperw[0-9]+\\\\paperh[0-9]+(\\\\landscape)?(\\\\marg[lrtb][0-9]+)*\\s*$|^\\\\margl[0-9]+\\\\margr", line[setup])]
   section <- c(
     paperw = "pgwsxn", paperh = "pghsxn", landscape = "lndscpsxn",
     margl = "marglsxn", margr = "margrsxn", margt = "margtsxn", margb = "margbsxn"
@@ -302,18 +314,18 @@ renumber_colors <- function(x, number) {
 #' two paragraphs, which can be empty, for example from `rtf_title("")`.
 #'
 #' @param x A character string with the body of an RTF document.
+#' @param brace The result of `find_brace(x)`. It is only calculated if a group is before the table.
 #'
 #' @return The body, with small paragraphs before the first table if they are required.
 #'
 #' @noRd
-separate_table <- function(x) {
+separate_table <- function(x, brace = find_brace(x)) {
   # The table, and groups that are not displayed between the section break and the table. Fields and
   # pictures also have groups that start with `\*`. Escaped characters are skipped
   code <- paste0(
     "\\\\[\\\\{}](*SKIP)(*FAIL)|\\\\trowd(?![a-z])|",
     "\\{\\\\(header|footer|stylesheet|info|\\*\\\\(?!fldinst|shppict))"
   )
-  brace <- find_brace(x)
   before <- ""
   start <- 1
   for (position in gregexpr(code, x, perl = TRUE)[[1]]) {
@@ -384,14 +396,16 @@ group_end <- function(start, brace) {
 
 # Position of the braces that start and end groups, and the number of open groups after each one
 find_brace <- function(x) {
-  # Braces of the displayed text, such as "\\{", are not part of a group. The code points are much
-  # faster than substring() if the text has characters that are not ASCII
-  code <- utf8ToInt(enc2utf8(gsub("\\\\[\\\\{}]", "  ", x)))
-  position <- which(code %in% utf8ToInt("{}"))
-  list(
-    position = position,
-    depth = cumsum(ifelse(code[position] == utf8ToInt("{"), 1, -1))
-  )
+  # Braces of the displayed text, such as "\\{", are not part of a group. Most files have no such
+  # characters, and the search is much faster without them
+  pattern <- "[{}]"
+  is_escaped <- vapply(c("\\{", "\\}"), grepl, logical(1), x = x, fixed = TRUE)
+  if (any(is_escaped)) pattern <- paste0("\\\\[\\\\{}](*SKIP)(*FAIL)|", pattern)
+  position <- gregexpr(pattern, x, perl = TRUE)[[1]]
+  position <- position[position > 0]
+  # Each character is one byte, because RTF code is ASCII
+  is_start <- charToRaw(x)[position] == charToRaw("{")
+  list(position = position, depth = cumsum(ifelse(is_start, 1, -1)))
 }
 
 #' Assemble Multiple RTF Table Listing and Figure Into One Word Document

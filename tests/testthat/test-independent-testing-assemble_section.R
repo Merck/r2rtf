@@ -488,6 +488,8 @@ test_that("a file with an incomplete group is an error", {
   cut <- change(sub("\\\\cell.*", "", x))
   expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
   expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  # There are only braces of the displayed text
+  expect_error(assemble(change("\\{\\fonttbl")), "not complete")
   expect_error(assemble(change(c(x, "{x}"))), "braces after the end")
   expect_error(assemble(change(sub("T1", "T1}", x, fixed = TRUE))), "braces after the end")
   # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
@@ -557,9 +559,15 @@ test_that("files that cannot be combined are an error", {
   # The last word of the name is the same
   other <- change("Times New Roman Greek;", "Arial Greek;")
   expect_error(assemble_rtf(c(file, other), output), "fonts have different numbers")
+  # Two fonts have the same number, and the second one is not used
+  other <- change("{\\fonttbl", "{\\fonttbl{\\f99 A;}{\\f99{\\*\\falt A} B;}")
+  expect_error(assemble_rtf(other, output), "fonts have different numbers")
 
   text <- tempfile("text", fileext = ".rtf")
   writeLines("text", text)
+  expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
+  # The font table is a displayed text
+  writeLines("{\\rtf1 \\{\\fonttbl\\}}", text)
   expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
 })
 
