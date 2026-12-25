@@ -276,6 +276,9 @@ The differences between both packages that remain are listed in
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
   `text_hyphenation` is now `FALSE`, so the output with default values does not change
   (pharmaverse/rtflite#268).
+- `text_space` of titles, sublines, footnotes, sources, and `subline_by` labels is counted for page
+  breaks. Before, pages with 1.5 or double line space had more lines than `nrow`. It is an error if
+  `nrow` of `rtf_page()` is too small for these lines (pharmaverse/rtflite#421).
 - `rtf_rich_text()` accepts a character vector, text without tags, and nested tags
   (pharmaverse/rtflite#270).
 - `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it

@@ -458,7 +458,13 @@ nrow_paragraph <- function(tbl, size, padding = 0.2) {
     line[i] <- sum(pmax(1, ceiling(part / size[i])))
   }
 
-  sum(line)
+  # The line space is a multiple of the height of a line
+  ceiling(sum(line * line_space(tbl)))
+}
+
+# Line space of each text, at least 1
+line_space <- function(tbl) {
+  pmax(1, rep_len(attr(tbl, "text_space") %||% 1, length(tbl)))
 }
 
 
@@ -531,11 +537,12 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   if (!is.null(dim(tbl))) {
     width <- text_size(matrix(width, nrow = nrow(tbl), ncol = ncol(tbl), byrow = TRUE))
     n_row <- rtf_nline_matrix(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
-    # The line space is a multiple of the height of a line
     n_row <- ceiling(pmax(n_row, 1) * max(1, attr(tbl, "text_space")))
   } else {
     width <- text_size(width)
     n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
+    # Only the sum of the texts is rounded, in `rtf_nrow()`
+    n_row <- pmax(n_row, 1) * line_space(tbl)
   }
 
   n_row <- ifelse(n_row < 1, 1, n_row)
@@ -580,8 +587,8 @@ rtf_nrow <- function(tbl) {
     title = sum(nrow_paragraph(attr(tbl, "rtf_title"), page_size)),
     subline = sum(nrow_paragraph(attr(tbl, "rtf_subline"), page_size)),
     col_header = sum(unlist(lapply(attr(tbl, "rtf_colheader"), nrow_table, size = col_width))),
-    footnote = sum(nrow_table(attr(tbl, "rtf_footnote"), size = col_width, page_size = page_size)),
-    source = sum(nrow_table(attr(tbl, "rtf_source"), size = col_width, page_size = page_size))
+    footnote = ceiling(sum(nrow_table(attr(tbl, "rtf_footnote"), size = col_width, page_size = page_size))),
+    source = ceiling(sum(nrow_table(attr(tbl, "rtf_source"), size = col_width, page_size = page_size)))
   )
 
   # Add nrow attributes for original table
@@ -628,5 +635,5 @@ nrow_subline_by <- function(tbl) {
     rtf_nline_vector(text[, i], width[, i], size, line_width = line_width[row])
   }, numeric(nrow(subline)))
 
-  max(rowSums(matrix(line, nrow = nrow(subline))))
+  max(ceiling(rowSums(matrix(line, nrow = nrow(subline))) * max(1, attr(subline, "text_space"))))
 }
