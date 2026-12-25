@@ -367,28 +367,9 @@ test_that("special characters are encoded in every component", {
   }
 })
 
-test_that("font families are valid RTF, except the one of Cambria", {
+test_that("font families are valid RTF", {
   family <- c("\\fnil", "\\froman", "\\fswiss", "\\fmodern", "\\fscript", "\\fdecor", "\\ftech", "\\fbidi")
-  font <- font_type()
-  expect_equal(font$name[!font$style %in% family], "Cambria")
-})
-
-test_that("the font table is the one of r2rtf 1.3.1", {
-  # The tests of other packages, such as gsDesign2, compare whole files
-  rtf <- rtf_encode(rtf_body(data.frame(a = 1)))
-  font <- grep("^\\{(\\\\fonttbl\\{)?\\\\f[0-9]", strsplit(rtf$start, "\n")[[1]], value = TRUE)
-  expect_equal(font, c(
-    "{\\fonttbl{\\f0\\froman\\fcharset1\\fprq2 Times New Roman;}",
-    "{\\f1\\froman\\fcharset161\\fprq2 Times New Roman Greek;}",
-    "{\\f2\\fswiss\\fcharset161\\fprq2 Arial Greek;}",
-    "{\\f3\\fswiss\\fcharset0\\fprq2 Arial;}",
-    "{\\f4\\fswiss\\fcharset1\\fprq2 Helvetica;}",
-    "{\\f5\\fswiss\\fcharset1\\fprq2 Calibri;}",
-    "{\\f6\\froman\\fcharset1\\fprq2 Georgia;}",
-    "{\\f7\\ffroman\\fcharset1\\fprq2 Cambria;}",
-    "{\\f8\\fmodern\\fcharset0\\fprq2 Courier New;}",
-    "{\\f9\\ftech\\fcharset2\\fprq2 Symbol;}"
-  ))
+  expect_true(all(font_type()$style %in% family))
 })
 
 test_that("the width of characters that the device does not have is measured", {

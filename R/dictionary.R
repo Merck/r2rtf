@@ -40,12 +40,10 @@ font_type <- function(use_i18n = TRUE) {
       "Arial", "Helvetica", "Calibri", "Georgia",
       "Cambria", "Courier New", "Symbol", "SimSun"
     ),
-    # `\ffroman` of Cambria is not an RTF control word. Do not correct it: the font table is in every
-    # file, and tests of other packages, such as gsDesign2, compare whole files.
     style = c(
       "\\froman", "\\froman", "\\fswiss",
       "\\fswiss", "\\fswiss", "\\fswiss", "\\froman",
-      "\\ffroman", "\\fmodern", "\\ftech", "\\fnil"
+      "\\froman", "\\fmodern", "\\ftech", "\\fnil"
     ),
     rtf_code = c(
       "\\f0", "\\f1", "\\f2",

@@ -63,7 +63,6 @@ Its tests compare the RTF of both packages, and read the differences in the outp
 | Topic | r2rtf | rtflite | Reason |
 | --- | --- | --- | --- |
 | Color table | all colors of `grDevices::colors()`, if the document has a color other than black, or with `rtf_page(use_color = TRUE)`. The number in `\cf` is the position of the color | the colors of the document, also if it only has black. All colors with `RTFPage(use_color=True)` | Size of the file |
-| Font table: family of Cambria | `\ffroman`, which is not an RTF control word. It has no effect on the document | `\froman` | The font table is in every file, and tests of other packages compare whole files of r2rtf ([#279](https://github.com/pharmaverse/rtflite/issues/279)) |
 | List of tables: page setup | written for each table of a page | once for each page | Each table of r2rtf has its own page attributes |
 | List of tables: title, subline, footnote, and source | each table can have its own title and subline. The title is on all pages, the footnote and source are on the last page, and other locations are an error | one title, subline, footnote, and source for the document, in all locations | The components belong to the table in r2rtf, and to the document in rtflite |
 | Footnote and source of a figure with `as_table = TRUE` | a paragraph for the footnote, and a table row for the source | an error | `as_table = TRUE` is the default of `rtf_footnote()` |
