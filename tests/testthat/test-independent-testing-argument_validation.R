@@ -73,6 +73,26 @@ test_that("rtf_encode() needs one value for each argument", {
 
 test_that("rtf_encode() does not return NULL for unsupported input", {
   expect_error(rtf_encode(1:3), "`tbl` must be a data frame")
+  expect_error(rtf_encode(list(NULL)), "`tbl` must be a data frame")
+  expect_error(rtf_encode(list(rtf_body(df), NULL)), "`tbl` must be a data frame")
+  expect_error(rtf_encode(NULL, doc_type = "figure"), "`tbl` is not a figure")
+})
+
+test_that("rtf_encode() writes an empty document for NULL, with a warning", {
+  # The tests of metalite.ae write the file for a list that has no table
+  file <- tempfile(fileext = ".rtf")
+  for (verbose in c(FALSE, TRUE)) {
+    expect_warning(rtf <- rtf_encode(NULL, verbose = verbose), "`tbl` is NULL, so the RTF document is empty")
+    expect_named(rtf, c("start", "body", "end"))
+    write_rtf(rtf, file)
+    expect_equal(readLines(file), c("{\\rtf1\\ansi", "\\deff0\\deflang1033", "", "}"))
+  }
+
+  # The file is not a part of a report by mistake
+  output <- tempfile(fileext = ".rtf")
+  expect_error(assemble_rtf(file, output), "not an RTF document of r2rtf or rtflite")
+  expect_error(write_rtf(NULL, output), "`rtf` must be RTF code")
+  expect_false(file.exists(output))
 })
 
 test_that("messages for colors are short", {

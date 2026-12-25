@@ -27,7 +27,8 @@ The differences between both packages that remain are listed in
   checked, and `cell_justification` only accepts `"l"`, `"c"`, and `"r"`
   (pharmaverse/rtflite#258, pharmaverse/rtflite#278).
 - `rtf_encode()` stops if the input is not a table. Before, it returned `NULL`
-  (pharmaverse/rtflite#258).
+  (pharmaverse/rtflite#258). If the input is `NULL`, there is a warning, and the document is
+  empty. `assemble_rtf()` does not accept this file.
 - Missing values in a `page_by` or `subline_by` column are an error that names the
   argument. Before, rows with a missing value at the end of `page_by` were displayed in the group
   above them, and the messages of the other cases were not clear (pharmaverse/rtflite#267).
@@ -409,7 +410,8 @@ The differences between both packages that remain are listed in
   recent R versions (pharmaverse/rtflite#261).
 - `utf8Tortf()` returns the correct value for U+8000 and for characters after U+FFFF,
   such as emoji (pharmaverse/rtflite#261).
-- Fix the font family of Cambria in the font table (pharmaverse/rtflite#279).
+- Fix the font family of Cambria in the font table, which is `\froman` and not `\ffroman`. The font
+  table is in every RTF file, so update tests that compare whole files (pharmaverse/rtflite#279).
 - The output does not depend on the order in which `rtf_page()`, `rtf_title()`,
   `rtf_body()`, `rtf_footnote()`, and the other functions are called. Before, colors
   were lost and text had another indentation if `rtf_page()` was called last

@@ -17,7 +17,7 @@ rtf_encode(
 \item{tbl}{A data frame for table, a list of data frames for tables below each other, or a list of
 binary string for figure. In a list of data frames, a table without title and subline has those of the table
 before it. The title and subline are displayed in each page, and above each table with a different title or
-subline.}
+subline. \code{NULL} as a table gives an empty document, with a warning.}
 
 \item{doc_type}{The doc_type of input, default is table.}
 
@@ -46,6 +46,7 @@ to an RTF file.
  \itemize{
    \item Input check for doc_type ("table" or "figure").
    \item Input check for title, footnote and source position ("all", "first" or "last").
+   \item If doc_type is "table" and tbl is NULL then return an empty document with a warning.
    \item If doc_type is "table" and class is data.frame then run \code{rtf_encode_table(tbl)}.
    \item If doc_type is "table" and class is list then run \code{rtf_encode_list(tbl)}.
    \item If doc_type is "figure" then run \code{rtf_encode_figure(tbl)}.
