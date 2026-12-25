@@ -175,6 +175,44 @@ test_that("line space is used for the number of rows", {
   expect_error(rtf_body(data.frame(a = 1), text_space = 3), "`text_space` must be one of 1, 2, 1.5; got 3")
 })
 
+test_that("line space of titles, footnotes, and labels is used for the number of rows", {
+  pages <- function(add) {
+    x <- data.frame(s = "Site", a = 1:30) |>
+      rtf_page(nrow = 30) |>
+      add() |>
+      rtf_encode(verbose = TRUE)
+    length(x$body)
+  }
+  text <- rep("T", 4)
+  for (space in c(1, 1.5, 2)) {
+    # Rows on a page: 30 without the text and the column header
+    expected <- ceiling(30 / (29 - 4 * space))
+    expect_equal(pages(function(x) rtf_body(rtf_title(x, text, text_space = space))), expected)
+    expect_equal(pages(function(x) rtf_body(rtf_title(x, text[1:2], text[1:2], text_space = space))), expected)
+    expect_equal(pages(function(x) rtf_body(rtf_subline(x, text, text_space = space))), expected)
+  }
+
+  add <- function(space, as_table) {
+    x <- rtf_body(rtf_page(data.frame(a = 1:3), nrow = 40), as_colheader = FALSE)
+    x <- rtf_source(rtf_footnote(x, text, text_space = space, as_table = as_table), text, text_space = space)
+    unlist(attr(rtf_nrow(x), "rtf_nrow_meta")[c("footnote", "source")])
+  }
+  for (as_table in c(TRUE, FALSE)) {
+    expect_equal(add(1, as_table), c(footnote = 4, source = 4))
+    expect_equal(add(1.5, as_table), c(footnote = 6, source = 6))
+    expect_equal(add(2, as_table), c(footnote = 8, source = 8))
+  }
+
+  # The value of each line, and labels
+  x <- rtf_title(data.frame(a = 1), c("T1", "T2", "T3"), text_space = c(1, 1.5, 2))
+  expect_equal(attr(rtf_nrow(rtf_body(x)), "rtf_nrow_meta")$title, 5)
+  # Two labels with four lines, and three rows with six lines
+  x <- rtf_page(data.frame(s = "Site", r = "Region", a = 1:8), nrow = 10) |>
+    rtf_body(subline_by = c("s", "r"), text_space = 2, as_colheader = FALSE) |>
+    rtf_encode(verbose = TRUE)
+  expect_equal(as.vector(table(x$info$page)), c(3, 3, 2))
+})
+
 test_that("hyphenation of the column header can be different for each column", {
   header <- function(value) {
     x <- data.frame(a = 1, b = 2) |>
