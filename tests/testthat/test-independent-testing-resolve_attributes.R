@@ -177,7 +177,7 @@ test_that("line space is used for the number of rows", {
 
 test_that("line space of titles, footnotes, and labels is used for the number of rows", {
   pages <- function(add) {
-    x <- data.frame(s = "Site", a = 1:30) |>
+    x <- data.frame(s = "Site", a = 1:50) |>
       rtf_page(nrow = 30) |>
       add() |>
       rtf_encode(verbose = TRUE)
@@ -186,7 +186,7 @@ test_that("line space of titles, footnotes, and labels is used for the number of
   text <- rep("T", 4)
   for (space in c(1, 1.5, 2)) {
     # Rows on a page: 30 without the text and the column header
-    expected <- ceiling(30 / (29 - 4 * space))
+    expected <- ceiling(50 / (29 - 4 * space))
     expect_equal(pages(function(x) rtf_body(rtf_title(x, text, text_space = space))), expected)
     expect_equal(pages(function(x) rtf_body(rtf_title(x, text[1:2], text[1:2], text_space = space))), expected)
     expect_equal(pages(function(x) rtf_body(rtf_subline(x, text, text_space = space))), expected)
