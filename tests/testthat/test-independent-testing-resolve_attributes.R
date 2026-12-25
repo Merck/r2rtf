@@ -334,6 +334,26 @@ test_that("repeated values of several group_by columns can be removed after rtf_
   }
 })
 
+test_that("rows can have another order after repeated values of group_by were removed", {
+  df <- data.frame(id = c("S1", "S1", "S2", "S2"), n = 1:4, stringsAsFactors = FALSE)
+  row <- c(3, 4, 1, 2)
+  expected <- rtf(rtf_body(df[row, ], group_by = "id"))
+
+  x <- rtf_body(df, group_by = "id")[row, ]
+  x$id[duplicated(x$id)] <- ""
+  expect_identical(rtf(x), expected)
+
+  x <- rtf_body(df, group_by = "id")
+  x$id[duplicated(x$id)] <- ""
+  expect_identical(rtf(x[row, ]), expected)
+
+  # The row names are new, but the rows have the same order
+  x <- rtf_body(df[row, ], group_by = "id")
+  x$id[duplicated(x$id)] <- ""
+  rownames(x) <- NULL
+  expect_identical(rtf(x), expected)
+})
+
 test_that("empty values of group_by are values of their own", {
   df <- data.frame(p = rep(c("Drug", "Placebo"), each = 3), g = c("", "Week 2", "Week 4"), n = 1:6, stringsAsFactors = FALSE)
   body <- list(

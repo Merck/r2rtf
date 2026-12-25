@@ -202,7 +202,7 @@ read_rtf_parts <- function(x, file) {
   # font that is not used can be another font in other files. Most programs, and LibreOffice for files
   # of r2rtf, repeat the font of a style in the text
   text <- body
-  for (name in c("{\\stylesheet", "{\\*\\listtable")) {
+  for (name in c("{\\stylesheet", "{\\*\\listtable", "{\\*\\defchp")) {
     group <- rtf_group(x, name, brace)
     if (!is.null(group)) text <- sub(group, "", text, fixed = TRUE)
   }

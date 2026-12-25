@@ -134,12 +134,14 @@ update_changed_value <- function(tbl) {
 #'
 #' @noRd
 restore_repeated_value <- function(tbl, original, group_by, by) {
-  # The rows can not be compared if they have another order
-  if (!identical(rownames(tbl), original$row) && setequal(rownames(tbl), original$row)) {
-    return(tbl)
-  }
-
   before <- stats::setNames(original$value, original$name)
+  # The rows can have another order. Row names can also be new, so this order must fit better
+  row <- match(rownames(tbl), original$row)
+  if (!anyNA(row) && is.unsorted(row)) {
+    n_same <- function(value) sum(unlist(value) == unlist(body_value(tbl)), na.rm = TRUE)
+    ordered <- lapply(before, function(x) x[row])
+    if (n_same(ordered) > n_same(before)) before <- ordered
+  }
   is_empty <- function(x) is.na(x) | x == ""
 
   for (i in seq_along(group_by)) {
