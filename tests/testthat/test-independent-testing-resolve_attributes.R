@@ -193,3 +193,153 @@ test_that("last_row is deprecated", {
   expect_silent(rtf_body(data.frame(a = 1)))
   expect_error(expect_no_warning(rtf_body(data.frame(a = 1), last_row = "bad")), "type")
 })
+
+test_that("values that are changed after rtf_body() are displayed", {
+  long <- paste(rep("long text", 60), collapse = " ")
+  df <- data.frame(
+    g = rep(c("A", "B", "-----"), each = 4), s = rep(c("S1", "S2"), c(8, 4)), a = "short", n = "10",
+    stringsAsFactors = FALSE
+  )
+  format <- matrix(c("", "b"), nrow = nrow(df), ncol = ncol(df))
+  body <- list(
+    list(), list(page_by = "g"), list(page_by = "g", pageby_row = "first_row"), list(subline_by = "s"),
+    list(group_by = "g"), list(subline_by = "s", page_by = "g", new_page = TRUE), list(page_by = c("s", "g")),
+    list(page_by = "g", new_page = TRUE, rows_per_page = 3), list(page_by = "g", text_format = format)
+  )
+  change <- list(
+    function(x) {
+      x$n[1] <- "11 (*)"
+      x
+    },
+    function(x) {
+      x[3, "a"] <- long
+      x
+    },
+    function(x) {
+      x$n <- seq_len(nrow(x))
+      x$n[2] <- NA
+      x
+    },
+    function(x) {
+      x$g <- factor(rep(c("A", "Group C", "D"), c(2, 3, 7)))
+      x$s <- paste("Site", x$s)
+      x
+    },
+    function(x) x[rev(seq_len(nrow(x))), ]
+  )
+  for (args in body) {
+    add_body <- function(x) do.call(rtf_body, c(list(x), args))
+    page <- function(x) rtf_page(x, nrow = 35, border_color_first = "red")
+    before <- rtf(add_body(page(df)))
+    for (f in change) {
+      expected <- rtf(add_body(page(f(df))))
+      expect_identical(rtf(f(add_body(page(df)))), expected)
+      expect_false(identical(expected, before))
+    }
+    # rtf_page() after rtf_body(), and a list of tables
+    expect_identical(rtf(page(f(add_body(df)))), expected)
+    if (is.null(args$rows_per_page)) {
+      x <- add_body(page(df))
+      expect_identical(rtf(list(x, f(x))), rtf(list(x, add_body(page(f(df))))))
+    }
+  }
+
+  # The attributes of a table that is not changed stay as they are
+  x <- rtf_body(df, page_by = "g")
+  expect_identical(update_changed_value(x), x)
+  attr(attr(x, "rtf_pageby_row")$g, "text_justification")[1, 1] <- "r"
+  expect_match(rtf(x), "\\\\qr[^\n]*\\{\\\\f0 A\\}")
+
+  # Formats of the copies stay if the groups are the same, also with other labels
+  bold <- matrix("", nrow = 12, ncol = 3)
+  bold[1, 2] <- "b"
+  attr(attr(x, "rtf_pageby_table"), "text_format") <- bold
+  x$a[1] <- "new"
+  x$g[1:4] <- "AA"
+  expect_match(rtf(x), "\\\\qr[^\n]*\\{\\\\f0 AA\\}")
+  expect_match(rtf(x), "\\{\\\\f0\\\\b new\\}")
+  x$g[4] <- "B"
+  expect_no_match(rtf(x), "\\\\qr|\\\\b new")
+  y <- rtf_body(df, subline_by = "s")
+  attr(attr(y, "rtf_by_subline_row"), "text_format") <- matrix("i", nrow = 2, ncol = 1)
+  y$n[1] <- "11"
+  expect_match(rtf(y), "\\{\\\\f0\\\\i S1\\}")
+})
+
+test_that("values of group_by can be removed after rtf_body()", {
+  df <- data.frame(g = c("A", "A", "B", "B"), a = 1:4, stringsAsFactors = FALSE)
+  x <- rtf_body(df, group_by = "g")
+  expected <- rtf(x)
+  x$g[c(2, 4)] <- ""
+  expect_identical(rtf(x), expected)
+  x$g[c(2, 4)] <- NA
+  expect_identical(rtf(x), expected)
+
+  expect_equal(fill_empty(c("", NA, "a", "", NA, "b", "")), c("", NA, "a", "a", "a", "b", "b"))
+  expect_equal(fill_empty(factor(c("b", "", "a"))), c("b", "b", "a"))
+  expect_equal(fill_empty(c("", NA)), c("", NA))
+})
+
+test_that("formats stay in their row if other rows are the labels", {
+  df <- data.frame(g = rep(c("A", "-----"), c(4, 3)), a = paste0("r", 1:7), stringsAsFactors = FALSE)
+  format <- matrix("", 7, 2)
+  format[4, ] <- "b"
+  body <- function(df) rtf_body(df, page_by = "g", pageby_row = "first_row", text_format = format, as_colheader = FALSE)
+  x <- body(df)
+  df$g <- x$g <- rep(c("-----", "B"), c(3, 4))
+  expect_identical(rtf(x), rtf(body(df)))
+})
+
+test_that("values that are changed after rtf_body() are checked", {
+  df <- data.frame(g = c("A", "A", "B"), a = 1:3)
+  message <- function(x) tryCatch(rtf(x), error = conditionMessage)
+  after <- ". The values were changed after `rtf_body()`; change them before `rtf_body()`"
+  for (args in list(list(page_by = "g"), list(subline_by = "g"), list(group_by = "g"))) {
+    x <- do.call(rtf_body, c(list(df), args))
+    x$g <- c("A", "B", "A")
+    expect_equal(message(x), paste0("Data is not sorted by g", after))
+  }
+  x <- rtf_body(df, page_by = "g")
+  x$g[1] <- NA
+  expect_match(message(x), "`page_by` column 'g' has missing values")
+  x$g <- 1:3
+  x$a <- list(1, 2, 3)
+  expect_match(message(x), "Column `a` of `tbl` is a list")
+  x$a <- 3
+  names(x) <- c("G", "a")
+  expect_match(message(x), "`page_by` must name columns of `tbl`; not found: g")
+
+  x <- rtf_body(data.frame(g = "A", a = 1:4), page_by = "g", pageby_row = "first_row")
+  x$g[4] <- "B"
+  expect_equal(message(x), paste0("first_row can not be used if a group only have one record", after))
+})
+
+test_that("the number of rows and columns can not be changed after rtf_body()", {
+  df <- data.frame(g = c("A", "A", "B", "B"), a = 1:4)
+  message <- function(x) tryCatch(rtf(x), error = conditionMessage)
+  size <- function(name, unit, before, after) {
+    paste0(
+      "The number of ", unit, " of `", name, "` was ", before, " in `rtf_body()`, and is ", after, " now. ",
+      "Add or remove rows and columns before `rtf_body()`"
+    )
+  }
+  for (args in list(list(), list(page_by = "g"), list(subline_by = "g"), list(group_by = "g", cell_nrow = 1))) {
+    x <- do.call(rtf_body, c(list(df), args))
+    expect_equal(message(head(x, 2)), size("tbl", "rows", 4, 2))
+    expect_equal(message(rbind(x, x)), size("tbl", "rows", 4, 8))
+    expect_equal(message(list(x, x[1, ])), size("tbl[[2]]", "rows", 4, 1))
+    more <- less <- moved <- x
+    moved$g <- NULL
+    moved$g <- df$g
+    expect_equal(
+      message(moved), "The columns of `tbl` have another order than in `rtf_body()`. Change the order before `rtf_body()`"
+    )
+    more$b <- 1
+    less$a <- NULL
+    expect_equal(message(more), size("tbl", "columns", 2, 3))
+    expect_equal(message(less), size("tbl", "columns", 2, 1))
+
+    # A table that has lost all rows is a table without rows
+    expect_identical(rtf(x[0, ]), rtf(do.call(rtf_body, c(list(df[0, ]), args))))
+  }
+})

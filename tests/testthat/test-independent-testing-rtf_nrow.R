@@ -301,6 +301,52 @@ test_that("a number that fits in its cell is one line", {
   expect_equal(as.vector(table(info$page)), c(39, 21))
 })
 
+test_that("cell_height is the space of a cell without text", {
+  # In 9 point Courier New, a line with 14 characters has 1.05 inch. A cell has 1.4 inch
+  text <- "aaaa bbbb cccc"
+  tbl <- data.frame(x = rep(text, 6), y = "", stringsAsFactors = FALSE)
+  tbl <- rtf_page(tbl, col_width = 2.8)
+  body <- function(tbl, ...) nrow_table(rtf_body(tbl, text_font = 9, ...), size = 2.8)
+
+  expect_equal(body(tbl), rep(1, 6))
+  # Values up to the default of 0.15 have the same number of lines
+  expect_equal(body(tbl, cell_height = c(0.05, 0.15, 0.2, 0.3, 0.35, 0.8)), c(1, 1, 1, 1, 2, 3))
+  expect_equal(body(tbl, cell_height = 0.35), rep(2, 6))
+  expect_equal(body(tbl, cell_height = 0.35, cell_nrow = 1), rep(1, 6))
+  # The indentation is additional space
+  expect_equal(body(tbl, cell_height = 0.2, text_indent_left = 144), rep(1, 6))
+  expect_equal(body(tbl, cell_height = 0.2, text_indent_left = matrix(c(144, 288), 6, 2)), rep(1:2, 3))
+  # A word that fits between the cell margins is one line
+  tbl$x <- strrep("a", 14)
+  expect_equal(body(tbl, cell_height = rep(c(0.35, 0.4), 3)), rep(1:2, 3))
+  # A cell that is not wider than cell_height has the lines of the default value
+  tbl$x <- paste(text, text)
+  expect_equal(body(tbl, cell_height = c(0.15, 0.35, 1.3, 1.35, 1.4, 2)), c(2, 3, 24, 24, 2, 2))
+
+  # Column header, page by rows, footnote, and source
+  meta <- function(tbl) attr(rtf_nrow(tbl), "rtf_nrow_meta")
+  tbl$x <- text
+  add <- function(f, ...) f(tbl, ..., text_font = 9)
+  for (value in list(c(0.15, 1), c(0.35, 2))) {
+    header <- rtf_body(add(rtf_colheader, paste("|", text), cell_height = value[1]))
+    expect_equal(meta(header)$col_header, value[2])
+  }
+  tbl <- rtf_body(rtf_page(tbl, col_width = 1.4))
+  for (f in c(rtf_footnote, rtf_source)) {
+    name <- if (identical(f, rtf_footnote)) "footnote" else "source"
+    for (value in list(c(0.15, 1), c(0.35, 2))) {
+      expect_equal(meta(add(f, text, cell_height = value[1], as_table = TRUE))[[name]], value[2])
+    }
+    lines <- meta(add(f, rep(text, 2), cell_height = c(0.15, 0.35), as_table = TRUE))[[name]]
+    expect_equal(lines, 3)
+    # Text that is not in a table
+    expect_equal(meta(add(f, text, cell_height = 1, as_table = FALSE))[[name]], 1)
+  }
+  label <- data.frame(g = rep(c(text, "b"), each = 2), x = 1:4, stringsAsFactors = FALSE)
+  label <- rtf_body(rtf_page(label, col_width = 1.4), page_by = "g", text_font = 9, cell_height = c(0.35, 0.15, 0.15, 0.15))
+  expect_equal(attr(attr(rtf_nrow(label), "rtf_pageby_row")$g, "rtf_nrow"), c(2, 1))
+})
+
 test_that("pages have fewer rows if a column has long words", {
   tbl <- data.frame(id = sprintf("CDISCPILOT01-01-701-%04d", 1001:1080), term = "HEADACHE")
   info <- (tbl |> rtf_page(col_width = 2.4) |> rtf_body() |> rtf_encode(verbose = TRUE))$info

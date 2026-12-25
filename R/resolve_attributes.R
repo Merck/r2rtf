@@ -27,6 +27,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
+#'    \item Update the attributes that depend on the values of the table, if values were changed after \code{rtf_body()}.
 #'    \item Update the space beside the table in the indentation of page headers, page footers, titles, sublines, footnotes, and sources.
 #'    \item Remove the automatic column header if there is a header from `rtf_colheader()`.
 #'    \item Use the column widths of the body for column headers without widths.
@@ -38,6 +39,8 @@
 #'
 #' @noRd
 resolve_attributes <- function(tbl) {
+  tbl <- update_changed_value(tbl)
+
   for (name in c("rtf_page_header", "rtf_page_footer", "rtf_title", "rtf_subline", "rtf_footnote", "rtf_source")) {
     if (!is.null(attr(attr(tbl, name), "text_indent_reference"))) {
       attr(tbl, name) <- update_indent_space(attr(tbl, name), tbl)
@@ -70,6 +73,100 @@ resolve_attributes <- function(tbl) {
     attr(attr(tbl, "rtf_pageby_row")[[i]], "page")$use_i18n <- use_i18n
   }
 
+  tbl
+}
+
+#' Update a Table with Values that Were Changed after `rtf_body()`
+#'
+#' `rtf_body()` measures the text, and copies the values for `page_by` and `subline_by`. If values
+#' were changed after it, for example with `tbl$n[1] <- "11 (*)"`, these attributes are created again,
+#' so the output is that of a table that has the values from the start. All other tables stay as they are.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+update_changed_value <- function(tbl) {
+  original <- attr(tbl, "rtf_body_value")
+  # Figures, tables of an earlier version of r2rtf, and tables without rows have nothing to update
+  if (is.null(original) || nrow(tbl) == 0 || identical(body_value(tbl), original$value)) {
+    return(tbl)
+  }
+
+  pageby <- attr(tbl, "rtf_pageby")
+  subline_by <- attr(tbl, "rtf_by_subline")$by_var
+  group_by <- intersect(attr(tbl, "rtf_groupby"), names(tbl))
+  pageby_row <- pageby$pageby_row %||% "column"
+
+  check_column_type(tbl)
+  tbl <- as_utf8(tbl)
+  # A repeated value of group_by is not displayed, so it can also be removed from the table
+  filled <- tbl
+  filled[group_by] <- lapply(as.list(tbl)[group_by], fill_empty)
+  tryCatch(
+    check_by_value(filled,
+      subline_by = subline_by, page_by = pageby$by_var, group_by = group_by, pageby_row = pageby_row
+    ),
+    error = function(e) {
+      stop(conditionMessage(e), ". The values were changed after `rtf_body()`; change them before `rtf_body()`", call. = FALSE)
+    }
+  )
+  for (i in seq_len(ncol(tbl))) tbl[[i]] <- as.character(tbl[[i]])
+
+  attr(tbl, "strwidth") <- rtf_strwidth(tbl)
+  updated <- add_by_attributes(tbl,
+    subline_by = subline_by,
+    page_by = pageby$by_var,
+    new_page = pageby$new_page,
+    pageby_header = pageby$pageby_header,
+    pageby_row = pageby_row,
+    rows_per_page = original$rows_per_page
+  )
+  keep_copy_format(updated, tbl)
+}
+
+# Fill values without text with the value above them
+fill_empty <- function(x) {
+  x <- as.character(x)
+  has_text <- !is.na(x) & x != ""
+  above <- cumsum(has_text)
+  x[above > 0] <- x[has_text][above]
+  x
+}
+
+#' Keep the Attributes of the Copies If the Groups Are the Same
+#'
+#' The copies for `page_by` and `subline_by` can have formats that were changed after `rtf_body()`.
+#'
+#' @param tbl A data frame with new copies.
+#' @param original The data frame with the copies of `rtf_body()`.
+#'
+#' @noRd
+keep_copy_format <- function(tbl, original) {
+  same_group <- function(name) {
+    identical(as.integer(attr(tbl, name)$id), as.integer(attr(original, name)$id))
+  }
+  # With pageby_row = "first_row", the groups can be the same if other rows are the labels
+  label_row <- function(tbl) lapply(attr(tbl, "rtf_pageby_row"), attr, "record")
+  if (!same_group("rtf_pageby") || !same_group("rtf_by_subline") || !identical(label_row(tbl), label_row(original))) {
+    return(tbl)
+  }
+
+  update <- function(new, old) {
+    if (is.null(new) || !identical(dim(new), dim(old)) || !identical(attr(new, "row"), attr(old, "row"))) {
+      return(new)
+    }
+    for (i in seq_along(new)) old[[i]] <- new[[i]]
+    for (name in c("strwidth", "label")) attr(old, name) <- attr(new, name)
+    old
+  }
+  for (name in c("rtf_by_subline_row", "rtf_pageby_table")) {
+    attr(tbl, name) <- update(attr(tbl, name), attr(original, name))
+  }
+  for (name in names(attr(tbl, "rtf_pageby_row"))) {
+    attr(tbl, "rtf_pageby_row")[[name]] <- update(
+      attr(tbl, "rtf_pageby_row")[[name]], attr(original, "rtf_pageby_row")[[name]]
+    )
+  }
   tbl
 }
 
