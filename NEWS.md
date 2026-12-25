@@ -278,6 +278,7 @@ The differences between both packages that remain are listed in
   lines that are used for page breaks. Before, it was an error or had no effect
   (pharmaverse/rtflite#297).
 - The `page_by` label `"-----"` can be used in groups that are not next to each other.
+- The widths of `subline_by` and `page_by` columns can be left out of `col_rel_width` in `rtf_body()`.
 - `rtf_subline()`, `rtf_footnote()`, and `rtf_source()` accept one
   `text_justification` for each line (pharmaverse/rtflite#272).
 - Arguments for the borders and cells of a footnote or source can have one value for each line
@@ -318,6 +319,8 @@ The differences between both packages that remain are listed in
 
 ## Bug fixes
 
+- A column can have the name `subline` or `nrow`. Before, if one of several `page_by` columns had
+  this name, the text `NA` was at the top of a page, in the place of the first label.
 - `cell_nrow` of `rtf_body()` can be used with `page_by` and `subline_by`
   (pharmaverse/rtflite#297).
 - Text of a file without a declared encoding, for example from `read.csv()`, is displayed

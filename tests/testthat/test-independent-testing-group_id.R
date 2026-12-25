@@ -131,3 +131,14 @@ test_that("all records are displayed", {
     expect_equal(cell[grepl("^id[0-9]", cell)], x$id)
   }
 })
+
+test_that("a page_by column can have the name of a part of the page", {
+  x <- data.frame(ae = paste("Event", 1:7), trt = "Placebo", id = paste("Subject", c(1, 1, 2, 2, 2, 2, 3)))
+  encode <- function(name) {
+    names(x)[3] <- name
+    rtf_encode(rtf_body(rtf_page(x, nrow = 6), page_by = c("trt", name)))$body
+  }
+  # The first label is on each of the four pages
+  expect_length(gregexpr("Placebo", encode("id"))[[1]], 4)
+  for (name in c("subline", "nrow", "page", "pageby", "total", "index")) expect_equal(encode(name), encode("id"))
+})
