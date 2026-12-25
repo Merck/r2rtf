@@ -541,7 +541,7 @@ nrow_table <- function(tbl, size, page_size = size, padding = 0.2) {
   } else {
     width <- text_size(width)
     n_row <- rtf_nline_vector(displayed_text(tbl), attr(tbl, "strwidth"), size = width, line_width = line_width)
-    # The texts are in one cell, so only their sum is rounded in `rtf_nrow()`
+    # Only the sum of the texts is rounded, in `rtf_nrow()`
     n_row <- pmax(n_row, 1) * line_space(tbl)
   }
 

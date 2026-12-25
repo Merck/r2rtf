@@ -177,7 +177,7 @@ test_that("line space is used for the number of rows", {
 
 test_that("line space of titles, footnotes, and labels is used for the number of rows", {
   pages <- function(add) {
-    x <- data.frame(s = "Site", a = 1:50) |>
+    x <- data.frame(s = "Site", a = 1:150) |>
       rtf_page(nrow = 30) |>
       add() |>
       rtf_encode(verbose = TRUE)
@@ -185,8 +185,8 @@ test_that("line space of titles, footnotes, and labels is used for the number of
   }
   text <- rep("T", 4)
   for (space in c(1, 1.5, 2)) {
-    # Rows on a page: 30 without the text and the column header
-    expected <- ceiling(50 / (29 - 4 * space))
+    # Rows on a page: 30 without the text and the column header, so there are 6, 7, or 8 pages
+    expected <- ceiling(150 / (29 - 4 * space))
     expect_equal(pages(function(x) rtf_body(rtf_title(x, text, text_space = space))), expected)
     expect_equal(pages(function(x) rtf_body(rtf_title(x, text[1:2], text[1:2], text_space = space))), expected)
     expect_equal(pages(function(x) rtf_body(rtf_subline(x, text, text_space = space))), expected)
@@ -457,6 +457,13 @@ test_that("empty values of group_by are values of their own", {
   # A new value is only for its row if the other rows were empty before
   x$g[4] <- "B"
   expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "g", NULL)$g, c("", "A", "A", "B", ""))
+
+  # NA is replaced with "" after rows were moved
+  df <- data.frame(g = c("", "", NA, "B"), n = c(1, 3, 2, 4), stringsAsFactors = FALSE)
+  x <- rtf_body(df, group_by = "g")
+  x <- x[order(x$n), ]
+  x$g[is.na(x$g)] <- ""
+  expect_identical(rtf(x), rtf(rtf_body(data.frame(g = c("", "", "", "B"), n = 1:4, stringsAsFactors = FALSE), group_by = "g")))
 
   # NA and "" are different values if a value is between them
   df <- data.frame(g = c("", "X", NA), n = 1:3, stringsAsFactors = FALSE)
