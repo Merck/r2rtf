@@ -56,9 +56,9 @@ The differences between both packages that remain are listed in
 - `cell_nrow` must be a positive whole number: one value, or one value for each row in
   `rtf_body()` (pharmaverse/rtflite#296).
 - `NULL` and missing values are an error if an argument needs a value, for example
-  `border_width = NULL`, `cell_height = NULL`, `text_font = NULL`, or `text_convert = NA`. The
-  message has the name of the argument. Before, the RTF was not valid, the text had another font or
-  was `NA`, or the message was about the code of r2rtf.
+  `border_width = NULL`, `cell_height = NULL`, `text_font = NULL`, `text_convert = NA`, or
+  `page_title = NULL` of `rtf_encode()`. The message has the name of the argument. Before, the RTF
+  was not valid, the text had another font or was `NA`, or the message was about the code of r2rtf.
 - An infinite number, such as `text_indent_left = Inf` or `col_width = Inf`, is an error that names
   the argument. Before, it could be written in the RTF code, for example as `\cellxInf`.
   `nrow = Inf` is also an error. Before, it displayed the table in one page. Use a large number,
@@ -81,10 +81,19 @@ The differences between both packages that remain are listed in
   that wrote it was stopped, or if a brace has no pair. The message has the name of the file.
   Before, it wrote the output file without a message, and this file could be not valid
   (pharmaverse/rtflite#386).
+- `assemble_rtf()` stops if the fonts of the input files have different numbers, for example if only
+  some files were saved in LibreOffice, or if the saved files have different fonts. Before, text
+  could have another font, or rows were missing (pharmaverse/rtflite#412, pharmaverse/rtflite#420).
+- `rtf_encode()` stops if the table was changed after `rtf_body()` and is not valid any more, for
+  example if the rows of a group are not together, or if the columns have another order. Before, the
+  old values could be displayed. Change the table before `rtf_body()` (pharmaverse/rtflite#401).
 - `rtf_encode()` stops if the tables of a list have different page headers or different page
   footers, also if only the format is different, because a document has one of each. Use
   `assemble_rtf()` for them. Before, LibreOffice displayed the first one on all pages
   (pharmaverse/rtflite#349).
+- The internal function `rtf_convert_format()` stops if different input files have the same output
+  file, for example `a/ae.rtf` and `b/ae.rtf`, and does not write a file. Before, only the output of
+  the last file was kept (pharmaverse/rtflite#413).
 - `write_rtf()`, `write_docx()`, and `write_html()` stop if the text does not start with
   `{\rtf`, for example because `rtf_encode()` is missing. Before, they wrote the values of the
   table as text (pharmaverse/rtflite#304).
@@ -176,6 +185,9 @@ The differences between both packages that remain are listed in
   tables with rows of more than one line, with `subline_by`, or with a title, footnote, or
   source in the first page only. Page breaks of other tables only change if a page had more
   lines than `nrow` (pharmaverse/rtflite#266).
+- `text_space` of titles, sublines, footnotes, and sources is counted for page breaks. Before, pages
+  with 1.5 or double line space had more lines than `nrow`. `nrow` of `rtf_page()` can be too small
+  now for these lines (pharmaverse/rtflite#421).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
   command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
   such as `BMI }25` removed the rest of the table, and the text after a backslash was
@@ -225,10 +237,6 @@ The differences between both packages that remain are listed in
   display the sections.
   - A file without a page header or page footer has an empty one of 1 point after a file that has one.
     Only a page that is completely full can still continue on another page (pharmaverse/rtflite#411).
-  - Each file starts on a new page, also if it was opened and saved in LibreOffice. The fonts of
-    all files must have the same numbers, for example if all files have the same font and were saved
-    in LibreOffice. Fonts with a second name, such as Helvetica in these files, are in the output too
-    (pharmaverse/rtflite#412, pharmaverse/rtflite#420).
 - The width of text in Courier New, Georgia, and Symbol (`text_font` 9, 7, and 10) is
   close to the real width. Before, Courier New was measured 13% too narrow. This changes
   page breaks of tables with these fonts (pharmaverse/rtflite#269).
@@ -274,11 +282,9 @@ The differences between both packages that remain are listed in
 - Convert `\times` and `\div` (pharmaverse/rtflite#263).
 - `text_space` of `rtf_body()` and `rtf_colheader()`, and `text_hyphenation` of
   `rtf_colheader()` have an effect. Before, they were ignored. The default value of
-  `text_hyphenation` is now `FALSE`, so the output with default values does not change
-  (pharmaverse/rtflite#268).
-- `text_space` of titles, sublines, footnotes, sources, and `subline_by` labels is counted for page
-  breaks. Before, pages with 1.5 or double line space had more lines than `nrow`. It is an error if
-  `nrow` of `rtf_page()` is too small for these lines (pharmaverse/rtflite#421).
+  `text_hyphenation` is now `FALSE`, so the output with default values does not change.
+  `text_space` of `rtf_body()` is also used for the labels of `subline_by`
+  (pharmaverse/rtflite#268, pharmaverse/rtflite#421).
 - `rtf_rich_text()` accepts a character vector, text without tags, and nested tags
   (pharmaverse/rtflite#270).
 - `theme` of `rtf_rich_text()` is added to the default tags `.emph` and `.strong`. Before, it
@@ -328,8 +334,8 @@ The differences between both packages that remain are listed in
   (pharmaverse/rtflite#396).
 - A line break between two words is displayed as a space if `text_convert` is `FALSE`. Before, the
   words were joined (pharmaverse/rtflite#397).
-- LaTeX accents, such as `\bar{x}` and `\hat{\beta}`, are displayed on their argument, if it is one
-  character or command. Before, they were displayed on the character before it
+- LaTeX accents with braces, such as `\bar{x}` and `\hat{\beta}`, are displayed on the text in the
+  braces, if it is one character or command. Before, they were displayed on the character before it
   (pharmaverse/rtflite#400).
 - `rtf_body()` has a clear error if `page_by` and `subline_by` contain all columns of the table
   (pharmaverse/rtflite#308).
@@ -345,10 +351,8 @@ The differences between both packages that remain are listed in
   or source is only in the first page (pharmaverse/rtflite#266).
 - Values that are changed after `rtf_body()`, for example with `tbl$n[1] <- "11 (*)"`, are displayed
   in a table with `page_by`, and in the lines of `subline_by`. Before, the old value was displayed
-  without a message. In all tables, the width of the new value is used for page breaks. It is an error
-  if the changed table is not valid for `rtf_body()`, for example if the rows of a group are not
-  together, or if the columns have another order. The message is clear if rows or columns are added or
-  removed after `rtf_body()` (pharmaverse/rtflite#401).
+  without a message. In all tables, the width of the new value is used for page breaks. The message is
+  clear if rows or columns are added or removed after `rtf_body()` (pharmaverse/rtflite#401).
 - `page_by`, `subline_by`, and `group_by` do not mix up groups if their values have a hyphen,
   such as `"A-B"` and `"C"`, and `"A"` and `"B-C"` (pharmaverse/rtflite#267).
 - `pageby_row = "first_row"` can be used with `group_by` (pharmaverse/rtflite#267).
@@ -379,8 +383,6 @@ The differences between both packages that remain are listed in
 - Error messages for invalid arguments show the name of the argument, and the value if possible, for
   example "`text_font_size` must be a positive number; got 0" (pharmaverse/rtflite#272,
   pharmaverse/rtflite#346).
-- `NULL` for `doc_type`, `page_title`, `page_footnote`, `page_source`, and `verbose` of
-  `rtf_encode()` is an error that names the argument (pharmaverse/rtflite#407).
 - `text_space`, `text_indent_first`, `text_indent_left`, `text_indent_right`, and `use_color` are
   checked when a function is called. Before, some invalid values were an error of
   `rtf_encode()` that did not name the argument (pharmaverse/rtflite#296).
@@ -433,9 +435,9 @@ The differences between both packages that remain are listed in
 - `write_html()` writes all lines of a title if they have different values of
   `text_justification`, and the text after a `\par` in a title, subline, footnote, or source that is
   not displayed as a table. Before, only the first line was in the HTML file.
-- `write_html()` writes the page numbers of the RTF file for `\pagenumber`, `\pagefield`, and
-  `\pagenumber_hardcoding` in a page header or page footer. Before, LibreOffice displayed wrong
-  numbers, for example `Page 0 of 2` on the first page (pharmaverse/rtflite#414).
+- `write_html()` writes the number of the first page for `\pagenumber` in a page header or page
+  footer, because an HTML file displays them only once. Before, the number was 0, for example
+  `Page 0 of 2` (pharmaverse/rtflite#414).
 - `write_html()` does not write an empty file in R 3.5 (pharmaverse/rtflite#301).
 - `write_rtf()` writes a valid document for the result of `rtf_encode(verbose = TRUE)`
   (pharmaverse/rtflite#386).
@@ -443,9 +445,6 @@ The differences between both packages that remain are listed in
   `parallel::mclapply()`. Before, some files were missing (pharmaverse/rtflite#386).
 - `write_docx()` and `write_html()` only write the output file. Before, `write_html(x, "a.htm")`
   deleted the file `a.html` in the same directory (pharmaverse/rtflite#301).
-- The internal function `rtf_convert_format()` stops if different input files have the same output
-  file, for example `a/ae.rtf` and `b/ae.rtf`, and does not write a file. Before, only the output of
-  the last file was kept (pharmaverse/rtflite#413).
 - `assemble_docx()` creates the directory of the output file, as `assemble_rtf()` does. It works
   if the path of an input file has the character `&` or `<`. Before, it stopped with an error
   (pharmaverse/rtflite#302).
