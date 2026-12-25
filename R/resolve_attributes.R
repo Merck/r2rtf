@@ -99,11 +99,9 @@ update_changed_value <- function(tbl) {
 
   check_column_type(tbl)
   tbl <- as_utf8(tbl)
-  # A repeated value of group_by is not displayed, so it can also be removed from the table
-  filled <- tbl
-  filled[group_by] <- lapply(as.list(tbl)[group_by], fill_empty)
+  tbl <- restore_repeated_value(tbl, original, group_by = group_by, by = c(subline_by, pageby$by_var))
   tryCatch(
-    check_by_value(filled,
+    check_by_value(tbl,
       subline_by = subline_by, page_by = pageby$by_var, group_by = group_by, pageby_row = pageby_row
     ),
     error = function(e) {
@@ -124,13 +122,33 @@ update_changed_value <- function(tbl) {
   keep_copy_format(updated, tbl)
 }
 
-# Fill values without text with the value above them
-fill_empty <- function(x) {
-  x <- as.character(x)
-  has_text <- !is.na(x) & x != ""
-  above <- cumsum(has_text)
-  x[above > 0] <- x[has_text][above]
-  x
+#' Restore Repeated Values of `group_by` that Were Removed after `rtf_body()`
+#'
+#' A repeated value is not displayed, so some users remove it from the table. It is still necessary to find
+#' the groups. Values that were empty in `rtf_body()` are values of their own, and stay empty.
+#'
+#' @param tbl A data frame.
+#' @param original A list with the values and names of the columns in `rtf_body()`.
+#' @param group_by Columns of `group_by` in `tbl`.
+#' @param by Columns of `subline_by` and `page_by`.
+#'
+#' @noRd
+restore_repeated_value <- function(tbl, original, group_by, by) {
+  before <- stats::setNames(original$value, original$name)
+  is_empty <- function(x) is.na(x) | x == ""
+
+  for (i in seq_along(group_by)) {
+    name <- group_by[i]
+    value <- as.character(tbl[[name]])
+    is_repeated <- duplicated(group_id(before[c(by, group_by[1:i])], page_by = by))
+    was_empty <- is_empty(before[[name]])
+    # From the top to the bottom, because the value above can be restored too. NA can be replaced with ""
+    for (row in which(is_repeated & is_empty(value))) {
+      if (!was_empty[row] || is_empty(value[row - 1])) value[row] <- value[row - 1]
+    }
+    tbl[[name]] <- value
+  }
+  tbl
 }
 
 #' Keep the Attributes of the Copies If the Groups Are the Same
