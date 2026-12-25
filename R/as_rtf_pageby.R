@@ -18,7 +18,6 @@
 #' RTF Table Page By Encoding
 #'
 #' @param tbl A data frame.
-#' @importFrom utils tail
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -41,11 +40,10 @@ as_rtf_pageby <- function(tbl) {
   group_by <- attr(tbl, "rtf_groupby")
   col_width <- attr(tbl, "page")$col_width
   rtf_nrow <- attr(tbl, "rtf_nrow_meta")
+  row_page <- attr(tbl, "rtf_row_page")
 
-  # Get number of row for each entry
-  row <- lapply(pageby_row, function(x) attr(x, "row"))
-  row_index <- do.call(rbind, row)
-  rtf_nrow$pageby <- length(row)
+  # Lines at the top of each page for the page by rows that are repeated
+  rtf_nrow$pageby <- length(setdiff(names(pageby_row), pageby$hidden_label))
 
   # Check if column is used to display pageby header
   pageby_column <- attr(tbl, "rtf_pageby")$pageby_row == "column"
@@ -57,70 +55,76 @@ as_rtf_pageby <- function(tbl) {
     cell_tbl <- attr(tbl, "rtf_pageby_table")
   }
 
-  # Number of rows in cells based on column size
-  index <- sort(c(seq_len(nrow(cell_tbl)), do.call(rbind, row)$row_start))
+  # Page by rows with the first and last data row of their group
+  label <- do.call(rbind, lapply(seq_along(pageby_row), function(i) {
+    x <- pageby_row[[i]]
+    data.frame(
+      level = i, section = seq_len(nrow(x)), record = attr(x, "record"),
+      attr(x, "row")[c("row_start", "row_end")], nrow = attr(x, "rtf_nrow"),
+      is_shown = !attr(x, "label") %in% "-----"
+    )
+  }))
+  # A group with the label "-----" does not have a page by row
+  label <- label[label$is_shown, ]
+  label <- label[order(label$row_start, label$level), ]
+  # The first row of groups in several levels is one row. It belongs to the outer level
+  if (!pageby_column) label <- label[!duplicated(label$record), ]
 
-  # Number of row in each table entry
-  if (is.null(attr(cell_tbl, "cell_nrow"))) {
-    table_nrow <- attr(cell_tbl, "rtf_nrow")
-  } else {
-    table_nrow <- attr(cell_tbl, "cell_nrow")
-  }
+  # Rows of the table, with the page by rows above the first data row of their group
+  index <- sort(c(seq_len(nrow(cell_tbl)), label$row_start))
+  table_nrow <- attr(cell_tbl, "rtf_nrow")
+
+  rtf_nrow$subline_by <- nrow_subline_by(tbl)
 
   # Page Dictionary
-  if (rtf_nrow$page - sum(rtf_nrow[-1]) < 1) {
-    print(rtf_nrow)
-    stop("Increase nrow in rtf_page, can not display table body")
-  }
-
-
-  rtf_nrow_body <- rtf_nrow
-  if (page$page_title != "all") rtf_nrow_body$title <- 0
-  if (page$page_footnote != "all") rtf_nrow_body$footnote <- 0
-  if (page$page_source != "all") rtf_nrow_body$source <- 0
-
   page_dict <- data.frame(
     page_id = pageby$id[index],
     id = pageby$id[index],
     subline = pageby$id[index],
     pageby = c(diff(index) == 0, FALSE),
     nrow = table_nrow[index],
-    total = rtf_nrow$page - sum(rtf_nrow_body[-1]),
+    total = page_total(rtf_nrow, page),
     stringsAsFactors = FALSE
   )
-  page_dict$nrow <- ifelse(page_dict$pageby, 1, page_dict$nrow)
+  page_dict$nrow[page_dict$pageby] <- label$nrow
 
   if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
     page_dict$subline <- attr(cell_tbl, "rtf_by_subline")$id[index]
-    page_dict$id <- paste(page_dict$id, page_dict$subline, sep = "-")
-    page_dict$id <- factor(page_dict$id, levels = unique(page_dict$id))
+    page_dict$id <- group_id(page_dict[c("page_id", "subline")])
   }
 
   ## Adjust page number if pageby$new_page is true
   new_page <- pageby$new_page | attr(tbl, "rtf_by_subline")$new_page
-  if (new_page) {
-    if (pageby$new_page) page_id <- page_dict$page_id
-    if (attr(tbl, "rtf_by_subline")$new_page) page_id <- page_dict$subline
-    if (pageby$new_page & attr(tbl, "rtf_by_subline")$new_page) page_id <- page_dict$id
-
-    page_dict$page <- unlist(lapply(split(page_dict, page_id), pageby_dict_page))
-    page_dict$page <- as.numeric(page_id) * 1e6 + page_dict$page
+  if (!is.null(row_page)) {
+    # Use rows_per_page in rtf_body(). A page by row has the index of the first data row below it
+    page_dict$page <- row_page[index]
   } else {
-    page_dict$page <- pageby_dict_page(page_dict)
+    section <- NULL
+    if (pageby$new_page) section <- page_dict$page_id
+    if (attr(tbl, "rtf_by_subline")$new_page) section <- page_dict$subline
+    if (pageby$new_page & attr(tbl, "rtf_by_subline")$new_page) section <- page_dict$id
+
+    # Lines of the page by rows that are repeated if a page starts with a data row
+    repeated <- rep(0, nrow(cell_tbl))
+    if (pageby$pageby_header) {
+      for (i in which(label$row_end > label$row_start)) {
+        below <- (label$row_start[i] + 1):label$row_end[i]
+        repeated[below] <- repeated[below] + label$nrow[i]
+      }
+    }
+
+    page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
+      section = section, header = page_dict$pageby, repeated = repeated,
+      used_line = attr(tbl, "rtf_used_line")
+    )
   }
 
   page_dict$index <- cumsum(!page_dict$pageby)
 
-  # Move to next page for footnote and data source
-  total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
-  }
-
   page_dict_db <- subset(page_dict, !pageby)
 
   if (new_page & pageby_column) {
-    split_id <- paste0(page_dict_db$id, page_dict_db$page)
+    split_id <- paste(as.integer(page_dict_db$id), page_dict_db$page)
   } else {
     split_id <- page_dict_db$page
   }
@@ -141,6 +145,14 @@ as_rtf_pageby <- function(tbl) {
     cell_tbl <- tmp
   }
 
+  # Without a column header, the first row of the table has the border of the page. If it is a page
+  # by row, the first data row has the border of the body
+  border_page <- is.null(attr(tbl, "rtf_colheader")) && !is.null(page$border_first)
+  if (border_page && page_dict$pageby[1]) {
+    border_body <- attr(cell_tbl, "border_body")
+    for (name in names(border_body)) attr(cell_tbl, name) <- border_body[[name]]
+  }
+
   # Add border type for first and last row
   page_dict_first <- do.call(rbind, lapply(split(page_dict_db, split_id), function(x) x[1, ]))
   page_dict_last <- do.call(rbind, lapply(split(page_dict_db, split_id), function(x) x[nrow(x), ]))
@@ -153,13 +165,30 @@ as_rtf_pageby <- function(tbl) {
     attr(cell_tbl, "border_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_last")[page_dict_last$index, ]
   }
   if ((!is.null(attr(cell_tbl, "border_color_first"))) & pageby_column) {
-    attr(cell_tbl, "border_color_top")[page_dict_first$index, ] <- attr(cell_tbl, "border_color_first")[page_dict_first$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "top", "first", page_dict_first$index)
   }
 
   if (!is.null(attr(cell_tbl, "border_color_last"))) {
-    attr(cell_tbl, "border_color_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_color_last")[page_dict_last$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "bottom", "last", page_dict_last$index)
   }
 
+  # The border of the page is not displayed if the page by row is repeated in other pages
+  first_label <- NULL
+  if (border_page) {
+    first_border <- function(x) {
+      attr(x, "border_top")[1, ] <- page$border_first
+      if (!is.null(page$border_color_first)) {
+        attr(x, "border_color_top") <- attr(x, "border_color_top") %||% matrix("", nrow(x), ncol(x))
+        attr(x, "border_color_top")[1, ] <- page$border_color_first
+      }
+      x
+    }
+    if (page_dict$pageby[1]) {
+      first_label <- first_border(rtf_subset(pageby_row[[label$level[1]]], row = 1))
+    } else if (!pageby_column) {
+      cell_tbl <- first_border(cell_tbl)
+    }
+  }
 
   # Encode RTF
   rtf_row_list <- lapply(pageby_row, rtf_table_content,
@@ -172,126 +201,52 @@ as_rtf_pageby <- function(tbl) {
     use_border_bottom = TRUE
   )
 
-  # Order Section Title
-  rtf_row <- do.call(cbind, rtf_row_list)
-  rtf_row <- rtf_row[, order(row_index$row_start, -row_index$row_end)]
-
-  if (is.null(ncol(rtf_row))) rtf_row <- as.matrix(rtf_row)
   # Combine Section Title and Table body
+  rtf_row <- lapply(rtf_row_list, function(x) apply(x, 2, paste, collapse = "\n"))
+  rtf_label <- unlist(Map(function(i, j) rtf_row[[i]][j], label$level, label$section), use.names = FALSE)
+
   rtf <- c()
   rtf[!page_dict$pageby] <- apply(rtf_table, 2, paste, collapse = "\n")
-
-  rtf_row_encode <- apply(rtf_row, 2, paste, collapse = "\n")
-  rtf[page_dict$pageby] <- rtf_row_encode
-
+  rtf[page_dict$pageby] <- rtf_label
+  if (!is.null(first_label)) {
+    rtf[1] <- paste(
+      rtf_table_content(first_label, col_total_width = col_width, use_border_bottom = TRUE),
+      collapse = "\n"
+    )
+  }
   page_dict$index <- seq_len(nrow(page_dict))
 
   if (pageby$pageby_header) {
     # Show pageby header at the top of each page
+    page_start <- which(!duplicated(page_dict$page))
+    page_end <- which(!duplicated(page_dict$page, fromLast = TRUE))
+    if (any(page_dict$pageby[page_end])) stop("The page contains no table. Try to increase nrow in rtf_page")
 
-    ## Define Pageby header
-    pageby_header <- lapply(split(page_dict, page_dict$page), function(x) {
-      x[1, ]
-    })
-    pageby_header <- do.call(rbind, pageby_header)
+    header <- do.call(rbind, lapply(page_start, function(i) {
+      repeated <- which(label$row_start < index[i] & label$row_end >= index[i])
+      data.frame(start = rep(i, length(repeated)), label = repeated)
+    }))
 
-    pageby_dict <- subset(page_dict, pageby)
+    if (nrow(header) > 0) {
+      # Restructure page_dict to add pageby header
+      page_header <- page_dict[header$start, ]
+      page_header$pageby <- TRUE
+      page_header$nrow <- label$nrow[header$label]
+      page_header$index <- page_header$index - 0.5
 
-    pageby_header <- merge(pageby_dict[, c("page_id", "id", "pageby", "nrow", "total")],
-      subset(pageby_header, !pageby)[, c("page_id", "id", "subline", "page", "index")],
-      all.y = TRUE
-    )
-    pageby_header$index <- pageby_header$index - 0.1
-    pageby_header <- pageby_header[order(pageby_header$index), ]
-
-    rtf_pageby_header <- lapply(split(pageby_header, pageby_header$page), function(x) {
-      rtf_row_encode[which(pageby_dict$page_id %in% x$page_id)]
-    })
-    rtf_pageby_header <- unlist(rtf_pageby_header)
-
-    # Restructure page_dict to add pageby header
-    page_dict <- rbind(page_dict, pageby_header)
-    page_dict_order <- order(page_dict$index)
-    page_dict <- page_dict[page_dict_order, ]
-    page_dict$index <- seq_len(nrow(page_dict))
-
-    # Restructure rtf encoding
-    rtf <- c(rtf, rtf_pageby_header)[page_dict_order]
-  }
-
-  ## Define Nested Header
-  if (rtf_nrow$pageby > 1 & pageby$pageby_header & max(page_dict$page) > 1) {
-    # Identify page with non-nested header
-    pageby_header <- lapply(
-      split(page_dict, page_dict$page),
-      function(x) {
-        if (nrow(x) < 2) stop("The page contain now table. Try to increase nrow in rtf_page")
-        if (!x[2, "pageby"]) {
-          return(x[1, ])
-        }
-      }
-    )
-
-    pageby_header <- do.call(rbind, pageby_header)
-
-    if (!is.null(pageby_header)) {
-      # By variable dictionary
-
-      if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
-        by_var <- unique(c(pageby$by_var, attr(tbl, "rtf_by_subline")$by_var))
-      } else {
-        by_var <- pageby$by_var
-      }
-
-      by_var_dict <- unique(tbl[, by_var])
-      by_var_dict$id <- apply(by_var_dict, 1, paste, collapse = "-")
-
-
-      pageby_header_nested <- merge(pageby_header, by_var_dict, all.x = TRUE)
-      pageby_header_nested$index <- pageby_header_nested$index - 0.1
-
-      # RTF encode for nested header
-      rtf_header_nested <- rep("", nrow(pageby_header))
-
-      for (i in seq_len(rtf_nrow$pageby - 1)) {
-        rtf_nested_index <- pageby_header_nested[[pageby$by_var[[i]]]]
-
-        rtf_nested <- apply(rtf_row_list[[i]], 2, paste, collapse = "\n")
-        names(rtf_nested) <- pageby_row[[i]]$x
-
-        rtf_header_nested <- paste(rtf_header_nested, rtf_nested[rtf_nested_index], sep = "\n")
-      }
-
-      # Restructure page_dict to add pageby nested header
-      page_dict <- rbind(page_dict, pageby_header_nested[, names(page_dict)])
+      page_dict <- rbind(page_dict, page_header)
       page_dict_order <- order(page_dict$index)
       page_dict <- page_dict[page_dict_order, ]
-      page_dict$index <- seq_len(nrow(page_dict))
 
       # Restructure rtf encoding
-      rtf <- c(rtf, rtf_header_nested)[page_dict_order]
+      rtf <- c(rtf, rtf_label[header$label])[page_dict_order]
+      page_dict$index <- seq_len(nrow(page_dict))
     }
   }
 
-  # Remove lines with "-----"
-  rtf_index <- page_dict$index[!(page_dict$page_id == "-----" & page_dict$pageby)]
-  rtf <- rtf[rtf_index]
-  page_dict <- page_dict[rtf_index, ]
-  page_dict$index <- seq_len(nrow(page_dict))
+  # Check number of lines after all page by rows are added
+  if (!is.null(row_page)) check_page_line(page_dict, rtf_nrow, page)
 
   attr(rtf, "info") <- page_dict
   rtf
-}
-
-# Define page number for each row
-pageby_dict_page <- function(page_dict) {
-  # Page Number
-  page <- (cumsum(page_dict$nrow) - 1) %/% page_dict$total
-
-  # If the last row is a page by row, move it to next row
-  retain <- unlist(lapply(split(page_dict, page), function(x) {
-    rev(cumsum(rev(x$pageby)) == seq_len(nrow(x)))
-  }))
-
-  page + retain + 1
 }

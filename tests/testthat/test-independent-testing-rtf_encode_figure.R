@@ -96,3 +96,31 @@ test_that("RTF title, footnote and source encoding other case for locations", {
   expect_true(grep(footnote_rtftext, tbl_encode, fixed = TRUE) == 2)
   expect_true(grep(source_rtftext, tbl_encode, fixed = TRUE) == 2)
 })
+
+test_that("a figure is inside its centered paragraph, and page numbers are replaced", {
+  x <- list(as.raw(1:3), as.raw(4:6)) |>
+    rtf_figure(fig_format = "png") |>
+    rtf_title("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_encode(doc_type = "figure")
+  line <- strsplit(x$body, "\n")[[1]]
+
+  expect_equal(
+    grep("pict", line, value = TRUE),
+    paste0(
+      "{\\pard\\hyphpar\\sb180\\sa180\\fi0\\li0\\ri0\\qc",
+      "{\\pict\\pngblip\\picwgoal7200\\pichgoal7200 ", c("010203", "040506"), "}\\par}"
+    )
+  )
+  expect_equal(regmatches(line, regexpr("Page [^}]*", line)), c("Page 1 of 2", "Page 2 of 2"))
+})
+
+test_that("the page header of figures is written once", {
+  x <- list(as.raw(1:3), as.raw(4:6)) |>
+    rtf_figure(fig_format = "png") |>
+    rtf_page_header("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_encode(doc_type = "figure")
+  count <- function(text) lengths(regmatches(x$body, gregexpr(text, x$body, fixed = TRUE)))
+  expect_equal(count("{\\header"), 1)
+  expect_match(x$body, "Page \\chpgn  of 2", fixed = TRUE)
+  expect_equal(count("\\pgnrestart"), 1)
+})

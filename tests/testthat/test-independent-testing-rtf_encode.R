@@ -16,11 +16,11 @@ test_that("Test if content is converted to RTF correctly when tbl class is list"
   x <- data.frame(1) |> rtf_body()
   y <- data.frame(1) |> rtf_body()
   z <- list(x, y)
-  expect_snapshot_output(rtf_encode(z, doc_type = "table"))
+  expect_snapshot_rtf(rtf_encode(z, doc_type = "table"))
 })
 
 test_that("Test if content is converted to RTF correctly when tbl class is data.frame", {
-  expect_snapshot_output(rtf_encode(data2, doc_type = "table"))
+  expect_snapshot_rtf(rtf_encode(data2, doc_type = "table"))
 })
 
 

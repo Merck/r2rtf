@@ -7,15 +7,20 @@
 assemble_rtf(input, output, landscape = FALSE)
 }
 \arguments{
-\item{input}{Character vector of file path.}
+\item{input}{Character vector of file path. All files must exist.}
 
-\item{output}{Character string to the output file path.}
+\item{output}{Character string to the output file path, with the extension \code{.rtf}.}
 
-\item{landscape}{Logical value to determine page direction.}
+\item{landscape}{Deprecated. Each file keeps its own page direction.}
+}
+\value{
+The path of the output file, invisibly.
 }
 \description{
 The function assemble multiple RTF table, listing, and figures into
-one document as RTF file.
+one document as RTF file. Each file is a section with its own page size,
+orientation, margins, page header, and page footer. The files can be from r2rtf or from the
+Python package rtflite.
 }
 \section{Specification}{
 

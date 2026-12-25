@@ -7,9 +7,13 @@
 write_docx(rtf, file)
 }
 \arguments{
-\item{rtf}{A character rtf encoding string rendered by \code{rtf_encode()}.}
+\item{rtf}{The RTF code from \code{rtf_encode()}, or the lines of an RTF file. Other text
+is an error.}
 
 \item{file}{A character string naming a file to save docx file.}
+}
+\value{
+The path of the file, invisibly.
 }
 \description{
 The write_docx function writes an RTF encoding string to a .docx file
@@ -20,6 +24,7 @@ using LibreOffice.
 This function requires LibreOffice to be installed on the system.
 The function uses the internal \code{rtf_convert_format()} function
 to perform the conversion from RTF to DOCX format.
+If LibreOffice is not found, set its path with \code{options(r2rtf.libreoffice = )}.
 
 Currently only Unix/Linux/macOS systems are supported.
 }

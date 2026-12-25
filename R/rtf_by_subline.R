@@ -31,26 +31,20 @@ rtf_by_subline <- function(tbl,
     )
   } else {
     by <- subline_by
-    # Define Index
-    if (length(by) > 1) {
-      id <- apply(tbl[, by], 1, paste, collapse = "-")
-    } else {
-      id <- tbl[, by]
-    }
-
-    id <- factor(id, levels = unique(id))
-
-    order_var <- order(id)
-    index_var <- which(names(tbl) %in% by)
+    id <- group_id(as.list(tbl)[by])
+    # The lines are in the order of the argument
+    index_var <- match(by, names(tbl))
 
     # start, end and number of row
-    row <- data.frame(nrow = as.numeric(table(id)))
-    row$row_end <- cumsum(row$nrow)
-    row$row_start <- with(row, row_end - nrow + 1)
+    row <- group_row(id)
 
     db <- rtf_subset(tbl, row$row_start, index_var)
+    # The name of a single label column is always "x"
+    if (ncol(db) == 1) names(db) <- "x"
 
     attr(db, "row") <- row
+    # A subline is a paragraph
+    attr(db, "text_hyphenation") <- TRUE
     attr(tbl, "rtf_by_subline_row") <- db
     attr(tbl, "rtf_by_subline") <- list(
       new_page = TRUE,

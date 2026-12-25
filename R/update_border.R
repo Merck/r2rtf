@@ -41,11 +41,14 @@
 #'
 #' @noRd
 update_border_first <- function(tbl) {
+  tbl <- resolve_border_color(tbl)
   page <- attr(tbl, "page")
   colheader <- attr(tbl, "rtf_colheader")
   pageby <- attr(tbl, "rtf_pageby_table")
 
-  if (is.null(colheader)) {
+  if (nrow(tbl) == 0 && is.null(colheader)) {
+    row_first <- "null"
+  } else if (is.null(colheader)) {
     row_first <- "body"
   } else {
     row_first <- "colheader"
@@ -72,6 +75,11 @@ update_border_first <- function(tbl) {
     }
 
     if (!is.null(pageby)) {
+      # The first data row keeps these borders if there is a page by row above it
+      attr(pageby, "border_body") <- list(
+        border_first = attr(pageby, "border_first"), border_color_first = attr(pageby, "border_color_first")
+      )
+
       attributes(pageby)$border_first[1, ] <- matrix(page$border_first, nrow = 1, ncol = ncol(pageby))
 
       if (!is.null(page$border_color_first)) {
@@ -94,6 +102,7 @@ update_border_first <- function(tbl) {
 #' Update last border line type and color type based on page information.
 #'
 #' @param tbl A data frame
+#' @param one_page A boolean value to define if the table has only one page.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -113,56 +122,37 @@ update_border_first <- function(tbl) {
 #'   r2rtf:::update_border_last()
 #'
 #' @noRd
-update_border_last <- function(tbl) {
+update_border_last <- function(tbl, one_page = FALSE) {
+  tbl <- resolve_border_color(tbl)
   page <- attr(tbl, "page")
   pageby <- attr(tbl, "rtf_pageby_table")
   footnote <- attr(tbl, "rtf_footnote")
   source <- attr(tbl, "rtf_source")
 
-  if (is.null(source)) {
-    if (is.null(footnote)) {
-      row_last <- "body"
-    } else {
-      if (attr(footnote, "as_table")) {
-        row_last <- "footnote"
-      } else {
-        row_last <- "body"
-      }
-    }
-  } else {
-    if (attr(source, "as_table")) {
-      row_last <- "source"
-    } else {
-      if (is.null(footnote)) {
-        row_last <- "body"
-      } else {
-        if (attr(footnote, "as_table")) {
-          row_last <- "footnote"
-        } else {
-          row_last <- "body"
-        }
-      }
-    }
+  # A footnote or source in the first page is not below the last row of the table
+  is_last <- function(x, location) {
+    !is.null(x) && isTRUE(attr(x, "as_table")) && (one_page || !identical(location, "first"))
   }
+  row_last <- "body"
+  if (is_last(footnote, page$page_footnote)) row_last <- "footnote"
+  if (is_last(source, page$page_source)) row_last <- "source"
 
   if (is.null(page$border_last)) {
     row_last <- "null"
   }
 
   if (row_last == "footnote") {
-    attributes(footnote)$border_bottom <- page$border_last
-
-    if (!is.null(page$border_color_last)) {
-      attributes(footnote)$border_color_bottom <- page$border_color_last
-    }
+    footnote <- update_border_text(footnote, page)
   }
 
   if (row_last == "source") {
-    attributes(source)$border_bottom <- page$border_last
+    source <- update_border_text(source, page)
+  }
 
-    if (!is.null(page$border_color_last)) {
-      attributes(source)$border_color_bottom <- page$border_color_last
-    }
+  # The column header is the last row of a table without rows
+  if (nrow(tbl) == 0) {
+    attr(tbl, "rtf_colheader") <- update_border_no_row(tbl, if (row_last == "body") page)
+    row_last <- "colheader"
   }
 
   if (row_last == "body") {
@@ -186,5 +176,110 @@ update_border_last <- function(tbl) {
   attr(tbl, "rtf_footnote") <- footnote
   attr(tbl, "rtf_source") <- source
 
+  tbl
+}
+
+#' Update the Bottom Border of a Footnote or Source in the Table
+#'
+#' If the lines are rows of the table, they keep the borders between them.
+#'
+#' @param text A text object.
+#' @param page The page attributes.
+#'
+#' @noRd
+update_border_text <- function(text, page) {
+  by_row <- needs_row(text)
+  n <- length(text)
+
+  # One value of `border_bottom` is only the border below the last line
+  border <- attr(text, "border_bottom")
+  attr(text, "border_bottom") <- if (by_row && length(border) > 1) replace(border, n, page$border_last) else page$border_last
+  if (!is.null(page$border_color_last)) {
+    color <- rep_len(attr(text, "border_color_bottom") %||% "", n)
+    attr(text, "border_color_bottom") <- if (by_row) replace(color, n, page$border_color_last) else page$border_color_last
+  }
+  attr(text, "by_row") <- by_row
+  text
+}
+
+#' Column Headers of a Table Without Rows, with the Border Below the Table
+#'
+#' @param tbl A data frame.
+#' @param page The page attributes, if the last border of the page is below the column header.
+#' If it is `NULL`, the border is the last border of the table body.
+#'
+#' @noRd
+update_border_no_row <- function(tbl, page) {
+  colheader <- attr(tbl, "rtf_colheader")
+  n <- length(colheader)
+  if (n == 0) {
+    return(colheader)
+  }
+
+  # Columns of page_by and subline_by are not displayed
+  hidden <- c(attr(tbl, "rtf_pageby")$by_var, attr(tbl, "rtf_by_subline")$by_var)
+  update <- function(x) {
+    if (is.null(x)) {
+      return(NULL)
+    }
+    if (length(x) > 1) x <- x[!names(tbl) %in% hidden]
+    # A header with other columns has the border of the first column
+    if (length(x) != ncol(colheader[[n]])) x <- x[1]
+    matrix(x, nrow = 1, ncol = ncol(colheader[[n]]))
+  }
+
+  border <- attr(tbl, "border_no_row")
+  bottom <- update(page$border_last %||% border$last)
+  # The border of the page has the color of the table body if the page has no color
+  color <- update((if (!is.null(page$border_last)) page$border_color_last) %||% border$color_last)
+  if (!is.null(bottom)) attr(colheader[[n]], "border_bottom") <- bottom
+  if (!is.null(color)) {
+    # An empty value keeps the color of the header, like for the last row of a table
+    before <- attr(colheader[[n]], "border_color_bottom") %||% ""
+    color[color == ""] <- rep_len(before, length(color))[color == ""]
+    attr(colheader[[n]], "border_color_bottom") <- color
+  }
+  colheader
+}
+
+#' Create the Border Colors that are Set by the Page Attributes
+#'
+#' `update_border_first()` and `update_border_last()` write the colors of
+#' `rtf_page()` in some cells of these matrices. All other cells have no color.
+#'
+#' @param tbl A data frame.
+#'
+#' @noRd
+resolve_border_color <- function(tbl) {
+  page <- attr(tbl, "page")
+  name <- c(
+    if (!is.null(page$border_color_first)) c("border_color_first", "border_color_top"),
+    if (!is.null(page$border_color_last)) c("border_color_last", "border_color_bottom")
+  )
+
+  create <- function(x) {
+    for (i in name) {
+      if (is.null(attr(x, i))) attr(x, i) <- matrix("", nrow = nrow(x), ncol = ncol(x))
+    }
+    x
+  }
+
+  if (is.data.frame(tbl)) {
+    tbl <- create(tbl)
+    if (!is.null(attr(tbl, "rtf_pageby_table"))) {
+      attr(tbl, "rtf_pageby_table") <- create(attr(tbl, "rtf_pageby_table"))
+    }
+  }
+
+  tbl
+}
+
+# Use the color of the first or last border for some rows. An empty string is no color, so these
+# cells keep the color of the top or bottom border
+update_border_color <- function(tbl, side, position, row) {
+  name <- paste0("border_color_", side)
+  color <- attr(tbl, paste0("border_color_", position))[row, , drop = FALSE]
+  old <- attr(tbl, name)[row, , drop = FALSE]
+  attr(tbl, name)[row, ] <- ifelse(color == "", old, color)
   tbl
 }

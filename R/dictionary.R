@@ -43,7 +43,7 @@ font_type <- function(use_i18n = TRUE) {
     style = c(
       "\\froman", "\\froman", "\\fswiss",
       "\\fswiss", "\\fswiss", "\\fswiss", "\\froman",
-      "\\ffroman", "\\fmodern", "\\ftech", "\\fnil"
+      "\\froman", "\\fmodern", "\\ftech", "\\fnil"
     ),
     rtf_code = c(
       "\\f0", "\\f1", "\\f2",
@@ -59,7 +59,8 @@ font_type <- function(use_i18n = TRUE) {
       "\\fcharset1", "\\fcharset1", "\\fcharset1", "\\fcharset1",
       "\\fcharset0", "\\fcharset2", "\\fcharset134"
     ),
-    width_group = c(1, 1, 4, 4, 4, 1, 9, 4, 9, 9, 1),
+    # The font that is measured instead: Times (1), Arial (4), or Courier New (9)
+    width_group = c(1, 1, 4, 4, 4, 1, 4, 4, 9, 1, 1),
     stringsAsFactors = FALSE
   )
 
@@ -87,7 +88,7 @@ font_type <- function(use_i18n = TRUE) {
 #'
 #' @noRd
 color_table <- function() {
-  .tb <- data.frame(color = grDevices::colors())
+  .tb <- data.frame(color = grDevices::colors(), stringsAsFactors = FALSE)
   .tb$type <- 1:nrow(.tb)
   .tb <- cbind(.tb, t(grDevices::col2rgb(.tb$color)))
   .tb$rtf_code <- paste0("\\red", .tb$red, "\\green", .tb$green, "\\blue", .tb$blue, ";")
@@ -202,11 +203,14 @@ vertical_justification <- function() {
 border_type <- function() {
   data.frame(
     name = c(
-      "", "single", "double", "dot", "dash", "small dash", "dot dash", "dot dot"
+      "", "single", "double", "dot", "dash", "small dash", "dot dash", "dot dot",
+      "thick", "triple", "wavy", "double-wavy", "striped", "embossed", "engraved", "frame"
     ),
     rtf_code = c(
       "", "\\brdrs", "\\brdrdb", "\\brdrdot", "\\brdrdash",
-      "\\brdrdashsm", "\\brdrdashd", "\\brdrdashdd"
+      "\\brdrdashsm", "\\brdrdashd", "\\brdrdashdd",
+      "\\brdrth", "\\brdrtriple", "\\brdrwavy", "\\brdrwavydb", "\\brdrdashdotstr",
+      "\\brdremboss", "\\brdrengrave", "\\brdrframe"
     ),
     stringsAsFactors = FALSE
   )
@@ -233,4 +237,40 @@ spacing <- function() {
     rtf_code = c("", "\\sl480\\slmult1", "\\sl360\\slmult1"),
     stringsAsFactors = FALSE
   )
+}
+
+#' Names of rtflite for border types and vertical justification
+#'
+#' The Python package rtflite uses other names for the same options. The values
+#' are the names in `border_type()` and `vertical_justification()`.
+#'
+#' @noRd
+border_alias <- function() {
+  c(
+    "dotted" = "dot",
+    "dashed" = "dash",
+    "small-dash" = "small dash",
+    "dash-dotted" = "dot dash",
+    "dash-dot-dotted" = "dot dot"
+  )
+}
+
+vertical_alias <- function() {
+  c("center" = "middle")
+}
+
+#' Replace names by the names of r2rtf
+#'
+#' @param x A vector or matrix of names.
+#' @param alias A named vector. The names are replaced by the values.
+#'
+#' @noRd
+replace_alias <- function(x, alias) {
+  if (!is.character(x)) {
+    return(x)
+  }
+
+  index <- x %in% names(alias)
+  x[index] <- alias[x[index]]
+  x
 }

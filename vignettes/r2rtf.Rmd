@@ -138,13 +138,12 @@ knitr::include_graphics("pdf/intro-ae2.pdf")
 
 Note:
 
-- The `col_rel_width` in the `rtf_body()` function only control relative width of table body. Therefore the column header is not aligned as expected. More details will be provided in next example to take care of column header width.
+- The `col_rel_width` in the `rtf_body()` function controls the relative width of the table body, and of a column header with the same number of columns. A column header with another number of columns needs its own `col_rel_width` in `rtf_colheader()`. By default, its columns have the same width.
 - The total column width is defined in the `col_width` argument of the `rtf_page()` function.
 
 ## Column Headers
 
-In the previous example, we found an issue of misaligned column header.
-We can fix the issue by using the `rtf_colheader()` function.
+The `rtf_colheader()` function creates a customized column header.
 
 In `rtf_colheader`, `colheader` argument is used to provide content of column header.
 We used `"|"` to separate the columns.
@@ -194,9 +193,11 @@ knitr::include_graphics("pdf/intro-ae4.pdf")
 ## Text Alignment
 
 In `rtf_*()` functions such as `rtf_body()`, `rtf_footnote()`, the `text_justification` argument is used to align text.
-Default is `"c"` for center justification.
+Default is `"c"` for center justification in most functions.
+It is `"l"` for left justification in `rtf_footnote()` and `rtf_subline()`, and for the columns in `page_by` and
+`subline_by` of `rtf_body()`, and `"r"` for right justification in `rtf_page_header()`.
 To vary text justification by column, use character vector with length of vector equal to
-number of columns displayed (e.g., `c("c","l","r")`).
+number of columns (e.g., `c("c","l","r")`).
 
 All possible inputs can be found in the first column of `r2rtf:::justification()`.
 
@@ -231,7 +232,7 @@ r2rtf:::font_format()
 
 Combination of format type are permitted as input (e.g., `"ub"` for bold and underlined text).
 To vary text format by column, use character vector with length of vector equal to
-number of columns displayed (e.g., `c("i", "u", "ib")`).
+number of columns (e.g., `c("i", "u", "ib")`).
 
 Below is an example to make first column in bold and normal for the rest.
 
@@ -255,7 +256,7 @@ In example of `intro-ae4.rtf`, if we want to remove the top border of `"Adverse 
 we can change default value `"single"` to `""` in `border_top` argument as shown below.
 
 All possible border type inputs can be found in `r2rtf:::border_type()`.
-There are 26 different border types and we only display the first six here.
+There are `r nrow(r2rtf:::border_type())` different border types and we only display the first six here.
 
 ```{r}
 head(r2rtf:::border_type())
@@ -426,7 +427,8 @@ knitr::include_graphics("pdf/intro-ae12.pdf")
 ## Special Character
 
 In the `r2rtf` package, `'^'` is a character to be converted to rtf code
-`'\\super'` to generate superscript; `'_'` is for subscript.
+`'\\super'` to generate superscript; `'_'` is for subscript. They apply to the rest of the
+text, also after a line break. Use braces to end them, as in `'kg/m{^2} (n)'`.
 
 Similarly, `'<='` is a `r2rtf` package specified character to be converted to
 LaTeX command `'\\leq'` to generate special character $\leq$.
@@ -434,6 +436,12 @@ LaTeX command `'\\leq'` to generate special character $\leq$.
 LaTeX commands can be used for Greek letters and math symbol such as $\alpha$, $\pm$, $\infty$.
 You will need to use double backslash `\\` to escape backslash in R. i.e. `"\\alpha"`, `"\\pm"` and `"\\infty"`.
 A list of LaTeX commands can be found [here](https://www.overleaf.com/learn/latex/List_of_Greek_letters_and_math_symbols).
+
+Only complete names of commands are converted. Use braces for a symbol before a letter, such as `"{\\dagger}a"`.
+Units can follow the micro sign, such as `"\\mug/mL"`.
+RTF control words for characters, paragraphs, and table rows, such as `\line`, `\tab`, and `\cell`, are used and not displayed.
+All other backslashes are displayed, for example in the path `"C:\\data\\summary"`.
+If a name in a path is a command or a control word, such as `\in` or `\page`, use two backslashes in the text, i.e. `"C:\\\\in"`.
 
 Example below demonstrates this idea.
 
@@ -446,7 +454,7 @@ head(tbl) %>%
   ) %>%
   rtf_footnote(
     footnote = c(
-      "{\\super 1}Adverse events are coded according to MedDRA 20.0{<=}version {\\leq}23.0",
+      "{\\super 1}Adverse events are coded according to MedDRA 20.0<=version {\\leq}23.0",
       "\\alpha + \\gamma <= \\infty",
       "{^a}adam-adae"
     ),
@@ -564,7 +572,7 @@ Users can use `page_by` argument in the `rtf_body()` function to group/separate 
 
 A row header will be generated at the beginning of each `page_by` group.
 
-If `new_page = TRUE`, different values of `group_by` will be broken into different pages. Default is `FALSE`.
+If `new_page = TRUE`, different values of `page_by` will be broken into different pages. Default is `FALSE`.
 
 Below example showed using treatment group as `page_by` variable.
 

@@ -13,7 +13,7 @@ library(r2rtf)
 library(dplyr)
 ```
 
-This vignette documents how to use `rtf_text` and `rtf_paragraph` to customize text and paragraph in details. All output tables are saved in the `vignettes/rtf` folder and assembled in `vignettes/r2rtf_examples.docx` document. 
+This vignette documents how to use `rtf_text` and `rtf_paragraph` to customize text and paragraph in details. All output tables are saved in the `vignettes/rtf` folder.
 
 ```{r}
 text <- paste(rep("Sample Text", 20), collapse = " ")
@@ -131,7 +131,7 @@ knitr::include_graphics("pdf/text-font-size-1.pdf")
 ### Text Format
 
 ```{r}
-res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(text,
+res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(rep(text[1], 7),
   format = c("b", "i", "bi", "^", "_", "u", "s")
 ))
 r2rtf:::write_rtf_para(res, "rtf/text-format-1.rtf")
@@ -144,7 +144,7 @@ knitr::include_graphics("pdf/text-format-1.pdf")
 ### Text Font Type
 
 ```{r}
-res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(text,
+res <- r2rtf:::rtf_paragraph(r2rtf:::rtf_text(rep(text[1], 10),
   font = 1:10
 ))
 r2rtf:::write_rtf_para(res, "rtf/text-font-type.rtf")
@@ -322,7 +322,7 @@ knitr::include_graphics("pdf/page-number-hardcoding.pdf")
 **`\pagenumber` (Dynamic Field):**
 - Shows: 1, 2, 3, 4, 5, ... (continuous across document)
 - Use when: You need absolute document page numbers
-- Behavior: When combining tables with `assemble_rtf()`, pages continue numbering across all tables
+- Behavior: When combining tables with `assemble_rtf()`, pages continue numbering across all tables. If a file has `\pagenumber_hardcoding` in its page header or page footer, the numbers start again in this file, and the files after it continue with them
 
 **`\pagenumber_hardcoding` (Hardcoded Table Pages):**
 - Shows: Table 1 displays "1/3, 2/3, 3/3", Table 2 displays "1/1" (each restarts)

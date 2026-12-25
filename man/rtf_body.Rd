@@ -44,111 +44,136 @@ rtf_body(
   pageby_header = TRUE,
   pageby_row = "column",
   subline_by = NULL,
-  last_row = TRUE
+  last_row = TRUE,
+  rows_per_page = NULL,
+  text_hyphenation = FALSE
 )
 }
 \arguments{
-\item{tbl}{A data frame.}
+\item{tbl}{A data frame. The columns are displayed as text. A column that is a list, a data frame,
+or a matrix with several columns is an error. Convert it to text first.}
 
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
+A single value is used for all columns. The width of
+columns in \code{subline_by} and \code{page_by} can be left out. If the width of a
+\code{page_by} column is 0, the row above each group with its value is not
+displayed (if \code{pageby_row = "column"}), and the groups do not change.
 Default is NULL for equal column width.}
 
 \item{as_colheader}{A boolean value to indicate whether to add default column header to the table.
-Default is TRUE to use data frame column names as column header.}
+Default is TRUE to use data frame column names as column header, if there is no
+column header from \code{rtf_colheader()}.}
 
-\item{border_left}{Left border type. To vary left border by column, use
-character vector with length of vector equal to number of columns displayed
+\item{border_left}{Left border type. To vary left border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
+e.g. c("single","single","single"). All possible input can be found in
+\code{r2rtf:::border_type()$name}. The names "dotted", "dashed", "small-dash",
+"dash-dotted", and "dash-dot-dotted" of the Python package rtflite are also accepted.
+LibreOffice 24.2, which \code{write_docx()}, \code{write_html()}, and \code{write_pdf()} use, does not
+display "thick", "triple", "wavy", "double-wavy", "striped", and "frame".}
+
+\item{border_right}{Right border type. To vary right border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). All possible input can be found in
 \code{r2rtf:::border_type()$name}.}
 
-\item{border_right}{Right border type. To vary right border by column, use
-character vector with length of vector equal to number of columns displayed
-e.g. c("single","single","single"). All possible input can be found in
-\code{r2rtf:::border_type()$name}.}
-
-\item{border_top}{Top border type. To vary top border by column, use
-character vector with length of vector equal to number of columns displayed
+\item{border_top}{Top border type. To vary top border by column or by line of a footnote or source, use
+character vector with length of vector equal to number of columns or lines
 e.g. c("single","single","single"). If it is the first row in a table for this
 page, the top border is set to "double" otherwise the border is set to "single".
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_bottom}{Bottom border type.
-To vary bottom border by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("single","single","single").
+To vary bottom border by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("single","single","single").
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
-\item{border_first}{First top border type of the whole table.
+\item{border_first}{Top border type of the first row of the table body in each page. \code{NULL} is the same as
+\code{border_top}. If there is no column header, the first row of the table has \code{border_first} of \code{rtf_page()}.
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
-\item{border_last}{Last bottom border type of the whole table.
+\item{border_last}{Bottom border type of the last row of the table body in each page. \code{NULL} is the same as
+\code{border_bottom}. The last row of the table has \code{border_last} of \code{rtf_page()}, unless a footnote or source is
+displayed below it as a table.
 All possible input can be found in \code{r2rtf:::border_type()$name}.}
 
 \item{border_color_left}{Left border color type. Default is NULL for black. To vary left
-border color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_right}{Right border color type. Default is NULL for black. To vary right
-border color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_top}{Top border color type. Default is NULL for black. To vary top
-border color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_bottom}{Bottom border color type. Default is NULL for black. To vary bottom
-border color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+border color by column or by line of a footnote or source, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_first}{First top border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_color_last}{Last bottom border color type of the whole table. Default is NULL for black.
-All possible input can be found in \code{grDevices::colors()}.}
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{border_width}{Border width in twips. Default is 15 for 0.0104 inch.}
 
-\item{cell_height}{Cell height in inches. Default is 0.15 for 0.15 inch.}
+\item{cell_height}{Space between the text of neighboring cells in inches, with one half on each side
+of a cell. Default is 0.15 for 0.15 inch. It is not the height of the row, which
+is defined by its text. Use \code{text_space_before} and \code{text_space_after} for higher rows,
+and \code{cell_nrow}, because page breaks do not count this space.}
 
 \item{cell_justification}{Justification type for cell.
-All possible input can be found in \code{r2rtf:::justification()$type}.}
+All possible input are "l", "c", and "r".}
 
 \item{cell_vertical_justification}{Vertical justification type for cell.
-All possible input can be found in \code{r2rtf:::vertical_justification()$type}.}
+All possible input can be found in \code{r2rtf:::vertical_justification()$type}.
+The name "center" is the same as "middle".}
 
-\item{cell_nrow}{Number of rows required in each cell.}
+\item{cell_nrow}{The number of lines of each row, or of the footnote or source, that is used to define
+page breaks. Default is NULL for the number of lines calculated from the width of the text.
+The lines of \code{page_by} labels are always calculated.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
-by column, use numeric vector with length of vector equal to number of
-columns displayed e.g. c(1,2,3).All possible input can be found
-in \code{r2rtf:::font_type()$type}.}
+by column or by line of text, use numeric vector with length of vector equal to number of
+columns or lines e.g. c(1,2,3).All possible input can be found
+in \code{r2rtf:::font_type()$type}.
+The width of text, which is used for page breaks, is measured with Times New
+Roman for Calibri, Symbol, and SimSun, and with Arial for Helvetica, Georgia,
+and Cambria.}
 
 \item{text_format}{Text format type. Default is NULL for normal. Combination of format type
 are permitted as input for e.g. "ub" for bold and underlined text. To vary
-text format by column, use character vector with length of vector equal to
-number of columns displayed e.g. c("i","u","ib"). All possible input
-can be found in \code{r2rtf:::font_format()$type}.}
+text format by column or by line of text, use character vector with length of vector equal to
+number of columns or lines e.g. c("i","u","ib"). All possible input
+can be found in \code{r2rtf:::font_format()$type}. A letter that is repeated has no effect.}
 
-\item{text_font_size}{Text font size.  To vary text font size by column, use
-numeric vector with length of vector equal to number of columns
-displayed e.g. c(9,20,40).}
+\item{text_font_size}{Text font size.  To vary text font size by column or by line of text, use
+numeric vector with length of vector equal to number of columns or lines
+e.g. c(9,20,40).}
 
-\item{text_color}{Text color type. Default is NULL for black. To vary text color by column,
-use character vector with length of vector equal to number of columns
-displayed e.g. c("white","red","blue"). All possible input can be found
-in \code{grDevices::colors()}.}
+\item{text_color}{Text color type. Default is NULL for black. To vary text color by column or by line of text,
+use character vector with length of vector equal to number of columns or lines
+e.g. c("white","red","blue"). All possible input can be found
+in \code{grDevices::colors()}, or \code{""} for no color.}
 
 \item{text_background_color}{Text background color type. Default is NULL for white. To vary
-text color by column, use character vector with length of vector
-equal to number of columns displayed e.g. c("white","red","blue").
-All possible input can be found in \code{grDevices::colors()}.}
+text color by column or by line of text, use character vector with length of vector
+equal to number of columns or lines e.g. c("white","red","blue").
+All possible input can be found in \code{grDevices::colors()}, or \code{""} for no color.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
-To vary text justification by column, use character vector with
-length of vector equal to number of columns displayed e.g. c("c","l","r").
+\item{text_justification}{Justification type for text. Default is NULL for center
+justification, and left justification for the columns in \code{page_by}
+and \code{subline_by}. To vary text justification by column, use character
+vector with length of vector equal to number of columns
+e.g. c("c","l","r").
 All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
@@ -157,13 +182,26 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line space. All possible input are 1 (single, the default), 1.5, and 2 (double).}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert LaTeX commands, such as \code{"\\\\alpha"} and
+\code{"\\\\bar{x}"}, and the shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. If it is \code{FALSE},
+a line break is displayed as a space. Only complete names of commands are
+converted, so write \code{"{\\\\dagger}a"} for a symbol before a letter. Units can
+follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters,
+paragraphs, and table rows, such as \code{"\\\\line"}, are always used. Other backslashes
+and braces are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
+\code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
+word, as in \code{"C:\\\\\\\\in"}, or before a tilde or hyphen, because \code{"\\\\~"} and \code{"\\\\-"}
+are the RTF code of a space without line break and of an optional hyphen.
+If \code{text_convert} is \code{TRUE}, write \code{"\\\\_"} or \code{"\\\\^"} (for example, \code{"SITE\\\\_0011"})
+for a literal underscore or caret. If it is \code{FALSE}, write them without a
+backslash, because \code{"\\\\_"} is the RTF code of a hyphen without line break then.
+The path \verb{C:\\_macros} is \code{"C:\\\\\\\\_macros"} in this case.}
 
 \item{group_by}{A character vector of variable names in \code{tbl}.}
 
@@ -174,21 +212,51 @@ by sections. Default is FALSE.}
 
 \item{pageby_header}{A boolean value to display \code{pageby} header at the beginning of each page.
 Default is \code{TRUE}. If the value is \code{FALSE}, the \code{pageby} header is displayed in the first page of the \code{pageby}
-group. The special \code{pageby} value \code{"-----"} is to avoid displaying a \code{pageby} header for this group.}
+group. The special \code{pageby} value \code{"-----"} is to avoid displaying a \code{pageby} header for this group.
+It can be used in each variable of \code{page_by}, and in groups that are not next to each other. If
+\code{pageby_row = "first_row"}, the first record of the group stays in the table body.}
 
-\item{pageby_row}{A character vector of location of page_by variable. Possible input are 'column'
-or 'first_row'.}
+\item{pageby_row}{The row that starts each section of \code{page_by}. Possible input are \code{"column"} for a row with the
+value of the \code{page_by} variable, or \code{"first_row"} for the first record of the section, with the columns of the table.
+If a record is the first one for several \code{page_by} variables, it is displayed once. It is repeated in the next
+pages of the outermost section that it starts.}
 
 \item{subline_by}{Column names in a character vector to subline by table in sections.}
 
-\item{last_row}{A boolean value to indicate whether the table contains the last row of the
+\item{last_row}{Deprecated, this argument has no effect. A boolean value to indicate whether
+the table contains the last row of the
 final table.}
+
+\item{rows_per_page}{A numeric vector of the number of table body rows in each page. For example,
+\code{c(5, 6)} displays the first 5 rows in page 1 and the next 6 rows in page 2. The last value is used
+for all remaining pages. A page also ends at the end of a section if \code{new_page = TRUE} or \code{subline_by}
+is used. Section rows of \code{page_by} are not counted, including the first row of each section if
+\code{pageby_row = "first_row"}. Default is NULL to define pages by \code{nrow} in \code{rtf_page()}. If the value is
+not NULL, \code{nrow} does not split pages, and there is a warning for pages with more lines than \code{nrow}.
+In a list of tables, it can only be used if one table is displayed. Tables without rows and column
+header are not displayed.}
+
+\item{text_hyphenation}{A logical value to control whether display text linked with hyphenation. Default is
+FALSE. To vary it by column, use a logical vector with one value for each column. The text of \code{subline_by} always
+has hyphenation.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body
 }
 \description{
 Add Table Body Attributes to the Table
+}
+\details{
+A table without rows has one page with the column header, title, footnote, and source.
+
+Values that are changed after \code{rtf_body()}, for example with \code{tbl$n[1] <- "11 (*)"}, are displayed.
+Add or remove rows and columns before \code{rtf_body()}.
+
+All arguments for text and borders of cells have one value, one value for each column of \code{tbl},
+or one value for each cell. The values for each cell are a matrix with the dimension of \code{tbl},
+or a vector in the order of the rows. The columns in \code{page_by}, \code{subline_by}, and \code{group_by} also
+need a value. \code{cell_height} and \code{cell_justification} have one value, or one value for each row,
+and \code{text_space} has one value. Any other number of values is an error.
 }
 \section{Specification}{
 
@@ -234,8 +302,13 @@ data(r2rtf_tbl1)
 r2rtf_tbl1 \%>\%
   rtf_body(
     col_rel_width = c(3, 1, 3, 1, 3, 1, 3, 5),
-    text_justification = c("l", rep("c", 7)),
-    last_row = FALSE
+    text_justification = c("l", rep("c", 7))
   ) \%>\%
   attributes()
+
+# Display the first 2 rows in page 1 and the next 4 rows in page 2
+r2rtf_tbl1[1:6, ] \%>\%
+  rtf_body(rows_per_page = c(2, 4)) \%>\%
+  rtf_encode() \%>\%
+  write_rtf(file.path(tempdir(), "rows_per_page.rtf"))
 }

@@ -25,7 +25,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    \item Define text attributes based on the input.
 #'    \item Return text with attributes.
 #'  }
@@ -56,6 +56,7 @@ obj_rtf_text <- function(text,
                          use_i18n = FALSE) {
   # Check argument type
   check_args(text, type = c("character", "data.frame"))
+  text <- as_utf8(text)
 
   check_args(text_font, type = c("integer", "numeric"))
   check_args(text_format, type = c("character"))
@@ -65,6 +66,10 @@ obj_rtf_text <- function(text,
   check_args(text_background_color, type = c("character"))
   check_args(text_justification, type = c("character"))
 
+  check_args(text_indent_first, type = c("integer", "numeric"))
+  check_args(text_indent_left, type = c("integer", "numeric"))
+  check_args(text_indent_right, type = c("integer", "numeric"))
+
   check_args(text_space_before, type = c("integer", "numeric"))
   check_args(text_space_after, type = c("integer", "numeric"))
 
@@ -72,40 +77,45 @@ obj_rtf_text <- function(text,
   check_args(text_hyphenation, type = c("logical"))
   check_args(text_convert, type = c("logical"))
 
-  stopifnot(c(text_font) %in% font_type()$type)
+  check_value(text_font)
+  check_number(text_font_size)
+  check_number(text_indent_first, "finite")
+  check_number(text_indent_left, "finite")
+  check_number(text_indent_right, "finite")
+  check_number(text_space_before, "finite")
+  check_number(text_space_after, "finite")
+  check_value(text_convert)
+
+  match_arg(text_font, font_type()$type, several.ok = TRUE)
 
   # Validate argument value
   if (!is.null(text_format)) {
-    match_arg(unlist(strsplit(text_format, "")), font_format()$type, several.ok = TRUE)
+    check_format(text_format)
   }
 
-  stopifnot(text_font_size > 0)
-
-  match_arg(text_color, colors(), several.ok = TRUE)
-  match_arg(text_background_color, colors(), several.ok = TRUE)
+  match_color(text_color)
+  match_color(text_background_color)
   match_arg(text_justification, justification()$type, several.ok = TRUE)
 
-  # If text is a data.frame or matrix
-  # Transfer attributes vector to matrix by row
-  if (!is.null(dim(text))) {
-    n_row <- nrow(text)
-    n_col <- ncol(text)
+  # The line space of a table is the same for all cells
+  is_table <- !is.null(dim(text))
+  if (!is_table) text_space <- text_space %||% 1
+  check_text_space(text_space, several.ok = !is_table)
 
-    foo <- function(x) {
-      if ((is.null(dim(x))) & (!is.null(x))) {
-        if (!length(x) %in% c(1, n_col, n_col * n_row)) {
-          warning("The input is not a single value, with length equal to number of columns or a matrix with same dimension of the table.")
-        }
+  check_size(text_space, text)
+  check_size(text_space_before, text)
+  check_size(text_space_after, text)
+  check_size(text_hyphenation, text)
 
-        stopifnot(length(x) %in% c(1, n_col) | all(dim(x) == c(n_row, n_col)))
-        x <- matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
-      }
-      x
-    }
-  } else {
-    l <- length(text)
-    foo <- function(x) {
-      if (!is.null(x)) rep(x, length.out = l)
+  check_missing(text_hyphenation)
+
+  # One value for each cell of a table, or for each line of text
+  foo <- function(x, name = deparse(substitute(x))) {
+    check_size(x, text, name = name)
+    if (is_table) {
+      as_cell_matrix(x, nrow(text), ncol(text))
+    } else if (!is.null(x)) {
+      rep(x, length.out = length(text))
     }
   }
 
@@ -133,16 +143,16 @@ obj_rtf_text <- function(text,
   attr(text, "text_background_color") <- text_background_color
   attr(text, "text_justification") <- text_justification
 
-  attr(text, "text_space") <- text_space
-  attr(text, "text_space_before") <- text_space_before
-  attr(text, "text_space_after") <- text_space_after
+  attr(text, "text_space") <- text_value(text_space, text)
+  attr(text, "text_space_before") <- text_value(text_space_before, text)
+  attr(text, "text_space_after") <- text_value(text_space_after, text)
 
   attr(text, "text_indent_first") <- text_indent_first
   attr(text, "text_indent_left") <- text_indent_left
   attr(text, "text_indent_right") <- text_indent_right
 
   attr(text, "text_new_page") <- text_new_page
-  attr(text, "text_hyphenation") <- text_hyphenation
+  attr(text, "text_hyphenation") <- text_value(text_hyphenation, text)
   attr(text, "text_convert") <- text_convert
   attr(text, "use_i18n") <- use_i18n
   attr(text, "strwidth") <- rtf_strwidth(text)

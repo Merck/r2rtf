@@ -14,25 +14,27 @@ rtf_encode(
 )
 }
 \arguments{
-\item{tbl}{A data frame for table or a list of binary string for figure.}
+\item{tbl}{A data frame for table, a list of data frames for tables below each other, or a list of
+binary string for figure. In a list of data frames, a table without title and subline has those of the table
+before it. The title and subline are displayed in each page, and above each table with a different title or
+subline. \code{NULL} as a table gives an empty document, with a warning.}
 
 \item{doc_type}{The doc_type of input, default is table.}
 
 \item{page_title}{A character of title displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_footnote}{A character of title displaying location.
+\item{page_footnote}{A character of footnote displaying location.
 Possible values are "first", "last" and "all".}
 
-\item{page_source}{A character of title displaying location.
+\item{page_source}{A character of data source displaying location.
 Possible values are "first", "last" and "all".}
 
 \item{verbose}{a boolean value to return more details of RTF encoding.}
 }
 \value{
-\if{html}{\out{<div class="sourceCode">}}\preformatted{For \code{rtf_encode}, a vector of RTF code.
-For \code{write_rtf}, no return value.
-}\if{html}{\out{</div>}}
+A list of character strings with RTF code: \code{start}, \code{body}, and \code{end}. For a table with
+\code{verbose = TRUE}, the list has more items for the parts of the document.
 }
 \description{
 This function extracts table/figure attributes and render to RTF encoding that is ready to save
@@ -44,6 +46,7 @@ to an RTF file.
  \itemize{
    \item Input check for doc_type ("table" or "figure").
    \item Input check for title, footnote and source position ("all", "first" or "last").
+   \item If doc_type is "table" and tbl is NULL then return an empty document with a warning.
    \item If doc_type is "table" and class is data.frame then run \code{rtf_encode_table(tbl)}.
    \item If doc_type is "table" and class is list then run \code{rtf_encode_list(tbl)}.
    \item If doc_type is "figure" then run \code{rtf_encode_figure(tbl)}.
@@ -90,8 +93,7 @@ t2 <- r2rtf_tbl2 \%>\%
   ) \%>\%
   rtf_body(
     col_rel_width = c(8, 7, 5),
-    text_justification = c("l", "c", "c"),
-    last_row = FALSE
+    text_justification = c("l", "c", "c")
   )
 # concatenate a list of table and save to an RTF file
 t2 \%>\%

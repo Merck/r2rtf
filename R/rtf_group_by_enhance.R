@@ -27,8 +27,8 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Define \code{id} variable to split data frame.
-#'    \item Remove duplicate records within each splitted data frame.
+#'    \item Define the group of each row by page and the variables in \code{group_by}.
+#'    \item Remove the repeated values in each group.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
@@ -37,29 +37,8 @@
 rtf_group_by_enhance <- function(tbl, group_by, page_index) {
   for (i in length(group_by):1) {
     by <- group_by[1:i]
-    meta <- cbind(page_index = page_index, tbl[, by])
-    # Define Index
-    id <- apply(meta, 1, paste, collapse = "-")
-
-    id <- factor(id, levels = unique(id))
-
-    # if (i == length(group_by)) {
-    #   order_var <- order(id)
-    #   index_var <- which(names(tbl) %in% by)
-    #
-    #   if (!all(order_var == 1:nrow(tbl))) {
-    #     stop("Data is not sorted by ", paste(by, collapse = ", "))
-    #   }
-    # }
-
-    # Remove duplicate records
-    tbl <- do.call(
-      rbind,
-      lapply(split(tbl, id), function(x) {
-        x[-1, group_by[i]] <- NA
-        x
-      })
-    )
+    id <- group_id(c(list(rep_len(page_index, nrow(tbl))), as.list(tbl)[by]))
+    tbl[duplicated(id), group_by[i]] <- NA
   }
 
   rownames(tbl) <- NULL

@@ -23,7 +23,7 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item Calculate number of rows for table content, title, header, footnote and source for each page from `tbl` object.
-#'    \item Calculate number of pages using total number of rows divided by number of rows in each page.
+#'    \item Assign rows to pages using \code{paginate()}.
 #'    \item Extract first and last row for each page, assign border type and color attributes based on input from `rtf_body()`.
 #'    \item Convert to RTF encoding using `rtf_table_content()`.
 #'    \item Combine all components into a single code string.
@@ -58,38 +58,33 @@ as_rtf_table <- function(tbl) {
   index <- 1:nrow(cell_tbl)
 
   # Number of row in each table entry
-  if (is.null(attr(cell_tbl, "cell_nrow"))) {
-    table_nrow <- attr(cell_tbl, "rtf_nrow")
-  } else {
-    table_nrow <- attr(cell_tbl, "cell_nrow")
-  }
+  table_nrow <- attr(cell_tbl, "rtf_nrow")
 
-  rtf_nrow_body <- rtf_nrow
-  if (page$page_title != "all") rtf_nrow_body$title <- 0
-  if (page$page_footnote != "all") rtf_nrow_body$footnote <- 0
-  if (page$page_source != "all") rtf_nrow_body$source <- 0
+  rtf_nrow$subline_by <- nrow_subline_by(tbl)
 
   # Page Dictionary
   page_dict <- data.frame(
     index = index,
     nrow = table_nrow,
-    total = rtf_nrow$page - sum(rtf_nrow_body[-1]),
+    total = page_total(rtf_nrow, page),
     stringsAsFactors = FALSE
   )
 
-  if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
-    page_dict$id <- attr(tbl, "rtf_by_subline")$id
-    page_dict$subline <- attr(tbl, "rtf_by_subline")$id
-    page_dict$page <- unlist(lapply(split(page_dict, page_dict$id), page_dict_page))
-    page_dict$page <- as.numeric(page_dict$id) * 1e6 + page_dict$page
-  } else {
-    page_dict$page <- page_dict_page(page_dict)
+  row_page <- attr(tbl, "rtf_row_page")
+  subline_id <- attr(tbl, "rtf_by_subline")$id
+  if (!is.null(subline_id)) {
+    page_dict$id <- subline_id
+    page_dict$subline <- subline_id
   }
 
-  # Move to next page for footnote and data source
-  total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
+  if (!is.null(row_page)) {
+    # Use rows_per_page in rtf_body()
+    page_dict$page <- row_page
+    check_page_line(page_dict, rtf_nrow, page)
+  } else {
+    page_dict$page <- paginate(page_dict$nrow, rtf_nrow, page,
+      section = subline_id, used_line = attr(tbl, "rtf_used_line")
+    )
   }
 
   # Remove repeated records if group_by is not null
@@ -113,11 +108,11 @@ as_rtf_table <- function(tbl) {
   }
 
   if (!is.null(attr(cell_tbl, "border_color_first"))) {
-    attr(cell_tbl, "border_color_top")[page_dict_first$index, ] <- attr(cell_tbl, "border_color_first")[page_dict_first$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "top", "first", page_dict_first$index)
   }
 
   if (!is.null(attr(cell_tbl, "border_color_last"))) {
-    attr(cell_tbl, "border_color_bottom")[page_dict_last$index, ] <- attr(cell_tbl, "border_color_last")[page_dict_last$index, ]
+    cell_tbl <- update_border_color(cell_tbl, "bottom", "last", page_dict_last$index)
   }
 
   # RTF encode
@@ -132,8 +127,18 @@ as_rtf_table <- function(tbl) {
   rtf
 }
 
-# Define page number for each row
-page_dict_page <- function(page_dict) {
-  # Page Number
-  with(page_dict, (cumsum(nrow) - 1) %/% total) + 1
+# A table without rows has one page with the column header, title, footnote, and source
+as_rtf_no_row <- function(tbl) {
+  tbl <- rtf_nrow(tbl)
+  rtf_nrow <- attr(tbl, "rtf_nrow_meta")
+  total <- page_total(rtf_nrow, attr(tbl, "page"), first = TRUE, last = TRUE)
+  if (total < 0) {
+    if (is.null(attr(tbl, "rtf_row_page"))) stop_page_total(rtf_nrow, total, n_row = 0)
+    warning("Page 1 defined by rows_per_page has more lines than nrow in rtf_page", call. = FALSE)
+  }
+
+  # Page 2 if there is no space below the other tables of a list, like in paginate()
+  used_line <- attr(tbl, "rtf_used_line") %||% 0
+  page <- if (used_line > total) 2 else 1
+  structure("", info = data.frame(index = 1, nrow = 0, total = total, page = page, stringsAsFactors = FALSE))
 }

@@ -39,9 +39,11 @@
 #'
 #' @noRd
 rtf_encode_table <- function(tbl, verbose = FALSE) {
+  tbl <- resolve_attributes(tbl)
+
   # Update First and Last Border
-  tbl_1 <- update_border_first(tbl)
-  tbl_1 <- update_border_last(tbl_1)
+  tbl_first <- update_border_first(tbl)
+  tbl_1 <- update_border_last(tbl_first)
 
   # Get content
   page <- attr(tbl, "page")
@@ -54,14 +56,26 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
     sep = "\n"
   )
 
-  ## get rtf code for page, margin, header, footnote, source, new_page
-  page_rtftext <- as_rtf_page(tbl)
-  margin_rtftext <- as_rtf_margin(tbl)
+  ## get rtf code for title and subline
   header_rtftext <- as_rtf_title(tbl)
   subline_rtftext <- as_rtf_subline(tbl)
 
+  ## RTF encode for table body
+  as_rtf_body <- if (nrow(tbl) == 0) {
+    as_rtf_no_row
+  } else if (is.null(pageby$by_var)) {
+    as_rtf_table
+  } else {
+    as_rtf_pageby
+  }
+  table_rtftext <- as_rtf_body(tbl_1)
 
-  new_page_rtftext <- as_rtf_new_page()
+  # The first page is also the last page if there is only one
+  one_page <- length(unique(attr(table_rtftext, "info")$page)) == 1
+  if (one_page && "first" %in% c(page$page_footnote, page$page_source)) {
+    tbl_1 <- update_border_last(tbl_first, one_page = TRUE)
+    table_rtftext <- as_rtf_body(tbl_1)
+  }
 
   ## rtf encode for column header
   colheader_rtftext_1 <- paste(unlist(as_rtf_colheader(tbl_1)), collapse = "\n") # First page
@@ -75,17 +89,10 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   source_rtftext_1 <- paste(as_rtf_source(tbl_1), collapse = "\n") # Last page
   source_rtftext <- paste(as_rtf_source(tbl), collapse = "\n") # Rest of pages
 
-  ## RTF encode for table body
-  if (is.null(pageby$by_var)) {
-    table_rtftext <- as_rtf_table(tbl_1)
-  } else {
-    table_rtftext <- as_rtf_pageby(tbl_1)
-  }
-
   ## RTF encoding for subline_by row
   info <- attr(table_rtftext, "info")
 
-  if (is.null(attr(tbl, "rtf_by_subline")$by_var)) {
+  if (is.null(attr(tbl, "rtf_by_subline")$by_var) || nrow(tbl) == 0) {
     sublineby_rtftext <- NULL
   } else {
     info_dict <- unique(info[, c("subline", "page")])
@@ -107,6 +114,7 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
   # }
 
   n_page <- length(body_rtftext)
+  page_setup <- as_rtf_page_setup(tbl, n_page)
 
   # Page Title Display Location
   if (page$page_title == "first") {
@@ -123,61 +131,58 @@ rtf_encode_table <- function(tbl, verbose = FALSE) {
 
   # Footnote RTF encoding by page
   footnote_rtftext <- switch(page$page_footnote,
-    first = c(footnote_rtftext, rep("", n_page - 1)),
+    first = c(if (one_page) footnote_rtftext_1 else footnote_rtftext, rep("", n_page - 1)),
     last  = c(rep("", n_page - 1), footnote_rtftext_1),
     all   = c(rep(footnote_rtftext, n_page - 1), footnote_rtftext_1)
   )
 
   # Source RTF encoding by page
   source_rtftext <- switch(page$page_source,
-    first = c(source_rtftext, rep("", n_page - 1)),
+    first = c(if (one_page) source_rtftext_1 else source_rtftext, rep("", n_page - 1)),
     last  = c(rep("", n_page - 1), source_rtftext_1),
     all   = c(rep(source_rtftext, n_page - 1), source_rtftext_1)
   )
 
+  rtf <- list(
+    start = start_rtf,
+    page = page_setup$page,
+    margin = page_setup$margin,
+    header = header_rtftext,
+    subline = subline_rtftext,
+    sublineby = sublineby_rtftext,
+    colheader = c(colheader_rtftext_1, rep(colheader_rtftext, n_page - 1)),
+    body = body_rtftext,
+    footnote = footnote_rtftext,
+    source = source_rtftext,
+    end = as_rtf_end(),
+    info = info
+  )
 
-  # Combine RTF body encoding
-  rtf_feature <- paste(
-    page_rtftext,
-    margin_rtftext,
-    header_rtftext,
-    subline_rtftext,
-    sublineby_rtftext,
-    c(colheader_rtftext_1, rep(colheader_rtftext, n_page - 1)),
-    body_rtftext,
-    footnote_rtftext,
-    source_rtftext,
-    c(rep(new_page_rtftext, n_page - 1), ""),
+  if (verbose) rtf else combine_rtf_parts(rtf)
+}
+
+#' Combine the Parts of a Document
+#'
+#' @param rtf The result of `rtf_encode_table()` with `verbose = TRUE`.
+#'
+#' @return The result with `verbose = FALSE`.
+#'
+#' @noRd
+combine_rtf_parts <- function(rtf) {
+  n_page <- length(rtf$body)
+  pages <- paste(
+    rtf$page,
+    rtf$margin,
+    rtf$header,
+    rtf$subline,
+    rtf$sublineby,
+    rtf$colheader,
+    rtf$body,
+    rtf$footnote,
+    rtf$source,
+    c(rep(as_rtf_new_page(), n_page - 1), ""),
     sep = "\n"
   )
 
-  ## Post Processing for page numbers (per page basis)
-  for (i in seq_len(n_page)) {
-    rtf_feature[i] <- gsub("\\pgnhardcoding", i, rtf_feature[i], fixed = TRUE)
-    rtf_feature[i] <- gsub("\\totalpage", n_page, rtf_feature[i], fixed = TRUE)
-  }
-
-  rtf_feature <- paste(unlist(rtf_feature), collapse = "\n") # total page number
-
-  end <- as_rtf_end()
-  if (verbose) {
-    rtf <- list(
-      start = start_rtf,
-      page = page_rtftext,
-      margin = margin_rtftext,
-      header = header_rtftext,
-      subline = subline_rtftext,
-      sublineby = sublineby_rtftext,
-      colheader = c(colheader_rtftext_1, rep(colheader_rtftext, n_page - 1)),
-      body = body_rtftext,
-      footnote = footnote_rtftext,
-      source = source_rtftext,
-      end = end,
-      info = info
-    )
-  } else {
-    rtf <- list(start = start_rtf, body = rtf_feature, end = end)
-  }
-
-  rtf
+  list(start = rtf$start, body = paste(insert_page_numbers(pages), collapse = "\n"), end = rtf$end)
 }

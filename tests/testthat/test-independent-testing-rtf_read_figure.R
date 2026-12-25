@@ -9,5 +9,32 @@ test_that("Test outputs", {
     rtf_figure() |>
     rtf_encode(doc_type = "figure")
 
-  expect_snapshot_output(a)
+  expect_snapshot_rtf(a)
+})
+
+test_that("a figure can be read from a URL", {
+  skip_on_os("windows")
+  url <- paste0("file://", normalizePath("fig/fig3.jpeg"))
+  expect_equal(rtf_read_figure(url), rtf_read_figure("fig/fig3.jpeg"))
+})
+
+test_that("a wrong path is an error that names the argument", {
+  directory <- file.path(tempfile("output"), "a.png")
+  dir.create(directory, recursive = TRUE)
+
+  expect_error(rtf_read_figure(NULL), "`file` can not be NULL", fixed = TRUE)
+  expect_error(rtf_read_figure(NA_character_), "`file` has missing values", fixed = TRUE)
+  expect_error(rtf_read_figure(1), "`file`: The argument type did not match: character", fixed = TRUE)
+  expect_error(rtf_read_figure(character(0)), "`file` has no file names", fixed = TRUE)
+  expect_error(
+    rtf_read_figure(c("fig/fig2.png", "no.png", directory)),
+    paste0("`file` has files that do not exist: no.png, ", directory),
+    fixed = TRUE
+  )
+  empty <- file.path(dirname(directory), "empty.png")
+  file.create(empty)
+  for (path in c(empty, if (.Platform$OS.type == "unix") paste0("file://", empty))) {
+    expect_error(rtf_read_figure(path), paste0("`file` has files that are empty: ", path), fixed = TRUE)
+  }
+  expect_error(rtf_read_figure("a.txt"), "Unsupported figure format: a.txt", fixed = TRUE)
 })

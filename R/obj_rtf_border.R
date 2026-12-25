@@ -23,7 +23,7 @@
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}.
 #'    \item Define border attributes based on the input.
 #'    \item Register use_color attribute.
 #'    \item Return \code{tbl} with attributes.
@@ -54,78 +54,83 @@ obj_rtf_border <- function(tbl,
                            cell_justification = "c",
                            cell_vertical_justification = "top",
                            cell_nrow = NULL) {
+  # Use the names of r2rtf for the names that rtflite uses
+  border_left <- replace_alias(border_left, border_alias())
+  border_right <- replace_alias(border_right, border_alias())
+  border_top <- replace_alias(border_top, border_alias())
+  border_bottom <- replace_alias(border_bottom, border_alias())
+  border_first <- replace_alias(border_first, border_alias())
+  border_last <- replace_alias(border_last, border_alias())
+  cell_vertical_justification <- replace_alias(cell_vertical_justification, vertical_alias())
+
   # Check argument type
   check_args(border_left, type = c("character"))
   check_args(border_right, type = c("character"))
   check_args(border_top, type = c("character"))
   check_args(border_bottom, type = c("character"))
+  check_args(border_first, type = c("character"))
+  check_args(border_last, type = c("character"))
 
   check_args(border_color_left, type = c("character"))
   check_args(border_color_right, type = c("character"))
   check_args(border_color_top, type = c("character"))
   check_args(border_color_bottom, type = c("character"))
+  check_args(border_color_first, type = c("character"))
+  check_args(border_color_last, type = c("character"))
 
   check_args(border_width, type = c("integer", "numeric"))
 
   check_args(cell_height, type = c("integer", "numeric"))
   check_args(cell_justification, type = c("character"))
-  check_args(cell_nrow, type = c("integer", "numeric"))
+  check_args(cell_vertical_justification, type = c("character"))
+  check_cell_nrow(cell_nrow, n_row = NROW(tbl))
 
   # Check argument values
   match_arg(border_left, border_type()$name, several.ok = TRUE)
   match_arg(border_right, border_type()$name, several.ok = TRUE)
   match_arg(border_top, border_type()$name, several.ok = TRUE)
   match_arg(border_bottom, border_type()$name, several.ok = TRUE)
+  match_arg(border_first, border_type()$name, several.ok = TRUE)
+  match_arg(border_last, border_type()$name, several.ok = TRUE)
 
-  match_arg(border_color_left, colors(), several.ok = TRUE)
-  match_arg(border_color_right, colors(), several.ok = TRUE)
-  match_arg(border_color_top, colors(), several.ok = TRUE)
-  match_arg(border_color_bottom, colors(), several.ok = TRUE)
+  match_color(border_color_left)
+  match_color(border_color_right)
+  match_color(border_color_top)
+  match_color(border_color_bottom)
+  match_color(border_color_first)
+  match_color(border_color_last)
 
-  stopifnot(border_width > 0)
+  # `NULL` is only an error if the text is displayed as a table
+  if (!is.null(border_width)) {
+    check_number(border_width)
+    # The width is rounded in the RTF code
+    if (any(round(border_width) < 1)) {
+      stop("`border_width` must be at least 1; got ", show_values(min(border_width)), call. = FALSE)
+    }
+  }
+  if (!is.null(cell_height)) check_number(cell_height)
 
-  stopifnot(cell_height > 0)
-  match_arg(cell_justification, justification()$type, several.ok = TRUE)
+  match_arg(cell_justification, c("l", "c", "r"), several.ok = TRUE)
   match_arg(cell_vertical_justification, vertical_justification()$type, several.ok = TRUE)
 
-  if (is.null(border_color_top) & !is.null(border_color_first)) {
-    stop("border_color_top can not be NULL if border_color_first is used")
-  }
+  # All cells of a row have the same height and justification
+  row <- if (is.null(dim(tbl))) "line of text" else "row"
+  check_size(border_width, tbl)
+  check_size(cell_height, tbl, unit = row)
+  check_size(cell_justification, tbl, unit = row)
+  check_size(cell_vertical_justification, tbl)
 
-  if (is.null(border_color_bottom) & !is.null(border_color_last)) {
-    stop("border_color_top can not be NULL if border_color_first is used")
-  }
+  # The borders of the other rows are black, which does not need a color
+  if (!is.null(border_color_first)) border_color_top <- border_color_top %||% ""
+  if (!is.null(border_color_last)) border_color_bottom <- border_color_bottom %||% ""
 
-  if (!is.null(attr(tbl, "page")$border_color_first)) {
-    border_color_first <- ""
-    border_color_top <- ""
-  }
-
-  if (!is.null(attr(tbl, "page")$border_color_last)) {
-    border_color_last <- ""
-    border_color_bottom <- ""
-  }
-
-
-  # Transfer vector to matrix by row
+  # One value for each cell of a table. Lines of text can also have a single value
   n_row <- nrow(tbl)
   n_col <- ncol(tbl)
 
-  foo <- function(x) {
-    if (is.null(n_row) | is.null(n_col)) {
-      stopifnot(length(x) %in% c(0, 1))
-      return(x)
-    }
-
-    if ((is.null(dim(x))) & (!is.null(x))) {
-      if (!length(x) %in% c(1, n_col, n_col * n_row)) {
-        warning("The input is not a single value, with length equal to number of columns or a matrix with same dimension of the table.")
-      }
-
-      stopifnot(length(x) %in% c(1, n_col) | all(dim(x) == c(n_row, n_col)))
-      x <- matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
-    }
-    x
+  foo <- function(x, name = deparse(substitute(x))) {
+    check_size(x, tbl, name = name)
+    if (is.null(dim(tbl))) text_value(x, tbl) else as_cell_matrix(x, n_row, n_col)
   }
 
   border_top <- foo(border_top)
@@ -165,11 +170,11 @@ obj_rtf_border <- function(tbl,
   attr(tbl, "border_color_first") <- border_color_first
   attr(tbl, "border_color_last") <- border_color_last
 
-  attr(tbl, "border_width") <- border_width
+  attr(tbl, "border_width") <- text_value(border_width, tbl)
 
-  attr(tbl, "cell_height") <- cell_height
-  attr(tbl, "cell_justification") <- cell_justification
-  attr(tbl, "cell_vertical_justification") <- cell_vertical_justification
+  attr(tbl, "cell_height") <- text_value(cell_height, tbl)
+  attr(tbl, "cell_justification") <- text_value(cell_justification, tbl)
+  attr(tbl, "cell_vertical_justification") <- text_value(cell_vertical_justification, tbl)
   attr(tbl, "cell_nrow") <- cell_nrow
 
   # Register Color Use

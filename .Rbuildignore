@@ -1,3 +1,5 @@
+^AGENTS\.md$
+^KNOWN_DIFFERENCES\.md$
 ^\.github$
 ^sync_bitbucket\.R$
 ..Rcheck
@@ -28,6 +30,7 @@ lib_paths
 ^vignettes/rtf$
 ^vignettes/html$
 ^vignettes/docx$
+^vignettes/update-output\.R$
 ^vignettes/code_cov.Rmd$
 ^vignettes/example-basechar.Rmd$
 ^vignettes/example-sublineby-pageby-groupby.Rmd$

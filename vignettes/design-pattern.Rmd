@@ -10,7 +10,6 @@ resource_files:
    - pdf/*.pdf
    - fig/*.png
    - html/*.html
-   - html/*.png
    - docx/*.docx
 ---
 
@@ -99,7 +98,7 @@ The table body attributes are more complicated than page attributes. Take `rtf_b
 the user's need to take fully control of table appearance through parameters to customize table size, space, border
 type (e.g., single, double, dash, dot, etc.), color (e.g., 657 different colors named in `color()` function),
 line width, column width, row height, text format (e.g., bold, italics, strikethrough, underline and any combinations),
-font size, text color, alignment (e.g., left, right, center, decimal), etc. Format control can be at the cell, row,
+font size, text color, alignment (e.g., left, right, center, justified), etc. Format control can be at the cell, row,
 column, or table level.
 
 With the help of functions `obj_rtf_text()` and `obj_rtf_border()`, it is straightforward to pass the user inputs to
@@ -199,14 +198,14 @@ r2rtf:::as_rtf_init() %>% cat()
 ```{r, eval = FALSE}
 head(iris) %>%
   rtf_page() %>%
-  r2rtf::as_rtf_margin() %>%
+  r2rtf:::as_rtf_margin() %>%
   cat()
 ```
 
 `r2rtf:::as_rtf_new_page()` initiates new page encode.
 
 ```{r, eval = FALSE}
-r2rtf::as_rtf_new_page() %>% cat()
+r2rtf:::as_rtf_new_page() %>% cat()
 ```
 
 `r2rtf:::as_rtf_page()` define a page width (`\paperw`) and height(`\paperh`).
@@ -255,7 +254,7 @@ head(iris) %>%
 
 ```{r, eval = FALSE}
 head(iris) %>%
-  rtf_title("example") %>%
+  rtf_body() %>%
   r2rtf:::as_rtf_table() %>%
   cat()
 ```
@@ -315,10 +314,17 @@ allowed to key in whatever is defined in dictionary for the rtf_ functions, or e
 r2rtf:::font_type()
 ```
 
-Superscripts, under scripts are taken care of by using `convert()` function to translate them into LaTeX code and Unicode. For example:
+Superscripts, subscripts, and LaTeX commands are translated to RTF code by the function `convert()`. For example:
 
 ```{r}
-r2rtf:::convert(c("^", "<="))
+r2rtf:::convert(c("x{^2}", "<=", "\\alpha"))
+```
+
+RTF control words for characters, paragraphs, and table rows, such as `\line`, can be used in text.
+All other backslashes and braces are displayed as they are:
+
+```{r}
+r2rtf:::convert(c("{1, 2}", "C:\\data"))
 ```
 
 ## Pageby

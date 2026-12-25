@@ -37,6 +37,8 @@
 #'
 #' @noRd
 rtf_encode_figure <- function(tbl) {
+  tbl <- resolve_attributes(tbl)
+
   # Footnote always be free text in figures
   page <- attr(tbl, "page")
   footnote <- attr(tbl, "rtf_footnote")
@@ -46,8 +48,8 @@ rtf_encode_figure <- function(tbl) {
     attr(tbl, "rtf_footnote") <- footnote
   }
   ## get rtf code for page, margin, header, footnote, source, new_page
-  page_rtftext <- as_rtf_page(tbl)
-  margin_rtftext <- as_rtf_margin(tbl)
+  n_page <- length(tbl)
+  page_setup <- as_rtf_page_setup(tbl, n_page)
   header_rtftext <- as_rtf_title(tbl)
   subline_rtftext <- as_rtf_subline(tbl)
   footnote_rtftext <- as_rtf_footnote(tbl)
@@ -64,9 +66,14 @@ rtf_encode_figure <- function(tbl) {
 
   rtf_fig <- paste0(
     "{\\pict", fig_format, "\\picwgoal",
-    round(fig_width * 1440), "\\pichgoal",
-    round(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
+    rtf_number(fig_width * 1440), "\\pichgoal",
+    rtf_number(fig_height * 1440), " ", lapply(tbl, paste, collapse = ""), "}"
   )
+
+  # The picture is part of an aligned paragraph. LibreOffice does not align a picture
+  # before the paragraph
+  align <- substr(attr(tbl, "fig_align") %||% "center", 1, 1)
+  rtf_fig <- paste0(sub("\\par}", "", rtf_paragraph("", justification = align), fixed = TRUE), rtf_fig, "\\par}")
 
   start_rtf <- paste(
     as_rtf_init(),
@@ -75,7 +82,6 @@ rtf_encode_figure <- function(tbl) {
     sep = "\n"
   )
 
-  n_page <- length(tbl)
   # Page Title Display Location
   if (page$page_title == "first") {
     if (!is.null(header_rtftext)) header_rtftext <- c(header_rtftext, rep("", n_page - 1))
@@ -104,22 +110,21 @@ rtf_encode_figure <- function(tbl) {
   )
 
   rtf_feature <- paste(
-    page_rtftext,
-    margin_rtftext,
+    page_setup$page,
+    page_setup$margin,
     header_rtftext,
     subline_rtftext,
     rtf_fig,
-    rtf_paragraph(""), # new line after figure
     footnote_rtftext,
     source_rtftext,
     c(rep(new_page_rtftext, length(rtf_fig) - 1), ""),
     sep = "\n"
   )
 
-  rtf_feature <- paste(rtf_feature, collapse = "\n")
+  ## Post Processing for page numbers (per page basis)
+  rtf_feature <- insert_page_numbers(rtf_feature)
 
-  ## Post Processing
-  rtf_feature <- gsub("\\totalpage", n_page, rtf_feature, fixed = TRUE) # total page number
+  rtf_feature <- paste(rtf_feature, collapse = "\n")
 
   list(start = start_rtf, body = rtf_feature, end = as_rtf_end())
 }

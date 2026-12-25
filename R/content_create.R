@@ -55,6 +55,9 @@ as_rtf_font <- function(tbl = NULL) {
     use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
   }
 
+  # SimSun is only defined if it is used
+  use_i18n <- use_i18n || uses_font(tbl, 11)
+
   font_type <- font_type(use_i18n = use_i18n)
   font_rtf <- factor(seq_along(font_type$type), levels = font_type$type, labels = font_type$rtf_code)
   font_style <- factor(seq_along(font_type$type), levels = font_type$type, labels = font_type$style)
@@ -70,6 +73,17 @@ as_rtf_font <- function(tbl = NULL) {
   font_table
 }
 
+#' Check if a font is used in any part of the document
+#'
+#' @param tbl A data frame.
+#' @param font The type in `font_type()`.
+#'
+#' @noRd
+uses_font <- function(tbl, font) {
+  code <- font_type()$rtf_code[font]
+  font %in% unlist(lapply(text_parts(tbl), attr, which = "text_font")) ||
+    has_control_word(tbl, paste0("\\", code, "(?![0-9])"))
+}
 
 #' Create RTF Color Encode
 #'
@@ -86,14 +100,11 @@ as_rtf_font <- function(tbl = NULL) {
 #'
 #' @noRd
 as_rtf_color <- function(tbl) {
-  rtf_color <- NULL
+  if (attr(tbl, "page")$use_color) rtf_color_table()
+}
 
-  if (attr(tbl, "page")$use_color) {
-    col_tb <- color_table()
-    rtf_color <- paste(c("{\\colortbl\n;", col_tb$rtf_code, "}"), collapse = "\n")
-  }
-
-  rtf_color
+rtf_color_table <- function() {
+  paste(c("{\\colortbl\n;", color_table()$rtf_code, "}"), collapse = "\n")
 }
 
 
@@ -116,7 +127,7 @@ as_rtf_page <- function(tbl) {
   page <- attr(tbl, "page")
 
   page_size <- c("\\paperw", "\\paperh")
-  page_size <- paste(paste0(page_size, inch_to_twip(c(page$width, page$height))), collapse = "")
+  page_size <- paste(paste0(page_size, rtf_number(inch_to_twip(c(page$width, page$height)))), collapse = "")
 
   if (page$orientation == "landscape") {
     page_size <- paste0(page_size, "\\landscape\n")
@@ -126,31 +137,50 @@ as_rtf_page <- function(tbl) {
     page_size <- paste0(page_size, "\n")
   }
 
-  # Page Footer
-  if (!is.null(attr(tbl, "rtf_page_footer"))) {
-    encode <- c(
-      "{\\footer",
-      as_rtf_paragraph(attr(tbl, "rtf_page_footer"), combine = FALSE),
-      "}"
-    )
+  # The page header and page footer are the same for all pages, so the number of the page is a field
+  area <- c(as_rtf_page_area(tbl, "header"), as_rtf_page_area(tbl, "footer"))
+  paste(c(insert_page_field(area), page_size), collapse = "\n")
+}
 
-    encode <- paste(encode, collapse = "\n")
-    page_size <- paste(encode, page_size, sep = "\n")
+#' Create Page Header or Page Footer RTF Encode
+#'
+#' @param tbl A data frame.
+#' @param area `"header"` or `"footer"`.
+#'
+#' @return The RTF code, or `NULL` if there is no header or footer.
+#'
+#' @noRd
+as_rtf_page_area <- function(tbl, area) {
+  text <- attr(tbl, paste0("rtf_page_", area))
+  if (is.null(text)) {
+    return(NULL)
   }
 
-  # Page Header
-  if (!is.null(attr(tbl, "rtf_page_header"))) {
-    encode <- c(
-      "{\\header",
-      as_rtf_paragraph(attr(tbl, "rtf_page_header"), combine = FALSE),
-      "}"
-    )
+  paste(c(paste0("{\\", area), as_rtf_paragraph(text, combine = FALSE), "}"), collapse = "\n")
+}
 
-    encode <- paste(encode, collapse = "\n")
-    page_size <- paste(encode, page_size, sep = "\n")
-  }
+#' Create Page Size and Margin RTF Encode for Each Page
+#'
+#' @param tbl A data frame.
+#' @param n_page The number of pages.
+#'
+#' @return A list with the page size and the margins of each page. All pages are in one section, so
+#'   the page header and page footer are only written before the first page.
+#'
+#' @noRd
+as_rtf_page_setup <- function(tbl, n_page) {
+  area <- c(as_rtf_page_area(tbl, "header"), as_rtf_page_area(tbl, "footer"))
+  # The number of the page is a field. It starts again in each file that assemble_rtf() combines
+  restart <- if (any(area != insert_page_field(area))) "\\pgnrestart\\pgnstarts1\n"
 
-  page_size
+  page <- as_rtf_page(tbl)
+  margin <- as_rtf_margin(tbl)
+  attr(tbl, "rtf_page_header") <- NULL
+  attr(tbl, "rtf_page_footer") <- NULL
+  list(
+    page = c(page, rep(as_rtf_page(tbl), n_page - 1)),
+    margin = c(paste0(margin, restart), rep(margin, n_page - 1))
+  )
 }
 
 
@@ -173,7 +203,7 @@ as_rtf_margin <- function(tbl) {
   page <- attr(tbl, "page")
 
   margin <- c("\\margl", "\\margr", "\\margt", "\\margb", "\\headery", "\\footery")
-  margin <- paste(paste0(margin, inch_to_twip(page$margin)), collapse = "")
+  margin <- paste(paste0(margin, rtf_number(inch_to_twip(page$margin))), collapse = "")
   margin <- paste0(margin, "\n")
 
   margin
@@ -217,11 +247,7 @@ as_rtf_title <- function(tbl) {
     return(NULL)
   }
 
-  if (length(unique(attr(title, "text_justification"))) > 1) {
-    paste0(as_rtf_paragraph(title, combine = FALSE), collapse = "")
-  } else {
-    as_rtf_paragraph(title, combine = TRUE)
-  }
+  as_rtf_line(title)
 }
 
 #' Create Table Subline RTF Encode
@@ -246,11 +272,50 @@ as_rtf_subline <- function(tbl) {
     return(NULL)
   }
 
-  if (length(unique(attr(subline, "text_justification"))) > 1) {
-    paste0(as_rtf_paragraph(subline, combine = FALSE), collapse = "")
+  as_rtf_line(subline)
+}
+
+#' Create Lines of Text RTF Encode
+#'
+#' The lines are one paragraph with line breaks. If they have different attributes of a
+#' paragraph, each line is a paragraph.
+#'
+#' @param text A text object.
+#'
+#' @noRd
+as_rtf_line <- function(text) {
+  if (has_same_attributes(text, paragraph_attributes())) {
+    as_rtf_paragraph(text, combine = TRUE)
   } else {
-    as_rtf_paragraph(subline, combine = TRUE)
+    paste(as_rtf_paragraph(text, combine = FALSE), collapse = "")
   }
+}
+
+# Attributes that belong to a paragraph, and not to the text in it
+paragraph_attributes <- function() {
+  c(
+    "text_justification", "text_indent_first", "text_indent_left", "text_indent_right",
+    "text_space", "text_space_before", "text_space_after", "text_hyphenation"
+  )
+}
+
+# Check if all lines of a text have the same value of each attribute
+has_same_attributes <- function(text, name) {
+  all(vapply(attributes(text)[name], function(x) length(unique(as.vector(x))) < 2, logical(1)))
+}
+
+# Check if each line of a footnote or source in the table needs its own row. The lines of one
+# cell have the same attributes, and the indentation is only used for the first line
+needs_row <- function(text) {
+  indent <- unlist(attributes(text)[c("text_indent_first", "text_indent_left", "text_indent_right")])
+  name <- c(
+    paragraph_attributes(),
+    "text_font", "text_format", "text_font_size", "text_color", "text_background_color",
+    "text_convert", "border_left", "border_right", "border_top", "border_bottom",
+    "border_color_left", "border_color_right", "border_color_top", "border_color_bottom",
+    "border_width", "cell_height", "cell_justification", "cell_vertical_justification"
+  )
+  any(indent != 0) || !has_same_attributes(text, name)
 }
 
 #' Create Column Header RTF Encode
@@ -271,10 +336,12 @@ as_rtf_subline <- function(tbl) {
 as_rtf_colheader <- function(tbl) {
   rtf_colheader <- attr(tbl, "rtf_colheader")
 
-  rtf_code <- lapply(rtf_colheader, rtf_table_content,
-    use_border_bottom = TRUE,
-    col_total_width = attr(tbl, "page")$col_width
-  )
+  rtf_code <- lapply(rtf_colheader, function(x) {
+    rtf_table_content(x,
+      use_border_bottom = TRUE,
+      col_total_width = attr(tbl, "page")$col_width
+    )
+  })
 
   unlist(rtf_code)
 }
@@ -303,20 +370,21 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
     return(NULL)
   }
 
-  if (attr(text, "as_table")) {
-    indent <- unlist(c(
-      attr(text, "text_indent_first"),
-      attr(text, "text_indent_left"),
-      attr(text, "text_indent_right")
-    ))
+  # The footnote of a figure is always a paragraph, also if `as_table` was TRUE
+  if (isTRUE(attr(text, "default_hyphenation"))) {
+    attr(text, "text_hyphenation") <- !attr(text, "as_table")
+  }
 
-    if (any(indent != 0)) {
+  if (attr(text, "as_table")) {
+    if (attr(text, "by_row") %||% needs_row(text)) {
       text_matrix <- matrix(text, ncol = 1)
       attributes(text_matrix) <- append(attributes(text_matrix), attributes(text))
 
-      # handle border bottom to only display the last one
-      border_bottom <- matrix("", nrow = nrow(text_matrix), ncol = 1)
-      border_bottom[nrow(border_bottom), 1] <- tail(unlist(attr(text_matrix, "border_bottom")), 1)
+      # A single value is the border below the last line
+      border_bottom <- attr(text_matrix, "border_bottom")
+      if (length(border_bottom) == 1) {
+        border_bottom <- c(rep("", nrow(text_matrix) - 1), border_bottom)
+      }
       attr(text_matrix, "border_bottom") <- border_bottom
 
       encode <- rtf_table_content(text_matrix,
@@ -324,18 +392,20 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
         use_border_bottom = TRUE
       )
     } else {
-      if (any(attr(text, "text_convert"))) {
-        # Get use_i18n from text attributes
-        use_i18n <- attr(text, "use_i18n") %||% FALSE
-        text_matrix <- convert(text, use_i18n = use_i18n)
-      } else {
-        text_matrix <- text
-      }
+      # All lines have the same format
+      start <- rtf_text("",
+        font = attr(text, "text_font")[1],
+        font_size = attr(text, "text_font_size")[1],
+        format = attr(text, "text_format")[1],
+        color = attr(text, "text_color")[1],
+        background_color = attr(text, "text_background_color")[1]
+      )
+      text_matrix <- join_lines(encode_text(text, attr(text, "text_convert")), sub(" }$", "", start))
 
-      text_matrix <- matrix(paste(text_matrix, collapse = "\\line "), nrow = 1, ncol = 1)
+      text_matrix <- matrix(text_matrix, nrow = 1, ncol = 1)
 
-      attr(text, "text_convert") <- matrix(FALSE, nrow = 1, ncol = 1)
       attributes(text_matrix) <- append(attributes(text_matrix), lapply(attributes(text), `[`, 1))
+      attr(text_matrix, "is_encoded") <- TRUE
       attr(text_matrix, "col_rel_width") <- 1
 
       encode <- rtf_table_content(text_matrix,
@@ -345,11 +415,7 @@ as_rtf_footnote <- function(tbl, attr_name = "rtf_footnote") {
     }
     paste(encode, collapse = "\n")
   } else {
-    if (length(unique(attr(text, "text_justification"))) > 1) {
-      paste0(as_rtf_paragraph(text, combine = FALSE), collapse = "")
-    } else {
-      as_rtf_paragraph(text, combine = TRUE)
-    }
+    as_rtf_line(text)
   }
 }
 

@@ -23,16 +23,18 @@
 #' \if{latex}{
 #'  \itemize{
 #'    \item If page attributes are NULL then assign default page attributes using `rtf_page()` function.
-#'    \item Check if input width and height are greater than zero.
+#'    \item Check if input width and height are greater than zero, and have one value or one value for each figure.
 #'    \item Define figure width and height attributes based on the inputs.
 #'    \item Return to `tbl` with figure width and height attributes.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @param fig_width the width of figures in inch
-#' @param fig_height the height of figures in inch
+#' @param tbl The figures from `rtf_read_figure()`.
+#' @param fig_width the width of figures in inch, one value or one value for each figure
+#' @param fig_height the height of figures in inch, one value or one value for each figure
 #' @param fig_format the figure format defined in `r2rtf:::fig_format()`
+#' @param fig_align the alignment of all figures, `"left"`, `"center"`, or `"right"`
 #'
 #' @return the same data frame \code{tbl} with additional attributes for figure body
 #'
@@ -54,22 +56,42 @@
 rtf_figure <- function(tbl,
                        fig_width = 5,
                        fig_height = 5,
-                       fig_format = NULL) {
+                       fig_format = NULL,
+                       fig_align = "center") {
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
   }
 
-  # Check argument values
-  stopifnot(fig_width > 0)
-  stopifnot(fig_height > 0)
+  # Check argument type and values
+  for (name in c("fig_width", "fig_height")) {
+    if (is.null(get(name))) stop("`", name, "` is required", call. = FALSE)
+  }
+  check_args(fig_width, type = c("integer", "numeric"))
+  check_args(fig_height, type = c("integer", "numeric"))
+  check_args(fig_format, type = "character")
+  check_number(fig_width)
+  check_number(fig_height)
 
-  attr(tbl, "fig_width") <- matrix(fig_width, nrow = length(tbl), ncol = 1, byrow = TRUE)
-  attr(tbl, "fig_height") <- matrix(fig_height, nrow = length(tbl), ncol = 1, byrow = TRUE)
+  # One value, or one value for each figure
+  foo <- function(x, name = deparse(substitute(x))) {
+    check_size(x, tbl, unit = "figure", name = name)
+    matrix(x, nrow = length(tbl), ncol = 1)
+  }
+
+  check_args(fig_align, type = "character", length = 1)
+  match_arg(fig_align, c("left", "center", "right"))
+  attr(tbl, "fig_align") <- fig_align
+
+  attr(tbl, "fig_width") <- foo(fig_width)
+  attr(tbl, "fig_height") <- foo(fig_height)
 
   if (is.null(attr(tbl, "fig_format"))) {
     if (is.null(fig_format)) stop("fig_format is required")
-    attr(tbl, "fig_format") <- matrix(fig_format, nrow = length(tbl), ncol = 1, byrow = TRUE)
+    fig_format <- check_fig_format(fig_format)
+    attr(tbl, "fig_format") <- foo(fig_format)
+  } else {
+    attr(tbl, "fig_format")[] <- check_fig_format(attr(tbl, "fig_format"))
   }
 
   tbl

@@ -4,16 +4,24 @@
 \alias{rtf_figure}
 \title{Add Figure Attributes}
 \usage{
-rtf_figure(tbl, fig_width = 5, fig_height = 5, fig_format = NULL)
+rtf_figure(
+  tbl,
+  fig_width = 5,
+  fig_height = 5,
+  fig_format = NULL,
+  fig_align = "center"
+)
 }
 \arguments{
-\item{tbl}{A data frame.}
+\item{tbl}{The figures from \code{rtf_read_figure()}.}
 
-\item{fig_width}{the width of figures in inch}
+\item{fig_width}{the width of figures in inch, one value or one value for each figure}
 
-\item{fig_height}{the height of figures in inch}
+\item{fig_height}{the height of figures in inch, one value or one value for each figure}
 
 \item{fig_format}{the figure format defined in \code{r2rtf:::fig_format()}}
+
+\item{fig_align}{the alignment of all figures, \code{"left"}, \code{"center"}, or \code{"right"}}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for figure body
@@ -26,7 +34,7 @@ Add Figure Attributes
 \if{latex}{
  \itemize{
    \item If page attributes are NULL then assign default page attributes using `rtf_page()` function.
-   \item Check if input width and height are greater than zero.
+   \item Check if input width and height are greater than zero, and have one value or one value for each figure.
    \item Define figure width and height attributes based on the inputs.
    \item Return to `tbl` with figure width and height attributes.
  }

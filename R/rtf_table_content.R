@@ -29,7 +29,7 @@
 #'    \item Define cell border type using `border_type()` and cell border width in RTF syntax.
 #'    \item Define cell border color using `color_table()` in RTF syntax.
 #'    \item Define cell background color using input variable text_background_color in RTF syntax.
-#'    \item Define cell size using `cell_size()` in RTF syntax.
+#'    \item Define cell size in RTF syntax.
 #'    \item Combine cell component attributes into a single code string.
 #'    \item Define cell content in encoded RTF syntax.
 #'    \item Check if cell content format is a valid value.
@@ -52,12 +52,9 @@ rtf_table_content <- function(tbl,
   border_color_top <- attr(tbl, "border_color_top")
   border_color_bottom <- attr(tbl, "border_color_bottom")
 
-  border_width <- attr(tbl, "border_width")
-
   col_rel_width <- attr(tbl, "col_rel_width")
   cell_height <- attr(tbl, "cell_height")
   cell_justification <- attr(tbl, "cell_justification")
-  cell_vertical_justification <- attr(tbl, "cell_vertical_justification")
 
   text_font <- attr(tbl, "text_font")
   text_format <- attr(tbl, "text_format")
@@ -66,8 +63,6 @@ rtf_table_content <- function(tbl,
   text_justification <- attr(tbl, "text_justification")
   text_font_size <- attr(tbl, "text_font_size")
   text_space <- attr(tbl, "text_space")
-  text_space_before <- attr(tbl, "text_space_before")
-  text_space_after <- attr(tbl, "text_space_after")
 
   text_indent_first <- attr(tbl, "text_indent_first")
   text_indent_left <- attr(tbl, "text_indent_left")
@@ -85,13 +80,11 @@ rtf_table_content <- function(tbl,
     tbl[, i] <- ifelse(is.na(tbl[, i]), "", as.character(tbl[, i]))
   }
 
-  ## Transfer vector to matrix by row
-  foo <- function(x) {
-    if ((is.null(dim(x))) & (!is.null(x))) {
-      x <- matrix(x, nrow = n_row, ncol = n_col, byrow = TRUE)
-    }
-    x
-  }
+  # These attributes are not stored as a matrix
+  border_width <- as_cell_matrix(attr(tbl, "border_width"), n_row, n_col)
+  cell_vertical_justification <- as_cell_matrix(attr(tbl, "cell_vertical_justification"), n_row, n_col)
+  text_space_before <- as_cell_matrix(attr(tbl, "text_space_before"), n_row, n_col)
+  text_space_after <- as_cell_matrix(attr(tbl, "text_space_after"), n_row, n_col)
 
   # Encoding RTF Cell Justification
   justification <- justification()
@@ -100,7 +93,7 @@ rtf_table_content <- function(tbl,
   vertical_justification <- vertical_justification()
   cell_vertical_justification <- factor(cell_vertical_justification, levels = vertical_justification$type, labels = vertical_justification$rtf_code)
 
-  cell_height <- round(inch_to_twip(cell_height) / 2, 0)
+  cell_height <- rtf_number(inch_to_twip(cell_height) / 2)
 
   # rtf code for table begin and end
   row_begin <- paste0("\\trowd\\trgaph", cell_height, "\\trleft0", cell_justification_rtf)
@@ -109,7 +102,7 @@ rtf_table_content <- function(tbl,
   # Encoding RTF Cell Border type and width
   border_lrtb <- c("\\clbrdrl", "\\clbrdrr", "\\clbrdrt", "\\clbrdrb")
   names(border_lrtb) <- c("left", "right", "top", "bottom")
-  border_wid <- paste0("\\brdrw", border_width)
+  border_wid <- paste0("\\brdrw", rtf_number(border_width))
 
   ## cell border type
   border_type <- border_type()
@@ -125,29 +118,28 @@ rtf_table_content <- function(tbl,
 
   ## Encoding RTF Cell Border color
   col_tb <- color_table()
+  border_color_code <- function(color) {
+    code <- col_tb$type[match(color, col_tb$color)]
+    ifelse(color == "", "", paste0("\\brdrcf", code))
+  }
 
   if (!is.null(border_color_left)) {
-    border_color_left_rtf <- factor(border_color_left, levels = col_tb$color, labels = col_tb$type)
-    border_color_left_rtf <- paste0("\\brdrcf", border_color_left_rtf)
+    border_color_left_rtf <- border_color_code(border_color_left)
     border_left_rtf <- paste0(border_left_rtf, border_color_left_rtf)
   }
 
   if (!is.null(border_color_right)) {
-    border_color_right_rtf <- factor(border_color_right, levels = col_tb$color, labels = col_tb$type)
-    border_color_right_rtf <- paste0("\\brdrcf", border_color_right_rtf)
+    border_color_right_rtf <- border_color_code(border_color_right)
     border_right_rtf <- paste0(border_right_rtf, border_color_right_rtf)
   }
 
   if (!is.null(border_color_top)) {
-    border_color_top_rtf <- factor(border_color_top, levels = col_tb$color, labels = col_tb$type)
-    border_color_top_rtf <- paste0("\\brdrcf", border_color_top_rtf)
+    border_color_top_rtf <- border_color_code(border_color_top)
     border_top_rtf <- paste0(border_top_rtf, border_color_top_rtf)
   }
 
   if (!is.null(border_color_bottom)) {
-    border_color_bottom_rtf <- factor(border_color_bottom, levels = col_tb$color)
-    levels(border_color_bottom_rtf) <- col_tb$type
-    border_color_bottom_rtf <- paste0("\\brdrcf", border_color_bottom_rtf)
+    border_color_bottom_rtf <- border_color_code(border_color_bottom)
     border_bottom_rtf <- paste0(border_bottom_rtf, border_color_bottom_rtf)
   }
 
@@ -156,14 +148,15 @@ rtf_table_content <- function(tbl,
     text_background_color_rtf <- factor(text_background_color, levels = col_tb$color)
     levels(text_background_color_rtf) <- col_tb$type
     text_background_color_rtf <- paste0("\\clcbpat", text_background_color_rtf)
+    text_background_color_rtf[as.vector(text_background_color) == ""] <- ""
   } else {
     text_background_color_rtf <- NULL
   }
 
   # Cell Size
-  cell_width <- cell_size(col_rel_width, col_total_width)
-  cell_size <- cumsum(cell_width)
-  cell_size <- foo(cell_size)
+  # Round the positions instead of the widths, so the last one is the table width
+  cell_size <- rtf_number(inch_to_twip(col_total_width) * cumsum(col_rel_width) / sum(col_rel_width))
+  cell_size <- as_cell_matrix(cell_size, n_row, n_col)
 
   # Combine Cell Attributes of cell justification, cell border type, cell border width, cell border color, cell background color and cell size.
   border_top_left <- matrix(paste0(border_left_rtf, border_top_rtf, text_background_color_rtf, cell_vertical_justification, "\\cellx", cell_size), nrow = n_row, ncol = n_col)
@@ -190,7 +183,8 @@ rtf_table_content <- function(tbl,
     color = text_color,
     background_color = text_background_color,
     text_convert = text_convert,
-    use_i18n = use_i18n
+    use_i18n = use_i18n,
+    is_encoded = isTRUE(attr(tbl, "is_encoded"))
   )
 
   cell_rtf <- rtf_paragraph(text_rtf,
@@ -202,7 +196,7 @@ rtf_table_content <- function(tbl,
     space_before = text_space_before,
     space_after = text_space_after,
     new_page = FALSE,
-    hyphenation = FALSE,
+    hyphenation = as_cell_matrix(attr(tbl, "text_hyphenation") %||% FALSE, n_row, n_col),
     cell = TRUE
   )
 

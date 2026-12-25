@@ -23,8 +23,9 @@
 #' @param format  Text format.
 #' @param color Text color.
 #' @param background_color Text background color.
-#' @param text_convert A logical value to convert special characters.
-#' @param use_i18n A logical value to enable UTF-8 to RTF conversion for non-ASCII characters.
+#' @param text_convert A logical value to convert special characters. Write `"\\_"` or `"\\^"` in a string (for example, `"SITE\\_0011"`) to print a literal underscore or caret.
+#' @param use_i18n Not used. Characters that are not ASCII are always converted.
+#' @param is_encoded A logical value. If it is `TRUE`, `text` is RTF code and is not converted.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -33,7 +34,7 @@
 #'    \item Validate if input font type is valid using \code{font_type()}.
 #'    \item Validate if input font format is valid using \code{font_format()}.
 #'    \item Validate if input table color is valid using \code{color_table()}.
-#'    \item Convert latex character to Unicode using \code{convert()}.
+#'    \item Convert LaTeX commands and escape special characters using \code{encode_text()}.
 #'    \item Add left curly bracket to start of code and right curly bracket to the end of code.
 #'    \item Combine all components into a single code string.
 #'  }
@@ -48,17 +49,19 @@ rtf_text <- function(text,
                      color = NULL,
                      background_color = NULL,
                      text_convert = TRUE,
-                     use_i18n = FALSE) {
-  ## Set default value
-  if ((!is.null(background_color)) & is.null(color)) {
-    color <- "black"
+                     use_i18n = FALSE,
+                     is_encoded = FALSE) {
+  ## Text with a background color is black by default
+  if (!is.null(background_color)) {
+    color <- color %||% ""
+    color <- ifelse(color == "" & background_color != "", "black", color)
   }
 
   ## Define dictionary
   font_type <- font_type()
   font_format <- font_format()
-  col_tb <- color_table()
-
+  # An empty string is no color
+  col_tb <- rbind(color_table()[c("color", "type")], data.frame(color = "", type = NA))
 
   if (!is.null(format)) {
     format_check <- unlist(strsplit(format, ""))
@@ -78,14 +81,14 @@ rtf_text <- function(text,
   begin <- "{"
 
   ### Font
-  font <- factor(font, levels = font_type$type, labels = font_type$rtf_code)
-  font_size <- paste0("\\fs", round(font_size * 2, 0))
+  font <- font_type$rtf_code[match(font, font_type$type)]
+  font_size <- paste0("\\fs", rtf_number(font_size * 2))
 
   ## The combination of text format should be valid.
-  ## e.g. type = "bi" or "ib" should be bold and italics.
+  ## e.g. type = "bi" or "ib" should be bold and italics. A letter is only used once.
   if (!is.null(format)) {
     format <- lapply(strsplit(format, ""), function(x) {
-      paste0(factor(x, levels = font_format$type, labels = font_format$rtf_code),
+      paste0(factor(unique(x), levels = font_format$type, labels = font_format$rtf_code),
         collapse = ""
       )
     })
@@ -98,18 +101,19 @@ rtf_text <- function(text,
   text_color <- NULL
   if (!is.null(color)) {
     fg_color <- factor(color, levels = col_tb$color, labels = col_tb$type)
-    text_color <- paste0("\\cf", fg_color)
+    text_color <- ifelse(color == "", "", paste0("\\cf", fg_color))
   }
 
   if (!is.null(background_color)) {
     bg_color <- factor(background_color, levels = col_tb$color, labels = col_tb$type)
-    text_color <- paste0(text_color, "\\chshdng0", "\\chcbpat", bg_color, "\\cb", bg_color)
+    bg_code <- paste0("\\chshdng0", "\\chcbpat", bg_color, "\\cb", bg_color)
+    text_color <- paste0(text_color, ifelse(background_color == "", "", bg_code))
   }
 
-  ### Convert Latex Character
+  ### Convert Latex Character, and escape special characters
   text <- as.matrix(text)
   text_convert <- matrix(text_convert, nrow = nrow(text), ncol = ncol(text))
-  text_vector <- ifelse(text_convert, convert(text, use_i18n = use_i18n), text)
+  text_vector <- if (is_encoded) text else encode_text(text, text_convert)
 
   end <- "}"
 

@@ -54,11 +54,52 @@
 #' }
 #' @export
 rtf_read_figure <- function(file) {
-  out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
+  check_args(file, type = "character")
+  check_value(file)
+  if (length(file) == 0) stop("`file` has no file names", call. = FALSE)
+  # Check the format before the files are read
+  format <- check_fig_format(tools::file_ext(file), file)
 
-  attr(out, "fig_format") <- tools::file_ext(file)
+  # readBin() also reads a URL
+  path <- file[!grepl("^(file|https?|ftp)://", file)]
+  missing_file <- path[!file.exists(path) | dir.exists(path)]
+  if (length(missing_file) > 0) {
+    stop("`file` has files that do not exist: ", paste(missing_file, collapse = ", "), call. = FALSE)
+  }
+
+  out <- lapply(file, readBin, what = "raw", size = 1, signed = TRUE, endian = "little", n = 1e8)
+  empty_file <- file[lengths(out) == 0]
+  if (length(empty_file) > 0) {
+    stop("`file` has files that are empty: ", paste(empty_file, collapse = ", "), call. = FALSE)
+  }
+
+  attr(out, "fig_format") <- format
 
   out
+}
+
+#' Check the Format of Figures
+#'
+#' @param x A character vector of formats or file extensions.
+#' @param name The names of the figures that are displayed in the error message.
+#'
+#' @return The formats as in `fig_format()$type`.
+#'
+#' @noRd
+check_fig_format <- function(x, name = x) {
+  format <- tolower(x)
+  format[format == "jpg"] <- "jpeg"
+
+  valid <- fig_format()$type
+  invalid <- !format %in% valid
+  if (any(invalid)) {
+    stop("Unsupported figure format: ", paste(name[invalid], collapse = ", "),
+      ". Supported formats are ", paste(valid, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  format
 }
 
 #' Read PNG Figures into Binary Files

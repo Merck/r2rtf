@@ -28,7 +28,7 @@ test_that("title justification, spacing and indentation", {
   x <- r2rtf_tbl1 |> rtf_title(
     title = "Title",
     text_justification = "l",
-    text_space = 60,
+    text_space = 2,
     text_space_before = 6,
     text_space_after = 10,
     text_indent_first = 20,
@@ -36,7 +36,7 @@ test_that("title justification, spacing and indentation", {
     text_indent_right = 3
   )
   expect_equal(attr(attr(x, "rtf_title"), "text_justification")[1], "l")
-  expect_equal(attr(attr(x, "rtf_title"), "text_space")[1], 60)
+  expect_equal(attr(attr(x, "rtf_title"), "text_space")[1], 2)
   expect_equal(attr(attr(x, "rtf_title"), "text_space_before")[1], 6)
   expect_equal(attr(attr(x, "rtf_title"), "text_space_after")[1], 10)
   expect_equal(attr(attr(x, "rtf_title"), "text_indent_first")[1], 20)

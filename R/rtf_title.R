@@ -21,15 +21,21 @@
 #' Add title, subtitle, and other attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param title Title in a character string.
-#' @param subtitle Subtitle in a character string.
+#' @param title Title in a character vector. Each value is a separate line. A missing value is an error.
+#' @param subtitle Subtitle in a character vector. Each value is a separate line after the title. There is no
+#'                 title if both vectors have no values.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each line of text. Any other number of
+#' values is an error. The lines are one paragraph. If they have different values of
+#' `text_justification`, `text_hyphenation`, an indentation, or a space, each line is a paragraph.
 #'
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{stopifnot()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
+#'    \item Input checks using \code{check_args()}, \code{match_arg()} and \code{check_number()}. The required argument is \code{tbl}, i.e. A data frame must define by \code{tbl}.
 #'    \item Set default page attributes and register use_color attribute.
 #'    \item Define title attributes of \code{tbl} based on the input.
 #'    \item Return \code{tbl}.
@@ -67,25 +73,22 @@ rtf_title <- function(tbl,
   # check argument types
   check_args(title, type = c("character"))
   check_args(subtitle, type = c("character"))
+  check_missing(title)
+  check_missing(subtitle)
   text <- unlist(c(title, subtitle))
+  is_empty <- length(text) == 0
+  if (is_empty) text <- ""
+
+  check_value(text_indent_reference)
+  check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
   }
-
-  text_indent_left <- ifelse(text_justification == "l",
-    text_indent_left + footnote_source_space(tbl, text_indent_reference),
-    text_indent_left
-  )
-
-  text_indent_right <- ifelse(text_justification == "r",
-    text_indent_right + footnote_source_space(tbl, text_indent_reference),
-    text_indent_right
-  )
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
@@ -109,10 +112,15 @@ rtf_title <- function(tbl,
     use_i18n = use_i18n
   )
 
+  # Without text, the arguments are checked, but there is no title
+  if (is_empty) {
+    return(tbl)
+  }
+
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  attr(tbl, "rtf_title") <- text
+  attr(tbl, "rtf_title") <- set_indent_reference(text, tbl, text_indent_reference)
 
   tbl
 }
@@ -124,9 +132,16 @@ rtf_title <- function(tbl,
 #' Add subline attributes to the object
 #'
 #' @param tbl A data frame.
-#' @param text A character vector of subline
+#' @param text A character vector of subline. Each value is a separate line. A missing value is an error.
+#'             There is no subline if the vector has no values.
+#'             A subline of an earlier call is not removed.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' All arguments for text have one value, or one value for each line of text. Any other number of
+#' values is an error. The lines are one paragraph. If they have different values of
+#' `text_justification`, `text_hyphenation`, an indentation, or a space, each line is a paragraph.
 #'
 #' @section Specification:
 #' \if{latex}{
@@ -137,7 +152,7 @@ rtf_title <- function(tbl,
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @return the same data frame \code{tbl} with additional attributes for table title
+#' @return the same data frame \code{tbl} with additional attributes for table subline
 #'
 #' @export
 rtf_subline <- function(tbl,
@@ -158,22 +173,20 @@ rtf_subline <- function(tbl,
                         text_hyphenation = TRUE,
                         text_convert = TRUE) {
   # Input checking
+  check_value(text)
   check_args(text, type = c("character"))
+  is_empty <- length(text) == 0
+  if (is_empty) text <- ""
+
+  check_value(text_indent_reference)
+  check_indent_reference(text_indent_reference)
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {
     tbl <- rtf_page(tbl)
-  }
-
-  if (text_justification == "l") {
-    text_indent_left <- text_indent_left + footnote_source_space(tbl, text_indent_reference)
-  }
-
-  if (text_justification == "r") {
-    text_indent_right <- text_indent_right + footnote_source_space(tbl, text_indent_reference)
   }
 
   # Get use_i18n from page attributes
@@ -198,10 +211,15 @@ rtf_subline <- function(tbl,
     use_i18n = use_i18n
   )
 
+  # Without text, the arguments are checked, but there is no subline
+  if (is_empty) {
+    return(tbl)
+  }
+
   # Register Color Use
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
-  attr(tbl, "rtf_subline") <- text
+  attr(tbl, "rtf_subline") <- set_indent_reference(text, tbl, text_indent_reference)
 
   tbl
 }
