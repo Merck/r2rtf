@@ -125,8 +125,10 @@ update_changed_value <- function(tbl) {
 #' Restore Repeated Values of `group_by` that Were Removed after `rtf_body()`
 #'
 #' A repeated value is not displayed, so some users remove it from the table. It is still necessary to find
-#' the groups. A removed value gets the value above it in its group of `rtf_body()`, also if the rows have
-#' another order now. Values that were empty in `rtf_body()` are values of their own, and stay empty.
+#' the groups. If the rows have another order now, a removed value is the value of the same row in
+#' `rtf_body()`. If other values are new, the user has new groups for the rows in their present order. Then,
+#' and if the rows have the same order, a removed value gets the value above it in its group. Values that
+#' were empty in `rtf_body()` are values of their own, and stay empty.
 #'
 #' @param tbl A data frame.
 #' @param original A list with the values, and the names of the columns and rows in `rtf_body()`.
@@ -142,16 +144,25 @@ restore_repeated_value <- function(tbl, original, group_by, by) {
   for (i in seq_along(group_by)) {
     name <- group_by[i]
     value <- as.character(tbl[[name]])
-    group <- as.integer(group_id(before[c(by, group_by[1:i])], page_by = by))[row]
-    was_empty <- is_empty(before[[name]][row])
+    group <- as.integer(group_id(before[c(by, group_by[1:i])], page_by = by))
+    moved <- before[[name]][row]
+    kept <- !is_empty(value)
 
-    # The value above was the first one in `rtf_body()`, or is the first one now
-    for (position in list(order(group, row), order(group))) {
+    # The values that are left are those of the same rows, and each group has at least one of them
+    is_original <- !any(kept & is_empty(moved)) && all(value[kept] == moved[kept])
+    has_value <- group[row] %in% group[row][kept] | is_empty(moved)
+    if (is.unsorted(row) && is_original && all(has_value)) {
+      group <- group[row]
+      was_empty <- is_empty(moved)
+      removed <- !kept & !was_empty
+      value[removed] <- moved[removed]
+    } else {
+      was_empty <- is_empty(before[[name]])
       # Position of the last value with text, up to each value
-      last <- cummax(ifelse(is_empty(value[position]), 0, seq_along(value)))
-      above <- c(NA, position)[last + 1]
-      removed <- which(is_empty(value) & !was_empty & (group[above] == group[position])[order(position)])
-      value[removed] <- value[above[order(position)][removed]]
+      above <- cummax(ifelse(kept, seq_along(value), 0))
+      removed <- which(!kept & !was_empty & above > 0)
+      removed <- removed[group[above[removed]] == group[removed]]
+      value[removed] <- value[above[removed]]
     }
 
     # NA can be replaced with "" if repeated values are removed

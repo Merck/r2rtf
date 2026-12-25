@@ -381,6 +381,16 @@ test_that("removed values of group_by belong to their group if rows are moved", 
   x$n <- ""
   expect_identical(rtf(x), rtf(rtf_body(changed, group_by = "id")))
 
+  # New groups for the rows in their new order, with and without repeated values
+  new_group <- function(row, id, full) {
+    x <- rtf_body(df, group_by = "id")[row, ]
+    x$id <- id
+    expect_identical(rtf(x), rtf(rtf_body(data.frame(id = full, n = df$n[row], stringsAsFactors = FALSE), group_by = "id")))
+  }
+  new_group(c(1, 3, 2, 4:6), c("A", "", "B", "C", "", ""), c("A", "A", "B", "C", "C", "C"))
+  new_group(c(2, 1, 3:6), c("A", "B", "", "C", "", ""), c("A", "B", "B", "C", "C", "C"))
+  new_group(c(1, 2, 4, 3, 5, 6), c("S1", "", "", "S2", "", ""), df$id)
+
   # The first value of a group is removed, and no value is above it
   x <- rtf_body(df, group_by = "id")
   x$id[4] <- ""
