@@ -196,9 +196,9 @@ The differences between both packages that remain are listed in
   with 1.5 or double line space had more lines than `nrow`. `nrow` of `rtf_page()` can be too small
   now for these lines (pharmaverse/rtflite#421).
 - Backslashes and braces in text are displayed, unless they are part of a LaTeX
-  command, a shortcut such as `{^a}`, or a known RTF control word. Before, a value
-  such as `BMI }25` removed the rest of the table, and the text after a backslash was
-  hidden. Use `\\\\` in an R string for a backslash before a name that is a command
+  command, a shortcut such as `{^a}`, or a known RTF control word. These include the words
+  of a table row, such as `\cell` and `\row`. Before, a value such as `BMI }25` removed the
+  rest of the table, and the text after a backslash was hidden. Use `\\\\` in an R string for a backslash before a name that is a command
   (pharmaverse/rtflite#262).
 - Characters that are not ASCII, such as `°`, `é`, and `≥`, are displayed correctly
   in all text without `rtf_page(use_i18n = TRUE)`, which now only adds the font SimSun
