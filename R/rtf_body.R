@@ -36,7 +36,8 @@
 #'                  column header from `rtf_colheader()`.
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      A single value is used for all columns. The width of
-#'                      columns in `subline_by` and `page_by` can be left out.
+#'                      columns in `subline_by` and `page_by` can be left out. If the width of a
+#'                      `page_by` column is 0, the rows with its values are not displayed.
 #'                      Default is NULL for equal column width.
 #' @param group_by A character vector of variable names in `tbl`.
 #' @param page_by Column names in a character vector to group by table in sections.
@@ -228,7 +229,7 @@ rtf_body <- function(tbl,
   check_args(rows_per_page, type = c("integer", "numeric"))
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Values of a group and names of columns are compared, so they need the same encoding
   tbl <- as_utf8(tbl)
@@ -246,7 +247,7 @@ rtf_body <- function(tbl,
 
   check_by_value(tbl, subline_by = subline_by, page_by = page_by, group_by = group_by, pageby_row = pageby_row)
 
-  # The width of columns that are only displayed as labels is not required
+  # The width of columns that are only displayed as labels is not required. It can be 0
   if (is.null(col_rel_width)) col_rel_width <- rep(1, ncol(tbl))
   for (label in list(subline_by, c(subline_by, page_by))) {
     is_column <- !names(tbl) %in% label
@@ -256,7 +257,9 @@ rtf_body <- function(tbl,
       col_rel_width <- width
     }
   }
-  col_rel_width <- check_col_rel_width(col_rel_width, ncol(tbl))
+  col_rel_width <- check_col_rel_width(col_rel_width, ncol(tbl), is_label = names(tbl) %in% c(subline_by, page_by))
+  hidden_label <- if (pageby_row == "column") intersect(page_by, names(tbl)[col_rel_width == 0])
+  col_rel_width[col_rel_width == 0] <- 1
 
   if (all(names(tbl) %in% c(subline_by, page_by))) {
     stop("`page_by` and `subline_by` contain all columns of `tbl`. ",
@@ -383,7 +386,8 @@ rtf_body <- function(tbl,
     new_page = new_page,
     pageby_header = pageby_header,
     pageby_row = pageby_row,
-    rows_per_page = rows_per_page
+    rows_per_page = rows_per_page,
+    hidden_label = hidden_label
   )
 }
 
@@ -439,7 +443,8 @@ check_by_value <- function(tbl, subline_by, page_by, group_by, pageby_row) {
 #' @inheritParams rtf_body
 #'
 #' @noRd
-add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header, pageby_row, rows_per_page) {
+add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header, pageby_row, rows_per_page,
+                              hidden_label = NULL) {
   # Remove the values and page numbers of an earlier call before the attributes are copied
   attr(tbl, "rtf_row_page") <- NULL
   attr(tbl, "rtf_body_value") <- NULL
@@ -452,7 +457,8 @@ add_by_attributes <- function(tbl, subline_by, page_by, new_page, pageby_header,
     page_by = page_by,
     new_page = new_page,
     pageby_header = pageby_header,
-    pageby_row = pageby_row
+    pageby_row = pageby_row,
+    hidden_label = hidden_label
   )
 
   # Page number of each row in the table body

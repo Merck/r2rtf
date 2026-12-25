@@ -208,6 +208,7 @@ displayed_text <- function(tbl) {
 # converted, LaTeX commands are displayed, and "\n" is a space
 converted_text <- function(tbl, text = tbl) {
   convert <- attr(tbl, "text_convert")
+  text <- replace_carriage_return(text)
   if (!is.null(convert) && !all(convert)) {
     if (is.data.frame(text)) text <- as.matrix(text)
     index <- rep_len(as.vector(convert), length(text))

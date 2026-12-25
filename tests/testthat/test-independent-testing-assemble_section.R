@@ -488,6 +488,8 @@ test_that("a file with an incomplete group is an error", {
   cut <- change(sub("\\\\cell.*", "", x))
   expect_error(assemble(file, cut), paste0("not complete.*", basename(cut)))
   expect_error(assemble(change(sub("{\\fonttbl", "{\\fonttbl{", x, fixed = TRUE))), "not complete")
+  # There are only braces of the displayed text
+  expect_error(assemble(change("\\{\\fonttbl")), "not complete")
   expect_error(assemble(change(c(x, "{x}"))), "braces after the end")
   expect_error(assemble(change(sub("T1", "T1}", x, fixed = TRUE))), "braces after the end")
   # Text after the document is not displayed. Earlier versions wrote it for verbose = TRUE
@@ -530,6 +532,24 @@ test_that("a displayed brace is not the start of a group", {
   expect_match(assemble(file, file), "{\\f0 \\{\\header x\\}}", fixed = TRUE)
 })
 
+test_that("a file can have the color table before the font table", {
+  file <- create("color.rtf", "T1", color = "red")
+  x <- paste(readLines(file), collapse = "\n")
+  color <- regmatches(x, regexpr("\\{\\\\colortbl[^}]*\\}\n", x))
+  other <- tempfile(fileext = ".rtf")
+  writeLines(sub("{\\fonttbl", paste0(color, "{\\fonttbl"), sub(color, "", x, fixed = TRUE), fixed = TRUE), other)
+  expect_false(identical(readLines(other), readLines(file)))
+  expect_equal(assemble(other, file), assemble(file, file))
+})
+
+test_that("only the page setup and the end of the text change", {
+  file <- tempfile(fileext = ".rtf")
+  code <- c("{\\rtf1", "{\\fonttbl{\\f0 A;}}", "\\paperw100\\paperh200", "\\paperw1 text", "\\margl1 text  ", " ", "}", "")
+  writeLines(code, file)
+  x <- sections(assemble(file, file))
+  expect_equal(x[1], "\n\\pgwsxn100\\pghsxn200\n\\paperw1 text\n\\margl1 text\n{\\pard\\fs2\\sect}\n")
+})
+
 test_that("a file with more than 1,000,000 characters is complete", {
   file <- create("large.rtf", "T1", color = "red")
   x <- readLines(file)
@@ -557,9 +577,15 @@ test_that("files that cannot be combined are an error", {
   # The last word of the name is the same
   other <- change("Times New Roman Greek;", "Arial Greek;")
   expect_error(assemble_rtf(c(file, other), output), "fonts have different numbers")
+  # Two fonts have the same number, and the second one is not used
+  other <- change("{\\fonttbl", "{\\fonttbl{\\f99 A;}{\\f99{\\*\\falt A} B;}")
+  expect_error(assemble_rtf(other, output), "fonts have different numbers")
 
   text <- tempfile("text", fileext = ".rtf")
   writeLines("text", text)
+  expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
+  # The font table is a displayed text
+  writeLines("{\\rtf1 \\{\\fonttbl\\}}", text)
   expect_error(assemble_rtf(c(file, text), output), paste0("not an RTF document of r2rtf or rtflite: .*", basename(text)))
 })
 

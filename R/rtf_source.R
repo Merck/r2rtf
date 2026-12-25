@@ -94,7 +94,7 @@ rtf_source <- function(tbl,
   }
 
   # Convert tbl to a data frame, each column is a character
-  if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
+  if (any(class(tbl) %in% "data.frame")) tbl <- as_plain_data_frame(tbl)
 
   # Set Default Page Attributes
   if (is.null(attr(tbl, "page"))) {

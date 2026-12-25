@@ -43,7 +43,7 @@ as_rtf_pageby <- function(tbl) {
   row_page <- attr(tbl, "rtf_row_page")
 
   # Lines at the top of each page for the page by rows that are repeated
-  rtf_nrow$pageby <- length(pageby_row)
+  rtf_nrow$pageby <- length(setdiff(names(pageby_row), pageby$hidden_label))
 
   # Check if column is used to display pageby header
   pageby_column <- attr(tbl, "rtf_pageby")$pageby_row == "column"

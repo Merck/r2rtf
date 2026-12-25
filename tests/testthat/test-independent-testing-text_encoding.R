@@ -166,6 +166,90 @@ test_that("a line break is a space without conversion", {
   expect_equal(encode_text(text, FALSE), text)
 })
 
+test_that("a carriage return between two words is a line break", {
+  text <- c(
+    "Headache\rNausea", "a\r\rb", "\u00e9\r\u00e9", "1\r-1", "{1}\r{2}", "\\{\ra\r\\}",
+    # Commands, paths, page numbers, and characters are text
+    "\\alpha\r\\beta", "C:\\data\r\\\\line\rb", "\\totalpage\r\\pagenumber\rb", "\\line10\rmg",
+    "\\uc1\\u8805*\r\\uc1\\u8805*", "a\r\\bullet b", "a\r\\ldblquote b",
+    # Groups with a format
+    "{^a}\rb\r{_c}", rtf_rich_text("{.strong a}\r{.emph b}\rc"), "{\\field{\\*\\fldinst PAGE}}\rb",
+    "{\\b a }\rb",
+    # Formats without a group
+    "a\r\\i b\\i0", "10\r\\super 9\\nosupersub /L", "a\r\\b0\\fs18 b",
+    # Braces that are displayed
+    "{ a }\rb", "a\r{ b }", "\\{ a \\}\r\\{ b \\}"
+  )
+  # Several carriage returns are one line end, for example "\r\r\n"
+  expected <- encode_text(gsub("\r+", "\n", text))
+  expect_equal(encode_text(text), expected)
+  expect_equal(encode_text(text[1:2]), c("Headache\\line Nausea", "a\\line b"))
+
+  expected <- encode_text(gsub("\r+", "\n", text), FALSE)
+  expect_equal(encode_text(text, FALSE), expected)
+  expect_equal(encode_text(text[1:2], FALSE), c("Headache Nausea", "a b"))
+})
+
+test_that("carriage returns that do not join two words are not changed", {
+  text <- c(
+    "", "\r", "a\r", "\ra", "a\r b", "a \rb", "a\t\r\rb",
+    # Directly after a control word, which they end, and before one
+    "x\\line\ry", "x\r\\line y", "\\b\ra", "\\fs18\ra\\u945\rb",
+    # Before a format without text
+    "\\b a\r\\b0", "{\\b a\r\\b0}", "a\r\\b  b",
+    # At the start and end of a group
+    "10{\r\\super 9\r}", "a\r{\\b  b}",
+    # RTF code of paragraphs, fields, and pictures
+    "\\pard\\ql\r{\\b a}\\par\r{\\pard\\qc b\\par}\r{\\pard c\r\\par\r}\r",
+    "{\\field\r{\\*\\fldinst\r{\\b PAGE\r1}\r}\r{\\fldrslt\r1}\r}\r",
+    "{\\field{\\fldinst HYPERLINK\r\"a\"}\r{\\fldrslt b}}",
+    "a\r{\\pict\\pngblip\\picw9\r89\r50}\rb", "{\\*\\shppict\r{\\pict\\pngblip 89\r50}}\r"
+  )
+  expect_equal(encode_text(text), text)
+  expect_equal(encode_text(text, FALSE), text)
+
+  # A carriage return next to a line feed is part of the same line end
+  text <- c("a\r\nb", "a\r\r\nb", "a\n\rb")
+  expect_equal(encode_text(text), gsub("\n", "\\\\line ", text))
+  expect_equal(encode_text(text, FALSE), rep("a b", 3))
+})
+
+test_that("a carriage return is a line break in all components", {
+  encode <- function(line_end, convert) {
+    text <- paste0("first", line_end, "second")
+    tbl <- data.frame(g = text, s = text, a = rep(text, 30))
+    names(tbl)[3] <- text
+    tbl <- tbl |>
+      rtf_page(nrow = 24) |>
+      rtf_page_header(text, text_convert = convert) |>
+      rtf_page_footer(text, text_convert = convert) |>
+      rtf_title(text, text, text_convert = convert) |>
+      rtf_subline(text, text_convert = convert) |>
+      rtf_colheader(text, text_convert = convert) |>
+      rtf_body(page_by = "g", subline_by = "s", text_convert = convert) |>
+      rtf_footnote(c(text, text), text_convert = convert) |>
+      rtf_source(text, text_convert = convert)
+    # The header with the names of the columns
+    header <- data.frame(a = 1) |>
+      stats::setNames(text) |>
+      rtf_colheader(text_convert = convert) |>
+      rtf_body()
+    list(rtf_encode(tbl, page_footnote = "all", page_source = "all"), rtf_encode(header))
+  }
+
+  for (convert in c(TRUE, FALSE)) {
+    output <- encode("\r", convert)
+    expect_equal(output, encode("\n", convert))
+    expect_no_match(unlist(output), "\r")
+  }
+
+  # The value of each cell
+  tbl <- data.frame(a = "a\rb", b = "a\rb")
+  attr(tbl, "text_convert") <- matrix(c(TRUE, FALSE), nrow = 1)
+  expect_equal(as.vector(displayed_text(tbl)), c("a\nb", "a b"))
+  expect_equal(displayed_text(data.frame(a = factor(c("a\rb", "b\r"))))$a, factor(c("a\nb", "b\r")))
+})
+
 test_that("a LaTeX accent is on its argument", {
   text <- c(
     "Mean \\bar{x}" = "Mean {x\\uc1\\u772*}",
@@ -309,7 +393,7 @@ test_that("many values have the same result as each value alone", {
 
   # Generated values
   parts <- c(
-    strsplit("{}\\^_<>= agX15*-'[]|\n\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
+    strsplit("{}\\^_<>= agX15*-'[]|\n\r\u00e9\u4e2d", "")[[1]], names(text_shortcuts),
     "\\\\", "\\{", "\\_", "\\'e9", "\\alpha", "\\mathbb{R}", "\\sqrt[3]", "\\mu", "\\mug", "\\lang", "\\line",
     "\\fs18", "\\uc1\\u8805*", "{\\cf2 a\nb}", "{\\*\\bkmkstart a}", "{^a}", "_hardcoding",
     "\\super9", "\\super0", "\\tab-1", ".", "\\bar{x}", "\\hat{\\beta}"
@@ -319,7 +403,8 @@ test_that("many values have the same result as each value alone", {
 
   text <- as_utf8(unname(c(text, generated)))
   for (convert in c(TRUE, FALSE)) {
-    expected <- vapply(text, encode_text_value, character(1), convert = convert, USE.NAMES = FALSE)
+    value <- replace_carriage_return(text)
+    expected <- vapply(value, encode_text_value, character(1), convert = convert, USE.NAMES = FALSE)
     if (!convert) expected <- gsub(line_end, " ", expected, perl = TRUE)
     expect_equal(encode_text(text, convert), expected)
   }
@@ -463,4 +548,14 @@ test_that("a text with more than 1,000,000 characters is complete", {
   x <- convert(text, load_stringi = FALSE)
   expect_equal(nchar(x), nchar(convert("\\alpha {END}", load_stringi = FALSE)) + 1.1e6)
   expect_true(endsWith(x, convert("a{END}", load_stringi = FALSE)))
+})
+
+test_that("RTF code of table rows can be used in text", {
+  text <- paste0(
+    "\\trowd\\trgaph108\\trleft0\\trqc\\clbrdrb\\brdrs\\brdrw15\\clvertalt\\cellx5000\\cellx9000 ",
+    "\\pard\\intbl\\ql{Left \\cell}\\pard\\intbl\\qr{Page \\chpgn \\cell}{\\row}"
+  )
+  for (convert in c(TRUE, FALSE)) expect_equal(encode_text(text, convert), text)
+  # Other words, and words without their number, are displayed
+  expect_equal(encode_text("\\cellx \\cells \\row", FALSE), "\\\\cellx \\\\cells \\row")
 })

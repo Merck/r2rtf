@@ -55,7 +55,8 @@ or a matrix with several columns is an error. Convert it to text first.}
 
 \item{col_rel_width}{Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 A single value is used for all columns. The width of
-columns in \code{subline_by} and \code{page_by} can be left out.
+columns in \code{subline_by} and \code{page_by} can be left out. If the width of a
+\code{page_by} column is 0, the rows with its values are not displayed.
 Default is NULL for equal column width.}
 
 \item{as_colheader}{A boolean value to indicate whether to add default column header to the table.
@@ -190,9 +191,9 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \code{"\\\\bar{x}"}, and the shortcuts \code{^}, \verb{_}, \code{>=}, and \code{<=}. If it is \code{FALSE},
 a line break is displayed as a space. Only complete names of commands are
 converted, so write \code{"{\\\\dagger}a"} for a symbol before a letter. Units can
-follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters and
-paragraphs, such as \code{"\\\\line"}, are always used. Other backslashes and braces
-are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
+follow the micro sign, as in \code{"\\\\mug/mL"}. RTF control words for characters,
+paragraphs, and table rows, such as \code{"\\\\line"}, are always used. Other backslashes
+and braces are displayed as they are, for example in the path \code{"C:\\\\data"}. Write
 \code{"\\\\\\\\"} in a string for a backslash before the name of a command or control
 word, as in \code{"C:\\\\\\\\in"}, or before a tilde or hyphen, because \code{"\\\\~"} and \code{"\\\\-"}
 are the RTF code of a space without line break and of an optional hyphen.

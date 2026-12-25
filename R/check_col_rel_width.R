@@ -20,12 +20,16 @@
 #'
 #' @param col_rel_width A vector of relative widths.
 #' @param n_col The number of columns.
+#' @param is_label A logical value for each column. The width of labels can be 0, because
+#' they are not a column of the table.
 #'
 #' @return The relative width of each column. A single value is used for all columns.
 #'
 #' @noRd
-check_col_rel_width <- function(col_rel_width, n_col) {
-  if (!all(is.finite(col_rel_width) & col_rel_width > 0)) {
+check_col_rel_width <- function(col_rel_width, n_col, is_label = rep(FALSE, n_col)) {
+  is_valid <- is.finite(col_rel_width) & col_rel_width > 0
+  if (length(col_rel_width) == n_col) is_valid <- is_valid | (is_label & col_rel_width %in% 0)
+  if (!all(is_valid)) {
     stop("`col_rel_width` must be positive; got ", paste(col_rel_width, collapse = ", "), call. = FALSE)
   }
   if (!length(col_rel_width) %in% c(1, n_col)) {
