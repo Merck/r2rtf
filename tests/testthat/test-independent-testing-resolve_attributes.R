@@ -275,9 +275,53 @@ test_that("values of group_by can be removed after rtf_body()", {
   x$g[c(2, 4)] <- NA
   expect_identical(rtf(x), expected)
 
-  expect_equal(fill_empty(c("", NA, "a", "", NA, "b", "")), c("", NA, "a", "a", "a", "b", "b"))
-  expect_equal(fill_empty(factor(c("b", "", "a"))), c("b", "b", "a"))
-  expect_equal(fill_empty(c("", NA)), c("", NA))
+  # The first value of a group can be changed too
+  x$g[1] <- "C"
+  df$g <- c("C", "C", "B", "B")
+  expect_identical(rtf(x), rtf(rtf_body(df, group_by = "g")))
+})
+
+test_that("repeated values of several group_by columns can be removed after rtf_body()", {
+  df <- data.frame(
+    p = "Drug", id = rep(c("S1", "S2"), each = 4), v = rep(c("V1", "V2"), each = 2, times = 2), n = 1:8,
+    stringsAsFactors = TRUE
+  )
+  for (args in list(list(page_by = "p"), list(subline_by = "p"), list())) {
+    body <- function(df) rtf_page(do.call(rtf_body, c(list(df, group_by = c("id", "v")), args)), nrow = 14)
+    x <- body(df)
+    x$id <- ifelse(duplicated(df$id), "", as.character(df$id))
+    expect_identical(rtf(x), rtf(body(df)))
+    x$v <- ifelse(duplicated(df[c("id", "v")]), NA, as.character(df$v))
+    expect_identical(rtf(x), rtf(body(df)))
+  }
+})
+
+test_that("empty values of group_by are values of their own", {
+  df <- data.frame(p = rep(c("Drug", "Placebo"), each = 3), g = c("", "Week 2", "Week 4"), n = 1:6, stringsAsFactors = FALSE)
+  body <- list(
+    list(group_by = "g", page_by = "p"), list(group_by = "g", subline_by = "p"), list(group_by = c("p", "g")),
+    list(group_by = "g", page_by = "p", pageby_row = "first_row")
+  )
+  for (empty in c("", NA)) {
+    df$g[c(1, 4)] <- empty
+    changed <- df
+    changed$n[2] <- "2*"
+    for (args in body) {
+      x <- do.call(rtf_body, c(list(df), args))
+      x$n[2] <- "2*"
+      expect_identical(rtf(x), rtf(do.call(rtf_body, c(list(changed), args))))
+    }
+  }
+
+  # NA is replaced with "" if repeated values are removed
+  df <- data.frame(g = c("", "A", "A", NA, NA), n = 1:5, stringsAsFactors = FALSE)
+  x <- rtf_body(df, group_by = "g")
+  expected <- rtf(x)
+  x$g[duplicated(x$g)] <- ""
+  expect_identical(rtf(x), expected)
+  # A new value is only for its row if the other rows were empty before
+  x$g[4] <- "B"
+  expect_equal(restore_repeated_value(x, attr(x, "rtf_body_value"), "g", NULL)$g, c("", "A", "A", "B", ""))
 })
 
 test_that("formats stay in their row if other rows are the labels", {
