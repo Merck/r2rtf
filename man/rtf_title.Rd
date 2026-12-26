@@ -78,7 +78,8 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_hyphenation}{A logical value to control whether display text linked with hyphenation.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert special characters.
+Use \code{"\\\\_"} or \code{"\\\\^"} for a literal underscore or caret, e.g. \code{"SITE\\\\_0011"}.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table title

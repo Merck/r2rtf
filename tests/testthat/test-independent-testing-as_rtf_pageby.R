@@ -134,3 +134,48 @@ test_that("Test when using subline_by and page_by with pageby_row = 'first_row' 
 
   expect_snapshot_output(tbl2$body)
 })
+
+# Rows on each page: "S" is a section row and "d" is a data row
+page_layout <- function(tbl) {
+  info <- rtf_encode(tbl, verbose = TRUE)$info
+  as.vector(tapply(ifelse(info$pageby, "S", "d"), info$page, paste, collapse = ""))
+}
+
+test_that("Section rows stay with their first data row if rows move for footnotes", {
+  adsl <- r2rtf_adsl[order(r2rtf_adsl$TRT01A, r2rtf_adsl$USUBJID), ]
+  adsl <- head(adsl[c("TRT01A", "USUBJID", "AGE", "SEX")], 7)
+
+  layout <- function(tbl, nrow, page_by) {
+    tbl |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(page_by = page_by) |>
+      rtf_footnote(c("Footnote 1", "Footnote 2", "Footnote 3")) |>
+      page_layout()
+  }
+
+  # Examples in issue #298
+  expect_equal(layout(adsl, 9, c("TRT01A", "USUBJID")), c("SSdSd", "SSdSdSd", "SSdSd"))
+  expect_equal(layout(adsl[-1], 9, "USUBJID"), c("SdSdSd", "SdSd", "SdSd"))
+
+  for (nrow in 7:20) {
+    expect_no_match(layout(adsl, nrow, c("TRT01A", "USUBJID")), "S$")
+    expect_no_match(layout(adsl[-1], nrow, "USUBJID"), "S$")
+  }
+})
+
+test_that("Only rows of the last page move for footnotes", {
+  x <- data.frame(trt = rep(c("A", "B"), c(5, 1)), x = 1:6) |>
+    rtf_page(nrow = 6) |>
+    rtf_body(page_by = "trt", new_page = TRUE) |>
+    rtf_footnote(c("Footnote 1", "Footnote 2", "Footnote 3"))
+
+  expect_equal(page_layout(x), c("Sddd", "Sdd", "Sd"))
+})
+
+test_that("Section rows stay with a data row that is taller than a page", {
+  x <- data.frame(trt = c("A", "A", "B"), x = c("a", "b", strrep("word ", 200))) |>
+    rtf_page(nrow = 5) |>
+    rtf_body(page_by = "trt")
+
+  expect_equal(page_layout(x), c("Sdd", "Sd"))
+})

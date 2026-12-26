@@ -139,7 +139,8 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert special characters.
+Use \code{"\\\\_"} or \code{"\\\\^"} for a literal underscore or caret, e.g. \code{"SITE\\\\_0011"}.}
 
 \item{as_table}{A logical value to display it as a table.}
 }

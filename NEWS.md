@@ -1,3 +1,21 @@
+# r2rtf (development version)
+
+## New features
+
+- Add `rows_per_page` to `rtf_body()` to set the number of table body rows on
+  each page. For example, `rows_per_page = c(5, 6)` displays the first 5 rows on
+  page 1 and the next 6 rows on page 2 (#290).
+- Support a literal underscore or caret with `text_convert = TRUE` by writing
+  `"\\_"` or `"\\^"`, for example `"SITE\\_0011"` (#299).
+
+## Bug fixes
+
+- Keep `page_by` section rows on the same page as their first data row, and move
+  only rows of the last page to make room for footnotes and data source. This
+  also fixes the "The page contain now table" error (#298).
+- Fix an error for a one-row table without enough room for footnotes (#298).
+- Fix the invalid control word `\ffroman` for Cambria in the RTF font table.
+
 # r2rtf 1.3.1
 
 ## What's Changed

@@ -24,6 +24,7 @@
 #' @param color Text color.
 #' @param background_color Text background color.
 #' @param text_convert A logical value to convert special characters.
+#' Use `"\\_"` or `"\\^"` for a literal underscore or caret, e.g. `"SITE\\_0011"`.
 #' @param use_i18n A logical value to enable UTF-8 to RTF conversion for non-ASCII characters.
 #'
 #' @section Specification:

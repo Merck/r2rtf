@@ -68,3 +68,13 @@ test_that("Test case when subline is not NULL", {
 
   expect_snapshot_output(ae[[1]])
 })
+
+test_that("A table with one row can move for footnotes", {
+  x <- iris[1, ] |>
+    rtf_page(nrow = 5) |>
+    rtf_body() |>
+    rtf_footnote(paste("Footnote", 1:4)) |>
+    rtf_encode(verbose = TRUE)
+
+  expect_length(x$body, 1)
+})

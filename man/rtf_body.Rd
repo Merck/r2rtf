@@ -44,7 +44,8 @@ rtf_body(
   pageby_header = TRUE,
   pageby_row = "column",
   subline_by = NULL,
-  last_row = TRUE
+  last_row = TRUE,
+  rows_per_page = NULL
 )
 }
 \arguments{
@@ -163,7 +164,8 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_space_after}{Line space after a paragraph in twips.}
 
-\item{text_convert}{A logical value to convert special characters.}
+\item{text_convert}{A logical value to convert special characters.
+Use \code{"\\\\_"} or \code{"\\\\^"} for a literal underscore or caret, e.g. \code{"SITE\\\\_0011"}.}
 
 \item{group_by}{A character vector of variable names in \code{tbl}.}
 
@@ -183,6 +185,14 @@ or 'first_row'.}
 
 \item{last_row}{A boolean value to indicate whether the table contains the last row of the
 final table.}
+
+\item{rows_per_page}{A numeric vector of the number of table body rows on each page. For example,
+\code{c(5, 6)} displays the first 5 rows on page 1 and the next 6 rows on page 2. The last value is
+used for all remaining pages. A page also ends where \code{new_page = TRUE} or \code{subline_by} starts a
+new page. Section rows of \code{page_by} are not counted, including the first row of each section if
+\code{pageby_row = "first_row"}. Default is \code{NULL} to split pages by \code{nrow} in \code{rtf_page()}. If
+specified, \code{nrow} does not split pages, and r2rtf warns if a page has more than \code{nrow} lines.
+Lists of tables are not supported.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body
@@ -238,4 +248,10 @@ r2rtf_tbl1 \%>\%
     last_row = FALSE
   ) \%>\%
   attributes()
+
+# Display the first 2 rows on page 1 and the next 4 rows on page 2
+r2rtf_tbl1[1:6, ] \%>\%
+  rtf_body(rows_per_page = c(2, 4)) \%>\%
+  rtf_encode() \%>\%
+  write_rtf(tempfile(fileext = ".rtf"))
 }

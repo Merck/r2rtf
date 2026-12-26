@@ -62,6 +62,7 @@ cell_size <- function(col_rel_width, col_total_width) {
 #' \if{latex}{
 #'  \itemize{
 #'    \item Define commonly used symbols in RTF syntax (superscript, subscript, greater than or equal to, less than or equal to, line break).
+#'    \item Convert an escaped underscore or caret to its Unicode encoding, so it is displayed literally.
 #'    \item Define Pattern for latex code.
 #'    \item Declare fixed string in the pattern (no regular expression).
 #'  }
@@ -77,6 +78,11 @@ convert <- function(text,
 
   # Process special characters if they exist
   if (any(index)) {
+    # `\_` and `\^` are a literal underscore and caret. An even number of backslashes before
+    # `_` or `^` does not escape it, because `\\` is a literal backslash in RTF.
+    text[index] <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\_", "\\1\\\\uc1\\\\u95?", text[index], perl = TRUE)
+    text[index] <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\\\^", "\\1\\\\uc1\\\\u94?", text[index], perl = TRUE)
+
     char_rtf <- c(
       "^" = "\\super ",
       "_" = "\\sub ",
