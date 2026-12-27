@@ -179,3 +179,74 @@ test_that("Section rows stay with a data row that is taller than a page", {
 
   expect_equal(page_layout(x), c("Sdd", "Sd"))
 })
+
+test_that("Fewer rows move for footnotes if three rows are the whole last page", {
+  layout <- function(n, nrow, footnote, group = "G", ...) {
+    data.frame(g = group, x = seq_len(n)) |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(page_by = "g", ...) |>
+      rtf_footnote(paste("Footnote", seq_len(footnote))) |>
+      page_layout()
+  }
+
+  # One column header, one section row, three data rows, and two footnotes are seven lines
+  expect_equal(layout(3, nrow = 7, footnote = 2), "Sddd")
+  expect_equal(layout(3, nrow = 6, footnote = 2), c("Sd", "Sdd"))
+  expect_equal(layout(3, nrow = 6, footnote = 3), c("Sdd", "Sd"))
+  expect_equal(layout(2, nrow = 5, footnote = 2), c("Sd", "Sd"))
+
+  # Section rows that are not displayed do not use a line
+  expect_equal(layout(3, nrow = 6, footnote = 2, group = "-----"), "ddd")
+  expect_equal(layout(3, nrow = 6, footnote = 3, group = "-----"), c("d", "dd"))
+  expect_equal(layout(3, nrow = 6, footnote = 3, pageby_header = FALSE), c("Sd", "dd"))
+
+  # The page is not split if the table has only one data row
+  x <- data.frame(g = "G", x = 1) |>
+    rtf_page(nrow = 4) |>
+    rtf_body(page_by = "g") |>
+    rtf_footnote("Footnote") |>
+    rtf_encode(verbose = TRUE)
+  expect_equal(x$info$page, c(1, 1))
+})
+
+# Text of the table cells on each page
+page_text <- function(tbl) {
+  body <- rtf_encode(tbl, verbose = TRUE)$body
+  text <- regmatches(body, gregexpr("(?<=\\\\f0 )[^}]*(?=\\}\\\\cell)", body, perl = TRUE))
+  unname(vapply(text, paste, character(1), collapse = " "))
+}
+
+test_that("Section rows are repeated for the correct subline_by section", {
+  x <- data.frame(
+    site = rep(c("SiteA", "SiteB"), each = 4),
+    group = rep(c("G1", "G1", "G2", "G2"), 2),
+    x = 1:8
+  )
+  expected <- paste(x$group, x$x)
+
+  expect_equal(page_text(rtf_body(x, subline_by = "site", page_by = "group", rows_per_page = 1)), expected)
+
+  # One column header, one section row, and one data row on each page
+  x <- rtf_page(x, nrow = 3)
+  expect_equal(page_text(rtf_body(x, subline_by = "site", page_by = "group")), expected)
+})
+
+test_that("Section rows are repeated with two page_by variables", {
+  x <- data.frame(
+    outer = rep(c("O1", "O2"), each = 6),
+    inner = rep(c("I1", "I2"), each = 3, times = 2),
+    x = paste0("x", 1:12)
+  )
+
+  expect_equal(
+    page_text(rtf_body(x, page_by = c("outer", "inner"), rows_per_page = 2))[1:3],
+    c("O1 I1 x1 x2", "O1 I1 x3 I2 x4", "O1 I2 x5 x6")
+  )
+
+  # The section row of `outer` is its first row, including the value of `inner`, and the reverse
+  text <- page_text(rtf_body(x,
+    page_by = c("outer", "inner"), pageby_row = "first_row", rows_per_page = 1
+  ))
+  expect_equal(text[1:4], c("I1 x1 O1 x1 x2", "I1 x1 O1 x1 x3", "I1 x1 O1 x4 x5", "I1 x1 O1 x4 x6"))
+  expect_equal(text[5:8], c("I1 x7 O2 x7 x8", "I1 x7 O2 x7 x9", "I1 x7 O2 x10 x11", "I1 x7 O2 x10 x12"))
+})

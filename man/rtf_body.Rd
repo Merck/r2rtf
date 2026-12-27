@@ -165,7 +165,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_space_after}{Line space after a paragraph in twips.}
 
 \item{text_convert}{A logical value to convert special characters.
-Use \code{"\\\\_"} or \code{"\\\\^"} for a literal underscore or caret, e.g. \code{"SITE\\\\_0011"}.}
+Use \code{"\\\\_"} or \code{"\\\\^"} for a literal underscore or caret, such as \code{"SITE\\\\_0011"}.}
 
 \item{group_by}{A character vector of variable names in \code{tbl}.}
 
@@ -190,9 +190,9 @@ final table.}
 \code{c(5, 6)} displays the first 5 rows on page 1 and the next 6 rows on page 2. The last value is
 used for all remaining pages. A page also ends where \code{new_page = TRUE} or \code{subline_by} starts a
 new page. Section rows of \code{page_by} are not counted, including the first row of each section if
-\code{pageby_row = "first_row"}. Default is \code{NULL} to split pages by \code{nrow} in \code{rtf_page()}. If
-specified, \code{nrow} does not split pages, and r2rtf warns if a page has more than \code{nrow} lines.
-Lists of tables are not supported.}
+\code{pageby_row = "first_row"}. Default is \code{NULL} to split pages by \code{nrow} in \code{rtf_page()}. When you
+specify \code{rows_per_page}, \code{nrow} does not split pages, and r2rtf warns if a page has more than
+\code{nrow} lines. \code{rtf_encode()} does not support \code{rows_per_page} for a list of tables.}
 }
 \value{
 the same data frame \code{tbl} with additional attributes for table body

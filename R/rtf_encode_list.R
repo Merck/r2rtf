@@ -78,7 +78,7 @@ rtf_encode_list <- function(tbl) {
   }
 
   if (!all(vapply(tbl, function(x) is.null(attr(x, "rtf_rows_per_page")), logical(1)))) {
-    stop("`rows_per_page` in `rtf_body()` is not supported in list")
+    stop("`rows_per_page` in `rtf_body()` is not supported for a list of tables.", call. = FALSE)
   }
 
   # Footnote and Data Source

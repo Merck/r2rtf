@@ -69,12 +69,33 @@ test_that("Test case when subline is not NULL", {
   expect_snapshot_output(ae[[1]])
 })
 
-test_that("A table with one row can move for footnotes", {
-  x <- iris[1, ] |>
-    rtf_page(nrow = 5) |>
-    rtf_body() |>
-    rtf_footnote(paste("Footnote", 1:4)) |>
-    rtf_encode(verbose = TRUE)
+test_that("Only rows of the last page move for footnotes", {
+  page <- function(x, nrow, footnote, ...) {
+    data.frame(x, group = "a") |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(...) |>
+      rtf_footnote(paste("Footnote", seq_len(footnote))) |>
+      rtf_encode(verbose = TRUE)
+  }
 
-  expect_length(x$body, 1)
+  # The last three rows move
+  expect_equal(page(1:5, nrow = 6, footnote = 1)$info$page, c(1, 1, 2, 2, 2))
+
+  # Three rows are the whole page, so fewer rows move
+  expect_equal(page(1:3, nrow = 6, footnote = 3)$info$page, c(1, 2, 2))
+  expect_equal(page(1:3, nrow = 6, footnote = 4)$info$page, c(1, 1, 2))
+
+  # Footnotes do not fit on a page with any row
+  expect_equal(page(1:3, nrow = 6, footnote = 5)$info$page, c(1, 1, 1))
+
+  # The last page has only one row
+  expect_equal(page(1, nrow = 5, footnote = 4)$info$page, 1)
+  expect_equal(page(c(1:4, strrep("word ", 200)), nrow = 5, footnote = 1)$info$nrow[5] > 3, TRUE)
+  expect_length(page(c(1:4, strrep("word ", 200)), nrow = 5, footnote = 1)$body, 2)
+
+  # The last page is a subline_by section with one row
+  x <- data.frame(site = c("a", "a", "a", "b"), x = 1:4)
+  x <- page(x, nrow = 5, footnote = 4, subline_by = "site")
+  expect_equal(as.vector(table(x$info$page)), c(3, 1))
+  expect_length(x$sublineby, 2)
 })

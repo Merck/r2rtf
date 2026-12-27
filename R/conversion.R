@@ -78,10 +78,8 @@ convert <- function(text,
 
   # Process special characters if they exist
   if (any(index)) {
-    # `\_` and `\^` are a literal underscore and caret. An even number of backslashes before
-    # `_` or `^` does not escape it, because `\\` is a literal backslash in RTF.
-    text[index] <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\_", "\\1\\\\uc1\\\\u95?", text[index], perl = TRUE)
-    text[index] <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\\\^", "\\1\\\\uc1\\\\u94?", text[index], perl = TRUE)
+    # The braces keep `\uc1` from changing other Unicode characters in the text
+    text[index] <- replace_escape(text[index], "{\\\\uc1\\\\u95?}", "{\\\\uc1\\\\u94?}")
 
     char_rtf <- c(
       "^" = "\\super ",
@@ -130,6 +128,21 @@ convert <- function(text,
   }
 
   text
+}
+
+
+#' Replace an Escaped Underscore or Caret
+#'
+#' `\_` and `\^` are a literal underscore and caret. An even number of backslashes before
+#' `_` or `^` does not escape it, because `\\` is a literal backslash in RTF.
+#'
+#' @param text A string to be converted.
+#' @param underscore,caret Replacement of `\_` and `\^` in `gsub()`.
+#'
+#' @noRd
+replace_escape <- function(text, underscore, caret) {
+  text <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\_", paste0("\\1", underscore), text, perl = TRUE)
+  gsub("(?<!\\\\)((\\\\\\\\)*)\\\\\\^", paste0("\\1", caret), text, perl = TRUE)
 }
 
 

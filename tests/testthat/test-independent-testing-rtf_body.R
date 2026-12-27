@@ -467,21 +467,45 @@ test_that("rows_per_page warns if a page has more lines than nrow", {
   expect_no_warning(encode(10))
   expect_warning(x <- encode(9), "on page 2$")
   expect_equal(x, c("ddddd", "dddddd"))
-  expect_warning(encode(6), "on page 1, 2$")
+  expect_warning(encode(6), "on pages 1, 2$")
 
   # Two section rows on each page
   expect_no_warning(encode(12, page_by = "trt"))
   expect_warning(x <- encode(11, page_by = "trt"), "on page 2$")
-  expect_warning(x <- encode(3, page_by = "trt"), "on page 1, 2$")
+  expect_warning(x <- encode(3, page_by = "trt"), "on pages 1, 2$")
   expect_equal(x, c("SdddSdd", "SddSdddd"))
+})
+
+test_that("rows_per_page warning counts the lines of subline_by", {
+  encode <- function(nrow, data = rows_data, ...) {
+    data |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(rows_per_page = 4, ...) |>
+      rows_layout()
+  }
+
+  # One column header, one line for each subline_by variable, and up to four rows
+  expect_no_warning(encode(6, rows_data[-2], subline_by = "site"))
+  expect_warning(encode(5, rows_data[-2], subline_by = "site"), "on pages 1, 3$")
+  expect_no_warning(encode(7, subline_by = c("site", "trt")))
+  expect_warning(encode(6, subline_by = c("site", "trt")), "on pages 2, 3$")
+
+  # Section rows of page_by: two on page 1, one on page 2 and 3
+  expect_no_warning(encode(8, subline_by = "site", page_by = "trt"))
+  expect_warning(encode(7, subline_by = "site", page_by = "trt"), "on page 1$")
+
+  # The subline_by row of s2 has more than one line
+  data <- rows_data[-2]
+  data$site[data$site == "s2"] <- strrep("word ", 40)
+  expect_warning(encode(6, data, subline_by = "site"), "on page 3$")
 })
 
 test_that("rows_per_page input is checked", {
   for (x in list(0, -1, 1.5, NA_real_, Inf, numeric(0))) {
-    expect_error(rtf_body(rows_data, rows_per_page = x), "must be positive whole numbers")
+    expect_error(rtf_body(rows_data, rows_per_page = x), "must be a vector of positive whole numbers.", fixed = TRUE)
   }
   expect_error(rtf_body(rows_data, rows_per_page = "5"))
 
   tbl <- list(rtf_body(rows_data), rtf_body(rows_data, rows_per_page = 5))
-  expect_error(rtf_encode(tbl), "not supported in list")
+  expect_error(rtf_encode(tbl), "not supported for a list of tables.", fixed = TRUE)
 })

@@ -23,7 +23,7 @@
 #' @param col_rel_width Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_convert A logical value to convert special characters.
-#' Use `"\\_"` or `"\\^"` for a literal underscore or caret, e.g. `"SITE\\_0011"`.
+#' Use `"\\_"` or `"\\^"` for a literal underscore or caret, such as `"SITE\\_0011"`.
 #' @param group_by A character vector of variable names in `tbl`.
 #' @param page_by Column names in a character vector to group by table in sections.
 #' @param new_page A boolean value to indicate whether to separate grouped table into pages
@@ -40,9 +40,9 @@
 #' `c(5, 6)` displays the first 5 rows on page 1 and the next 6 rows on page 2. The last value is
 #' used for all remaining pages. A page also ends where `new_page = TRUE` or `subline_by` starts a
 #' new page. Section rows of `page_by` are not counted, including the first row of each section if
-#' `pageby_row = "first_row"`. Default is `NULL` to split pages by `nrow` in `rtf_page()`. If
-#' specified, `nrow` does not split pages, and r2rtf warns if a page has more than `nrow` lines.
-#' Lists of tables are not supported.
+#' `pageby_row = "first_row"`. Default is `NULL` to split pages by `nrow` in `rtf_page()`. When you
+#' specify `rows_per_page`, `nrow` does not split pages, and r2rtf warns if a page has more than
+#' `nrow` lines. `rtf_encode()` does not support `rows_per_page` for a list of tables.
 #' @inheritParams rtf_footnote
 #' @inheritParams rtf_page
 #'
@@ -165,7 +165,7 @@ rtf_body <- function(tbl,
   if (!is.null(rows_per_page)) {
     valid <- is.finite(rows_per_page) & rows_per_page >= 1 & rows_per_page %% 1 == 0
     if (length(valid) == 0 || !all(valid)) {
-      stop("`rows_per_page` must be positive whole numbers", call. = FALSE)
+      stop("`rows_per_page` must be a vector of positive whole numbers.", call. = FALSE)
     }
   }
 

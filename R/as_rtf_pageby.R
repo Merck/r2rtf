@@ -119,14 +119,13 @@ as_rtf_pageby <- function(tbl) {
   page_dict$index <- cumsum(!page_dict$pageby)
 
   # Move to next page for footnote and data source
-  total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  last_page <- which(page_dict$page == tail(page_dict$page, 1))
-  if (is.null(rows_per_page) && sum(page_dict$nrow[last_page]) > total_all) {
-    # Move up to three rows of the last page, and the section rows right above them
-    first <- max(last_page[1], nrow(page_dict) - 2)
-    while (first > last_page[1] && page_dict$pageby[first - 1]) first <- first - 1
-    move <- first:nrow(page_dict)
-    page_dict$page[move] <- page_dict$page[move] + 1
+  if (is.null(rows_per_page)) {
+    page_dict <- page_dict_move(
+      page_dict,
+      total = rtf_nrow$page - sum(rtf_nrow[-1]),
+      section = rtf_nrow$pageby,
+      pageby_header = pageby$pageby_header
+    )
   }
 
   page_dict_db <- subset(page_dict, !pageby)
@@ -217,7 +216,8 @@ as_rtf_pageby <- function(tbl) {
     pageby_header <- pageby_header[order(pageby_header$index), ]
 
     rtf_pageby_header <- lapply(split(pageby_header, pageby_header$page), function(x) {
-      rtf_row_encode[which(pageby_dict$page_id %in% x$page_id)]
+      # `id` includes subline_by, because sublines can have the same page_by value
+      rtf_row_encode[which(pageby_dict$id %in% x$id)]
     })
     rtf_pageby_header <- unlist(rtf_pageby_header)
 
@@ -267,10 +267,12 @@ as_rtf_pageby <- function(tbl) {
       rtf_header_nested <- rep("", nrow(pageby_header))
 
       for (i in seq_len(rtf_nrow$pageby - 1)) {
-        rtf_nested_index <- pageby_header_nested[[pageby$by_var[[i]]]]
+        # There is one section row for each unique combination of these variables
+        section_var <- c(attr(tbl, "rtf_by_subline")$by_var, pageby$by_var[seq_len(i)])
+        section_id <- function(x) do.call(paste, c(unname(as.list(x)[section_var]), sep = "-"))
+        rtf_nested_index <- match(section_id(pageby_header_nested), unique(section_id(tbl)))
 
         rtf_nested <- apply(rtf_row_list[[i]], 2, paste, collapse = "\n")
-        names(rtf_nested) <- pageby_row[[i]]$x
 
         rtf_header_nested <- paste(rtf_header_nested, rtf_nested[rtf_nested_index], sep = "\n")
       }
@@ -292,7 +294,7 @@ as_rtf_pageby <- function(tbl) {
   page_dict <- page_dict[rtf_index, ]
   page_dict$index <- seq_len(nrow(page_dict))
 
-  if (!is.null(rows_per_page)) check_page_nrow(page_dict, rtf_nrow, page)
+  if (!is.null(rows_per_page)) check_page_nrow(page_dict, rtf_nrow, tbl)
 
   attr(rtf, "info") <- page_dict
   rtf
