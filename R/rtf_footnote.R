@@ -92,6 +92,7 @@
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.
 #' @param text_convert A logical value to convert special characters.
+#' Use `"\\_"` or `"\\^"` for a literal underscore or caret, such as `"SITE\\_0011"`.
 #'
 #' @section Specification:
 #' \if{latex}{

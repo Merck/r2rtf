@@ -52,6 +52,10 @@ rtf_strwidth <- function(tbl) {
     text <- as.character(tbl)
   }
 
+  # The backslash of an escaped underscore or caret is not displayed
+  escaped <- grepl("\\\\[_^]", text) & as.vector(attr(tbl, "text_convert") %||% TRUE)
+  text[escaped] <- replace_escape(text[escaped], "_", "^")
+
   # Font size
   text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
 

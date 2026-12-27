@@ -62,6 +62,7 @@ cell_size <- function(col_rel_width, col_total_width) {
 #' \if{latex}{
 #'  \itemize{
 #'    \item Define commonly used symbols in RTF syntax (superscript, subscript, greater than or equal to, less than or equal to, line break).
+#'    \item Convert an escaped underscore or caret to its Unicode encoding, so it is displayed literally.
 #'    \item Define Pattern for latex code.
 #'    \item Declare fixed string in the pattern (no regular expression).
 #'  }
@@ -77,6 +78,9 @@ convert <- function(text,
 
   # Process special characters if they exist
   if (any(index)) {
+    # The braces keep `\uc1` from changing other Unicode characters in the text
+    text[index] <- replace_escape(text[index], "{\\\\uc1\\\\u95?}", "{\\\\uc1\\\\u94?}")
+
     char_rtf <- c(
       "^" = "\\super ",
       "_" = "\\sub ",
@@ -124,6 +128,21 @@ convert <- function(text,
   }
 
   text
+}
+
+
+#' Replace an Escaped Underscore or Caret
+#'
+#' `\_` and `\^` are a literal underscore and caret. An even number of backslashes before
+#' `_` or `^` does not escape it, because `\\` is a literal backslash in RTF.
+#'
+#' @param text A string to be converted.
+#' @param underscore,caret Replacement of `\_` and `\^` in `gsub()`.
+#'
+#' @noRd
+replace_escape <- function(text, underscore, caret) {
+  text <- gsub("(?<!\\\\)((\\\\\\\\)*)\\\\_", paste0("\\1", underscore), text, perl = TRUE)
+  gsub("(?<!\\\\)((\\\\\\\\)*)\\\\\\^", paste0("\\1", caret), text, perl = TRUE)
 }
 
 

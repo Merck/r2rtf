@@ -50,6 +50,7 @@ as_rtf_table <- function(tbl) {
 
   # Get number of row for each entry
   rtf_nrow <- attr(tbl, "rtf_nrow_meta")
+  rows_per_page <- attr(tbl, "rtf_rows_per_page")
 
   # Number of rows in cells based on column size
   cell_tbl <- tbl
@@ -80,6 +81,13 @@ as_rtf_table <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
     page_dict$id <- attr(tbl, "rtf_by_subline")$id
     page_dict$subline <- attr(tbl, "rtf_by_subline")$id
+  }
+
+  if (!is.null(rows_per_page)) {
+    section <- if (is.null(page_dict$id)) rep(1, nrow(page_dict)) else page_dict$id
+    page_dict$page <- page_dict_rows(section, rows_per_page)
+    check_page_nrow(page_dict, rtf_nrow, tbl)
+  } else if (!is.null(page_dict$id)) {
     page_dict$page <- unlist(lapply(split(page_dict, page_dict$id), page_dict_page))
     page_dict$page <- as.numeric(page_dict$id) * 1e6 + page_dict$page
   } else {
@@ -87,9 +95,8 @@ as_rtf_table <- function(tbl) {
   }
 
   # Move to next page for footnote and data source
-  total_all <- rtf_nrow$page - sum(rtf_nrow[-1])
-  if (sum(page_dict$nrow[page_dict$page == tail(page_dict$page, 1)]) > total_all) {
-    page_dict$page[c(-2:0) + nrow(page_dict)] <- page_dict$page[c(-2:0) + nrow(page_dict)] + 1
+  if (is.null(rows_per_page)) {
+    page_dict <- page_dict_move(page_dict, rtf_nrow$page - sum(rtf_nrow[-1]))
   }
 
   # Remove repeated records if group_by is not null
@@ -136,4 +143,99 @@ as_rtf_table <- function(tbl) {
 page_dict_page <- function(page_dict) {
   # Page Number
   with(page_dict, (cumsum(nrow) - 1) %/% total) + 1
+}
+
+# Move rows of the last page to a new page if it does not have enough room for footnotes and
+# data source. `total` is the number of lines for table body on a page with them, after `section`
+# lines are reserved for the section rows that `pageby_header` repeats at the top of the page.
+page_dict_move <- function(page_dict, total, section = 0, pageby_header = FALSE) {
+  n <- nrow(page_dict)
+  last_page <- which(page_dict$page == page_dict$page[n])
+  if (sum(page_dict$nrow[last_page]) <= total) {
+    return(page_dict)
+  }
+
+  # Rows that can start the new page. The first row of the last page has to stay, otherwise the
+  # page is not split. A row right below a section row stays with the section row.
+  pageby <- page_dict$pageby %||% rep(FALSE, n)
+  start <- last_page[-1]
+  start <- start[!pageby[start - 1]]
+
+  # Move the last three rows, and the section rows right above them
+  first <- start[start <= n - 2]
+  if (length(first) > 0) {
+    first <- max(first)
+  } else {
+    # Three rows are the whole page. Move two rows or one row if the page has too many lines, and
+    # the rows fit on the new page. A section row with "-----" is not displayed.
+    hidden <- if (is.null(page_dict$page_id)) pageby else page_dict$page_id == "-----"
+    is_over <- function(i) {
+      row <- i:n
+      top <- sum(cumprod(pageby[row])) # Number of section rows at the top of the page
+      repeated <- if (pageby_header && !hidden[i]) max(section - top, 0) else 0
+      sum(page_dict$nrow[row][!(pageby & hidden)[row]]) + repeated > total + section
+    }
+    first <- start[!vapply(start, is_over, logical(1))]
+    if (!is_over(last_page[1]) || length(first) == 0) {
+      return(page_dict)
+    }
+    first <- min(first)
+  }
+
+  page_dict$page[first:n] <- page_dict$page[first:n] + 1
+  page_dict
+}
+
+# Define page number for each row using the number of rows per page.
+# A new section always starts on a new page. The last value is used for all remaining pages.
+page_dict_rows <- function(section, rows_per_page) {
+  page <- rep(1, length(section))
+  n <- 1 # Number of rows on the current page
+  for (i in seq_along(page)[-1]) {
+    limit <- rows_per_page[min(page[i - 1], length(rows_per_page))]
+    is_new <- n >= limit || section[i] != section[i - 1]
+    page[i] <- page[i - 1] + is_new
+    n <- if (is_new) 1 else n + 1
+  }
+  page
+}
+
+# Warn about pages with more lines than nrow in rtf_page()
+check_page_nrow <- function(page_dict, rtf_nrow, tbl) {
+  page <- attr(tbl, "page")
+  line <- as.vector(tapply(page_dict$nrow, page_dict$page, sum))
+  id <- seq_along(line)
+  display <- function(location) {
+    switch(location,
+      first = id == 1,
+      last = id == length(id),
+      all = TRUE
+    )
+  }
+
+  line <- line + rtf_nrow$col_header +
+    display(page$page_title) * (rtf_nrow$title + rtf_nrow$subline) +
+    display(page$page_footnote) * rtf_nrow$footnote +
+    display(page$page_source) * rtf_nrow$source
+
+  # Each page displays one paragraph for each variable in subline_by
+  if (!is.null(attr(tbl, "rtf_by_subline")$id)) {
+    size <- page$width - sum(page$margin[c(1, 2)])
+    strwidth <- attr(attr(tbl, "rtf_by_subline_row"), "strwidth")
+    subline_nrow <- apply(strwidth, 1, function(x) {
+      sum(vapply(x, function(w) nrow_paragraph(structure(list(), strwidth = w), size), numeric(1)))
+    })
+    subline <- tapply(as.numeric(page_dict$subline), page_dict$page, function(x) x[1])
+    line <- line + subline_nrow[subline]
+  }
+
+  over <- id[line > rtf_nrow$page]
+  if (length(over) > 0) {
+    warning(
+      "`rows_per_page` puts more lines than `nrow` in `rtf_page()` on ",
+      if (length(over) > 1) "pages " else "page ",
+      paste(over, collapse = ", "),
+      call. = FALSE
+    )
+  }
 }

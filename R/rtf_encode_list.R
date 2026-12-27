@@ -77,6 +77,10 @@ rtf_encode_list <- function(tbl) {
     stop("The length of input list must >= 2")
   }
 
+  if (!all(vapply(tbl, function(x) is.null(attr(x, "rtf_rows_per_page")), logical(1)))) {
+    stop("`rows_per_page` in `rtf_body()` is not supported for a list of tables.", call. = FALSE)
+  }
+
   # Footnote and Data Source
   tbl[2:n] <- lapply(tbl[2:n], function(x) {
     if (!is.null(attr(x, "rtf_footnote"))) {

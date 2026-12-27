@@ -23,7 +23,8 @@
 #' @param height A numeric value of page width in inches.
 #' @param margin A numeric vector of length 6 for page margin. The value set left, right, top, bottom, header and footer
 #'               margin in order. Default value depends on the page orientation and set by `r2rtf:::set_margin("wma", orientation)`
-#' @param nrow   Number of rows in each page.
+#' @param nrow   Number of rows on each page, including the title, column header, footnote, and source.
+#'               To set the number of table body rows on each page, use `rows_per_page` in `rtf_body()`.
 #' @param border_first First top border type of the whole table.
 #'                      All possible input can be found in `r2rtf:::border_type()$name`.
 #' @param border_last  Last bottom border type of the whole table.
