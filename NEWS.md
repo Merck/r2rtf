@@ -1,4 +1,4 @@
-# r2rtf (development version)
+# r2rtf 1.4.0
 
 ## New features
 
@@ -18,6 +18,11 @@
   sections have the same `page_by` value, or if `pageby_row = "first_row"` is
   used with two or more `page_by` variables.
 - Fix the invalid control word `\ffroman` for Cambria in the RTF font table.
+
+## Improvements
+
+- Update vignette examples to round ties away from zero in displayed clinical
+  statistics (#296).
 
 # r2rtf 1.3.1
 
