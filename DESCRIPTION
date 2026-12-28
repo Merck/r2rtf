@@ -33,23 +33,21 @@ BugReports: https://github.com/Merck/r2rtf/issues
 Encoding: UTF-8
 VignetteBuilder: knitr
 LazyData: true
-Depends: R (>= 3.5.0)
+Depends: R (>= 4.2.0)
 Imports:
     grDevices,
     tools
 Suggests:
     covr,
     dplyr,
-    emmeans,
-    ggplot2,
     knitr,
     magrittr,
     officer,
     rmarkdown,
     stringi,
     testthat,
-    tidyr,
     xml2
+Config/Needs/website: emmeans, ggplot2, tidyr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

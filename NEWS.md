@@ -1,3 +1,14 @@
+# r2rtf (development version)
+
+## Bug fixes
+
+- r2rtf now works on R < 4.4.0 without failing with
+  `could not find function "%||%"` (@elong0527, #312).
+
+## Maintenance
+
+- r2rtf now requires R >= 4.2.0 (@elong0527, #312).
+
 # r2rtf 1.3.1
 
 ## What's Changed

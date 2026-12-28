@@ -16,6 +16,11 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+# Remove when R >= 4.4.0 is required
+`%||%` <- function(x, y) {
+  if (is.null(x)) y else x
+}
+
 #' Update unicode_latex data frame
 #'
 #' Updates the `unicode_latex` mapping table by downloading and
