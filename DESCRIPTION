@@ -40,16 +40,14 @@ Imports:
 Suggests:
     covr,
     dplyr,
-    emmeans,
     knitr,
     magrittr,
     officer,
     rmarkdown,
     stringi,
     testthat,
-    tidyr,
     xml2
-Config/Needs/website: ggplot2
+Config/Needs/website: emmeans, ggplot2, tidyr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
