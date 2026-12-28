@@ -130,7 +130,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_footer"))) {
     encode <- c(
       "{\\footer",
-      as_rtf_paragraph(attr(tbl, "rtf_page_footer"), combine = FALSE),
+      as_rtf_page_text(attr(tbl, "rtf_page_footer"), col_total_width = page$col_width),
       "}"
     )
 
@@ -142,7 +142,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_header"))) {
     encode <- c(
       "{\\header",
-      as_rtf_paragraph(attr(tbl, "rtf_page_header"), combine = FALSE),
+      as_rtf_page_text(attr(tbl, "rtf_page_header"), col_total_width = page$col_width),
       "}"
     )
 
@@ -151,6 +151,36 @@ as_rtf_page <- function(tbl) {
   }
 
   page_size
+}
+
+
+#' Create RTF Page Header and Footer Text Encode
+#'
+#' @param text A text object created by `obj_rtf_page_text()`.
+#' @param col_total_width Total width of the cells in inches.
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item Define text as paragraphs using \code{as_rtf_paragraph()} if there is no col_rel_width attribute.
+#'    \item Otherwise, define text as a borderless table using \code{rtf_table_content()}.
+#'    \item Add an empty paragraph after the table, because a header or footer must end with a paragraph.
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @noRd
+as_rtf_page_text <- function(text, col_total_width) {
+  if (is.null(attr(text, "col_rel_width"))) {
+    return(as_rtf_paragraph(text, combine = FALSE))
+  }
+
+  text <- obj_rtf_border(text, border_left = "", border_right = "")
+
+  c(
+    rtf_table_content(text, col_total_width = col_total_width, use_border_bottom = TRUE),
+    "{\\pard\\fs2\\par}"
+  )
 }
 
 

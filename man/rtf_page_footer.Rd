@@ -19,13 +19,14 @@ rtf_page_footer(
   text_space = 1,
   text_space_before = 15,
   text_space_after = 15,
-  text_convert = TRUE
+  text_convert = TRUE,
+  col_rel_width = NULL
 )
 }
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{text}{A character string.}
+\item{text}{A character vector. See Details for how elements are arranged.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
@@ -70,7 +71,35 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_space_after}{Line space after a paragraph in twips.}
 
 \item{text_convert}{A logical value to convert special characters.}
+
+\item{col_rel_width}{Relative width of the cells in a vector, e.g. \code{c(2, 1)} refers to 2:1.
+Default is \code{NULL} to display \code{text} as paragraphs without cells.}
 }
 \description{
 Add RTF Page Footer Information
+}
+\details{
+If \code{col_rel_width} is \code{NULL}, each element of \code{text} is a paragraph on its own line.
+
+If \code{col_rel_width} is provided, \code{text} is displayed in a borderless table. The table has one
+column for each value of \code{col_rel_width}, and its total width is \code{col_width} in \code{\link[=rtf_page]{rtf_page()}}.
+\code{text} fills the cells by row, so its length must be a multiple of the length of
+\code{col_rel_width}. Use \code{""} for an empty cell.
+
+All \verb{text_*} arguments can be a vector. With cells, the length must be 1 (all cells),
+the number of columns (repeated in each row), or the length of \code{text} (one value for each cell).
+}
+\examples{
+library(dplyr) # required to run examples
+data(r2rtf_tbl1)
+
+# Left, center and right aligned text on the same line
+r2rtf_tbl1 \%>\%
+  rtf_page_footer(
+    text = c("Program: t-ae.R", "Confidential", "Draft"),
+    text_justification = c("l", "c", "r"),
+    col_rel_width = c(2, 1, 1)
+  ) \%>\%
+  attr("rtf_page_footer")
+
 }

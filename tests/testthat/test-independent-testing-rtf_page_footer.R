@@ -43,3 +43,25 @@ test_that("footnote text color red", {
     rtf_page_footer(text = "testing", text_color = "red")
   expect_equal(attr(attr(x, "rtf_page_footer"), "text_color"), "red")
 })
+
+test_that("page footer text is displayed side by side in cells with col_rel_width", {
+  x <- head(iris, 2) |>
+    rtf_page_footer(
+      text = c("left", "center", "right"),
+      text_justification = c("l", "c", "r"),
+      text_space_before = c(10, 20, 30),
+      col_rel_width = c(1, 1, 1)
+    )
+
+  rtf <- as_rtf_page(x)
+  expect_match(rtf, "^\\{\\\\footer\n\\\\trowd")
+  expect_match(rtf, "\\\\cellx3000\n.*\\\\cellx6000\n.*\\\\cellx9000\n")
+  expect_match(rtf, "\\sb10\\sa15\\fi0\\li0\\ri0\\ql\\fs24{\\f0 left}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\sb20\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 center}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\sb30\\sa15\\fi0\\li0\\ri0\\qr\\fs24{\\f0 right}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\intbl\\row\\pard\n{\\pard\\fs2\\par}\n}", fixed = TRUE)
+})
+
+test_that("page footer has the same text and cell arguments as page header", {
+  expect_equal(names(formals(rtf_page_footer)), names(formals(rtf_page_header)))
+})

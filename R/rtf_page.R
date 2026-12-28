@@ -128,8 +128,34 @@ rtf_page <- function(tbl,
 
 #' Add RTF Page Header Information
 #'
-#' @param text A character string.
+#' @param text A character vector. See Details for how elements are arranged.
+#' @param col_rel_width Relative width of the cells in a vector, e.g. `c(2, 1)` refers to 2:1.
+#'   Default is `NULL` to display `text` as paragraphs without cells.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' If `col_rel_width` is `NULL`, each element of `text` is a paragraph on its own line.
+#'
+#' If `col_rel_width` is provided, `text` is displayed in a borderless table. The table has one
+#' column for each value of `col_rel_width`, and its total width is `col_width` in [rtf_page()].
+#' `text` fills the cells by row, so its length must be a multiple of the length of
+#' `col_rel_width`. Use `""` for an empty cell.
+#'
+#' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
+#' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
+#'
+#' @examples
+#' library(dplyr) # required to run examples
+#' data(r2rtf_tbl1)
+#'
+#' # Left and right aligned text on the same line
+#' r2rtf_tbl1 %>%
+#'   rtf_page_header(
+#'     text = c("Protocol: ABC-123", "Page \\pagenumber of \\pagefield"),
+#'     text_justification = c("l", "r"),
+#'     col_rel_width = c(1, 1)
+#'   ) %>%
+#'   attr("rtf_page_header")
 #'
 #' @export
 rtf_page_header <- function(tbl,
@@ -146,7 +172,8 @@ rtf_page_header <- function(tbl,
                             text_space = 1,
                             text_space_before = 15,
                             text_space_after = 15,
-                            text_convert = TRUE) {
+                            text_convert = TRUE,
+                            col_rel_width = NULL) {
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
@@ -158,22 +185,23 @@ rtf_page_header <- function(tbl,
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
 
-  text <- obj_rtf_text(text,
-    text_font,
-    text_format,
-    text_font_size,
-    text_color,
-    text_background_color,
-    text_justification,
-    text_indent_first,
-    text_indent_left,
-    text_indent_right,
-    text_space,
-    text_space_before,
-    text_space_after,
-    text_new_page = NULL,
-    text_hyphenation = NULL,
-    text_convert = text_convert,
+  text <- obj_rtf_page_text(text,
+    col_rel_width = col_rel_width,
+    text_attr = list(
+      text_font = text_font,
+      text_format = text_format,
+      text_font_size = text_font_size,
+      text_color = text_color,
+      text_background_color = text_background_color,
+      text_justification = text_justification,
+      text_indent_first = text_indent_first,
+      text_indent_left = text_indent_left,
+      text_indent_right = text_indent_right,
+      text_space = text_space,
+      text_space_before = text_space_before,
+      text_space_after = text_space_after,
+      text_convert = text_convert
+    ),
     use_i18n = use_i18n
   )
 
@@ -187,8 +215,34 @@ rtf_page_header <- function(tbl,
 
 #' Add RTF Page Footer Information
 #'
-#' @param text A character string.
+#' @param text A character vector. See Details for how elements are arranged.
+#' @param col_rel_width Relative width of the cells in a vector, e.g. `c(2, 1)` refers to 2:1.
+#'   Default is `NULL` to display `text` as paragraphs without cells.
 #' @inheritParams rtf_footnote
+#'
+#' @details
+#' If `col_rel_width` is `NULL`, each element of `text` is a paragraph on its own line.
+#'
+#' If `col_rel_width` is provided, `text` is displayed in a borderless table. The table has one
+#' column for each value of `col_rel_width`, and its total width is `col_width` in [rtf_page()].
+#' `text` fills the cells by row, so its length must be a multiple of the length of
+#' `col_rel_width`. Use `""` for an empty cell.
+#'
+#' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
+#' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
+#'
+#' @examples
+#' library(dplyr) # required to run examples
+#' data(r2rtf_tbl1)
+#'
+#' # Left, center and right aligned text on the same line
+#' r2rtf_tbl1 %>%
+#'   rtf_page_footer(
+#'     text = c("Program: t-ae.R", "Confidential", "Draft"),
+#'     text_justification = c("l", "c", "r"),
+#'     col_rel_width = c(2, 1, 1)
+#'   ) %>%
+#'   attr("rtf_page_footer")
 #'
 #' @export
 rtf_page_footer <- function(tbl,
@@ -205,7 +259,8 @@ rtf_page_footer <- function(tbl,
                             text_space = 1,
                             text_space_before = 15,
                             text_space_after = 15,
-                            text_convert = TRUE) {
+                            text_convert = TRUE,
+                            col_rel_width = NULL) {
   # Convert tbl to a data frame, each column is a character
   if (any(class(tbl) %in% "data.frame")) tbl <- as.data.frame(tbl, stringsAsFactors = FALSE)
 
@@ -217,22 +272,23 @@ rtf_page_footer <- function(tbl,
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
 
-  text <- obj_rtf_text(text,
-    text_font,
-    text_format,
-    text_font_size,
-    text_color,
-    text_background_color,
-    text_justification,
-    text_indent_first,
-    text_indent_left,
-    text_indent_right,
-    text_space,
-    text_space_before,
-    text_space_after,
-    text_new_page = NULL,
-    text_hyphenation = NULL,
-    text_convert = text_convert,
+  text <- obj_rtf_page_text(text,
+    col_rel_width = col_rel_width,
+    text_attr = list(
+      text_font = text_font,
+      text_format = text_format,
+      text_font_size = text_font_size,
+      text_color = text_color,
+      text_background_color = text_background_color,
+      text_justification = text_justification,
+      text_indent_first = text_indent_first,
+      text_indent_left = text_indent_left,
+      text_indent_right = text_indent_right,
+      text_space = text_space,
+      text_space_before = text_space_before,
+      text_space_after = text_space_after,
+      text_convert = text_convert
+    ),
     use_i18n = use_i18n
   )
 
@@ -242,4 +298,71 @@ rtf_page_footer <- function(tbl,
   if (attr(text, "use_color")) attr(tbl, "page")$use_color <- TRUE
 
   tbl
+}
+
+#' Create an RTF Page Header or Footer Text Object
+#'
+#' @param text A character vector.
+#' @param text_attr A named list of `text_*` arguments in `obj_rtf_text()`.
+#' @param col_rel_width Relative width of the cells, or `NULL` to display text as paragraphs.
+#' @param use_i18n A logical value to enable internationalization fonts.
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item If col_rel_width is not NULL, arrange text in a matrix by row with one column for each value.
+#'    \item If col_rel_width is not NULL, expand each text attribute to a matrix with the same dimension as text.
+#'    \item Define text attributes using \code{obj_rtf_text()}.
+#'    \item Add the col_rel_width attribute.
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @return the same text (vector or matrix) with additional attributes
+#'
+#' @noRd
+obj_rtf_page_text <- function(text, text_attr, col_rel_width = NULL, use_i18n = FALSE) {
+  if (!is.null(col_rel_width)) {
+    check_args(col_rel_width, type = c("integer", "numeric"))
+    stopifnot(all(col_rel_width > 0))
+
+    if (!is.null(dim(text))) {
+      stop("`text` must be a character vector if `col_rel_width` is provided")
+    }
+
+    n_col <- length(col_rel_width)
+    n_text <- length(text)
+    if (n_text == 0 || n_text %% n_col != 0) {
+      stop(
+        "The length of `text` (", n_text, ") must be a multiple of ",
+        "the length of `col_rel_width` (", n_col, ")"
+      )
+    }
+
+    text <- matrix(text, ncol = n_col, byrow = TRUE)
+
+    # Transfer attributes to matrix by row
+    for (name in names(text_attr)) {
+      x <- text_attr[[name]]
+      if (is.null(x) || identical(dim(x), dim(text))) next
+
+      if (!is.null(dim(x)) || !length(x) %in% c(1, n_col, n_text)) {
+        stop(
+          "The length of `", name, "` must be ",
+          paste(unique(c(1, n_col, n_text)), collapse = " or ")
+        )
+      }
+      text_attr[[name]] <- matrix(x, nrow = nrow(text), ncol = n_col, byrow = TRUE)
+    }
+  }
+
+  text <- do.call(obj_rtf_text, c(
+    list(text = text),
+    text_attr,
+    list(text_new_page = NULL, text_hyphenation = NULL, use_i18n = use_i18n)
+  ))
+
+  attr(text, "col_rel_width") <- col_rel_width
+
+  text
 }
