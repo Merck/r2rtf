@@ -113,5 +113,6 @@ reference:
   contents:
   - "rtf_rich_text"
   - "rtf_read_png"
+  - "utf8_to_rtf"
   - "utf8Tortf"
 

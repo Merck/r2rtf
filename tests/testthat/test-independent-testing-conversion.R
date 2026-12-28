@@ -7,6 +7,20 @@ test_that("cell size inch to twip conversion", {
 })
 
 test_that("UTF-8 to RTF encode conversion", {
-  expect_error(utf8Tortf(8))
-  expect_equal(utf8Tortf("\u8001\u4eba\u005a"), "\\uc1\\u-32767?\\uc1\\u20154?Z")
+  expect_error(utf8_to_rtf(8))
+  expect_equal(utf8_to_rtf("\u8001\u4eba\u005a"), "\\uc1\\u-32767?\\uc1\\u20154?Z")
+})
+
+test_that("utf8Tortf() is deprecated and returns the same result as utf8_to_rtf()", {
+  text <- "\u8001\u4eba\u005a"
+
+  expect_warning(out <- utf8Tortf(text), "utf8_to_rtf", class = "deprecatedWarning")
+  expect_equal(out, utf8_to_rtf(text))
+})
+
+test_that("converting text with use_i18n = TRUE does not give a deprecation warning", {
+  text <- "\u8001\u4eba\u005a"
+
+  expect_no_warning(expect_equal(convert(text, use_i18n = TRUE), utf8_to_rtf(text)))
+  expect_no_warning(expect_equal(apply_utf8_conversion(text, use_i18n = TRUE), utf8_to_rtf(text)))
 })

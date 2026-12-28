@@ -116,7 +116,7 @@ convert <- function(text,
     has_non_ascii <- grepl("[^\x01-\x7F]", text)
     if (any(has_non_ascii)) {
       text[has_non_ascii] <- vapply(text[has_non_ascii],
-        utf8Tortf,
+        utf8_to_rtf,
         character(1),
         USE.NAMES = FALSE
       )
@@ -148,7 +148,7 @@ convert <- function(text,
 #'
 #' @export
 #'
-utf8Tortf <- function(text) {
+utf8_to_rtf <- function(text) {
   stopifnot(length(text) == 1 & "character" %in% class(text))
 
   x_char <- unlist(strsplit(text, ""))
@@ -162,6 +162,27 @@ utf8Tortf <- function(text) {
   paste0(x_rtf, collapse = "")
 }
 
+#' Convert a UTF-8 Encoded Character String to a RTF Encoded String (Deprecated)
+#'
+#' `utf8Tortf()` was renamed to [utf8_to_rtf()] and is deprecated. It returns the
+#' same result with a deprecation warning. Use [utf8_to_rtf()] instead.
+#'
+#' @inheritParams utf8_to_rtf
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item Deprecated: utf8Tortf. Use utf8_to_rtf instead
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @export
+utf8Tortf <- function(text) {
+  .Deprecated("utf8_to_rtf")
+  utf8_to_rtf(text)
+}
+
 #' Apply UTF-8 to RTF Conversion for Character Vectors
 #'
 #' @param text Character vector to convert
@@ -173,9 +194,9 @@ apply_utf8_conversion <- function(text, use_i18n = FALSE) {
     return(text)
   }
 
-  # Apply utf8Tortf to each element in the character vector
+  # Apply utf8_to_rtf to each element in the character vector
   if (is.character(text)) {
-    vapply(text, utf8Tortf, character(1), USE.NAMES = FALSE)
+    vapply(text, utf8_to_rtf, character(1), USE.NAMES = FALSE)
   } else {
     text
   }
