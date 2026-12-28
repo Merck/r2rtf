@@ -65,3 +65,11 @@ test_that("page footer text is displayed side by side in cells with col_rel_widt
 test_that("page footer has the same text and cell arguments as page header", {
   expect_equal(names(formals(rtf_page_footer)), names(formals(rtf_page_header)))
 })
+
+test_that("page footer with a vector of text has cells with equal width by default", {
+  encode <- function(...) as_rtf_page(rtf_page_footer(head(iris, 2), ...))
+  text <- c("left", "middle", "right")
+
+  expect_equal(encode(text = text), encode(text = text, col_rel_width = c(1, 1, 1)))
+  expect_match(encode(text = "center"), "\\qc\\fs24{\\f0 center}\\par}", fixed = TRUE)
+})

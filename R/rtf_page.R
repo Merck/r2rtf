@@ -130,16 +130,17 @@ rtf_page <- function(tbl,
 #'
 #' @param text A character vector. See Details for how elements are arranged.
 #' @param col_rel_width Relative width of the cells in a vector, e.g. `c(2, 1)` refers to 2:1.
-#'   Default is `NULL` to display `text` as paragraphs without cells.
+#'   Default is `NULL` for equal width, e.g. 1:1 if `text` has two elements.
 #' @inheritParams rtf_footnote
 #'
 #' @details
-#' If `col_rel_width` is `NULL`, each element of `text` is a paragraph on its own line.
+#' If `text` has more than one element, it is displayed side by side in a borderless table.
+#' The table has one column for each value of `col_rel_width`, and its total width is `col_width`
+#' in [rtf_page()]. By default, all elements are on the same line with equal width.
 #'
-#' If `col_rel_width` is provided, `text` is displayed in a borderless table. The table has one
-#' column for each value of `col_rel_width`, and its total width is `col_width` in [rtf_page()].
-#' `text` fills the cells by row, so its length must be a multiple of the length of
-#' `col_rel_width`. Use `""` for an empty cell.
+#' `text` fills the cells from left to right and by row, so its length must be a multiple of the
+#' length of `col_rel_width`. Use `""` for an empty cell. Use `col_rel_width = 1` to display each
+#' element on its own line.
 #'
 #' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
 #' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
@@ -152,8 +153,7 @@ rtf_page <- function(tbl,
 #' r2rtf_tbl1 %>%
 #'   rtf_page_header(
 #'     text = c("Protocol: ABC-123", "Page \\pagenumber of \\pagefield"),
-#'     text_justification = c("l", "r"),
-#'     col_rel_width = c(1, 1)
+#'     text_justification = c("l", "r")
 #'   ) %>%
 #'   attr("rtf_page_header")
 #'
@@ -217,16 +217,17 @@ rtf_page_header <- function(tbl,
 #'
 #' @param text A character vector. See Details for how elements are arranged.
 #' @param col_rel_width Relative width of the cells in a vector, e.g. `c(2, 1)` refers to 2:1.
-#'   Default is `NULL` to display `text` as paragraphs without cells.
+#'   Default is `NULL` for equal width, e.g. 1:1 if `text` has two elements.
 #' @inheritParams rtf_footnote
 #'
 #' @details
-#' If `col_rel_width` is `NULL`, each element of `text` is a paragraph on its own line.
+#' If `text` has more than one element, it is displayed side by side in a borderless table.
+#' The table has one column for each value of `col_rel_width`, and its total width is `col_width`
+#' in [rtf_page()]. By default, all elements are on the same line with equal width.
 #'
-#' If `col_rel_width` is provided, `text` is displayed in a borderless table. The table has one
-#' column for each value of `col_rel_width`, and its total width is `col_width` in [rtf_page()].
-#' `text` fills the cells by row, so its length must be a multiple of the length of
-#' `col_rel_width`. Use `""` for an empty cell.
+#' `text` fills the cells from left to right and by row, so its length must be a multiple of the
+#' length of `col_rel_width`. Use `""` for an empty cell. Use `col_rel_width = 1` to display each
+#' element on its own line.
 #'
 #' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
 #' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
@@ -304,12 +305,13 @@ rtf_page_footer <- function(tbl,
 #'
 #' @param text A character vector.
 #' @param text_attr A named list of `text_*` arguments in `obj_rtf_text()`.
-#' @param col_rel_width Relative width of the cells, or `NULL` to display text as paragraphs.
+#' @param col_rel_width Relative width of the cells, or `NULL` for equal width.
 #' @param use_i18n A logical value to enable internationalization fonts.
 #'
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
+#'    \item If col_rel_width is NULL and text is a vector with more than one element, use one column with equal width for each element.
 #'    \item If col_rel_width is not NULL, arrange text in a matrix by row with one column for each value.
 #'    \item If col_rel_width is not NULL, expand each text attribute to a matrix with the same dimension as text.
 #'    \item Define text attributes using \code{obj_rtf_text()}.
@@ -322,6 +324,11 @@ rtf_page_footer <- function(tbl,
 #'
 #' @noRd
 obj_rtf_page_text <- function(text, text_attr, col_rel_width = NULL, use_i18n = FALSE) {
+  # Display a vector of text side by side with equal width by default
+  if (is.null(col_rel_width) && is.null(dim(text)) && length(text) > 1) {
+    col_rel_width <- rep(1, length(text))
+  }
+
   if (!is.null(col_rel_width)) {
     check_args(col_rel_width, type = c("integer", "numeric"))
     stopifnot(all(col_rel_width > 0))

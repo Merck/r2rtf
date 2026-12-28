@@ -2,10 +2,16 @@
 
 ## New features
 
-- Add `col_rel_width` to `rtf_page_header()` and `rtf_page_footer()` to display
-  a vector of text side by side in cells, e.g. left and right aligned text on
-  the same line. All `text_*` arguments can vary by column or by cell.
-  The default `NULL` keeps the existing layout with one line for each element.
+- `rtf_page_header()` and `rtf_page_footer()` display a vector of text side by
+  side in cells, e.g. left and right aligned text on the same line. Cells have
+  equal width by default, and the new argument `col_rel_width` changes the
+  relative width. All `text_*` arguments can vary by column or by cell.
+
+## Breaking changes
+
+- A vector of text in `rtf_page_header()` and `rtf_page_footer()` was displayed
+  with one line for each element. Use `col_rel_width = 1` to keep this layout.
+  The output of a single character string is not changed.
 
 # r2rtf 1.3.1
 

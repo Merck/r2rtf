@@ -57,20 +57,61 @@ header_text <- function(tbl) {
   grep("^\\{?\\\\pard.*\\\\fs[0-9]+\\{", strsplit(as_rtf_page(tbl), "\n")[[1]], value = TRUE)
 }
 
-test_that("page header text is displayed as one paragraph per element by default", {
-  x <- head(iris, 2) |>
-    rtf_page_header(text = c("left", "right"), text_justification = c("l", "r"))
+test_that("page header with a single text is displayed as a paragraph by default", {
+  x <- head(iris, 2) |> rtf_page_header(text = "right")
 
   expect_null(attr(attr(x, "rtf_page_header"), "col_rel_width"))
   expect_equal(
     as_rtf_page(x),
     paste0(
       "{\\header\n",
-      "{\\pard\\sb15\\sa15\\fi0\\li0\\ri0\\ql\\fs24{\\f0 left}\\par}\n",
       "{\\pard\\sb15\\sa15\\fi0\\li0\\ri0\\qr\\fs24{\\f0 right}\\par}\n",
       "}\n\\paperw12240\\paperh15840\n"
     )
   )
+})
+
+test_that("page header with a vector of text has cells with equal width by default", {
+  encode <- function(...) as_rtf_page(rtf_page_header(head(iris, 2), ...))
+
+  # Only text is provided
+  expect_equal(
+    encode(text = c("left", "right")),
+    encode(text = c("left", "right"), col_rel_width = c(1, 1))
+  )
+  expect_equal(
+    encode(text = c("left", "middle", "right"), text_justification = c("l", "c", "r")),
+    encode(
+      text = c("left", "middle", "right"), text_justification = c("l", "c", "r"),
+      col_rel_width = c(1, 1, 1)
+    )
+  )
+
+  # Total width is 9000 twips
+  cellx <- function(rtf) regmatches(rtf, gregexpr("(?<=cellx)[0-9]+", rtf, perl = TRUE))[[1]]
+  expect_equal(cellx(encode(text = c("left", "right"))), c("4500", "9000"))
+  expect_equal(cellx(encode(text = c("left", "middle", "right"))), c("3000", "6000", "9000"))
+})
+
+test_that("page header cells are displayed in the order of text", {
+  x <- head(iris, 2) |>
+    rtf_page_header(text = c("right", "left"), text_justification = c("r", "l"))
+
+  rtf <- header_text(x)
+  expect_length(rtf, 2)
+  expect_match(rtf[1], "\\qr\\fs24{\\f0 right}\\cell", fixed = TRUE)
+  expect_match(rtf[2], "\\ql\\fs24{\\f0 left}\\cell", fixed = TRUE)
+})
+
+test_that("page header text is displayed on separate lines with col_rel_width = 1", {
+  x <- head(iris, 2) |>
+    rtf_page_header(text = c("a", "b"), text_justification = c("l", "r"), col_rel_width = 1)
+
+  rtf <- as_rtf_page(x)
+  expect_equal(lengths(regmatches(rtf, gregexpr("\\row\\", rtf, fixed = TRUE))), 2)
+  expect_equal(lengths(regmatches(rtf, gregexpr("\\cellx9000", rtf, fixed = TRUE))), 2)
+  expect_match(rtf, "\\ql\\fs24{\\f0 a}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\qr\\fs24{\\f0 b}\\cell", fixed = TRUE)
 })
 
 test_that("page header text is displayed side by side in cells with col_rel_width", {
@@ -157,7 +198,7 @@ test_that("all text_* arguments are vectorized in page header", {
     value <- args[[name]][[1]]
     code <- args[[name]][[2]]
 
-    # One value for each paragraph
+    # One value for each cell with the default width
     expect_code(encode(name, value, 2), code, name)
     # One value for all cells
     expect_code(encode(name, value[1], 4, col_rel_width = c(1, 1)), code[c(1, 1, 1, 1)], name)

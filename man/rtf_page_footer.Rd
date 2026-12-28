@@ -73,18 +73,19 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_convert}{A logical value to convert special characters.}
 
 \item{col_rel_width}{Relative width of the cells in a vector, e.g. \code{c(2, 1)} refers to 2:1.
-Default is \code{NULL} to display \code{text} as paragraphs without cells.}
+Default is \code{NULL} for equal width, e.g. 1:1 if \code{text} has two elements.}
 }
 \description{
 Add RTF Page Footer Information
 }
 \details{
-If \code{col_rel_width} is \code{NULL}, each element of \code{text} is a paragraph on its own line.
+If \code{text} has more than one element, it is displayed side by side in a borderless table.
+The table has one column for each value of \code{col_rel_width}, and its total width is \code{col_width}
+in \code{\link[=rtf_page]{rtf_page()}}. By default, all elements are on the same line with equal width.
 
-If \code{col_rel_width} is provided, \code{text} is displayed in a borderless table. The table has one
-column for each value of \code{col_rel_width}, and its total width is \code{col_width} in \code{\link[=rtf_page]{rtf_page()}}.
-\code{text} fills the cells by row, so its length must be a multiple of the length of
-\code{col_rel_width}. Use \code{""} for an empty cell.
+\code{text} fills the cells from left to right and by row, so its length must be a multiple of the
+length of \code{col_rel_width}. Use \code{""} for an empty cell. Use \code{col_rel_width = 1} to display each
+element on its own line.
 
 All \verb{text_*} arguments can be a vector. With cells, the length must be 1 (all cells),
 the number of columns (repeated in each row), or the length of \code{text} (one value for each cell).
