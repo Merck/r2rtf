@@ -89,6 +89,9 @@ element on its own line.
 
 All \verb{text_*} arguments can be a vector. With cells, the length must be 1 (all cells),
 the number of columns (repeated in each row), or the length of \code{text} (one value for each cell).
+
+If \code{text_justification} is not provided and there is more than one column, text is aligned by
+position: left in the first column, right in the last column, and center in between.
 }
 \examples{
 library(dplyr) # required to run examples
@@ -97,8 +100,7 @@ data(r2rtf_tbl1)
 # Left and right aligned text on the same line
 r2rtf_tbl1 \%>\%
   rtf_page_header(
-    text = c("Protocol: ABC-123", "Page \\\\pagenumber of \\\\pagefield"),
-    text_justification = c("l", "r")
+    text = c("Protocol: ABC-123", "Page \\\\pagenumber of \\\\pagefield")
   ) \%>\%
   attr("rtf_page_header")
 

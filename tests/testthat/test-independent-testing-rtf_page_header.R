@@ -93,6 +93,31 @@ test_that("page header with a vector of text has cells with equal width by defau
   expect_equal(cellx(encode(text = c("left", "middle", "right"))), c("3000", "6000", "9000"))
 })
 
+test_that("page header cells are aligned by position if text_justification is not provided", {
+  justification <- function(...) {
+    rtf <- header_text(rtf_page_header(head(iris, 2), ...))
+    sub(".*\\\\(q[lcrj]).*", "\\1", rtf)
+  }
+
+  expect_equal(justification(text = c("left", "right")), c("ql", "qr"))
+  expect_equal(justification(text = c("left", "middle", "right")), c("ql", "qc", "qr"))
+  expect_equal(justification(text = letters[1:4]), c("ql", "qc", "qc", "qr"))
+
+  # Position is defined by cells, not by the content of text
+  expect_equal(justification(text = c("right", "left")), c("ql", "qr"))
+
+  # Repeated in each row, for any relative width
+  expect_equal(justification(text = letters[1:4], col_rel_width = c(2, 1)), c("ql", "qr", "ql", "qr"))
+
+  # The default value is used if there is one column
+  expect_equal(justification(text = "a"), "qr")
+  expect_equal(justification(text = c("a", "b"), col_rel_width = 1), c("qr", "qr"))
+
+  # The provided value is always used, even if it is the same as the default value
+  expect_equal(justification(text = c("a", "b"), text_justification = "r"), c("qr", "qr"))
+  expect_equal(justification(text = c("a", "b"), text_justification = c("c", "l")), c("qc", "ql"))
+})
+
 test_that("page header cells are displayed in the order of text", {
   x <- head(iris, 2) |>
     rtf_page_header(text = c("right", "left"), text_justification = c("r", "l"))

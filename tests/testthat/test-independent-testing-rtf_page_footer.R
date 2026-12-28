@@ -71,5 +71,7 @@ test_that("page footer with a vector of text has cells with equal width by defau
   text <- c("left", "middle", "right")
 
   expect_equal(encode(text = text), encode(text = text, col_rel_width = c(1, 1, 1)))
+  expect_equal(encode(text = text), encode(text = text, text_justification = c("l", "c", "r")))
+  expect_match(encode(text = text, text_justification = "c"), "\\qc\\fs24{\\f0 left}\\cell", fixed = TRUE)
   expect_match(encode(text = "center"), "\\qc\\fs24{\\f0 center}\\par}", fixed = TRUE)
 })

@@ -6,6 +6,8 @@
   side in cells, e.g. left and right aligned text on the same line. Cells have
   equal width by default, and the new argument `col_rel_width` changes the
   relative width. All `text_*` arguments can vary by column or by cell.
+  If `text_justification` is not provided, cells are aligned by position:
+  left in the first, right in the last, and center in between.
 
 ## Breaking changes
 

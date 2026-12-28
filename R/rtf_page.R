@@ -145,6 +145,9 @@ rtf_page <- function(tbl,
 #' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
 #' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
 #'
+#' If `text_justification` is not provided and there is more than one column, text is aligned by
+#' position: left in the first column, right in the last column, and center in between.
+#'
 #' @examples
 #' library(dplyr) # required to run examples
 #' data(r2rtf_tbl1)
@@ -152,8 +155,7 @@ rtf_page <- function(tbl,
 #' # Left and right aligned text on the same line
 #' r2rtf_tbl1 %>%
 #'   rtf_page_header(
-#'     text = c("Protocol: ABC-123", "Page \\pagenumber of \\pagefield"),
-#'     text_justification = c("l", "r")
+#'     text = c("Protocol: ABC-123", "Page \\pagenumber of \\pagefield")
 #'   ) %>%
 #'   attr("rtf_page_header")
 #'
@@ -187,6 +189,7 @@ rtf_page_header <- function(tbl,
 
   text <- obj_rtf_page_text(text,
     col_rel_width = col_rel_width,
+    align_by_position = missing(text_justification),
     text_attr = list(
       text_font = text_font,
       text_format = text_format,
@@ -232,6 +235,9 @@ rtf_page_header <- function(tbl,
 #' All `text_*` arguments can be a vector. With cells, the length must be 1 (all cells),
 #' the number of columns (repeated in each row), or the length of `text` (one value for each cell).
 #'
+#' If `text_justification` is not provided and there is more than one column, text is aligned by
+#' position: left in the first column, right in the last column, and center in between.
+#'
 #' @examples
 #' library(dplyr) # required to run examples
 #' data(r2rtf_tbl1)
@@ -275,6 +281,7 @@ rtf_page_footer <- function(tbl,
 
   text <- obj_rtf_page_text(text,
     col_rel_width = col_rel_width,
+    align_by_position = missing(text_justification),
     text_attr = list(
       text_font = text_font,
       text_format = text_format,
@@ -306,6 +313,7 @@ rtf_page_footer <- function(tbl,
 #' @param text A character vector.
 #' @param text_attr A named list of `text_*` arguments in `obj_rtf_text()`.
 #' @param col_rel_width Relative width of the cells, or `NULL` for equal width.
+#' @param align_by_position A logical value to align text by position if there is more than one column.
 #' @param use_i18n A logical value to enable internationalization fonts.
 #'
 #' @section Specification:
@@ -313,6 +321,7 @@ rtf_page_footer <- function(tbl,
 #'  \itemize{
 #'    \item If col_rel_width is NULL and text is a vector with more than one element, use one column with equal width for each element.
 #'    \item If col_rel_width is not NULL, arrange text in a matrix by row with one column for each value.
+#'    \item If align_by_position is TRUE and there is more than one column, use left, center and right justification by position.
 #'    \item If col_rel_width is not NULL, expand each text attribute to a matrix with the same dimension as text.
 #'    \item Define text attributes using \code{obj_rtf_text()}.
 #'    \item Add the col_rel_width attribute.
@@ -323,7 +332,11 @@ rtf_page_footer <- function(tbl,
 #' @return the same text (vector or matrix) with additional attributes
 #'
 #' @noRd
-obj_rtf_page_text <- function(text, text_attr, col_rel_width = NULL, use_i18n = FALSE) {
+obj_rtf_page_text <- function(text,
+                              text_attr,
+                              col_rel_width = NULL,
+                              align_by_position = FALSE,
+                              use_i18n = FALSE) {
   # Display a vector of text side by side with equal width by default
   if (is.null(col_rel_width) && is.null(dim(text)) && length(text) > 1) {
     col_rel_width <- rep(1, length(text))
@@ -347,6 +360,10 @@ obj_rtf_page_text <- function(text, text_attr, col_rel_width = NULL, use_i18n = 
     }
 
     text <- matrix(text, ncol = n_col, byrow = TRUE)
+
+    if (align_by_position && n_col > 1) {
+      text_attr$text_justification <- c("l", rep("c", n_col - 2), "r")
+    }
 
     # Transfer attributes to matrix by row
     for (name in names(text_attr)) {
