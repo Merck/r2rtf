@@ -16,6 +16,14 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+# Base R provides `%||%` since R 4.4.0. Only define it for older versions,
+# so that the base R operator is used whenever it is available.
+if (getRversion() < "4.4.0") {
+  `%||%` <- function(x, y) {
+    if (is.null(x)) y else x
+  }
+}
+
 #' Update unicode_latex data frame
 #'
 #' Updates the `unicode_latex` mapping table by downloading and
