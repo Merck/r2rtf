@@ -58,10 +58,9 @@ rtf_strwidth <- function(tbl) {
   # Font format
   # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
   if (!is.null(attr(tbl, "text_format"))) {
-    text_format <- unlist(lapply(strsplit(attr(tbl, "text_format"), ""), function(x) {
-      type_check <- c("b", "i") %in% x
-      sum(type_check * 1:2) + 1
-    }))
+    text_format <- 1 +
+      grepl("b", attr(tbl, "text_format"), fixed = TRUE) +
+      2 * grepl("i", attr(tbl, "text_format"), fixed = TRUE)
   } else {
     text_format <- 1
   }
@@ -80,47 +79,45 @@ rtf_strwidth <- function(tbl) {
 
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
+  # Mapping Windows Font
+  if (.Platform$OS.type == "windows") {
+    grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
+    grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
+    grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
+    grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
+    grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
+    grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
+    grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
+    grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
+  }
 
-  db <- data.frame(
-    cex = as.numeric(text_cex),
-    font = as.numeric(text_format),
-    family = as.character(text_family),
-    stringsAsFactors = FALSE
-  )
+  # Style of each cell
+  cell <- as.character(text)
+  n <- length(cell)
+  cex <- rep_len(as.numeric(text_cex), n)
+  font <- rep_len(as.numeric(text_format), n)
+  family <- rep_len(as.character(text_family), n)
 
-  db$text <- as.character(text)
-  db$id <- 1:nrow(db)
+  # Index cells by unique combination of font size, format (1 to 4), and family
+  u_cex <- unique(cex)
+  u_family <- unique(family)
+  style <- font +
+    4 * (match(family, u_family) - 1) +
+    4 * length(u_family) * (match(cex, u_cex) - 1)
 
-  db_dict <- unique(db[, c("cex", "font", "family")])
-  db_dict$index <- 1:nrow(db_dict)
-  db <- merge(db, db_dict, all = TRUE)
-
-
-  db_list <- split(db, db$index)
-  db_list <- lapply(db_list, function(x) {
-    # Mapping Windows Font
-    if (.Platform$OS.type == "windows") {
-      grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
-      grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
-      grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
-      grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
-      grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
-      grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
-    }
-
-    x$width <- with_graphics_device(graphics::strwidth(
-      x$text,
+  # Measure each distinct string once per style, because cell values often repeat
+  width <- numeric(n)
+  for (i in split(seq_len(n), style)) {
+    u_cell <- unique(cell[i])
+    u_width <- with_graphics_device(graphics::strwidth(
+      u_cell,
       units = "inches",
-      cex = x$cex[1],
-      font = x$font[1],
-      family = as.character(x$family[1])
+      cex = cex[i[1]],
+      font = font[i[1]],
+      family = family[i[1]]
     ))
-    x
-  })
-  db <- do.call(rbind, db_list)
-  width <- db$width[order(db$id)]
+    width[i] <- u_width[match(cell[i], u_cell)]
+  }
 
   # Recalculate font size for "Georgia" ,"Courier New", and "Symbol".
   width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.52 / 72, width)
