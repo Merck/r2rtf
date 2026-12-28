@@ -41,7 +41,6 @@ Suggests:
     covr,
     dplyr,
     emmeans,
-    ggplot2,
     knitr,
     magrittr,
     officer,
@@ -50,6 +49,7 @@ Suggests:
     testthat,
     tidyr,
     xml2
+Config/Needs/website: ggplot2
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
