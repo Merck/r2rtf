@@ -1,3 +1,11 @@
+# r2rtf (development version)
+
+## Deprecated functions
+
+- Rename `utf8Tortf()` to `utf8_to_rtf()`. `utf8Tortf()` still works, but it is
+  deprecated and gives a warning. Use `utf8_to_rtf()` instead
+  (@elong0527, #310).
+
 # r2rtf 1.3.1
 
 ## What's Changed

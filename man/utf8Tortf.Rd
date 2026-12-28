@@ -2,7 +2,7 @@
 % Please edit documentation in R/conversion.R
 \name{utf8Tortf}
 \alias{utf8Tortf}
-\title{Convert a UTF-8 Encoded Character String to a RTF Encoded String}
+\title{Convert a UTF-8 Encoded Character String to a RTF Encoded String (Deprecated)}
 \usage{
 utf8Tortf(text)
 }
@@ -13,20 +13,16 @@ If the unicode of a character is less than 128 (including all character on a key
 If the unicode of a character is larger or equal to 128, the character will be encoded.}
 }
 \description{
-Convert a UTF-8 Encoded Character String to a RTF Encoded String
+\code{utf8Tortf()} was renamed to \code{\link[=utf8_to_rtf]{utf8_to_rtf()}} and is deprecated. It returns the
+same result with a deprecation warning. Use \code{\link[=utf8_to_rtf]{utf8_to_rtf()}} instead.
 }
 \section{Specification}{
 
 \if{latex}{
  \itemize{
-   \item Define rules for character by setting 128 as cutoff.
-   \item If the unicode of a character is 128 or under (including all character on a keyboard), the character is as is.
-   \item If the unicode of a character is larger than 128, the character will be encoded.
+   \item Deprecated: utf8Tortf. Use utf8_to_rtf instead
  }
  }
 \if{html}{The contents of this section are shown in PDF user manual only.}
 }
 
-\references{
-Burke, S. M. (2003). RTF Pocket Guide. " O'Reilly Media, Inc.".
-}
