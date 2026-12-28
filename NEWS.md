@@ -2,16 +2,12 @@
 
 ## Bug fixes
 
-- Fix `could not find function "%||%"` errors on R < 4.4.0. An internal
-  fallback is now defined when base R does not provide the operator
-  (@elong0527, #312).
+- r2rtf now works on R < 4.4.0 without failing with
+  `could not find function "%||%"` (@elong0527, #312).
 
 ## Maintenance
 
-- Require R >= 4.1.0. The previously declared minimum, R 3.5.0, no longer worked
-  because `rtf_rich_text()` uses `gregexec()`, which was added in R 4.1.0
-  (@elong0527, #312).
-- Add R 4.1 to the `R CMD check` workflow (@elong0527, #312).
+- r2rtf now requires R >= 4.2.0 (@elong0527, #312).
 
 # r2rtf 1.3.1
 
