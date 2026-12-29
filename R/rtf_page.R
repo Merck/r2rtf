@@ -128,52 +128,21 @@ rtf_page <- function(tbl,
 
 #' Add RTF Page Header Information
 #'
-#' @param text A character vector with one line for each element. Use `"|"` to separate a line
-#'   into columns, e.g. `"left | right"`. See Details.
+#' @param text A character vector with one line for each element. Use `"|"` to separate a line into
+#'   columns, e.g. `"left | right"`, and `"\\'7c"` to display this character.
+#' @param text_justification Justification type for text. Default is `NULL` to align the first column
+#'   to the left, the last column to the right, and other columns to the center. A line without
+#'   `"|"` is aligned to the right in the page header and to the center in the page footer.
+#'   All possible input can be found in `r2rtf:::justification()$type`.
 #' @param col_rel_width Relative width of the columns in a vector, e.g. `c(2, 1)` refers to 2:1.
 #'   Default is `NULL` for equal column width.
-#' @param text_justification Justification type for text. Default is `NULL` to align columns by
-#'   position: left in the first column, right in the last column, and center in between.
-#'   A line without `"|"` is right aligned by default.
-#'   All possible input can be found in `r2rtf:::justification()$type`.
 #' @inheritParams rtf_footnote
-#'
-#' @details
-#' Each element of `text` is displayed on its own line. If any line contains `"|"`, `text` is
-#' displayed in a borderless table with one row for each line. Lines can have a different number
-#' of columns, and a line without `"|"` uses the full width. Use a blank for an empty cell,
-#' e.g. `"left | "`.
-#'
-#' `col_rel_width` applies to all lines with more than one column, so these lines must have the
-#' same number of columns if it is provided.
-#'
-#' With columns, the length of a `text_*` argument must be 1 (all cells), the number of columns if
-#' it is the same in all lines (repeated in each line), or the total number of cells (from left to
-#' right and by line).
-#'
-#' Text is displayed between the page margins by default. Use `text_indent_reference = "table"` to
-#' align it with the table, whose width is `col_width` in [rtf_page()].
-#'
-#' Use `"\\'7c"` to display the character `|` in text.
 #'
 #' @examples
 #' library(dplyr) # required to run examples
 #' data(r2rtf_tbl1)
-#'
-#' # Left and right aligned text on the same line
 #' r2rtf_tbl1 %>%
 #'   rtf_page_header(text = "Protocol: ABC-123 | Page \\pagenumber of \\pagefield") %>%
-#'   attr("rtf_page_header")
-#'
-#' # Two lines, with more space for the left column
-#' r2rtf_tbl1 %>%
-#'   rtf_page_header(
-#'     text = c(
-#'       "Protocol: ABC-123 | Page \\pagenumber of \\pagefield",
-#'       "Population: All Participants as Treated | Final"
-#'     ),
-#'     col_rel_width = c(2, 1)
-#'   ) %>%
 #'   attr("rtf_page_header")
 #'
 #' @export
@@ -237,42 +206,7 @@ rtf_page_header <- function(tbl,
 
 #' Add RTF Page Footer Information
 #'
-#' @param text A character vector with one line for each element. Use `"|"` to separate a line
-#'   into columns, e.g. `"left | right"`. See Details.
-#' @param col_rel_width Relative width of the columns in a vector, e.g. `c(2, 1)` refers to 2:1.
-#'   Default is `NULL` for equal column width.
-#' @param text_justification Justification type for text. Default is `NULL` to align columns by
-#'   position: left in the first column, right in the last column, and center in between.
-#'   A line without `"|"` is center aligned by default.
-#'   All possible input can be found in `r2rtf:::justification()$type`.
-#' @inheritParams rtf_footnote
-#'
-#' @details
-#' Each element of `text` is displayed on its own line. If any line contains `"|"`, `text` is
-#' displayed in a borderless table with one row for each line. Lines can have a different number
-#' of columns, and a line without `"|"` uses the full width. Use a blank for an empty cell,
-#' e.g. `"left | "`.
-#'
-#' `col_rel_width` applies to all lines with more than one column, so these lines must have the
-#' same number of columns if it is provided.
-#'
-#' With columns, the length of a `text_*` argument must be 1 (all cells), the number of columns if
-#' it is the same in all lines (repeated in each line), or the total number of cells (from left to
-#' right and by line).
-#'
-#' Text is displayed between the page margins by default. Use `text_indent_reference = "table"` to
-#' align it with the table, whose width is `col_width` in [rtf_page()].
-#'
-#' Use `"\\'7c"` to display the character `|` in text.
-#'
-#' @examples
-#' library(dplyr) # required to run examples
-#' data(r2rtf_tbl1)
-#'
-#' # Left, center and right aligned text on the same line
-#' r2rtf_tbl1 %>%
-#'   rtf_page_footer(text = "Program: t-ae.R | Confidential | Draft") %>%
-#'   attr("rtf_page_footer")
+#' @inheritParams rtf_page_header
 #'
 #' @export
 rtf_page_footer <- function(tbl,
@@ -340,9 +274,8 @@ rtf_page_footer <- function(tbl,
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Separate each line by "|".
-#'    \item Keep empty cells, including the last one.
-#'    \item Remove leading and trailing blanks of each cell if a line has more than one cell.
+#'    \item Separate each line by "|" and remove blanks around the cells. Empty cells are kept.
+#'    \item Do not change a line without "|".
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
@@ -359,68 +292,45 @@ split_page_text <- function(text) {
 
 #' Create an RTF Page Header or Footer Text Object
 #'
-#' @param text A character vector with one line for each element.
 #' @param text_attr A named list of `text_*` arguments in `obj_rtf_text()`.
-#' @param default_justification Justification type of a line with one column if
-#'   `text_justification` is NULL.
-#' @param text_indent_reference The reference of the text position. Accept `table` or `page_margin`.
-#' @param col_rel_width Relative width of the columns, or NULL for equal width.
-#' @param use_i18n A logical value to enable internationalization fonts.
+#' @param default_justification Default justification type of a line without "|".
+#' @inheritParams rtf_page_header
 #'
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Check if text_indent_reference and col_rel_width are valid inputs.
-#'    \item Separate each line of text into cells using \code{split_page_text()}.
-#'    \item If all lines have one cell, define text attributes using \code{obj_rtf_text()}.
-#'    \item Otherwise, define one table row for each line using \code{obj_rtf_text()} and \code{obj_rtf_border()}.
-#'    \item If text_justification is NULL, use left, center and right justification by position.
-#'    \item Register the use of color and text_indent_reference.
+#'    \item If no line has "|", define text attributes using \code{obj_rtf_text()}.
+#'    \item Otherwise, define a table row without borders for each line.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
-#' @return the same text with additional attributes if all lines have one cell. Otherwise, a list
-#'   with a one-row matrix and additional attributes for each line.
+#' @return text with additional attributes, or a list of table rows if any line has "|"
 #'
 #' @noRd
 obj_rtf_page_text <- function(text,
                               text_attr,
                               default_justification,
-                              text_indent_reference = "page_margin",
-                              col_rel_width = NULL,
-                              use_i18n = FALSE) {
-  # Check argument type and value
-  check_args(text_indent_reference, type = "character", length = 1)
+                              text_indent_reference,
+                              col_rel_width,
+                              use_i18n) {
   text_indent_reference <- match_arg(text_indent_reference, c("page_margin", "table"))
-
   check_args(col_rel_width, type = c("integer", "numeric"))
-  if (!is.null(col_rel_width)) {
-    if (length(col_rel_width) == 0 || !all(is.finite(col_rel_width) & col_rel_width > 0)) {
-      stop("`col_rel_width` must be a vector of positive and finite numbers")
-    }
-  }
+  stopifnot(is.finite(col_rel_width), col_rel_width > 0)
 
   cells <- if (is.character(text)) split_page_text(text) else list()
   n_col <- lengths(cells)
 
-  if (!is.null(col_rel_width)) {
-    n_width <- length(col_rel_width)
-    if (!n_width %in% n_col || !all(n_col %in% c(1, n_width))) {
-      stop(
-        "The length of `col_rel_width` (", n_width, ") must be the number of columns in `text` (",
-        paste(unique(n_col), collapse = ", "), "). Use \"|\" to separate columns"
-      )
-    }
+  if (!is.null(col_rel_width) && !setequal(c(1, n_col), c(1, length(col_rel_width)))) {
+    stop("The length of `col_rel_width` must be the number of columns separated by \"|\" in `text`")
   }
 
   text_fixed <- list(text_new_page = NULL, text_hyphenation = NULL, use_i18n = use_i18n)
 
-  # Display one paragraph for each line if there is only one column
+  # One paragraph for each line
   if (all(n_col <= 1)) {
-    text_attr["text_justification"] <- list(text_attr$text_justification %||% default_justification)
-
-    text <- do.call(obj_rtf_text, c(list(text = text), text_attr, text_fixed))
+    text_attr$text_justification <- text_attr$text_justification %||% default_justification
+    text <- do.call(obj_rtf_text, c(list(text), text_attr, text_fixed))
     attr(text, "text_indent_reference") <- text_indent_reference
 
     return(text)
@@ -433,42 +343,32 @@ obj_rtf_page_text <- function(text,
   }
 
   # Assign attributes to cells from left to right and by line
-  n_cell <- sum(n_col)
-  line <- rep(seq_along(n_col), n_col)
-  n_valid <- unique(c(1, if (length(unique(n_col)) == 1) n_col[1], n_cell))
+  line <- rep(seq_along(cells), n_col)
+  n_valid <- unique(c(1, if (length(unique(n_col)) == 1) n_col[1], length(line)))
 
-  for (name in names(text_attr)) {
+  for (name in names(Filter(Negate(is.null), text_attr))) {
     x <- text_attr[[name]]
-    if (is.null(x)) next
-    if (!is.null(dim(x))) x <- as.vector(t(x))
-
+    if (!is.null(dim(x))) x <- t(x)
     if (!length(x) %in% n_valid) {
       stop("The length of `", name, "` must be ", paste(n_valid, collapse = " or "))
     }
-    text_attr[[name]] <- split(rep_len(x, n_cell), line)
+    text_attr[[name]] <- split(rep_len(x, length(line)), line)
   }
 
-  # Define one table row for each line
+  # One table row for each line
   rows <- lapply(seq_along(cells), function(i) {
-    row <- do.call(obj_rtf_text, c(
-      list(text = matrix(cells[[i]], nrow = 1)),
-      lapply(text_attr, function(x) x[[i]]),
-      text_fixed
-    ))
-    use_color <- attr(row, "use_color")
-
-    row <- obj_rtf_border(row, border_left = "", border_right = "", border_first = "", border_last = "")
+    row_attr <- lapply(text_attr, function(x) x[[i]])
+    text <- do.call(obj_rtf_text, c(list(matrix(cells[[i]], nrow = 1)), row_attr, text_fixed))
+    row <- obj_rtf_border(text, border_left = "", border_right = "", border_first = "", border_last = "")
 
     # No cell padding, so that text is aligned with paragraphs
     attr(row, "cell_height") <- 0
-    attr(row, "use_color") <- use_color
+    attr(row, "use_color") <- attr(text, "use_color")
     attr(row, "col_rel_width") <- if (n_col[i] == 1) 1 else col_rel_width %||% rep(1, n_col[i])
-
     row
   })
 
   attr(rows, "use_color") <- any(vapply(rows, attr, logical(1), "use_color"))
   attr(rows, "text_indent_reference") <- text_indent_reference
-
   rows
 }

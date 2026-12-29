@@ -162,10 +162,9 @@ as_rtf_page <- function(tbl) {
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Obtain page header or footer attributes from \code{tbl}.
-#'    \item If text has one column, define paragraphs using \code{as_rtf_paragraph()}. Add space to left or right aligned text if text_indent_reference is "table".
-#'    \item If text has more than one column, define a borderless table using \code{rtf_table_content()}. The total width is the page width without margins, or col_width if text_indent_reference is "table".
-#'    \item Add an empty paragraph after the table, because a header or footer must end with a paragraph.
+#'    \item If text has columns, define a table using \code{rtf_table_content()}.
+#'    \item Otherwise, define paragraphs using \code{as_rtf_paragraph()}.
+#'    \item Align text with the page margins or the table based on text_indent_reference.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
@@ -176,24 +175,21 @@ as_rtf_page_text <- function(tbl, attr_name) {
   page <- attr(tbl, "page")
   reference <- attr(text, "text_indent_reference") %||% "page_margin"
 
-  # A data frame is also a list
-  if (!is.list(text) || is.data.frame(text)) {
-    if (reference == "table") {
-      space <- footnote_source_space(tbl, reference)
-      justification <- attr(text, "text_justification")
-      attr(text, "text_indent_left") <- attr(text, "text_indent_left") + space * (justification == "l")
-      attr(text, "text_indent_right") <- attr(text, "text_indent_right") + space * (justification == "r")
-    }
+  # Text with columns is a list of table rows
+  if (is.list(text) && !is.data.frame(text)) {
+    width <- if (reference == "table") page$col_width else page$width - sum(page$margin[1:2])
+    rows <- lapply(text, rtf_table_content, col_total_width = width, use_border_bottom = TRUE)
 
-    return(as_rtf_paragraph(text, combine = FALSE))
+    # A page header or footer must end with a paragraph
+    return(c(unlist(rows), "{\\pard\\fs2\\par}"))
   }
 
-  width <- if (reference == "table") page$col_width else page$width - sum(page$margin[1:2])
+  space <- footnote_source_space(tbl, reference)
+  justification <- attr(text, "text_justification")
+  attr(text, "text_indent_left") <- attr(text, "text_indent_left") + space * (justification == "l")
+  attr(text, "text_indent_right") <- attr(text, "text_indent_right") + space * (justification == "r")
 
-  c(
-    unlist(lapply(text, rtf_table_content, col_total_width = width, use_border_bottom = TRUE)),
-    "{\\pard\\fs2\\par}"
-  )
+  as_rtf_paragraph(text, combine = FALSE)
 }
 
 

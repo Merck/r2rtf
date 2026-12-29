@@ -27,8 +27,8 @@ rtf_page_footer(
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{text}{A character vector with one line for each element. Use \code{"|"} to separate a line
-into columns, e.g. \code{"left | right"}. See Details.}
+\item{text}{A character vector with one line for each element. Use \code{"|"} to separate a line into
+columns, e.g. \code{"left | right"}, and \code{"\\\\'7c"} to display this character.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
@@ -55,9 +55,9 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is \code{NULL} to align columns by
-position: left in the first column, right in the last column, and center in between.
-A line without \code{"|"} is center aligned by default.
+\item{text_justification}{Justification type for text. Default is \code{NULL} to align the first column
+to the left, the last column to the right, and other columns to the center. A line without
+\code{"|"} is aligned to the right in the page header and to the center in the page footer.
 All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
@@ -81,32 +81,4 @@ Default is \code{NULL} for equal column width.}
 }
 \description{
 Add RTF Page Footer Information
-}
-\details{
-Each element of \code{text} is displayed on its own line. If any line contains \code{"|"}, \code{text} is
-displayed in a borderless table with one row for each line. Lines can have a different number
-of columns, and a line without \code{"|"} uses the full width. Use a blank for an empty cell,
-e.g. \code{"left | "}.
-
-\code{col_rel_width} applies to all lines with more than one column, so these lines must have the
-same number of columns if it is provided.
-
-With columns, the length of a \verb{text_*} argument must be 1 (all cells), the number of columns if
-it is the same in all lines (repeated in each line), or the total number of cells (from left to
-right and by line).
-
-Text is displayed between the page margins by default. Use \code{text_indent_reference = "table"} to
-align it with the table, whose width is \code{col_width} in \code{\link[=rtf_page]{rtf_page()}}.
-
-Use \code{"\\\\'7c"} to display the character \code{|} in text.
-}
-\examples{
-library(dplyr) # required to run examples
-data(r2rtf_tbl1)
-
-# Left, center and right aligned text on the same line
-r2rtf_tbl1 \%>\%
-  rtf_page_footer(text = "Program: t-ae.R | Confidential | Draft") \%>\%
-  attr("rtf_page_footer")
-
 }
