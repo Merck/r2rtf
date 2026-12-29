@@ -53,77 +53,63 @@ rtf_strwidth <- function(tbl) {
   }
 
   # Font size
-  text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
+  text_size <- as.numeric(attr(tbl, "text_font_size"))
 
   # Font format
   # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
   if (!is.null(attr(tbl, "text_format"))) {
-    text_format <- unlist(lapply(strsplit(attr(tbl, "text_format"), ""), function(x) {
-      type_check <- c("b", "i") %in% x
-      sum(type_check * 1:2) + 1
-    }))
+    text_format <- 1 +
+      grepl("b", attr(tbl, "text_format"), fixed = TRUE) +
+      2 * grepl("i", attr(tbl, "text_format"), fixed = TRUE)
   } else {
-    text_format <- 1
+    text_format <- rep(1, length(text))
   }
 
-  # Font type
+  # Font family used to measure the text: Times, ArialMT, or Courier.
+  # `width_group` is the row of `font_type()` that represents each font.
   font_type_df <- font_type()
-
-  # Font family
-  font_num <- as.numeric(attr(tbl, "text_font"))
-
-  # Group font with same style
-  font_num <- factor(font_num, levels = seq_along(font_type_df$type), labels = font_type_df$width_group)
-  font_num <- as.numeric(as.character(font_num))
-
-  text_family <- font_type()[font_num, "family"]
+  width_group <- font_type_df$width_group[as.numeric(attr(tbl, "text_font"))]
+  text_family <- font_type_df$family[width_group]
 
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
+  if (length(text) == 0) {
+    stop("The table or text must not be empty")
+  }
 
-  db <- data.frame(
-    cex = as.numeric(text_cex),
-    font = as.numeric(text_format),
-    family = as.character(text_family),
-    stringsAsFactors = FALSE
-  )
+  # "Georgia", "Courier New", and "Symbol" are treated as fixed-width fonts
+  fixed <- text_family == "Courier"
+  width <- numeric(length(text))
+  width[fixed] <- nchar(text[fixed]) * text_size[fixed] * 0.52 / 72
 
-  db$text <- as.character(text)
-  db$id <- 1:nrow(db)
-
-  db_dict <- unique(db[, c("cex", "font", "family")])
-  db_dict$index <- 1:nrow(db_dict)
-  db <- merge(db, db_dict, all = TRUE)
-
-
-  db_list <- split(db, db$index)
-  db_list <- lapply(db_list, function(x) {
+  # Other fonts: one strwidth() call for all cells with the same style
+  if (any(!fixed)) {
     # Mapping Windows Font
     if (.Platform$OS.type == "windows") {
-      grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
       grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
       grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
-      grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
-      grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
-      grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
-      grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
-      grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
     }
 
-    x$width <- with_graphics_device(graphics::strwidth(
-      x$text,
-      units = "inches",
-      cex = x$cex[1],
-      font = x$font[1],
-      family = as.character(x$family[1])
-    ))
-    x
-  })
-  db <- do.call(rbind, db_list)
-  width <- db$width[order(db$id)]
-
-  # Recalculate font size for "Georgia" ,"Courier New", and "Symbol".
-  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.52 / 72, width)
+    with_graphics_device({
+      ps <- graphics::par("ps")
+      for (family in unique(text_family[!fixed])) {
+        i_family <- which(text_family == family)
+        for (format in unique(text_format[i_family])) {
+          i_format <- i_family[text_format[i_family] == format]
+          for (size in unique(text_size[i_format])) {
+            i <- i_format[text_size[i_format] == size]
+            width[i] <- graphics::strwidth(
+              text[i],
+              units = "inches",
+              cex = size / ps,
+              font = format,
+              family = family
+            )
+          }
+        }
+      }
+    })
+  }
 
   # Add indent space
   width <- width + text_indent
