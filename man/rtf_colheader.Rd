@@ -42,8 +42,7 @@ rtf_colheader(
 
 \item{colheader}{A character string that uses " | " to separate column names.
 Default is NULL for a blank column header.
-Use \code{"\\\\'7c"} to display the character \code{|} in text. \code{"\\\\|"} is the double vertical bar symbol,
-and it does not separate columns.}
+Use \code{"\\\\'7c"} to display the character \code{|}. \code{"\\\\|"} is the double vertical bar symbol.}
 
 \item{col_rel_width}{A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 Default is NULL for equal column width.}

@@ -20,8 +20,7 @@
 #' @param tbl A data frame.
 #' @param colheader A character string that uses " | " to separate column names.
 #' Default is NULL for a blank column header.
-#' Use `"\\'7c"` to display the character `|` in text. `"\\|"` is the double vertical bar symbol,
-#' and it does not separate columns.
+#' Use `"\\'7c"` to display the character `|`. `"\\|"` is the double vertical bar symbol.
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
@@ -180,7 +179,6 @@ rtf_colheader <- function(tbl,
 #' \if{latex}{
 #'  \itemize{
 #'    \item Separate text by "|", except when it is escaped by a backslash.
-#'    \item Drop the last column if it is an empty string, as in \code{strsplit()}.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
