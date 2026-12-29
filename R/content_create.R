@@ -130,7 +130,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_footer"))) {
     encode <- c(
       "{\\footer",
-      as_rtf_page_text(attr(tbl, "rtf_page_footer"), col_total_width = page$col_width),
+      as_rtf_page_text(tbl, "rtf_page_footer"),
       "}"
     )
 
@@ -142,7 +142,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_header"))) {
     encode <- c(
       "{\\header",
-      as_rtf_page_text(attr(tbl, "rtf_page_header"), col_total_width = page$col_width),
+      as_rtf_page_text(tbl, "rtf_page_header"),
       "}"
     )
 
@@ -156,29 +156,42 @@ as_rtf_page <- function(tbl) {
 
 #' Create RTF Page Header and Footer Text Encode
 #'
-#' @param text A text object created by `obj_rtf_page_text()`.
-#' @param col_total_width Total width of the cells in inches.
+#' @param tbl A data frame.
+#' @param attr_name A character value of attribute name.
 #'
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Define text as paragraphs using \code{as_rtf_paragraph()} if there is no col_rel_width attribute.
-#'    \item Otherwise, define text as a borderless table using \code{rtf_table_content()}.
+#'    \item Obtain page header or footer attributes from \code{tbl}.
+#'    \item If text has one column, define paragraphs using \code{as_rtf_paragraph()}. Add space to left or right aligned text if text_indent_reference is "table".
+#'    \item If text has more than one column, define a borderless table using \code{rtf_table_content()}. The total width is the page width without margins, or col_width if text_indent_reference is "table".
 #'    \item Add an empty paragraph after the table, because a header or footer must end with a paragraph.
 #'  }
 #'  }
 #' \if{html}{The contents of this section are shown in PDF user manual only.}
 #'
 #' @noRd
-as_rtf_page_text <- function(text, col_total_width) {
-  if (is.null(attr(text, "col_rel_width"))) {
+as_rtf_page_text <- function(tbl, attr_name) {
+  text <- attr(tbl, attr_name)
+  page <- attr(tbl, "page")
+  reference <- attr(text, "text_indent_reference") %||% "page_margin"
+
+  # A data frame is also a list
+  if (!is.list(text) || is.data.frame(text)) {
+    if (reference == "table") {
+      space <- footnote_source_space(tbl, reference)
+      justification <- attr(text, "text_justification")
+      attr(text, "text_indent_left") <- attr(text, "text_indent_left") + space * (justification == "l")
+      attr(text, "text_indent_right") <- attr(text, "text_indent_right") + space * (justification == "r")
+    }
+
     return(as_rtf_paragraph(text, combine = FALSE))
   }
 
-  text <- obj_rtf_border(text, border_left = "", border_right = "")
+  width <- if (reference == "table") page$col_width else page$width - sum(page$margin[1:2])
 
   c(
-    rtf_table_content(text, col_total_width = col_total_width, use_border_bottom = TRUE),
+    unlist(lapply(text, rtf_table_content, col_total_width = width, use_border_bottom = TRUE)),
     "{\\pard\\fs2\\par}"
   )
 }

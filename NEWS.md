@@ -2,18 +2,18 @@
 
 ## New features
 
-- `rtf_page_header()` and `rtf_page_footer()` display a vector of text side by
-  side in cells, e.g. left and right aligned text on the same line. Cells have
-  equal width by default, and the new argument `col_rel_width` changes the
-  relative width. All `text_*` arguments can vary by column or by cell.
-  If `text_justification` is not provided, cells are aligned by position:
-  left in the first, right in the last, and center in between.
+- `rtf_page_header()` and `rtf_page_footer()` support `"|"` to separate a line of
+  text into columns, such as `"Protocol: ABC-123 | Page \\pagenumber"` for left and
+  right aligned text on the same line. Columns are aligned by position and have
+  equal width by default. Use `text_justification` and the new argument
+  `col_rel_width` to change them (#104, #240, #268).
+- `rtf_page_header()` and `rtf_page_footer()` support `text_indent_reference` to
+  align text with the page margins (default) or the table.
 
 ## Breaking changes
 
-- A vector of text in `rtf_page_header()` and `rtf_page_footer()` was displayed
-  with one line for each element. Use `col_rel_width = 1` to keep this layout.
-  The output of a single character string is not changed.
+- `"|"` in the text of `rtf_page_header()` and `rtf_page_footer()` was displayed
+  as is, and now separates columns. Use `"\\'7c"` to display this character.
 
 # r2rtf 1.3.1
 

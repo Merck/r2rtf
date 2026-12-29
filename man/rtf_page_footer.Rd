@@ -12,7 +12,7 @@ rtf_page_footer(
   text_font_size = 12,
   text_color = NULL,
   text_background_color = NULL,
-  text_justification = "c",
+  text_justification = NULL,
   text_indent_first = 0,
   text_indent_left = 0,
   text_indent_right = 0,
@@ -20,13 +20,15 @@ rtf_page_footer(
   text_space_before = 15,
   text_space_after = 15,
   text_convert = TRUE,
+  text_indent_reference = "page_margin",
   col_rel_width = NULL
 )
 }
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{text}{A character vector. See Details for how elements are arranged.}
+\item{text}{A character vector with one line for each element. Use \code{"|"} to separate a line
+into columns, e.g. \code{"left | right"}. See Details.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
@@ -53,9 +55,9 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
-To vary text justification by column, use character vector with
-length of vector equal to number of columns displayed e.g. c("c","l","r").
+\item{text_justification}{Justification type for text. Default is \code{NULL} to align columns by
+position: left in the first column, right in the last column, and center in between.
+A line without \code{"|"} is center aligned by default.
 All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
@@ -72,26 +74,32 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_convert}{A logical value to convert special characters.}
 
-\item{col_rel_width}{Relative width of the cells in a vector, e.g. \code{c(2, 1)} refers to 2:1.
-Default is \code{NULL} for equal width, e.g. 1:1 if \code{text} has two elements.}
+\item{text_indent_reference}{The reference start point of text indent. Accept \code{table} or \code{page_margin}}
+
+\item{col_rel_width}{Relative width of the columns in a vector, e.g. \code{c(2, 1)} refers to 2:1.
+Default is \code{NULL} for equal column width.}
 }
 \description{
 Add RTF Page Footer Information
 }
 \details{
-If \code{text} has more than one element, it is displayed side by side in a borderless table.
-The table has one column for each value of \code{col_rel_width}, and its total width is \code{col_width}
-in \code{\link[=rtf_page]{rtf_page()}}. By default, all elements are on the same line with equal width.
+Each element of \code{text} is displayed on its own line. If any line contains \code{"|"}, \code{text} is
+displayed in a borderless table with one row for each line. Lines can have a different number
+of columns, and a line without \code{"|"} uses the full width. Use a blank for an empty cell,
+e.g. \code{"left | "}.
 
-\code{text} fills the cells from left to right and by row, so its length must be a multiple of the
-length of \code{col_rel_width}. Use \code{""} for an empty cell. Use \code{col_rel_width = 1} to display each
-element on its own line.
+\code{col_rel_width} applies to all lines with more than one column, so these lines must have the
+same number of columns if it is provided.
 
-All \verb{text_*} arguments can be a vector. With cells, the length must be 1 (all cells),
-the number of columns (repeated in each row), or the length of \code{text} (one value for each cell).
+With columns, the length of a \verb{text_*} argument must be 1 (all cells), the number of columns if
+it is the same in all lines (repeated in each line), or the total number of cells (from left to
+right and by line).
 
-If \code{text_justification} is not provided and there is more than one column, text is aligned by
-position: left in the first column, right in the last column, and center in between.
+Text is displayed between the page margins by default. Use \code{text_indent_reference = "table"} to
+align it with the table, whose width is \code{col_width} in \code{\link[=rtf_page]{rtf_page()}}.
+
+Use \code{"\\\\'7c"} to display the character \code{|} in text. \code{"\\\\|"} is the double vertical bar symbol,
+and it does not separate columns.
 }
 \examples{
 library(dplyr) # required to run examples
@@ -99,11 +107,7 @@ data(r2rtf_tbl1)
 
 # Left, center and right aligned text on the same line
 r2rtf_tbl1 \%>\%
-  rtf_page_footer(
-    text = c("Program: t-ae.R", "Confidential", "Draft"),
-    text_justification = c("l", "c", "r"),
-    col_rel_width = c(2, 1, 1)
-  ) \%>\%
+  rtf_page_footer(text = "Program: t-ae.R | Confidential | Draft") \%>\%
   attr("rtf_page_footer")
 
 }

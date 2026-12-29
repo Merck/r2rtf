@@ -44,34 +44,51 @@ test_that("footnote text color red", {
   expect_equal(attr(attr(x, "rtf_page_footer"), "text_color"), "red")
 })
 
-test_that("page footer text is displayed side by side in cells with col_rel_width", {
+test_that("page footer without | is displayed with one paragraph for each element", {
+  # Output of r2rtf 1.3.1
+  expect_equal(
+    as_rtf_page(rtf_page_footer(head(iris, 2), text = c("a", "b"))),
+    paste0(
+      "{\\footer\n",
+      "{\\pard\\sb15\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 a}\\par}\n",
+      "{\\pard\\sb15\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 b}\\par}\n",
+      "}\n\\paperw12240\\paperh15840\n"
+    )
+  )
+})
+
+test_that("page footer with | is displayed in columns of a borderless table", {
   x <- head(iris, 2) |>
     rtf_page_footer(
-      text = c("left", "center", "right"),
-      text_justification = c("l", "c", "r"),
-      text_space_before = c(10, 20, 30),
-      col_rel_width = c(1, 1, 1)
+      text = c("left | center | right", "one"),
+      text_space_before = c(10, 20, 30, 40)
     )
 
   rtf <- as_rtf_page(x)
   expect_match(rtf, "^\\{\\\\footer\n\\\\trowd")
-  expect_match(rtf, "\\\\cellx3000\n.*\\\\cellx6000\n.*\\\\cellx9000\n")
+  expect_match(rtf, "\\\\cellx3000\n.*\\\\cellx6000\n.*\\\\cellx9000\n.*\\\\cellx9000\n")
   expect_match(rtf, "\\sb10\\sa15\\fi0\\li0\\ri0\\ql\\fs24{\\f0 left}\\cell", fixed = TRUE)
   expect_match(rtf, "\\sb20\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 center}\\cell", fixed = TRUE)
   expect_match(rtf, "\\sb30\\sa15\\fi0\\li0\\ri0\\qr\\fs24{\\f0 right}\\cell", fixed = TRUE)
+  # A line with one column has the default justification of page footer
+  expect_match(rtf, "\\sb40\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 one}\\cell", fixed = TRUE)
   expect_match(rtf, "\\intbl\\row\\pard\n{\\pard\\fs2\\par}\n}", fixed = TRUE)
 })
 
-test_that("page footer has the same text and cell arguments as page header", {
+test_that("page footer has the same arguments as page header", {
   expect_equal(names(formals(rtf_page_footer)), names(formals(rtf_page_header)))
+  expect_equal(formals(rtf_page_footer)[-(1:2)], formals(rtf_page_header)[-(1:2)])
 })
 
-test_that("page footer with a vector of text has cells with equal width by default", {
-  encode <- function(...) as_rtf_page(rtf_page_footer(head(iris, 2), ...))
-  text <- c("left", "middle", "right")
+test_that("page footer text can be displayed between table borders", {
+  encode <- function(text) {
+    x <- head(iris, 2) |>
+      rtf_page(orientation = "landscape") |>
+      rtf_page_footer(text = text, text_justification = "l", text_indent_reference = "table")
+    as_rtf_page(x)
+  }
 
-  expect_equal(encode(text = text), encode(text = text, col_rel_width = c(1, 1, 1)))
-  expect_equal(encode(text = text), encode(text = text, text_justification = c("l", "c", "r")))
-  expect_match(encode(text = text, text_justification = "c"), "\\qc\\fs24{\\f0 left}\\cell", fixed = TRUE)
-  expect_match(encode(text = "center"), "\\qc\\fs24{\\f0 center}\\par}", fixed = TRUE)
+  # 8.5 inches of table width, and 0.25 inch between the table and the page margin
+  expect_match(encode("a | b"), "\\cellx12240\n", fixed = TRUE)
+  expect_match(encode("a"), "\\li360\\ri0\\ql", fixed = TRUE)
 })
