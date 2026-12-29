@@ -74,19 +74,7 @@ rtf_strwidth <- function(tbl) {
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
 
   if (length(text) == 0) {
-    stop("The table or text must have at least one row")
-  }
-
-  # Mapping Windows Font
-  if (.Platform$OS.type == "windows") {
-    grDevices::windowsFonts("Arial" = grDevices::windowsFont("Arial"))
-    grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
-    grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
-    grDevices::windowsFonts("Helvetica" = grDevices::windowsFont("Helvetica"))
-    grDevices::windowsFonts("Calibri" = grDevices::windowsFont("Calibri"))
-    grDevices::windowsFonts("Georgia" = grDevices::windowsFont("Georgia"))
-    grDevices::windowsFonts("Cambria" = grDevices::windowsFont("Cambria"))
-    grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
+    stop("The table or text must not be empty")
   }
 
   # "Georgia", "Courier New", and "Symbol" are treated as fixed-width fonts
@@ -95,22 +83,33 @@ rtf_strwidth <- function(tbl) {
   width[fixed] <- nchar(text[fixed]) * text_size[fixed] * 0.52 / 72
 
   # Other fonts: one strwidth() call for all cells with the same style
-  with_graphics_device(
-    for (family in unique(text_family[!fixed])) {
-      for (format in unique(text_format)) {
-        for (size in unique(text_size)) {
-          i <- which(text_family == family & text_format == format & text_size == size)
-          width[i] <- graphics::strwidth(
-            text[i],
-            units = "inches",
-            cex = size / graphics::par("ps"),
-            font = format,
-            family = family
-          )
+  if (any(!fixed)) {
+    # Mapping Windows Font
+    if (.Platform$OS.type == "windows") {
+      grDevices::windowsFonts("Times" = grDevices::windowsFont("Times New Roman"))
+      grDevices::windowsFonts("ArialMT" = grDevices::windowsFont("Arial"))
+    }
+
+    with_graphics_device({
+      ps <- graphics::par("ps")
+      for (family in unique(text_family[!fixed])) {
+        i_family <- which(text_family == family)
+        for (format in unique(text_format[i_family])) {
+          i_format <- i_family[text_format[i_family] == format]
+          for (size in unique(text_size[i_format])) {
+            i <- i_format[text_size[i_format] == size]
+            width[i] <- graphics::strwidth(
+              text[i],
+              units = "inches",
+              cex = size / ps,
+              font = format,
+              family = family
+            )
+          }
         }
       }
-    }
-  )
+    })
+  }
 
   # Add indent space
   width <- width + text_indent

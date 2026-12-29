@@ -97,7 +97,19 @@ test_that("widths equal one strwidth() call per cell when styles are mixed and t
 })
 
 
-test_that("text without any rows is an error", {
-  expect_error(suppressWarnings(rtf_body(iris[0, ])), "at least one row")
-  expect_error(rtf_title(iris, character(0)), "at least one row")
+test_that("empty table or text is an error", {
+  expect_error(suppressWarnings(rtf_body(iris[0, ])), "must not be empty")
+  expect_error(rtf_title(iris, character(0)), "must not be empty")
+})
+
+
+test_that("no graphics device is opened when all fonts are fixed-width", {
+  tbl <- rtf_body(data.frame(x = c("a", "abc")), text_font = 9, text_font_size = 9)
+
+  local_mocked_bindings(
+    with_graphics_device = function(expr) stop("graphics device is used"),
+    .package = "r2rtf"
+  )
+
+  expect_equal(r2rtf:::rtf_strwidth(tbl), matrix(c(1, 3) * 9 * 0.52 / 72))
 })
