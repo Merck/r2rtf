@@ -105,6 +105,9 @@ test_that("page header text is separated by | into cells", {
     split_page_text(c(" a  |b ", "a |", "| a", "a | | b", "", " a ", "a \\'7c b")),
     list(c("a", "b"), c("a", ""), c("", "a"), c("a", "", "b"), "", " a ", "a \\'7c b")
   )
+
+  # The double vertical bar symbol is not a separator
+  expect_equal(split_page_text(c("a \\| b", "a \\| b | c")), list("a \\| b", c("a \\| b", "c")))
 })
 
 test_that("page header lines can have a different number of columns", {

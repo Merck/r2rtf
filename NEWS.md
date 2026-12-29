@@ -12,6 +12,11 @@
 - `"|"` in the text of `rtf_page_header()` and `rtf_page_footer()` separates columns.
   Use `"\\'7c"` to display this character.
 
+## Bug fixes
+
+- `rtf_colheader()` no longer separates columns at the `|` of `"\\|"` (the double
+  vertical bar symbol), which created an invalid RTF file.
+
 # r2rtf 1.3.1
 
 ## What's Changed

@@ -18,6 +18,18 @@ test_that("multiple colheaders separated by |", {
   expect_equal(data.frame(attributes(x)$rtf_colheader[[1]]), data.frame(X1 = "a", X2 = "b", X3 = "c"))
 })
 
+test_that("escaped | does not separate column headers", {
+  # The LaTeX command of the double vertical bar symbol
+  x <- rtf_colheader(iris[1:2, 1:2], "a \\| b | c")
+  expect_equal(unlist(attr(x, "rtf_colheader")[[1]], use.names = FALSE), c("a \\| b", "c"))
+
+  rtf <- paste(unlist(rtf_encode(rtf_body(x))), collapse = "\n")
+  expect_match(rtf, "{\\f0 a \\uc1\\u8214* b}\\cell", fixed = TRUE)
+
+  # The RTF code of a backslash is followed by a separator
+  expect_equal(split_column(c("a\\\\|b", "a\\'7cb|c")), list(c("a\\\\", "b"), c("a\\'7cb", "c")))
+})
+
 test_that("border color", {
   x <- r2rtf_tbl1 |>
     rtf_body() |>

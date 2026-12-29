@@ -129,7 +129,8 @@ rtf_page <- function(tbl,
 #' Add RTF Page Header Information
 #'
 #' @param text A character vector with one line for each element. Use `"|"` to separate a line into
-#'   columns, e.g. `"left | right"`, and `"\\'7c"` to display this character.
+#'   columns, e.g. `"left | right"`, and `"\\'7c"` to display this character. `"\\|"` is the
+#'   double vertical bar symbol.
 #' @param text_justification Justification type for text. Default is `NULL` to align the first column
 #'   to the left, the last column to the right, and other columns to the center. A line without
 #'   `"|"` is aligned to the right in the page header and to the center in the page footer.
@@ -284,8 +285,8 @@ rtf_page_footer <- function(tbl,
 #'
 #' @noRd
 split_page_text <- function(text) {
-  # strsplit() drops the last empty string, so add a separator to keep an empty last cell
-  cells <- strsplit(paste0(text, "|"), "|", fixed = TRUE)
+  # split_column() drops the last empty string, so add a separator to keep an empty last cell
+  cells <- split_column(paste0(text, "|"))
 
   lapply(cells, function(x) if (length(x) > 1) trimws(x) else x)
 }

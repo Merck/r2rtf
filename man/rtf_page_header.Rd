@@ -28,7 +28,8 @@ rtf_page_header(
 \item{tbl}{A data frame.}
 
 \item{text}{A character vector with one line for each element. Use \code{"|"} to separate a line into
-columns, e.g. \code{"left | right"}, and \code{"\\\\'7c"} to display this character.}
+columns, e.g. \code{"left | right"}, and \code{"\\\\'7c"} to display this character. \code{"\\\\|"} is the
+double vertical bar symbol.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
