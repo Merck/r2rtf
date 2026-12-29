@@ -20,6 +20,8 @@
 #' @param tbl A data frame.
 #' @param colheader A character string that uses " | " to separate column names.
 #' Default is NULL for a blank column header.
+#' Use `"\\'7c"` to display the character `|` in text. `"\\|"` is the double vertical bar symbol,
+#' and it does not separate columns.
 #' @param col_rel_width A Column relative width in a vector e.g. c(2,1,1) refers to 2:1:1.
 #'                      Default is NULL for equal column width.
 #' @param text_hyphenation A logical value to control whether display text linked with hyphenation.
@@ -103,7 +105,7 @@ rtf_colheader <- function(tbl,
   }
 
   # Split input by "|".
-  colheader <- data.frame(t(trimws(unlist(strsplit(colheader, "|", fixed = TRUE)))))
+  colheader <- data.frame(t(trimws(unlist(split_column(colheader)))))
 
   # Get use_i18n from page attributes
   use_i18n <- attr(tbl, "page")$use_i18n %||% FALSE
@@ -168,4 +170,25 @@ rtf_colheader <- function(tbl,
   attr(tbl, "rtf_colheader")[[length(attr(tbl, "rtf_colheader")) + 1]] <- colheader
 
   tbl
+}
+
+#' Separate Text into Columns by "|"
+#'
+#' @param text A character vector.
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item Separate text by "|", except when it is escaped by a backslash.
+#'    \item Drop the last column if it is an empty string, as in \code{strsplit()}.
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @return a list with a character vector of columns for each element of `text`
+#'
+#' @noRd
+split_column <- function(text) {
+  # Skip a backslash and its next character, because "\\|" is the double vertical bar symbol
+  strsplit(text, "\\\\.(*SKIP)(*FAIL)|\\|", perl = TRUE)
 }

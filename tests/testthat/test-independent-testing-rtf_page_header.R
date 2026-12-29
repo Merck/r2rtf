@@ -140,6 +140,11 @@ test_that("page header text is separated by | into cells", {
   # A line without | is not changed
   expect_equal(split_page_text(c("", " a ")), list("", " a "))
 
+  # The LaTeX command of the double vertical bar symbol is not a separator
+  expect_equal(split_page_text(c("a \\| b", "a \\| b | c")), list("a \\| b", c("a \\| b", "c")))
+  expect_match(encode_header(text = "a \\| b"), "{\\f0 a \\uc1\\u8214* b}\\par}", fixed = TRUE)
+  expect_match(encode_header(text = "a \\| b | c"), "{\\f0 a \\uc1\\u8214* b}\\cell", fixed = TRUE)
+
   # The RTF code of the vertical bar is not a separator
   expect_match(encode_header(text = "a \\'7c b"), "{\\f0 a \\'7c b}\\par}", fixed = TRUE)
 })
