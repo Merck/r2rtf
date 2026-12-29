@@ -130,7 +130,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_footer"))) {
     encode <- c(
       "{\\footer",
-      as_rtf_paragraph(attr(tbl, "rtf_page_footer"), combine = FALSE),
+      as_rtf_page_text(tbl, "rtf_page_footer"),
       "}"
     )
 
@@ -142,7 +142,7 @@ as_rtf_page <- function(tbl) {
   if (!is.null(attr(tbl, "rtf_page_header"))) {
     encode <- c(
       "{\\header",
-      as_rtf_paragraph(attr(tbl, "rtf_page_header"), combine = FALSE),
+      as_rtf_page_text(tbl, "rtf_page_header"),
       "}"
     )
 
@@ -151,6 +151,45 @@ as_rtf_page <- function(tbl) {
   }
 
   page_size
+}
+
+
+#' Create RTF Page Header and Footer Text Encode
+#'
+#' @param tbl A data frame.
+#' @param attr_name A character value of attribute name.
+#'
+#' @section Specification:
+#' \if{latex}{
+#'  \itemize{
+#'    \item If text has columns, define a table using \code{rtf_table_content()}.
+#'    \item Otherwise, define paragraphs using \code{as_rtf_paragraph()}.
+#'    \item Align text with the page margins or the table based on text_indent_reference.
+#'  }
+#'  }
+#' \if{html}{The contents of this section are shown in PDF user manual only.}
+#'
+#' @noRd
+as_rtf_page_text <- function(tbl, attr_name) {
+  text <- attr(tbl, attr_name)
+  page <- attr(tbl, "page")
+  reference <- attr(text, "text_indent_reference") %||% "page_margin"
+
+  # Text with columns is a list of table rows
+  if (is.list(text) && !is.data.frame(text)) {
+    width <- if (reference == "table") page$col_width else page$width - sum(page$margin[1:2])
+    rows <- lapply(text, rtf_table_content, col_total_width = width, use_border_bottom = TRUE)
+
+    # A page header or footer must end with a paragraph
+    return(c(unlist(rows), "{\\pard\\fs2\\par}"))
+  }
+
+  space <- footnote_source_space(tbl, reference)
+  justification <- attr(text, "text_justification")
+  attr(text, "text_indent_left") <- attr(text, "text_indent_left") + space * (justification == "l")
+  attr(text, "text_indent_right") <- attr(text, "text_indent_right") + space * (justification == "r")
+
+  as_rtf_paragraph(text, combine = FALSE)
 }
 
 

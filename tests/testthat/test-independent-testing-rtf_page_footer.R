@@ -43,3 +43,21 @@ test_that("footnote text color red", {
     rtf_page_footer(text = "testing", text_color = "red")
   expect_equal(attr(attr(x, "rtf_page_footer"), "text_color"), "red")
 })
+
+test_that("page footer is separated by | into columns", {
+  rtf <- as_rtf_page(rtf_page_footer(head(iris, 2), text = c("a | b | c", "d")))
+
+  expect_match(rtf, "^\\{\\\\footer\n\\\\trowd")
+  expect_match(rtf, "\\ql\\fs24{\\f0 a}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\qc\\fs24{\\f0 b}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\qr\\fs24{\\f0 c}\\cell", fixed = TRUE)
+  expect_match(rtf, "\\qc\\fs24{\\f0 d}\\cell", fixed = TRUE)
+
+  # Output of r2rtf 1.3.1 without |
+  rtf <- as_rtf_page(rtf_page_footer(head(iris, 2), text = "a"))
+  expect_match(rtf, "{\\pard\\sb15\\sa15\\fi0\\li0\\ri0\\qc\\fs24{\\f0 a}\\par}\n}", fixed = TRUE)
+})
+
+test_that("page footer has the same arguments as page header", {
+  expect_equal(formals(rtf_page_footer)[-(1:2)], formals(rtf_page_header)[-(1:2)])
+})

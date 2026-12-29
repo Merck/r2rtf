@@ -1,3 +1,17 @@
+# r2rtf (development version)
+
+## New features
+
+- `rtf_page_header()` and `rtf_page_footer()` support `"|"` to display text side by
+  side on the same line, such as `"Protocol: ABC-123 | Page \\pagenumber"`. Add the
+  arguments `col_rel_width` for the column widths, and `text_indent_reference` to
+  align text with the page margins or the table (#104, #240, #268).
+
+## Breaking changes
+
+- `"|"` in the text of `rtf_page_header()` and `rtf_page_footer()` separates columns.
+  Use `"\\'7c"` to display this character.
+
 # r2rtf 1.3.1
 
 ## What's Changed

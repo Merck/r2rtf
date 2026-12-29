@@ -12,20 +12,23 @@ rtf_page_footer(
   text_font_size = 12,
   text_color = NULL,
   text_background_color = NULL,
-  text_justification = "c",
+  text_justification = NULL,
   text_indent_first = 0,
   text_indent_left = 0,
   text_indent_right = 0,
   text_space = 1,
   text_space_before = 15,
   text_space_after = 15,
-  text_convert = TRUE
+  text_convert = TRUE,
+  text_indent_reference = "page_margin",
+  col_rel_width = NULL
 )
 }
 \arguments{
 \item{tbl}{A data frame.}
 
-\item{text}{A character string.}
+\item{text}{A character vector with one line for each element. Use \code{"|"} to separate a line into
+columns, e.g. \code{"left | right"}, and \code{"\\\\'7c"} to display this character.}
 
 \item{text_font}{Text font type. Default is 1 for Times New Roman. To vary text font type
 by column, use numeric vector with length of vector equal to number of
@@ -52,9 +55,9 @@ text color by column, use character vector with length of vector
 equal to number of columns displayed e.g. c("white","red","blue").
 All possible input can be found in \code{grDevices::colors()}.}
 
-\item{text_justification}{Justification type for text. Default is "c" for center justification.
-To vary text justification by column, use character vector with
-length of vector equal to number of columns displayed e.g. c("c","l","r").
+\item{text_justification}{Justification type for text. Default is \code{NULL} to align the first column
+to the left, the last column to the right, and other columns to the center. A line without
+\code{"|"} is aligned to the right in the page header and to the center in the page footer.
 All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_first}{A value of text indent in first line. The unit is twip.}
@@ -70,6 +73,11 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 \item{text_space_after}{Line space after a paragraph in twips.}
 
 \item{text_convert}{A logical value to convert special characters.}
+
+\item{text_indent_reference}{The reference start point of text indent. Accept \code{table} or \code{page_margin}}
+
+\item{col_rel_width}{Relative width of the columns in a vector, e.g. \code{c(2, 1)} refers to 2:1.
+Default is \code{NULL} for equal column width.}
 }
 \description{
 Add RTF Page Footer Information
