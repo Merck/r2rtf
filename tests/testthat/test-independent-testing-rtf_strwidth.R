@@ -95,3 +95,9 @@ test_that("widths equal one strwidth() call per cell when styles are mixed and t
 
   expect_equal(r2rtf:::rtf_strwidth(tbl), expected)
 })
+
+
+test_that("text without any rows is an error", {
+  expect_error(suppressWarnings(rtf_body(iris[0, ])), "at least one row")
+  expect_error(rtf_title(iris, character(0)), "at least one row")
+})

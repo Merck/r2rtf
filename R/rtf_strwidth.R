@@ -53,7 +53,7 @@ rtf_strwidth <- function(tbl) {
   }
 
   # Font size
-  text_cex <- attr(tbl, "text_font_size") / with_graphics_device(graphics::par("ps"))
+  text_size <- as.numeric(attr(tbl, "text_font_size"))
 
   # Font format
   # text format 1 (plain/normal), 2 (bold), 3 (italic), 4 (bold-italic)
@@ -62,22 +62,20 @@ rtf_strwidth <- function(tbl) {
       grepl("b", attr(tbl, "text_format"), fixed = TRUE) +
       2 * grepl("i", attr(tbl, "text_format"), fixed = TRUE)
   } else {
-    text_format <- 1
+    text_format <- rep(1, length(text))
   }
 
-  # Font type
+  # Font family used to measure the text: Times, ArialMT, or Courier.
+  # `width_group` is the row of `font_type()` that represents each font.
   font_type_df <- font_type()
-
-  # Font family
-  font_num <- as.numeric(attr(tbl, "text_font"))
-
-  # Group font with same style
-  font_num <- factor(font_num, levels = seq_along(font_type_df$type), labels = font_type_df$width_group)
-  font_num <- as.numeric(as.character(font_num))
-
-  text_family <- font_type()[font_num, "family"]
+  width_group <- font_type_df$width_group[as.numeric(attr(tbl, "text_font"))]
+  text_family <- font_type_df$family[width_group]
 
   text_indent <- (attr(tbl, "text_indent_first")) / 1440 # to inch
+
+  if (length(text) == 0) {
+    stop("The table or text must have at least one row")
+  }
 
   # Mapping Windows Font
   if (.Platform$OS.type == "windows") {
@@ -91,36 +89,28 @@ rtf_strwidth <- function(tbl) {
     grDevices::windowsFonts("Courier" = grDevices::windowsFont("Courier New"))
   }
 
-  # Style of each cell
-  cell <- as.character(text)
-  n <- length(cell)
-  cex <- rep_len(as.numeric(text_cex), n)
-  font <- rep_len(as.numeric(text_format), n)
-  family <- rep_len(as.character(text_family), n)
+  # "Georgia", "Courier New", and "Symbol" are treated as fixed-width fonts
+  fixed <- text_family == "Courier"
+  width <- numeric(length(text))
+  width[fixed] <- nchar(text[fixed]) * text_size[fixed] * 0.52 / 72
 
-  # Index cells by unique combination of font size, format (1 to 4), and family
-  u_cex <- unique(cex)
-  u_family <- unique(family)
-  style <- font +
-    4 * (match(family, u_family) - 1) +
-    4 * length(u_family) * (match(cex, u_cex) - 1)
-
-  # Measure each distinct string once per style, because cell values often repeat
-  width <- numeric(n)
-  for (i in split(seq_len(n), style)) {
-    u_cell <- unique(cell[i])
-    u_width <- with_graphics_device(graphics::strwidth(
-      u_cell,
-      units = "inches",
-      cex = cex[i[1]],
-      font = font[i[1]],
-      family = family[i[1]]
-    ))
-    width[i] <- u_width[match(cell[i], u_cell)]
-  }
-
-  # Recalculate font size for "Georgia" ,"Courier New", and "Symbol".
-  width <- ifelse(font_num %in% 9, nchar(text) * attr(tbl, "text_font_size") * 0.52 / 72, width)
+  # Other fonts: one strwidth() call for all cells with the same style
+  with_graphics_device(
+    for (family in unique(text_family[!fixed])) {
+      for (format in unique(text_format)) {
+        for (size in unique(text_size)) {
+          i <- which(text_family == family & text_format == format & text_size == size)
+          width[i] <- graphics::strwidth(
+            text[i],
+            units = "inches",
+            cex = size / graphics::par("ps"),
+            font = format,
+            family = family
+          )
+        }
+      }
+    }
+  )
 
   # Add indent space
   width <- width + text_indent
