@@ -154,8 +154,7 @@ rtf_page <- function(tbl,
 #' Text is displayed between the page margins by default. Use `text_indent_reference = "table"` to
 #' align it with the table, whose width is `col_width` in [rtf_page()].
 #'
-#' Use `"\\'7c"` to display the character `|` in text. `"\\|"` is the double vertical bar symbol,
-#' and it does not separate columns.
+#' Use `"\\'7c"` to display the character `|` in text.
 #'
 #' @examples
 #' library(dplyr) # required to run examples
@@ -264,8 +263,7 @@ rtf_page_header <- function(tbl,
 #' Text is displayed between the page margins by default. Use `text_indent_reference = "table"` to
 #' align it with the table, whose width is `col_width` in [rtf_page()].
 #'
-#' Use `"\\'7c"` to display the character `|` in text. `"\\|"` is the double vertical bar symbol,
-#' and it does not separate columns.
+#' Use `"\\'7c"` to display the character `|` in text.
 #'
 #' @examples
 #' library(dplyr) # required to run examples
@@ -342,7 +340,7 @@ rtf_page_footer <- function(tbl,
 #' @section Specification:
 #' \if{latex}{
 #'  \itemize{
-#'    \item Separate each line by "|", except for the double vertical bar symbol.
+#'    \item Separate each line by "|".
 #'    \item Keep empty cells, including the last one.
 #'    \item Remove leading and trailing blanks of each cell if a line has more than one cell.
 #'  }
@@ -353,17 +351,10 @@ rtf_page_footer <- function(tbl,
 #'
 #' @noRd
 split_page_text <- function(text) {
-  # "\\|" is the LaTeX command of the double vertical bar symbol
-  symbol <- "\001"
-  text <- gsub("\\|", symbol, text, fixed = TRUE)
-
   # strsplit() drops the last empty string, so add a separator to keep an empty last cell
   cells <- strsplit(paste0(text, "|"), "|", fixed = TRUE)
 
-  lapply(cells, function(x) {
-    if (length(x) > 1) x <- trimws(x)
-    gsub(symbol, "\\|", x, fixed = TRUE)
-  })
+  lapply(cells, function(x) if (length(x) > 1) trimws(x) else x)
 }
 
 #' Create an RTF Page Header or Footer Text Object

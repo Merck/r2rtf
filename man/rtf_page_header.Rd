@@ -98,8 +98,7 @@ right and by line).
 Text is displayed between the page margins by default. Use \code{text_indent_reference = "table"} to
 align it with the table, whose width is \code{col_width} in \code{\link[=rtf_page]{rtf_page()}}.
 
-Use \code{"\\\\'7c"} to display the character \code{|} in text. \code{"\\\\|"} is the double vertical bar symbol,
-and it does not separate columns.
+Use \code{"\\\\'7c"} to display the character \code{|} in text.
 }
 \examples{
 library(dplyr) # required to run examples
