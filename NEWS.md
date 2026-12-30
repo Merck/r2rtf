@@ -4,7 +4,7 @@
 
 - Display the page numbers of `\\pagenumber_hardcoding` in figures, and of
   `\\pagenumber_hardcoding` and `\\totalpage` in a list of tables. The numbers
-  count all pages of the figures or the list (@elong0527).
+  count all pages of the figures or the list (@elong0527, #318).
 
 # r2rtf 1.3.1
 
