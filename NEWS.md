@@ -1,3 +1,13 @@
+# r2rtf (development version)
+
+## Bug fixes
+
+- Fix `rtf_encode()` for a list of tables. A list of four or more tables, or
+  tables with a different number of lines in the title or column header, could
+  lose or repeat rows, stop with an error, or never finish (@elong0527, #317).
+- Give a clear error message if a table with `page_by` in a list needs to be split
+  into two pages (@elong0527, #317).
+
 # r2rtf 1.3.1
 
 ## What's Changed
