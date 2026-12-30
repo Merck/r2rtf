@@ -380,6 +380,24 @@ test_that("Case for using subline_by and page_by together", {
   )
 })
 
+test_that("Case for text_space", {
+  tbl <- data.frame(g = c("A", "A", "B"), x = 1:3, y = 4:6)
+  n_double <- function(...) {
+    body <- rtf_encode(rtf_body(tbl, ...))$body
+    lengths(regmatches(body, gregexpr("\\sl480\\slmult1", body, fixed = TRUE)))
+  }
+
+  expect_equal(attr(rtf_body(tbl), "text_space"), 1)
+  expect_equal(attr(rtf_body(tbl, text_space = 2), "text_space"), 2)
+
+  # Single space is the default. Double space is only used for the cells in the table body.
+  expect_equal(n_double(), 0)
+  expect_equal(n_double(text_space = 2), 9)
+
+  # Two section rows, and three rows with two cells
+  expect_equal(n_double(text_space = 2, page_by = "g"), 8)
+})
+
 test_that("Case for using subline_by and page_by with pageby_row = 'first_row'", {
   tbl2 <- iris[c(1:4, 51:54), 3:5] |>
     dplyr::mutate(s2 = paste0(Species, 1:2), s3 = s2) |>

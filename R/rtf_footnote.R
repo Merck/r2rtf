@@ -87,7 +87,7 @@
 #' @param text_indent_left  A value of text left indent. The unit is twip.
 #' @param text_indent_right A value of text right indent. The unit is twip.
 #' @param text_indent_reference The reference start point of text indent. Accept `table` or `page_margin`
-#' @param text_space Line space between paragraph in twips. Default is 0.
+#' @param text_space Line spacing. Use 1 for single, 1.5 for one and a half, or 2 for double spacing. Default is 1.
 #' @param text_space_before Line space before a paragraph in twips.
 #' @param text_space_after Line space after a paragraph in twips.
 #' @param as_table A logical value to display it as a table.

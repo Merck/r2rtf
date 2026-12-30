@@ -133,7 +133,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_reference}{The reference start point of text indent. Accept \code{table} or \code{page_margin}}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line spacing. Use 1 for single, 1.5 for one and a half, or 2 for double spacing. Default is 1.}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 

@@ -63,7 +63,7 @@ All possible input can be found in \code{r2rtf:::justification()$type}.}
 
 \item{text_indent_right}{A value of text right indent. The unit is twip.}
 
-\item{text_space}{Line space between paragraph in twips. Default is 0.}
+\item{text_space}{Line spacing. Use 1 for single, 1.5 for one and a half, or 2 for double spacing. Default is 1.}
 
 \item{text_space_before}{Line space before a paragraph in twips.}
 
