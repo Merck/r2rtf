@@ -112,35 +112,42 @@ rtf_encode_list <- function(tbl) {
   attr(tbl[[1]], "rtf_source") <- NULL
 
   # Split page if necessary
+  encode <- lapply(tbl, rtf_encode_table, verbose = TRUE)
   item <- 0
-  iter <- 0
   item_next <- tbl[[1]]
   while (nrow(item_next) > 0) {
-    if (item == 0) {
-      # Render first time
-      encode <- lapply(tbl, rtf_encode_table, verbose = TRUE)
-    } else {
+    if (item > 0) {
+      if (!is.null(attr(tbl[[item]], "rtf_pageby")$by_var)) {
+        stop(
+          "A table with `page_by` in a list can not be split into two pages. ",
+          "Try to increase `nrow` in `rtf_page()`.",
+          call. = FALSE
+        )
+      }
+
       index <- item_next$index[item_next$page1 == item_next$page1[1]]
 
       tbl0 <- list()
-      tbl0[[1]] <- rtf_subset(tbl[[item - iter]], row = index)
-      tbl0[[2]] <- rtf_subset(tbl[[item - iter]], row = -index)
+      tbl0[[1]] <- rtf_subset(tbl[[item]], row = index)
+      tbl0[[2]] <- rtf_subset(tbl[[item]], row = -index)
 
       # Update border
       attr(tbl0[[1]], "page")$border_last <- NULL
       attr(tbl0[[1]], "page")$border_color_last <- NULL
-      attr(tbl0[[1]], "rtf_title") <- NULL
+      attr(tbl0[[2]], "page")$border_first <- NULL
+      attr(tbl0[[2]], "page")$border_color_first <- NULL
       attr(tbl0[[1]], "rtf_footnote") <- NULL
       attr(tbl0[[1]], "rtf_source") <- NULL
-      encode0 <- c(encode[1:(item - 1)], lapply(tbl0, rtf_encode_table, verbose = TRUE))
 
-      if (item < length(encode)) {
-        encode0 <- c(encode0, encode[(item + 1):n])
+      # The title is displayed at the top of the page, unless the page starts with another item
+      if (any(info$item < item & info$page1 == item_next$page1[1])) {
+        attr(tbl0[[1]], "rtf_title") <- NULL
       }
 
-      encode <- encode0
-
-      iter <- iter + 1
+      # Replace the item by its two parts. `tbl` and `encode` must have the same items, because
+      # `item` is used as the index of both lists.
+      tbl <- append(tbl[-item], tbl0, after = item - 1)
+      encode <- append(encode[-item], lapply(tbl0, rtf_encode_table, verbose = TRUE), after = item - 1)
     }
 
     # Split page

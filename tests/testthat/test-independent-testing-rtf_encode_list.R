@@ -244,3 +244,76 @@ test_that("Test case to split page", {
     rtf_encode_list() |>
     expect_snapshot_output()
 })
+
+# Encode a list of tables with a unique value in each row, such as "a-01" for the first table
+encode_id <- function(size, fun = function(tbl, i) tbl, nrow = 24) {
+  tbl <- lapply(seq_along(size), function(i) {
+    data.frame(id = sprintf("%s-%02d", letters[i], seq_len(size[i])), x = "x") |>
+      rtf_page(nrow = nrow) |>
+      fun(i) |>
+      rtf_body()
+  })
+  rtf_encode(tbl)$body
+}
+
+extract_id <- function(x) regmatches(x, gregexpr("[a-z]-[0-9]{2}", x))[[1]]
+
+expect_id <- function(body, size) {
+  id <- lapply(seq_along(size), function(i) sprintf("%s-%02d", letters[i], seq_len(size[i])))
+  expect_identical(extract_id(body), unlist(id))
+}
+
+test_that("Test each row is displayed once in a list of four or more tables", {
+  # Used to stop with an error
+  expect_id(encode_id(rep(20, 4)), rep(20, 4))
+
+  # Used to lose the last table
+  expect_id(encode_id(rep(30, 5)), rep(30, 5))
+
+  # Used to repeat a table
+  expect_id(encode_id(rep(6, 6), nrow = 10), rep(6, 6))
+})
+
+test_that("Test each row is displayed once if tables have different number of lines in title and header", {
+  # The first table has more room in each page than the second table
+  second_title <- function(tbl, i) {
+    if (i == 2) rtf_title(tbl, c("Title 1", "Title 2", "Title 3")) else tbl
+  }
+  size <- c(30, 20, 10)
+  body <- encode_id(size, second_title, nrow = 12)
+  expect_id(body, size)
+
+  page <- strsplit(body, as_rtf_new_page(), fixed = TRUE)[[1]]
+  expect_true(all(lengths(lapply(page, extract_id)) <= 12))
+})
+
+test_that("Test title is displayed in each page if the first table is split", {
+  title <- function(tbl, i) {
+    if (i == 1) tbl <- rtf_title(tbl, "First title")
+    if (i == 2) tbl <- rtf_colheader(tbl, "a | b") |> rtf_colheader("c | d")
+    tbl
+  }
+  body <- encode_id(c(30, 5), title, nrow = 12)
+  expect_id(body, c(30, 5))
+
+  page <- strsplit(body, as_rtf_new_page(), fixed = TRUE)[[1]]
+  first_table <- grepl("a-[0-9]{2}", page)
+  expect_gt(sum(first_table), 1)
+  expect_true(all(grepl("First title", page[first_table], fixed = TRUE)))
+})
+
+test_that("Test error message if a table with page_by needs to be split", {
+  tbl <- data.frame(g = rep(c("A", "B"), each = 10), x = "x", y = "y")
+  encode <- function(nrow, ...) {
+    x <- tbl |>
+      rtf_page(nrow = nrow) |>
+      rtf_body(...)
+    rtf_encode(list(x, x, x))
+  }
+
+  expect_error(encode(nrow = 30, page_by = "g"), "can not be split into two pages")
+
+  # Tables that do not need to be split are not affected
+  expect_error(encode(nrow = 80, page_by = "g"), NA)
+  expect_error(encode(nrow = 30, subline_by = "g"), NA)
+})
