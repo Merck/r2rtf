@@ -195,6 +195,19 @@ rtf_encode_list <- function(tbl) {
   page_break <- rep(new_page_rtftext, length(body))
   page_break[c(break_index, length(body))] <- ""
 
+  # Page number of the last page in each item. An item starts in the last page of the previous item
+  # if there is no page break between them.
+  n_page <- vapply(body, length, numeric(1))
+  page_last <- 1 + cumsum(n_page - 1 + c(0, page_break[-length(body)] != ""))
+
+  ## Post Processing for page numbers (per page basis)
+  for (i in seq_along(body)) {
+    body[[i]] <- replace_page_number(body[[i]],
+      page = page_last[i] - n_page[i] + seq_len(n_page[i]),
+      total = page_last[length(body)]
+    )
+  }
+
   for (i in 1:length(body)) {
     body[[i]] <- c(body[[i]], page_break[i])
   }

@@ -251,6 +251,8 @@ The r2rtf package supports several control words for page numbering in tables. T
 | `\totalpage` | Total number of pages in the table | Works with `\pagenumber_hardcoding` to show "X of Y" format |
 | `\pagefield` | RTF NUMPAGES field code | For total document pages |
 
+If a list of tables or multiple figures are encoded together by `rtf_encode()`, `\pagenumber_hardcoding` and `\totalpage` count all pages of the list or figures.
+
 ### Example 1: Using `\pagenumber` (Document-Level Page Number)
 
 This example uses `\pagenumber` which shows the document-level page number. When multiple tables are combined, it shows the absolute page position in the document.

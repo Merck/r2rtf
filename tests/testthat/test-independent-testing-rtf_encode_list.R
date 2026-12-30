@@ -204,6 +204,35 @@ test_that("Test border_color_first, border_color_last, border_first, and nrow", 
   expect_snapshot_output(tbl_out)
 })
 
+test_that("Test pagenumber_hardcoding and totalpage in a list of tables", {
+  # Text "Page 1 of 3" in each page
+  extract_page <- function(body) {
+    page <- strsplit(body, as_rtf_new_page(), fixed = TRUE)[[1]]
+    lapply(page, function(x) unique(regmatches(x, gregexpr("Page [0-9]+ of [0-9]+", x))[[1]]))
+  }
+  text <- "Page \\pagenumber_hardcoding of \\totalpage"
+
+  # Two tables in one page
+  tbl <- iris[1:2, ] |>
+    rtf_title(text) |>
+    rtf_footnote(text) |>
+    rtf_body()
+  body <- rtf_encode(list(tbl, tbl))$body
+
+  expect_equal(extract_page(body), list("Page 1 of 1"))
+  expect_false(grepl("\\\\pgnhardcoding|\\\\totalpage", body))
+
+  # The second table starts in the last page of the first table and is split into two pages
+  tbl <- iris[1:30, ] |>
+    rtf_page(nrow = 24) |>
+    rtf_page_header(text) |>
+    rtf_body()
+  body <- rtf_encode(list(tbl, tbl))$body
+
+  expect_equal(extract_page(body), list("Page 1 of 3", "Page 2 of 3", "Page 3 of 3"))
+  expect_false(grepl("\\\\pgnhardcoding|\\\\totalpage", body))
+})
+
 test_that("Test when orientation are different in the list", {
   m1 <- iris[1:15, ] |>
     rtf_page(

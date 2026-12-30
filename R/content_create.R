@@ -195,6 +195,20 @@ as_rtf_new_page <- function() {
   paste("{\\pard\\fs2\\par}\\page{\\pard\\fs2\\par}")
 }
 
+#' Replace Page Number Placeholders
+#'
+#' @param rtf A character vector of RTF encoding. Each element is one page, or a part of one page.
+#' @param page A numeric vector of the page number of each element.
+#' @param total Total number of pages.
+#'
+#' @noRd
+replace_page_number <- function(rtf, page = seq_along(rtf), total = length(rtf)) {
+  for (i in seq_along(rtf)) {
+    rtf[i] <- gsub("\\pgnhardcoding", page[i], rtf[i], fixed = TRUE)
+  }
+  gsub("\\totalpage", total, rtf, fixed = TRUE)
+}
+
 
 #' Create Table Title RTF Encode
 #'
