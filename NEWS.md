@@ -1,3 +1,11 @@
+# r2rtf (development version)
+
+## Bug fixes
+
+- Use `text_space` in `rtf_body()` and `rtf_colheader()`. The value was ignored,
+  and the text was always single-spaced. The documentation of `text_space` now
+  describes the values it accepts, which are 1, 1.5 and 2 (@elong0527).
+
 # r2rtf 1.3.1
 
 ## What's Changed

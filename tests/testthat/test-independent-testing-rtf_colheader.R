@@ -74,3 +74,15 @@ test_that("cell text formats", {
   expect_error(rtf_colheader(r2rtf_tbl1, colheader = " a | b | c ", text_format = c("a", "b", "c")))
   expect_equal(attr(attr(x, "rtf_colheader")[[2]], "text_format")[1, ], c("u", "i", "s"))
 })
+
+test_that("text space", {
+  x <- r2rtf_tbl1 |> rtf_colheader(colheader = " a | b | c ")
+  y <- r2rtf_tbl1 |> rtf_colheader(colheader = " a | b | c ", text_space = 1.5)
+
+  expect_equal(attr(attr(x, "rtf_colheader")[[1]], "text_space"), 1)
+  expect_equal(attr(attr(y, "rtf_colheader")[[1]], "text_space"), 1.5)
+
+  # Only the three cells in the column header use the line space
+  body <- rtf_encode(rtf_body(y))$body
+  expect_equal(lengths(regmatches(body, gregexpr("\\sl360\\slmult1", body, fixed = TRUE))), 3)
+})
