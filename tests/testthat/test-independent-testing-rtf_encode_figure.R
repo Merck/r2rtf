@@ -96,3 +96,17 @@ test_that("RTF title, footnote and source encoding other case for locations", {
   expect_true(grep(footnote_rtftext, tbl_encode, fixed = TRUE) == 2)
   expect_true(grep(source_rtftext, tbl_encode, fixed = TRUE) == 2)
 })
+
+test_that("Test pagenumber_hardcoding and totalpage in figures", {
+  body <- rtf_read_figure(rep("fig/fig1.png", 3)) |>
+    rtf_figure() |>
+    rtf_title("Page \\pagenumber_hardcoding of \\totalpage") |>
+    rtf_encode(doc_type = "figure")
+  body <- body$body
+
+  page <- strsplit(body, as_rtf_new_page(), fixed = TRUE)[[1]]
+  number <- regmatches(page, regexpr("Page [0-9]+ of [0-9]+", page))
+
+  expect_equal(number, c("Page 1 of 3", "Page 2 of 3", "Page 3 of 3"))
+  expect_false(grepl("\\\\pgnhardcoding|\\\\totalpage", body))
+})

@@ -116,10 +116,10 @@ rtf_encode_figure <- function(tbl) {
     sep = "\n"
   )
 
-  rtf_feature <- paste(rtf_feature, collapse = "\n")
+  ## Post Processing for page numbers (per page basis)
+  rtf_feature <- replace_page_number(rtf_feature)
 
-  ## Post Processing
-  rtf_feature <- gsub("\\totalpage", n_page, rtf_feature, fixed = TRUE) # total page number
+  rtf_feature <- paste(rtf_feature, collapse = "\n")
 
   list(start = start_rtf, body = rtf_feature, end = as_rtf_end())
 }
